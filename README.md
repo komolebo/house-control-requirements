@@ -39,3 +39,13 @@ strictdoc server .
 ```
 
 Then open http://127.0.0.1:5111. Press Ctrl+C to stop.
+
+## Export to PDF
+
+You need Google Chrome. Run this in the repository folder:
+
+```
+strictdoc export . --formats=html2pdf
+```
+
+The PDF files are saved in `output/html2pdf/pdf`.
