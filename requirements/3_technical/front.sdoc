@@ -6,13 +6,71 @@ STATEMENT: >>>
 Tablet frontend (React).
 
 Code repository: house-control-front
+
+"Open:" marks a gap found in the Miro board review.
 <<<
 
 [REQUIREMENT]
 UID: FRONT-001
+STATUS: Todo
+TITLE: Home page
+STATEMENT: The home page shall show the weather, battery level, internet connection, intercom, and charts of sensor coverage and safety.
+COMMENT: Board: FRONT Home page 1.1 to 1.5.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+- TYPE: Parent
+  VALUE: SYS-038
+
+[REQUIREMENT]
+UID: FRONT-002
+STATUS: Todo
+TITLE: Sensors page
+STATEMENT: The front end shall have a page listing all sensors.
+COMMENT: Board: FRONT Devices 2.1.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+
+[REQUIREMENT]
+UID: FRONT-003
+STATUS: Todo
+TITLE: Appliance cards
+STATEMENT: Each appliance shall have a card showing whether it is connected, its functions, signal strength (RSSI), name and protocol.
+COMMENT: Board: FRONT Devices 2.2.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+
+[REQUIREMENT]
+UID: FRONT-004
+STATUS: Todo
+TITLE: Network settings
+STATEMENT: The settings shall let the user set up the Ethernet, Wi-Fi and mobile network interfaces.
+COMMENT: Board: FRONT Settings 6.1.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-038
+
+[REQUIREMENT]
+UID: FRONT-005
+STATUS: Todo
+TITLE: Factory reset
+STATEMENT: The settings shall offer a factory reset.
+COMMENT: Board: FRONT Settings 6.2.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-003
+
+[REQUIREMENT]
+UID: FRONT-006
 STATUS: Draft
-TITLE: Placeholder: first front requirement
-STATEMENT: TBD. Write the first requirement for house-control-front here.
+TITLE: Tablet browser
+STATEMENT: The tablet shall show the front end in a lightweight browser.
+COMMENT: >>>
+Board: tablet architecture ("Light Browser").
+Open: which browser or kiosk mode is not decided.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-001

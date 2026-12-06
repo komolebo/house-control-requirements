@@ -6,13 +6,29 @@ STATEMENT: >>>
 Bluetooth Low Energy bridge firmware (TI CC2640R2).
 
 Code repository: house-control-hub
+
+"Open:" marks a gap found in the Miro board review.
 <<<
 
 [REQUIREMENT]
 UID: HUB-001
 STATUS: Draft
-TITLE: Placeholder: first hub requirement
-STATEMENT: TBD. Write the first requirement for house-control-hub here.
+TITLE: Bluetooth chip
+STATEMENT: The bridge shall use a TI CC2640R2 Bluetooth Low Energy chip.
+COMMENT: >>>
+Board: architecture ("Clarify BLE chip version").
+Open: this document already names CC2640R2, but the board says the chip is not decided.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+
+[REQUIREMENT]
+UID: HUB-002
+STATUS: Draft
+TITLE: Interface to the tablet
+STATEMENT: The bridge shall connect to the tablet over UART using HCI.
+COMMENT: Board: architecture (UART, HCI Driver, "Clarify interface type and port").
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-001

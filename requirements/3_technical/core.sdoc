@@ -6,13 +6,134 @@ STATEMENT: >>>
 Tablet backend (Django).
 
 Code repository: house-control-core
+
+"Open:" marks a gap found in the Miro board review.
 <<<
 
 [REQUIREMENT]
 UID: CORE-001
+STATUS: Verifying
+TITLE: Device records
+STATEMENT: The core shall create, read, update and delete device records.
+COMMENT: Board: DJANGO Device manager 0.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+
+[REQUIREMENT]
+UID: CORE-002
+STATUS: Working
+TITLE: Bluetooth scanning
+STATEMENT: The core shall scan for Bluetooth devices on request and periodically.
+COMMENT: Board: DJANGO Device manager 1.1, 1.2. The scan interval is not stated.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+
+[REQUIREMENT]
+UID: CORE-003
+STATUS: Working
+TITLE: Approve new devices from the front end
+STATEMENT: The core shall add a new device only after the user approves it in the front end.
+COMMENT: Board: DJANGO Device manager 1.3.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+
+[REQUIREMENT]
+UID: CORE-004
+STATUS: Working
+TITLE: Disconnection monitor
+STATEMENT: The core shall detect when a device disconnects and tell the front end.
+COMMENT: Board: DJANGO Device manager 1.4. The timeout is not stated.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+
+[REQUIREMENT]
+UID: CORE-005
+STATUS: Working
+TITLE: Force disconnect
+STATEMENT: The core shall be able to disconnect a device.
+COMMENT: Board: DJANGO Device manager 1.5.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+
+[REQUIREMENT]
+UID: CORE-006
+STATUS: Verifying
+TITLE: Device discovery
+STATEMENT: During discovery, the core shall use the service UUIDs of each device type, enable notifications and indications, and read default values.
+COMMENT: Board: DJANGO Device manager 2.1 to 2.3.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+
+[REQUIREMENT]
+UID: CORE-007
+STATUS: Verifying
+TITLE: GATT access
+STATEMENT: The core shall read and write device characteristics using the sensors' UUID table, read several values during discovery, and handle incoming notifications and indications.
+COMMENT: Board: DJANGO Device manager 3.1 to 3.3.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+
+[REQUIREMENT]
+UID: CORE-008
+STATUS: Verifying
+TITLE: Front end API
+STATEMENT: The core shall let the front end get and set values by configuration name, receive notifications, add and remove devices, and follow sensor updates (start, percent, complete).
+COMMENT: Board: DJANGO Frontier 1 to 5.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+- TYPE: Parent
+  VALUE: SYS-021
+
+[REQUIREMENT]
+UID: CORE-009
+STATUS: Backlog
+TITLE: Local database
+STATEMENT: The core shall store its data in a local database with as few writes as possible.
+COMMENT: >>>
+Board: DJANGO MySQL 1.
+Open: MySQL here, PostgreSQL in the cloud, Redis on the board: three databases. Many writes wear out flash storage; SQLite or batching fits better.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
+
+[REQUIREMENT]
+UID: CORE-010
+STATUS: Analyzing
+TITLE: MagicLight support
+STATEMENT: The core shall control MagicLight lights.
+COMMENT: Board: DJANGO API controller 1.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-037
+
+[REQUIREMENT]
+UID: CORE-011
+STATUS: Backlog
+TITLE: Boiler and air conditioner support
+STATEMENT: The core shall control a boiler or an air conditioner.
+COMMENT: Board: DJANGO API controller 2 ("investigate").
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-037
+
+[REQUIREMENT]
+UID: CORE-012
 STATUS: Draft
-TITLE: Placeholder: first core requirement
-STATEMENT: TBD. Write the first requirement for house-control-core here.
+TITLE: Background services
+STATEMENT: The core shall run the update manager, sensor updater, routine monitor and data processor as Celery workers over RabbitMQ.
+COMMENT: >>>
+Board: tablet architecture.
+Open: these services are drawn but have no requirements of their own.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-001

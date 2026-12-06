@@ -3,14 +3,16 @@ TITLE: 2. System Requirements
 
 [TEXT]
 STATEMENT: >>>
-What the whole smart home system must do. Each requirement links to a customer requirement.
+How the whole smart home system behaves, across tablet, hub, sensors and cloud.
+Each requirement links to a customer requirement. "Open:" marks a gap found in
+the Miro board review.
 <<<
 
 [REQUIREMENT]
 UID: SYS-001
 STATUS: Draft
-TITLE: Placeholder: local control
-STATEMENT: TBD. Example: The system shall control devices without an internet connection.
+TITLE: Local control
+STATEMENT: The system shall control devices from the tablet without an internet connection.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-001
@@ -18,8 +20,424 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-002
 STATUS: Draft
-TITLE: Placeholder: remote access
-STATEMENT: TBD. Example: The system shall provide device control through the cloud.
+TITLE: Remote access through the cloud
+STATEMENT: The system shall provide device control through the cloud.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-002
+
+[REQUIREMENT]
+UID: SYS-003
+STATUS: Analyzing
+TITLE: Ownership levels
+STATEMENT: Each user of a board shall have one level: OWNER, GUEST or CHILD. An OWNER has full control of the board and can be removed only by their own choice or by a factory reset of the tablet.
+COMMENT: >>>
+Board: FEATURES 1.1 ("QUEST" on the board, probably GUEST).
+Open: conflicts with SYS-010 (CLEAR_USERS removes everyone) and CUS-013 (account deletion). Rights of GUEST and CHILD are not defined.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-009
+
+[REQUIREMENT]
+UID: SYS-004
+STATUS: Analyzing
+TITLE: The first user becomes OWNER
+STATEMENT: The first user added to a board shall become its OWNER.
+COMMENT: >>>
+Board: FEATURES 2.1, 2.2 (the board says "first device registered to the device"; 2.2 "Another OWNER" is unfinished).
+Open: can a board have several OWNERs?
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-008
+
+[REQUIREMENT]
+UID: SYS-005
+STATUS: Working
+TITLE: Confirm the first user on the tablet
+STATEMENT: When a user adds a board that has no users, the tablet shall ask for confirmation by tapping its screen.
+COMMENT: Board: CLOUD Roles 1.2. Add a timeout.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-008
+
+[REQUIREMENT]
+UID: SYS-006
+STATUS: Working
+TITLE: Owners approve new users
+STATEMENT: When a user adds a board that has owners, every owner shall get a request, and the user shall be added when one owner approves.
+COMMENT: >>>
+Board: CLOUD Roles 1.3.
+Open: no expiry, and no rule for blocked users (see SYS-036).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-009
+
+[REQUIREMENT]
+UID: SYS-007
+STATUS: Verifying
+TITLE: Tell the user the board was added
+STATEMENT: The user shall get a "DEVICE ADDED" notification, and the board shall appear in their list of connected boards.
+COMMENT: Board: CLOUD Roles 1.4.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-008
+- TYPE: Parent
+  VALUE: CUS-035
+
+[REQUIREMENT]
+UID: SYS-008
+STATUS: Verifying
+TITLE: Remove a user from a board
+STATEMENT: An owner shall be able to remove a user from a board, and the removed user shall be notified.
+COMMENT: >>>
+Board: CLOUD Roles 3.1, 3.2.
+Open: can an OWNER remove another OWNER? SYS-003 says no.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-009
+
+[REQUIREMENT]
+UID: SYS-009
+STATUS: Verifying
+TITLE: Change user rights
+STATEMENT: Any owner shall be able to change the rights of users who are not OWNERs.
+COMMENT: Board: CLOUD Roles 4.1.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-009
+
+[REQUIREMENT]
+UID: SYS-010
+STATUS: Verifying
+TITLE: Remove everyone from a board
+STATEMENT: An owner shall be able to remove all users from a board (CLEAR_USERS), and every removed user shall be notified.
+COMMENT: >>>
+Board: CLOUD Roles 5, 5.1.
+Open: conflicts with SYS-003 if it removes other OWNERs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-009
+
+[REQUIREMENT]
+UID: SYS-011
+STATUS: Verifying
+TITLE: The only OWNER cannot leave
+STATEMENT: The only OWNER of a board shall not be able to leave it; they can only remove everyone with CLEAR_USERS.
+COMMENT: >>>
+Board: CLOUD Roles 6.2.
+Open: CUS-013 lets this user delete their account.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-010
+
+[REQUIREMENT]
+UID: SYS-012
+STATUS: Todo
+TITLE: Login session lifetime
+STATEMENT: The lifetime of a login session shall be limited.
+COMMENT: >>>
+Board: CLOUD Account 1.7 ("set up token time to live" as a user setting).
+Open: security policy should not be a user setting; make it an admin limit.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-007
+
+[REQUIREMENT]
+UID: SYS-013
+STATUS: Todo
+TITLE: Remote web access to a home device
+STATEMENT: The user shall be able to open a home device's web page through the cloud.
+COMMENT: >>>
+Board: CLOUD IP tunneling 1, Tunnel Client/Service in the architecture.
+Open: the riskiest feature on the board; needs authentication and an allow-list.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-002
+
+[REQUIREMENT]
+UID: SYS-014
+STATUS: Todo
+TITLE: Administration
+STATEMENT: An administrator shall be able to manage policies and data.
+COMMENT: >>>
+Board: CLOUD Admin page 1 ("update politics").
+Open: "control on all data" conflicts with privacy; define what admins can see.
+<<<
+
+[REQUIREMENT]
+UID: SYS-015
+STATUS: Todo
+TITLE: User statistics for administrators
+STATEMENT: TBD.
+COMMENT: Board: CLOUD Admin page 2. Which statistics is not stated.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-014
+
+[REQUIREMENT]
+UID: SYS-016
+STATUS: Analyzing
+TITLE: Update one part at a time
+STATEMENT: Updating one part of the system shall not require updating every part.
+COMMENT: >>>
+Board: FEATURES System update 1.
+Open: in tension with SYS-017 and SYS-018; needs a compatibility table.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-036
+
+[REQUIREMENT]
+UID: SYS-017
+STATUS: Analyzing
+TITLE: Matching versions
+STATEMENT: Parts that talk to each other shall run versions that are compatible with each other.
+COMMENT: Board: FEATURES System update 2.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-036
+
+[REQUIREMENT]
+UID: SYS-018
+STATUS: Analyzing
+TITLE: Bridge versions
+STATEMENT: An update shall not skip a bridge version.
+COMMENT: Board: FEATURES System update 3. Which versions are bridges, and where that list lives, is not defined.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-036
+
+[REQUIREMENT]
+UID: SYS-019
+STATUS: Todo
+TITLE: Updates for specific hardware samples
+STATEMENT: TBD.
+COMMENT: Board: FEATURES System update 4 ("NOT YET SPECIFIED").
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-036
+
+[REQUIREMENT]
+UID: SYS-020
+STATUS: Verifying
+TITLE: Trace versions from build to device
+STATEMENT: Every version shall be traceable from the Git tag and the Jenkins build to the backend and to the version stored on the device.
+COMMENT: Board: SENSOR Versioning 1 (written as Jenkins - Git - BACK - OAD NVM).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-036
+
+[REQUIREMENT]
+UID: SYS-021
+STATUS: Todo
+TITLE: Retry failed sensor updates
+STATEMENT: A failed sensor update shall be retried.
+COMMENT: Board: SENSOR OAD 1.3. Set a maximum number of retries.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-036
+
+[REQUIREMENT]
+UID: SYS-022
+STATUS: Todo
+TITLE: Notification severity
+STATEMENT: Each notification shall have a severity: minor or major.
+COMMENT: >>>
+Board: DJANGO Notifications 1.
+Open: the siren (CUS-033) needs a critical level.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-035
+
+[REQUIREMENT]
+UID: SYS-023
+STATUS: Backlog
+TITLE: Notifications by SMS
+STATEMENT: Notifications shall be sendable as SMS to connected users.
+COMMENT: Board: DJANGO Notifications 2. No SMS provider in the architecture.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-035
+
+[REQUIREMENT]
+UID: SYS-024
+STATUS: Verifying
+TITLE: Read and unread notifications
+STATEMENT: A notification shall be read or unread, and the user can mark it unread again.
+COMMENT: >>>
+Board: DJANGO Notifications 3.
+Open: both the hub and the cloud keep notifications; which one is the source of truth is not defined.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-035
+
+[REQUIREMENT]
+UID: SYS-025
+STATUS: Verifying
+TITLE: Notification time
+STATEMENT: Each notification shall store the date and time it happened.
+COMMENT: Board: DJANGO Notifications 4. State the time zone (UTC).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-035
+
+[REQUIREMENT]
+UID: SYS-026
+STATUS: Todo
+TITLE: Notification action type
+STATEMENT: TBD.
+COMMENT: Board: DJANGO Notifications 5. Not defined.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-035
+
+[REQUIREMENT]
+UID: SYS-027
+STATUS: Verifying
+TITLE: Tamper alarm
+STATEMENT: Each sensor shall tell the hub when its tamper switch is pressed or released.
+COMMENT: Board: SENSOR Base 1.1.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-029
+
+[REQUIREMENT]
+UID: SYS-028
+STATUS: Verifying
+TITLE: No false alarms on power-up
+STATEMENT: A sensor shall not report false alarms while it powers up.
+COMMENT: Board: SENSOR Base 1.2. The settle time is not stated.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-029
+
+[REQUIREMENT]
+UID: SYS-029
+STATUS: Verifying
+TITLE: Keep events during disconnection
+STATEMENT: A sensor shall keep events while it is disconnected from the hub and send them after it reconnects.
+COMMENT: Board: SENSOR Base 1.3. How many events, and what happens when the buffer is full, is not stated.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-029
+
+[REQUIREMENT]
+UID: SYS-030
+STATUS: Verifying
+TITLE: Turn the sensor LED off
+STATEMENT: The user shall be able to turn a sensor's LED on and off.
+COMMENT: >>>
+Board: SENSOR Base 2.1, 6.5.
+Open: conflicts with the blink rules in SYS-031; say which wins.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-029
+
+[REQUIREMENT]
+UID: SYS-031
+STATUS: Verifying
+TITLE: Sensor LED blink patterns
+STATEMENT: A sensor shall blink 2 times when it powers on and 3 times in the last second before it powers off, blink fast during calibration, and blink during detection.
+COMMENT: Board: SENSOR Base 5.2, 5.4, 6.1 to 6.4 (the same rules are written twice; 6.3 has frequency "??").
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-029
+
+[REQUIREMENT]
+UID: SYS-032
+STATUS: Verifying
+TITLE: Turn detection off
+STATEMENT: The user shall be able to turn a sensor's detection on and off.
+COMMENT: >>>
+Board: SENSOR Base 2.2.
+Open: who may turn it off, and owners are not alerted.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-029
+
+[REQUIREMENT]
+UID: SYS-033
+STATUS: Verifying
+TITLE: Sensor status reports
+STATEMENT: A sensor shall report calibration start and end, detections, and a critically low battery.
+COMMENT: Board: SENSOR Base 4.1 to 4.3. The low-battery voltage is not stated.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-029
+- TYPE: Parent
+  VALUE: CUS-035
+
+[REQUIREMENT]
+UID: SYS-034
+STATUS: Verifying
+TITLE: Sensor power button
+STATEMENT: Holding the power button for 3 seconds shall switch a sensor off; pressing it shall wake the sensor.
+COMMENT: >>>
+Board: SENSOR Base 5.1, 5.3.
+Open: anyone, including an intruder, can switch off a security sensor. Report it to the hub first, like a tamper alarm.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-029
+
+[REQUIREMENT]
+UID: SYS-035
+STATUS: Verifying
+TITLE: Battery monitoring
+STATEMENT: A sensor shall check its battery regularly and report it to the hub; the backend shall estimate the remaining battery life.
+COMMENT: Board: SENSOR Base 7.1 to 7.3. How often is not stated.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-029
+
+[REQUIREMENT]
+UID: SYS-036
+STATUS: Working
+TITLE: Blocked users cannot notify
+STATEMENT: A blocked user shall not be able to create notifications for the user who blocked them.
+COMMENT: >>>
+Board: CLOUD Account 2.
+Open: what happens to a blocked user's request to join a board (SYS-006) is not defined.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-016
+
+[REQUIREMENT]
+UID: SYS-037
+STATUS: Analyzing
+TITLE: Third-party device integration
+STATEMENT: The hub shall control supported third-party devices through their own interfaces.
+COMMENT: Board: DJANGO API controller 1, 2.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-020
+- TYPE: Parent
+  VALUE: CUS-021
+
+[REQUIREMENT]
+UID: SYS-038
+STATUS: Backlog
+TITLE: Tablet hardware features
+STATEMENT: The tablet shall support wireless connections, a microphone, a speaker, a camera stream, power management, a mobile modem and an intercom.
+COMMENT: >>>
+Board: TABLET 1 to 7 and LINUX 1 to 7 (the same list twice). No code repository covers the tablet platform yet.
+Open: the Linux version is still to be decided ("Clarify Linux version").
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-001
+- TYPE: Parent
+  VALUE: CUS-034
