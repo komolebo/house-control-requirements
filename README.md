@@ -16,10 +16,25 @@ All requirements are placeholders for now.
 
 ## View on your PC
 
-You need Python 3.10 or newer.
+You need Python 3.10 or newer. The commands are for Git Bash on Windows, and
+assume that the repository is in your home folder (`~`).
+`requirements.txt` lists the Python packages to install (StrictDoc). It does not
+contain the smart home requirements: those are in the `requirements/` folder.
+
+First time only:
 
 ```
-pip install strictdoc
+py -m venv ~/strictdoc-env
+source ~/strictdoc-env/Scripts/activate
+cd ~/house-control-requirements
+python -m pip install -r requirements.txt
+```
+
+Every time:
+
+```
+source ~/strictdoc-env/Scripts/activate
+cd ~/house-control-requirements
 strictdoc server .
 ```
 
