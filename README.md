@@ -5,19 +5,21 @@ All requirements are placeholders for now.
 
 | Level | File | Code repository |
 |---|---|---|
-| Customer | `requirements/1_customer.sdoc` | - |
-| System | `requirements/2_system.sdoc` | - |
-| Technical | `requirements/technical/core.sdoc` | house-control-core |
-| Technical | `requirements/technical/front.sdoc` | house-control-front |
-| Technical | `requirements/technical/hub.sdoc` | house-control-hub |
-| Technical | `requirements/technical/devices.sdoc` | house-control-devices |
-| Technical | `requirements/technical/cloud.sdoc` | house-control-cloud |
-| Technical | `requirements/technical/proto.sdoc` | house-control-proto |
+| Customer | `requirements/1_customer/customer.sdoc` | - |
+| System | `requirements/2_system/system.sdoc` | - |
+| Technical | `requirements/3_technical/core.sdoc` | house-control-core |
+| Technical | `requirements/3_technical/front.sdoc` | house-control-front |
+| Technical | `requirements/3_technical/hub.sdoc` | house-control-hub |
+| Technical | `requirements/3_technical/devices.sdoc` | house-control-devices |
+| Technical | `requirements/3_technical/cloud.sdoc` | house-control-cloud |
+| Technical | `requirements/3_technical/proto.sdoc` | house-control-proto |
 
 ## View on your PC
 
 You need Python 3.10 or newer. The commands are for Git Bash on Windows, and
-assume that the repository is in your home folder (`~`).
+assume that the repository is in your home folder (`~`): change the `cd` path
+if it is somewhere else. To only generate a report, see
+[Generate a report](#generate-a-report).
 `requirements.txt` lists the Python packages to install (StrictDoc). It does not
 contain the smart home requirements: those are in the `requirements/` folder.
 
@@ -40,12 +42,19 @@ strictdoc server .
 
 Then open http://127.0.0.1:5111. Press Ctrl+C to stop.
 
-## Export to PDF
+## Generate a report
 
-You need Google Chrome. Run this in the repository folder:
+`report.sh` exports the requirements in one step. It finds the Python
+environment by itself (`myenv/`, `.venv/` or `~/strictdoc-env/`), and creates
+`.venv/` with StrictDoc if there is none. Run it in Git Bash from the
+repository folder:
 
 ```
-strictdoc export . --formats=html2pdf
+./report.sh                    # HTML report, start at output/html/index.html
+./report.sh --format pdf       # PDF per document, in output/html2pdf/pdf (needs Google Chrome)
+./report.sh --format excel     # .xlsx per document, in output/excel
+./report.sh --format pdf --open
 ```
 
-The PDF files are saved in `output/html2pdf/pdf`.
+Other formats: `json`, `reqif`, `rst`. `--output DIR` writes somewhere other
+than `output/`. `./report.sh --help` lists all options.
