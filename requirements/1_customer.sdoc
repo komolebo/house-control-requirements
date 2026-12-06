@@ -1,0 +1,19 @@
+[DOCUMENT]
+TITLE: 1. Customer Requirements
+
+[TEXT]
+STATEMENT: >>>
+What the homeowner wants. These are placeholders: replace them with your own.
+<<<
+
+[REQUIREMENT]
+UID: CUS-001
+STATUS: Draft
+TITLE: Placeholder: control devices at home
+STATEMENT: TBD. Example: The user shall be able to control home devices from the tablet.
+
+[REQUIREMENT]
+UID: CUS-002
+STATUS: Draft
+TITLE: Placeholder: control devices remotely
+STATEMENT: TBD. Example: The user shall be able to control home devices when away from home.

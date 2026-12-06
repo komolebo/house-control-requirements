@@ -1,0 +1,18 @@
+[DOCUMENT]
+TITLE: 3. Technical Requirements: proto
+
+[TEXT]
+STATEMENT: >>>
+Message protocols between the tablet, the cloud and the Bluetooth bridge.
+
+Code repository: house-control-proto
+<<<
+
+[REQUIREMENT]
+UID: PROTO-001
+STATUS: Draft
+TITLE: Placeholder: first proto requirement
+STATEMENT: TBD. Write the first requirement for house-control-proto here.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-002

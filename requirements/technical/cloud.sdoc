@@ -1,0 +1,18 @@
+[DOCUMENT]
+TITLE: 3. Technical Requirements: cloud
+
+[TEXT]
+STATEMENT: >>>
+Cloud backend (NestJS) and cloud frontend (React).
+
+Code repository: house-control-cloud
+<<<
+
+[REQUIREMENT]
+UID: CLOUD-001
+STATUS: Draft
+TITLE: Placeholder: first cloud requirement
+STATEMENT: TBD. Write the first requirement for house-control-cloud here.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-002

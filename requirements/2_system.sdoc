@@ -1,0 +1,25 @@
+[DOCUMENT]
+TITLE: 2. System Requirements
+
+[TEXT]
+STATEMENT: >>>
+What the whole smart home system must do. Each requirement links to a customer requirement.
+<<<
+
+[REQUIREMENT]
+UID: SYS-001
+STATUS: Draft
+TITLE: Placeholder: local control
+STATEMENT: TBD. Example: The system shall control devices without an internet connection.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-001
+
+[REQUIREMENT]
+UID: SYS-002
+STATUS: Draft
+TITLE: Placeholder: remote access
+STATEMENT: TBD. Example: The system shall provide device control through the cloud.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-002

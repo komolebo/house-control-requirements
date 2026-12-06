@@ -1,0 +1,18 @@
+[DOCUMENT]
+TITLE: 3. Technical Requirements: core
+
+[TEXT]
+STATEMENT: >>>
+Tablet backend (Django).
+
+Code repository: house-control-core
+<<<
+
+[REQUIREMENT]
+UID: CORE-001
+STATUS: Draft
+TITLE: Placeholder: first core requirement
+STATEMENT: TBD. Write the first requirement for house-control-core here.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001

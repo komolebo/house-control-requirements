@@ -1,0 +1,18 @@
+[DOCUMENT]
+TITLE: 3. Technical Requirements: devices
+
+[TEXT]
+STATEMENT: >>>
+Firmware for the smart home devices (TI MCUs), including firmware updates.
+
+Code repository: house-control-devices
+<<<
+
+[REQUIREMENT]
+UID: DEV-001
+STATUS: Draft
+TITLE: Placeholder: first devices requirement
+STATEMENT: TBD. Write the first requirement for house-control-devices here.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-001
