@@ -1,0 +1,33 @@
+[DOCUMENT]
+TITLE: 0. About these requirements
+
+[[SECTION]]
+TITLE: Requirement status
+
+[TEXT]
+STATEMENT: >>>
+Every requirement has a STATUS with one of five values. The build fails on any other value: the grammar file requirements.sgra in each requirements folder allows only these five.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Status
+     - Meaning
+   * - Draft
+     - Still being written. Not ready for review.
+   * - Proposed
+     - Complete and ready for review. Waiting for a decision.
+   * - Approved
+     - Accepted. To be implemented and verified.
+   * - Rejected
+     - Reviewed and not accepted. Kept so that the same idea is not proposed again.
+   * - Deprecated
+     - Was approved, but no longer applies. Kept for history.
+
+A requirement moves Draft → Proposed → Approved or Rejected, and an Approved requirement can later become Deprecated.
+
+STATUS describes the requirement, not the code: how far the implementation has got is tracked in the HomeNET GitHub project.
+<<<
+
+[[/SECTION]]

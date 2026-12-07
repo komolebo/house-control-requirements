@@ -1,6 +1,9 @@
 [DOCUMENT]
 TITLE: 2. System Requirements
 
+[GRAMMAR]
+IMPORT_FROM_FILE: requirements.sgra
+
 [TEXT]
 STATEMENT: >>>
 How the whole smart home system behaves, across tablet, hub, sensors and cloud, grouped by feature. Each requirement links to the customer requirements it serves.
@@ -11,78 +14,6 @@ Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feat
 <<<
 
 [[SECTION]]
-UID: SYS-TRM
-TITLE: Terms
-
-[TEXT]
-STATEMENT: >>>
-Words used across the requirements, with their meaning in this project. **TBD** marks a term that still needs a decision; the task it depends on is named in brackets.
-
-**System parts**
-
-- **Tablet**: the touch-screen device in the home. It runs the front end and the core, on Linux.
-- **Front end**: the tablet's user interface (house-control-front).
-- **Core**: the tablet's back end, which talks to the sensors and the cloud (house-control-core).
-- **Bridge**: the Bluetooth Low Energy chip that connects the tablet to the sensors over UART, using HCI (house-control-hub).
-- **Hub**: **TBD**. Used for both the core ("the sensor tells the hub") and the bridge (the repository house-control-hub). [Glossary task]
-- **Board** (home board): **TBD**. The home unit a user adds to their account by its ID and shares with others; probably the tablet. Not to be confused with a printed circuit board or the Miro board. [Glossary task]
-- **Cloud**: the servers that provide accounts, remote access and updates (house-control-cloud).
-- **Sensor**: a battery-powered Bluetooth device that measures or detects something, such as motion (house-control-devices).
-- **Appliance**: a device the user controls, such as a smart plug, a light or a boiler.
-- **Mobile app**: **TBD**. The phone app for remote access and video calls; no repository yet. [VoIP task]
-
-**Users and rights**
-
-- **User**: a person with an account in the cloud.
-- **OWNER**: a user with full control of a board, including its users.
-- **GUEST**: **TBD**. A user with limited rights on a board ("QUEST" on the Miro board). [Ownership task: GUEST and CHILD rights]
-- **CHILD**: **TBD**. A user with fewer rights than a GUEST. [Ownership task: GUEST and CHILD rights]
-- **Administrator**: a person who manages the cloud service, not a home.
-- **CLEAR_USERS**: the owner action that removes every user from a board at once.
-
-**Events**
-
-- **Notification**: a message to a user about an event at home or a change to their account or boards.
-- **Severity**: **TBD**. How urgent a notification is: minor or major; the siren needs a critical level. [Notifications task: critical severity]
-- **Tamper**: someone opening or interfering with a sensor, reported by the sensor's tamper switch.
-- **Calibration**: the time after a sensor starts when it measures its surroundings before it begins detecting.
-- **Detection state**: whether a sensor currently detects (for example, motion seen or not).
-- **Hold-off**: the time after a detection during which the sensor does not detect again.
-
-**Updates**
-
-- **OAD** (Over-the-Air Download): TI's method of updating sensor firmware over Bluetooth.
-- **Bridge version**: **TBD**. A software version that every update must pass through, so that no update skips it. Not related to the Bluetooth bridge. [Updates task: compatibility table]
-- **NRC** (Negative Response Code): an error code an update returns when it fails.
-
-**Protocols and interfaces**
-
-- **PROTO.1 to PROTO.4**: the named protocols between front end, core, cloud and bridge, defined in house-control-proto. Which link uses which is **TBD**. [Glossary task]
-- **Frontier**: the core's interface that the front end uses to read and write device values.
-
-**Abbreviations**
-
-- **ADC**: Analog-to-Digital Converter.
-- **BLE**: Bluetooth Low Energy.
-- **DC-DC**: a DC-to-DC voltage converter.
-- **GATT**: Generic Attribute Profile, how Bluetooth devices expose values (characteristics).
-- **HCI**: Host Controller Interface, the standard link between a Bluetooth host and its controller chip.
-- **HTTPS, WSS**: encrypted web and WebSocket connections.
-- **JTAG**: the debugging and programming interface of the chip.
-- **NVM**: Non-Volatile Memory, which keeps data without power.
-- **PCB**: Printed Circuit Board.
-- **PIR**: Passive Infrared, the type of motion sensor.
-- **RSSI**: Received Signal Strength Indicator, in dBm.
-- **SFTP**: SSH File Transfer Protocol.
-- **SMTP**: Simple Mail Transfer Protocol, for sending email.
-- **UART**: a serial interface between two chips.
-- **UUID**: Universally Unique Identifier; in Bluetooth, the ID of a service or characteristic.
-- **VDDR, VDDS**: supply pins of the TI CC26xx chip.
-<<<
-
-[[/SECTION]]
-
-[[SECTION]]
 UID: SYS-CTL
 TITLE: Home control
 
@@ -91,7 +22,7 @@ STATEMENT: Seeing and controlling the home, at home and away.
 
 [REQUIREMENT]
 UID: SYS-CTL-001
-STATUS: Draft
+STATUS: Proposed
 TITLE: Local control
 STATEMENT: The system shall control devices from the tablet without an internet connection.
 RELATIONS:
@@ -100,7 +31,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-CTL-002
-STATUS: Draft
+STATUS: Proposed
 TITLE: Remote control through the cloud
 STATEMENT: The system shall provide device control through the cloud.
 RELATIONS:
@@ -118,7 +49,7 @@ STATEMENT: Registration, login and the user's profile.
 
 [REQUIREMENT]
 UID: SYS-ACC-001
-STATUS: Todo
+STATUS: Proposed
 TITLE: Login session lifetime
 STATEMENT: A login session shall expire after a time set by the administrator.
 COMMENT: >>>
@@ -131,7 +62,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ACC-002
-STATUS: Working
+STATUS: Proposed
 TITLE: Blocked users cannot notify
 STATEMENT: A blocked user shall not be able to create notifications for the user who blocked them.
 COMMENT: >>>
@@ -153,7 +84,7 @@ STATEMENT: Adding a home board to an account and sharing it with other people.
 
 [REQUIREMENT]
 UID: SYS-SHR-001
-STATUS: Analyzing
+STATUS: Proposed
 TITLE: Ownership levels
 STATEMENT: Each user of a board shall have one level: OWNER, GUEST or CHILD.
 COMMENT: >>>
@@ -166,7 +97,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-002
-STATUS: Analyzing
+STATUS: Proposed
 TITLE: OWNER has full control
 STATEMENT: An OWNER shall have full control of the board, including its users.
 COMMENT: Board: FEATURES 1.1.
@@ -182,7 +113,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-003
-STATUS: Analyzing
+STATUS: Proposed
 TITLE: OWNER removal
 STATEMENT: An OWNER shall be removed from a board only by their own choice or by a factory reset of the tablet.
 COMMENT: >>>
@@ -195,7 +126,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-004
-STATUS: Analyzing
+STATUS: Proposed
 TITLE: First user becomes OWNER
 STATEMENT: The first user added to a board shall become its OWNER.
 COMMENT: >>>
@@ -208,7 +139,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-005
-STATUS: Working
+STATUS: Proposed
 TITLE: Confirm the first user on the tablet
 STATEMENT: When a user adds a board that has no users, the tablet shall ask for confirmation by a tap on its screen.
 COMMENT: >>>
@@ -221,7 +152,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-006
-STATUS: Working
+STATUS: Proposed
 TITLE: Owners get join requests
 STATEMENT: When a user asks to join a board that has owners, every owner shall get a request.
 COMMENT: >>>
@@ -234,7 +165,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-007
-STATUS: Working
+STATUS: Proposed
 TITLE: One approval is enough
 STATEMENT: A user shall be added to the board when one owner approves the request.
 COMMENT: Board: CLOUD Roles 1.3.
@@ -244,7 +175,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-008
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Added user gets the board
 STATEMENT: When a user is added, the board shall appear in their list of connected boards and they shall get a "DEVICE ADDED" notification.
 COMMENT: Board: CLOUD Roles 1.4.
@@ -256,7 +187,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-009
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Removed user is notified
 STATEMENT: A user removed from a board shall be notified.
 COMMENT: >>>
@@ -271,7 +202,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-010
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Who can change rights
 STATEMENT: Any OWNER shall be able to change the rights of users who are not OWNERs.
 COMMENT: Board: CLOUD Roles 4.1.
@@ -281,7 +212,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-011
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Remove everyone
 STATEMENT: An owner shall be able to remove all users from a board (CLEAR_USERS).
 COMMENT: >>>
@@ -294,7 +225,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-012
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Everyone removed is notified
 STATEMENT: Every user removed by CLEAR_USERS shall be notified that they lost access.
 COMMENT: Board: CLOUD Roles 5.1.
@@ -306,7 +237,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-013
-STATUS: Verifying
+STATUS: Proposed
 TITLE: The only OWNER cannot leave
 STATEMENT: The only OWNER of a board shall not be able to leave it; they can only remove everyone.
 COMMENT: >>>
@@ -328,7 +259,7 @@ STATEMENT: Messages about events at home and changes to the user's account and b
 
 [REQUIREMENT]
 UID: SYS-NTF-001
-STATUS: Todo
+STATUS: Proposed
 TITLE: Severity
 STATEMENT: Each notification shall have a severity: minor or major.
 COMMENT: >>>
@@ -341,7 +272,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-002
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Read state
 STATEMENT: Each notification shall be read or unread.
 COMMENT: >>>
@@ -354,7 +285,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-003
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Mark unread again
 STATEMENT: A read notification shall be able to become unread again.
 COMMENT: Board: DJANGO Notifications 3.
@@ -364,7 +295,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-004
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Time of the event
 STATEMENT: Each notification shall store the date and time of the event.
 COMMENT: Board: DJANGO Notifications 4. State the time zone (UTC).
@@ -374,7 +305,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-005
-STATUS: Todo
+STATUS: Proposed
 TITLE: Action type
 STATEMENT: TBD.
 COMMENT: Board: DJANGO Notifications 5. Not defined.
@@ -384,7 +315,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-006
-STATUS: Backlog
+STATUS: Proposed
 TITLE: SMS delivery
 STATEMENT: Notifications shall be sendable as SMS to the board's users.
 COMMENT: >>>
@@ -406,7 +337,7 @@ STATEMENT: Behaviour shared by every sensor: tamper, LED, power button, battery.
 
 [REQUIREMENT]
 UID: SYS-SNS-001
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Tamper report
 STATEMENT: Each sensor shall tell the hub when its tamper switch is pressed or released.
 COMMENT: Board: SENSOR Base 1.1.
@@ -416,7 +347,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-002
-STATUS: Verifying
+STATUS: Proposed
 TITLE: No false alarms at power-up
 STATEMENT: A sensor shall not report detections or tamper while it powers up.
 COMMENT: >>>
@@ -431,7 +362,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-003
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Keep events while disconnected
 STATEMENT: A sensor shall keep its events while it is disconnected from the hub and send them after it reconnects.
 COMMENT: >>>
@@ -444,7 +375,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-004
-STATUS: Verifying
+STATUS: Proposed
 TITLE: LED on and off
 STATEMENT: A sensor's LED shall be turned on and off by a configuration setting.
 COMMENT: >>>
@@ -457,7 +388,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-005
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Blink on power-on
 STATEMENT: A sensor shall blink 2 times when it powers on.
 COMMENT: Board: SENSOR Base 5.4, 6.1 (written twice).
@@ -467,7 +398,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-006
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Blink before power-off
 STATEMENT: A sensor shall blink 3 times in the last second before it powers off.
 COMMENT: Board: SENSOR Base 5.2, 6.2 (written twice).
@@ -477,7 +408,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-007
-STATUS: Todo
+STATUS: Proposed
 TITLE: Blink during calibration
 STATEMENT: A sensor shall blink fast during calibration.
 COMMENT: >>>
@@ -490,7 +421,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-008
-STATUS: Todo
+STATUS: Proposed
 TITLE: Blink on detection
 STATEMENT: A sensor shall blink fast when it detects.
 COMMENT: >>>
@@ -503,7 +434,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-009
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Detection on and off
 STATEMENT: A sensor's detection shall be turned on and off by a configuration setting.
 COMMENT: >>>
@@ -516,7 +447,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-010
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Calibration report
 STATEMENT: A sensor shall tell the hub when calibration starts and ends.
 COMMENT: Board: SENSOR Base 4.1.
@@ -526,7 +457,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-011
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Low battery report
 STATEMENT: A sensor shall tell the hub when its battery voltage is critically low.
 COMMENT: >>>
@@ -539,7 +470,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-012
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Switch off with the button
 STATEMENT: Holding a sensor's power button for 3 seconds shall switch the sensor off.
 COMMENT: >>>
@@ -552,7 +483,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-013
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Wake with the button
 STATEMENT: Pressing a sensor's power button shall switch the sensor on.
 COMMENT: Board: SENSOR Base 5.3.
@@ -562,7 +493,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-014
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Battery check
 STATEMENT: A sensor shall check its battery periodically and report it to the hub.
 COMMENT: >>>
@@ -575,7 +506,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-015
-STATUS: Todo
+STATUS: Proposed
 TITLE: Battery life estimate
 STATEMENT: The backend shall estimate each sensor's remaining battery life.
 COMMENT: Board: SENSOR Base 7.3.
@@ -594,7 +525,7 @@ STATEMENT: The motion sensor.
 
 [REQUIREMENT]
 UID: SYS-MOT-001
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Detection report
 STATEMENT: The motion sensor shall tell the hub when its detection state changes.
 COMMENT: Board: SENSOR Motion 1.6, Base 4.2 (written twice).
@@ -615,7 +546,7 @@ STATEMENT: Sound alarms on danger.
 
 [REQUIREMENT]
 UID: SYS-ALM-001
-STATUS: Todo
+STATUS: Proposed
 TITLE: Siren
 STATEMENT: The system shall sound a siren on a high-priority danger.
 COMMENT: Board: SENSOR Base 8.1.
@@ -625,7 +556,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ALM-002
-STATUS: Todo
+STATUS: Proposed
 TITLE: Buzzer on notification
 STATEMENT: A sensor shall sound its buzzer on a notification when this option is on.
 COMMENT: Board: SENSOR Base 1.4.
@@ -644,7 +575,7 @@ STATEMENT: Devices from other makers controlled through the hub.
 
 [REQUIREMENT]
 UID: SYS-INT-001
-STATUS: Analyzing
+STATUS: Proposed
 TITLE: Third-party control
 STATEMENT: The hub shall control supported third-party devices through their own interfaces.
 COMMENT: Board: DJANGO API controller.
@@ -665,7 +596,7 @@ STATEMENT: Reaching home devices and cameras from outside the home.
 
 [REQUIREMENT]
 UID: SYS-RMT-001
-STATUS: Todo
+STATUS: Proposed
 TITLE: Web access tunnel
 STATEMENT: The cloud shall forward a home device's web page to the user through a tunnel.
 COMMENT: >>>
@@ -678,7 +609,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RMT-002
-STATUS: Todo
+STATUS: Proposed
 TITLE: Media between camera and phone
 STATEMENT: The system shall transfer audio and video between a home camera and the mobile app.
 COMMENT: Board: CLOUD VoIP 1.
@@ -697,7 +628,7 @@ STATEMENT: Software updates for every part of the system.
 
 [REQUIREMENT]
 UID: SYS-UPD-001
-STATUS: Analyzing
+STATUS: Proposed
 TITLE: Update one part at a time
 STATEMENT: Updating one part of the system shall not require updating every part.
 COMMENT: >>>
@@ -710,7 +641,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-002
-STATUS: Analyzing
+STATUS: Proposed
 TITLE: Compatible versions
 STATEMENT: Parts that talk to each other shall run versions that are compatible with each other.
 COMMENT: Board: FEATURES System update 2.
@@ -720,7 +651,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-003
-STATUS: Analyzing
+STATUS: Proposed
 TITLE: Bridge versions
 STATEMENT: An update shall not skip a bridge version.
 COMMENT: >>>
@@ -733,7 +664,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-004
-STATUS: Todo
+STATUS: Proposed
 TITLE: Updates for hardware samples
 STATEMENT: TBD.
 COMMENT: Board: FEATURES System update 4 ("NOT YET SPECIFIED").
@@ -743,7 +674,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-005
-STATUS: Verifying
+STATUS: Proposed
 TITLE: Version traceability
 STATEMENT: Every version shall be traceable from the Git tag and the build to the backend and to the version stored on the device.
 COMMENT: Board: SENSOR Versioning 1 (written as Jenkins - Git - BACK - OAD NVM).
@@ -753,7 +684,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-006
-STATUS: Todo
+STATUS: Proposed
 TITLE: Retry failed sensor updates
 STATEMENT: A failed sensor update shall be retried.
 COMMENT: >>>
@@ -775,7 +706,7 @@ STATEMENT: Managing the cloud service.
 
 [REQUIREMENT]
 UID: SYS-ADM-001
-STATUS: Todo
+STATUS: Proposed
 TITLE: Policies
 STATEMENT: An administrator shall be able to manage the service's policies.
 COMMENT: >>>
@@ -785,7 +716,7 @@ Open: "control on all data" conflicts with privacy; define what admins can see.
 
 [REQUIREMENT]
 UID: SYS-ADM-002
-STATUS: Todo
+STATUS: Proposed
 TITLE: User statistics
 STATEMENT: TBD.
 COMMENT: Board: CLOUD Admin page 2. Which statistics is not stated.
@@ -801,7 +732,7 @@ STATEMENT: Tablet hardware and operating system.
 
 [REQUIREMENT]
 UID: SYS-TAB-001
-STATUS: Backlog
+STATUS: Proposed
 TITLE: Wireless
 STATEMENT: The tablet shall support a wireless protocol for sensors.
 COMMENT: >>>
@@ -814,7 +745,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-002
-STATUS: Backlog
+STATUS: Proposed
 TITLE: Microphone
 STATEMENT: The tablet shall have a working microphone.
 COMMENT: Board: TABLET 2, LINUX 2.
@@ -824,7 +755,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-003
-STATUS: Backlog
+STATUS: Proposed
 TITLE: Speaker
 STATEMENT: The tablet shall have a working speaker.
 COMMENT: Board: TABLET 3, LINUX 3.
@@ -834,7 +765,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-004
-STATUS: Backlog
+STATUS: Proposed
 TITLE: Camera stream
 STATEMENT: The tablet shall stream video from a camera.
 COMMENT: Board: TABLET 4, LINUX 4.
@@ -846,7 +777,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-005
-STATUS: Backlog
+STATUS: Proposed
 TITLE: Power management
 STATEMENT: The tablet shall manage its battery and power.
 COMMENT: Board: TABLET 5, LINUX 5.
@@ -856,7 +787,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-006
-STATUS: Backlog
+STATUS: Proposed
 TITLE: Mobile modem
 STATEMENT: The tablet shall connect to the internet with a mobile modem.
 COMMENT: Board: TABLET 6, LINUX 6.
@@ -866,7 +797,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-007
-STATUS: Backlog
+STATUS: Proposed
 TITLE: Intercom
 STATEMENT: The tablet shall work as an intercom.
 COMMENT: Board: TABLET 7, LINUX 7.

@@ -1,6 +1,9 @@
 [DOCUMENT]
 TITLE: 3. Technical Requirements: proto
 
+[GRAMMAR]
+IMPORT_FROM_FILE: requirements.sgra
+
 [TEXT]
 STATEMENT: >>>
 Message protocols between the tablet, the cloud and the Bluetooth bridge.
@@ -21,7 +24,7 @@ STATEMENT: Finding, adding and showing sensors and appliances.
 
 [REQUIREMENT]
 UID: PROTO-DRM-001
-STATUS: Draft
+STATUS: Proposed
 TITLE: Sensor UUID table
 STATEMENT: The Bluetooth service and characteristic UUIDs of each device type shall be defined in this repository.
 COMMENT: Board: DJANGO Device manager 2.1, 3.1.
@@ -40,7 +43,7 @@ STATEMENT: Software updates for every part of the system.
 
 [REQUIREMENT]
 UID: PROTO-UPD-001
-STATUS: Todo
+STATUS: Proposed
 TITLE: Update error codes
 STATEMENT: The firmware update protocol shall define negative response codes.
 COMMENT: Board: SENSOR OAD 1.2.
@@ -59,7 +62,7 @@ STATEMENT: Servers, databases and connections the component runs on.
 
 [REQUIREMENT]
 UID: PROTO-PLT-001
-STATUS: Draft
+STATUS: Proposed
 TITLE: Protocol list
 STATEMENT: Each link between the front end, the core, the cloud and the bridge shall use a named protocol, PROTO.1 to PROTO.4, defined in this repository.
 COMMENT: Board: architecture labels PROTO.1 to PROTO.4.
