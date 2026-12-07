@@ -7,28 +7,49 @@ Bluetooth Low Energy bridge firmware (TI CC2640R2).
 
 Code repository: house-control-hub
 
-"Open:" marks a gap found in the Miro board review.
+Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feature code is used at every level, so CUS-MOT, SYS-MOT and DEV-MOT are the customer, system and technical parts of motion detection.
+
+"Open:" in a comment marks a gap found in the Miro board review; each gap is also a task in the HomeNET GitHub project.
 <<<
 
+[[SECTION]]
+UID: HUB-PLT
+TITLE: Platform and infrastructure
+
+[TEXT]
+STATEMENT: Servers, databases and connections the component runs on.
+
 [REQUIREMENT]
-UID: HUB-001
+UID: HUB-PLT-001
 STATUS: Draft
 TITLE: Bluetooth chip
 STATEMENT: The bridge shall use a TI CC2640R2 Bluetooth Low Energy chip.
 COMMENT: >>>
 Board: architecture ("Clarify BLE chip version").
-Open: this document already names CC2640R2, but the board says the chip is not decided.
+Open: this document names CC2640R2, but the board says the chip is not decided.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-001
+  VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: HUB-002
+UID: HUB-PLT-002
 STATUS: Draft
-TITLE: Interface to the tablet
-STATEMENT: The bridge shall connect to the tablet over UART using HCI.
-COMMENT: Board: architecture (UART, HCI Driver, "Clarify interface type and port").
+TITLE: UART link
+STATEMENT: The bridge shall connect to the tablet over UART.
+COMMENT: Board: architecture (UART, "Clarify interface type and port").
 RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-001
+  VALUE: SYS-CTL-001
+
+[REQUIREMENT]
+UID: HUB-PLT-003
+STATUS: Draft
+TITLE: HCI
+STATEMENT: The bridge shall expose the Bluetooth controller to the tablet through HCI.
+COMMENT: Board: architecture (HCI, HCI Driver).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-001
+
+[[/SECTION]]

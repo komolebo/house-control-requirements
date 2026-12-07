@@ -7,72 +7,103 @@ Firmware for the smart home devices (TI MCUs), including firmware updates.
 
 Code repository: house-control-devices
 
-"Open:" marks a gap found in the Miro board review.
+Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feature code is used at every level, so CUS-MOT, SYS-MOT and DEV-MOT are the customer, system and technical parts of motion detection.
+
+"Open:" in a comment marks a gap found in the Miro board review; each gap is also a task in the HomeNET GitHub project.
 <<<
 
-[REQUIREMENT]
-UID: DEV-001
-STATUS: Resolved
-TITLE: Firmware update state machine
-STATEMENT: The sensor firmware shall run the firmware update (OAD) as a state machine.
-COMMENT: Board: SENSOR OAD 1.1.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-016
+[[SECTION]]
+UID: DEV-SNS
+TITLE: Sensor basics
+
+[TEXT]
+STATEMENT: Behaviour shared by every sensor: tamper, LED, power button, battery.
 
 [REQUIREMENT]
-UID: DEV-002
-STATUS: Todo
-TITLE: Update error codes
-STATEMENT: The firmware update protocol shall return negative response codes.
-COMMENT: Board: SENSOR OAD 1.2.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-021
-
-[REQUIREMENT]
-UID: DEV-003
+UID: DEV-SNS-001
 STATUS: Verifying
-TITLE: Motion sensor part
-STATEMENT: The motion sensor shall use a pyroelectric infrared sensor: HC-SR501, or IRS-B210ST01-R1 or IML-0669.
+TITLE: Battery Service
+STATEMENT: The sensor shall provide its battery level through the Bluetooth Battery Service.
+COMMENT: Board: SENSOR Base 7.4 ("provide data in profile").
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-014
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: DEV-MOT
+TITLE: Motion detection
+
+[TEXT]
+STATEMENT: The motion sensor.
+
+[REQUIREMENT]
+UID: DEV-MOT-001
+STATUS: Verifying
+TITLE: Sensor part
+STATEMENT: The motion sensor shall use a pyroelectric infrared sensor: HC-SR501, IRS-B210ST01-R1 or IML-0669.
 COMMENT: >>>
 Board: SENSOR Motion 1.1.
-Open: HC-SR501 is a 5 V module with a digital output; it does not fit a 3 V battery sensor or the ADC sampling in DEV-004 and DEV-005. The Murata IRS-B210ST01 (analog) does.
+Open: HC-SR501 is a 5 V module with a digital output; it does not fit a 3 V battery sensor or ADC sampling. The Murata IRS-B210ST01 (analog) does.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-029
+  VALUE: CUS-MOT-001
 
 [REQUIREMENT]
-UID: DEV-004
+UID: DEV-MOT-002
 STATUS: Verifying
-TITLE: Motion sensor calibration
+TITLE: Calibration time
 STATEMENT: The motion sensor shall calibrate for X seconds after it starts.
 COMMENT: >>>
 Board: SENSOR Motion 1.2.
-Open: X is not a value, so this cannot be verified.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-033
-
-[REQUIREMENT]
-UID: DEV-005
-STATUS: Verifying
-TITLE: Motion sensor sampling
-STATEMENT: The motion sensor shall wake up periodically, read the ADC, and average X samples; a detection is a value past the ADC threshold.
-COMMENT: >>>
-Board: SENSOR Motion 1.3, 1.4 and Base 3.1 ("PIR, Motion" are the same sensor).
 Open: X is not a value.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-029
+  VALUE: SYS-SNS-010
 
 [REQUIREMENT]
-UID: DEV-006
+UID: DEV-MOT-003
 STATUS: Verifying
-TITLE: Motion hold-off
+TITLE: Periodic ADC reading
+STATEMENT: The motion sensor shall wake up periodically to read the ADC.
+COMMENT: >>>
+Board: SENSOR Motion 1.3.
+Open: the period is not stated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[REQUIREMENT]
+UID: DEV-MOT-004
+STATUS: Verifying
+TITLE: Averaging
+STATEMENT: The motion sensor shall average X ADC samples.
+COMMENT: >>>
+Board: SENSOR Motion 1.4.
+Open: X is not a value.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[REQUIREMENT]
+UID: DEV-MOT-005
+STATUS: Verifying
+TITLE: Detection threshold
+STATEMENT: The motion sensor shall detect when the averaged ADC value passes a threshold.
+COMMENT: Board: SENSOR Base 3.1 ("PIR, Motion" are the same sensor).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[REQUIREMENT]
+UID: DEV-MOT-006
+STATUS: Verifying
+TITLE: Hold-off
 STATEMENT: After a detection, the motion sensor shall wait X seconds before detecting again.
 COMMENT: >>>
 Board: SENSOR Motion 1.5.
@@ -80,87 +111,149 @@ Open: X is not a value.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-029
+  VALUE: SYS-MOT-001
 
 [REQUIREMENT]
-UID: DEV-007
-STATUS: Verifying
-TITLE: Report detection changes
-STATEMENT: The motion sensor shall tell the hub when its detection state changes.
-COMMENT: Board: SENSOR Motion 1.6, Base 4.2 (written twice).
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-033
-
-[REQUIREMENT]
-UID: DEV-008
-STATUS: Verifying
-TITLE: Battery data over Bluetooth
-STATEMENT: The sensor shall provide its battery data in its Bluetooth profile.
-COMMENT: Board: SENSOR Base 7.4. Use the standard Battery Service.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-035
-
-[REQUIREMENT]
-UID: DEV-009
-STATUS: Verifying
-TITLE: Crystals
-STATEMENT: The sensor PCB shall have high-speed and low-speed crystal oscillators.
-COMMENT: Board: SENSOR PCB 1.1.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-029
-
-[REQUIREMENT]
-UID: DEV-010
-STATUS: Verifying
-TITLE: Power supply
-STATEMENT: The sensor PCB shall supply VDDR, VDDS and VDDS2, use the DC-DC converter, and have battery connectors.
-COMMENT: Board: SENSOR PCB 2.1 to 2.3.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-029
-
-[REQUIREMENT]
-UID: DEV-011
-STATUS: Verifying
-TITLE: Debug and ADC connectors
-STATEMENT: The sensor PCB shall have JTAG connectors and ADC connectors.
-COMMENT: Board: SENSOR PCB 3.1, 4.1 (both sections are titled JTAG on the board).
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-029
-
-[REQUIREMENT]
-UID: DEV-012
-STATUS: Verifying
-TITLE: Buttons and LEDs
-STATEMENT: The sensor PCB shall have buttons and LEDs.
-COMMENT: Board: SENSOR PCB 5.1, 5.2.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-029
-
-[REQUIREMENT]
-UID: DEV-013
-STATUS: Todo
-TITLE: Antenna
-STATEMENT: The sensor antenna shall reach a signal strength (RSSI) of TBD dBm, following the TI CC26xx antenna application notes.
-COMMENT: >>>
-Board: SENSOR PCB 6.1.
-Open: no target value. The PCB uses CC26xx pins, but the architecture still says "Clarify BLE chip version".
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-029
-
-[REQUIREMENT]
-UID: DEV-014
+UID: DEV-MOT-007
 STATUS: Verifying
 TITLE: Fresnel lens
 STATEMENT: The motion sensor shall have a Fresnel lens.
-COMMENT: Board: SENSOR PCB 7.1 (listed for all sensors, but only the motion sensor needs it).
+COMMENT: Board: SENSOR PCB 7.1 (listed for all sensors).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-029
+  VALUE: CUS-MOT-001
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: DEV-UPD
+TITLE: Updates and versions
+
+[TEXT]
+STATEMENT: Software updates for every part of the system.
+
+[REQUIREMENT]
+UID: DEV-UPD-001
+STATUS: Resolved
+TITLE: Update state machine
+STATEMENT: The sensor firmware shall run the firmware update (OAD) as a state machine.
+COMMENT: Board: SENSOR OAD 1.1.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-001
+
+[REQUIREMENT]
+UID: DEV-UPD-002
+STATUS: Todo
+TITLE: Update error codes
+STATEMENT: The firmware update shall return negative response codes defined in PROTO-UPD-001.
+COMMENT: Board: SENSOR OAD 1.2.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-006
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: DEV-PCB
+TITLE: Sensor hardware
+
+[TEXT]
+STATEMENT: The sensor's printed circuit board.
+
+[REQUIREMENT]
+UID: DEV-PCB-001
+STATUS: Verifying
+TITLE: Crystals
+STATEMENT: The sensor PCB shall have a high-speed and a low-speed crystal oscillator.
+COMMENT: Board: SENSOR PCB 1.1.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[REQUIREMENT]
+UID: DEV-PCB-002
+STATUS: Verifying
+TITLE: Supply rails
+STATEMENT: The sensor PCB shall supply VDDR, VDDS and VDDS2.
+COMMENT: Board: SENSOR PCB 2.1.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[REQUIREMENT]
+UID: DEV-PCB-003
+STATUS: Verifying
+TITLE: DC-DC converter
+STATEMENT: The sensor PCB shall use the chip's DC-DC converter.
+COMMENT: Board: SENSOR PCB 2.2.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[REQUIREMENT]
+UID: DEV-PCB-004
+STATUS: Verifying
+TITLE: Battery connectors
+STATEMENT: The sensor PCB shall have battery connectors.
+COMMENT: Board: SENSOR PCB 2.3.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[REQUIREMENT]
+UID: DEV-PCB-005
+STATUS: Verifying
+TITLE: JTAG connector
+STATEMENT: The sensor PCB shall have a JTAG connector.
+COMMENT: Board: SENSOR PCB 3.1.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[REQUIREMENT]
+UID: DEV-PCB-006
+STATUS: Verifying
+TITLE: ADC connectors
+STATEMENT: The sensor PCB shall have ADC connectors.
+COMMENT: Board: SENSOR PCB 4.1 (section titled JTAG on the board).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[REQUIREMENT]
+UID: DEV-PCB-007
+STATUS: Verifying
+TITLE: Buttons
+STATEMENT: The sensor PCB shall have buttons.
+COMMENT: Board: SENSOR PCB 5.1.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-012
+- TYPE: Parent
+  VALUE: SYS-SNS-013
+
+[REQUIREMENT]
+UID: DEV-PCB-008
+STATUS: Verifying
+TITLE: LEDs
+STATEMENT: The sensor PCB shall have LEDs.
+COMMENT: Board: SENSOR PCB 5.2.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-005
+
+[REQUIREMENT]
+UID: DEV-PCB-009
+STATUS: Todo
+TITLE: Antenna
+STATEMENT: The sensor antenna shall reach a signal strength (RSSI) of TBD dBm at TBD m from the hub.
+COMMENT: >>>
+Board: SENSOR PCB 6.1 (with TI CC26xx antenna application notes).
+Open: no target value; the architecture still says "Clarify BLE chip version".
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[[/SECTION]]
