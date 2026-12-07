@@ -57,7 +57,7 @@ STATEMENT: Software updates for every part of the system.
 
 [REQUIREMENT]
 UID: CLOUD-UPD-001
-STATUS: Todo
+STATUS: Draft
 TITLE: Collect sensor builds
 STATEMENT: The cloud shall collect sensor firmware builds for updates.
 COMMENT: Board: CLOUD Updater 1.
@@ -67,7 +67,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-UPD-002
-STATUS: Todo
+STATUS: Draft
 TITLE: Connect the build system
 STATEMENT: The cloud shall get builds from Jenkins or another build system.
 COMMENT: Board: CLOUD Updater 2.

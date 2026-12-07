@@ -40,7 +40,7 @@ STATEMENT: Software updates for every part of the system.
 
 [REQUIREMENT]
 UID: PROTO-UPD-001
-STATUS: Todo
+STATUS: Draft
 TITLE: Update error codes
 STATEMENT: The firmware update protocol shall define negative response codes.
 COMMENT: Board: SENSOR OAD 1.2.
