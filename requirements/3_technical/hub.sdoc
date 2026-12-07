@@ -1,6 +1,9 @@
 [DOCUMENT]
 TITLE: 3. Technical Requirements: hub
 
+[GRAMMAR]
+IMPORT_FROM_FILE: requirements.sgra
+
 [TEXT]
 STATEMENT: >>>
 Bluetooth Low Energy bridge firmware (TI CC2640R2).
@@ -21,7 +24,7 @@ STATEMENT: Servers, databases and connections the component runs on.
 
 [REQUIREMENT]
 UID: HUB-PLT-001
-STATUS: Draft
+STATUS: Proposed
 TITLE: Bluetooth chip
 STATEMENT: The bridge shall use a TI CC2640R2 Bluetooth Low Energy chip.
 COMMENT: >>>
@@ -34,7 +37,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: HUB-PLT-002
-STATUS: Draft
+STATUS: Proposed
 TITLE: UART link
 STATEMENT: The bridge shall connect to the tablet over UART.
 COMMENT: Board: architecture (UART, "Clarify interface type and port").
@@ -44,7 +47,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: HUB-PLT-003
-STATUS: Draft
+STATUS: Proposed
 TITLE: HCI
 STATEMENT: The bridge shall expose the Bluetooth controller to the tablet through HCI.
 COMMENT: Board: architecture (HCI, HCI Driver).

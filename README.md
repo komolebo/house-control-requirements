@@ -3,8 +3,15 @@
 Smart home requirements, managed with [StrictDoc](https://strictdoc.readthedocs.io/).
 All requirements are placeholders for now.
 
+Each requirement's STATUS is one of Draft, Proposed, Rejected, Approved or
+Deprecated. `requirements/0_about/about.sdoc` says what each one means, and
+the `requirements.sgra` grammar in each folder makes the build fail on any
+other value. The three `requirements.sgra` files must stay identical:
+StrictDoc only imports a grammar from the document's own folder.
+
 | Level | File | Code repository |
 |---|---|---|
+| About | `requirements/0_about/about.sdoc` | - |
 | Customer | `requirements/1_customer/customer.sdoc` | - |
 | System | `requirements/2_system/system.sdoc` | - |
 | Technical | `requirements/3_technical/core.sdoc` | house-control-core |
@@ -16,21 +23,31 @@ All requirements are placeholders for now.
 
 ## View on your PC
 
-You need Python 3.10 or newer. Run this in Git Bash from the repository folder:
+You need Python 3.10 or newer. The commands are for Git Bash on Windows, and
+assume that the repository is in your home folder (`~`): change the `cd` path
+if it is somewhere else. To only generate a report, see
+[Generate a report](#generate-a-report).
+`requirements.txt` lists the Python packages to install (StrictDoc). It does not
+contain the smart home requirements: those are in the `requirements/` folder.
+
+First time only:
 
 ```
-./server.sh           # then open http://127.0.0.1:5111
-./server.sh --open    # opens the browser for you
-./server.sh -p 8080   # another port
+py -m venv ~/strictdoc-env
+source ~/strictdoc-env/Scripts/activate
+cd ~/house-control-requirements
+python -m pip install -r requirements.txt
 ```
 
-Press Ctrl+C to stop. In the server you can also edit requirements in the
-browser; the changes are saved to the `.sdoc` files.
+Every time:
 
-The script finds the Python environment by itself (`myenv/`, `.venv/` or
-`~/strictdoc-env/`), and creates `.venv/` with StrictDoc if there is none.
-`requirements.txt` lists the Python packages it installs (StrictDoc). It does
-not contain the smart home requirements: those are in the `requirements/` folder.
+```
+source ~/strictdoc-env/Scripts/activate
+cd ~/house-control-requirements
+strictdoc server .
+```
+
+Then open http://127.0.0.1:5111. Press Ctrl+C to stop.
 
 ## Generate a report
 
