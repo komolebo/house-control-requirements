@@ -16,31 +16,21 @@ All requirements are placeholders for now.
 
 ## View on your PC
 
-You need Python 3.10 or newer. The commands are for Git Bash on Windows, and
-assume that the repository is in your home folder (`~`): change the `cd` path
-if it is somewhere else. To only generate a report, see
-[Generate a report](#generate-a-report).
-`requirements.txt` lists the Python packages to install (StrictDoc). It does not
-contain the smart home requirements: those are in the `requirements/` folder.
-
-First time only:
+You need Python 3.10 or newer. Run this in Git Bash from the repository folder:
 
 ```
-py -m venv ~/strictdoc-env
-source ~/strictdoc-env/Scripts/activate
-cd ~/house-control-requirements
-python -m pip install -r requirements.txt
+./server.sh           # then open http://127.0.0.1:5111
+./server.sh --open    # opens the browser for you
+./server.sh -p 8080   # another port
 ```
 
-Every time:
+Press Ctrl+C to stop. In the server you can also edit requirements in the
+browser; the changes are saved to the `.sdoc` files.
 
-```
-source ~/strictdoc-env/Scripts/activate
-cd ~/house-control-requirements
-strictdoc server .
-```
-
-Then open http://127.0.0.1:5111. Press Ctrl+C to stop.
+The script finds the Python environment by itself (`myenv/`, `.venv/` or
+`~/strictdoc-env/`), and creates `.venv/` with StrictDoc if there is none.
+`requirements.txt` lists the Python packages it installs (StrictDoc). It does
+not contain the smart home requirements: those are in the `requirements/` folder.
 
 ## Generate a report
 
