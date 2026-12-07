@@ -3,8 +3,15 @@
 Smart home requirements, managed with [StrictDoc](https://strictdoc.readthedocs.io/).
 All requirements are placeholders for now.
 
+Each requirement's STATUS is one of Draft, Proposed, Rejected, Approved or
+Deprecated. `requirements/0_about/about.sdoc` says what each one means, and
+the `requirements.sgra` grammar in each folder makes the build fail on any
+other value. The three `requirements.sgra` files must stay identical:
+StrictDoc only imports a grammar from the document's own folder.
+
 | Level | File | Code repository |
 |---|---|---|
+| About | `requirements/0_about/about.sdoc` | - |
 | Customer | `requirements/1_customer/customer.sdoc` | - |
 | System | `requirements/2_system/system.sdoc` | - |
 | Technical | `requirements/3_technical/core.sdoc` | house-control-core |
