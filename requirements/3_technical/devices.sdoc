@@ -24,7 +24,7 @@ STATEMENT: Behaviour shared by every sensor: tamper, LED, power button, battery.
 
 [REQUIREMENT]
 UID: DEV-SNS-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Battery Service
 STATEMENT: The sensor shall provide its battery level through the Bluetooth Battery Service.
 COMMENT: Board: SENSOR Base 7.4 ("provide data in profile").
@@ -43,7 +43,7 @@ STATEMENT: The motion sensor.
 
 [REQUIREMENT]
 UID: DEV-MOT-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Sensor part
 STATEMENT: The motion sensor shall use a pyroelectric infrared sensor: HC-SR501, IRS-B210ST01-R1 or IML-0669.
 COMMENT: >>>
@@ -56,7 +56,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-MOT-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Calibration time
 STATEMENT: The motion sensor shall calibrate for X seconds after it starts.
 COMMENT: >>>
@@ -69,7 +69,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-MOT-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Periodic ADC reading
 STATEMENT: The motion sensor shall wake up periodically to read the ADC.
 COMMENT: >>>
@@ -82,7 +82,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-MOT-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: Averaging
 STATEMENT: The motion sensor shall average X ADC samples.
 COMMENT: >>>
@@ -95,7 +95,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-MOT-005
-STATUS: Proposed
+STATUS: Draft
 TITLE: Detection threshold
 STATEMENT: The motion sensor shall detect when the averaged ADC value passes a threshold.
 COMMENT: Board: SENSOR Base 3.1 ("PIR, Motion" are the same sensor).
@@ -105,7 +105,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-MOT-006
-STATUS: Proposed
+STATUS: Draft
 TITLE: Hold-off
 STATEMENT: After a detection, the motion sensor shall wait X seconds before detecting again.
 COMMENT: >>>
@@ -118,7 +118,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-MOT-007
-STATUS: Proposed
+STATUS: Draft
 TITLE: Fresnel lens
 STATEMENT: The motion sensor shall have a Fresnel lens.
 COMMENT: Board: SENSOR PCB 7.1 (listed for all sensors).
@@ -137,7 +137,7 @@ STATEMENT: Software updates for every part of the system.
 
 [REQUIREMENT]
 UID: DEV-UPD-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Update state machine
 STATEMENT: The sensor firmware shall run the firmware update (OAD) as a state machine.
 COMMENT: Board: SENSOR OAD 1.1.
@@ -147,7 +147,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-UPD-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Update error codes
 STATEMENT: The firmware update shall return negative response codes defined in PROTO-UPD-001.
 COMMENT: Board: SENSOR OAD 1.2.
@@ -166,7 +166,7 @@ STATEMENT: The sensor's printed circuit board.
 
 [REQUIREMENT]
 UID: DEV-PCB-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Crystals
 STATEMENT: The sensor PCB shall have a high-speed and a low-speed crystal oscillator.
 COMMENT: Board: SENSOR PCB 1.1.
@@ -176,7 +176,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Supply rails
 STATEMENT: The sensor PCB shall supply VDDR, VDDS and VDDS2.
 COMMENT: Board: SENSOR PCB 2.1.
@@ -186,7 +186,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: DC-DC converter
 STATEMENT: The sensor PCB shall use the chip's DC-DC converter.
 COMMENT: Board: SENSOR PCB 2.2.
@@ -196,7 +196,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: Battery connectors
 STATEMENT: The sensor PCB shall have battery connectors.
 COMMENT: Board: SENSOR PCB 2.3.
@@ -206,7 +206,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-005
-STATUS: Proposed
+STATUS: Draft
 TITLE: JTAG connector
 STATEMENT: The sensor PCB shall have a JTAG connector.
 COMMENT: Board: SENSOR PCB 3.1.
@@ -216,7 +216,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-006
-STATUS: Proposed
+STATUS: Draft
 TITLE: ADC connectors
 STATEMENT: The sensor PCB shall have ADC connectors.
 COMMENT: Board: SENSOR PCB 4.1 (section titled JTAG on the board).
@@ -226,7 +226,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-007
-STATUS: Proposed
+STATUS: Draft
 TITLE: Buttons
 STATEMENT: The sensor PCB shall have buttons.
 COMMENT: Board: SENSOR PCB 5.1.
@@ -238,7 +238,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-008
-STATUS: Proposed
+STATUS: Draft
 TITLE: LEDs
 STATEMENT: The sensor PCB shall have LEDs.
 COMMENT: Board: SENSOR PCB 5.2.
@@ -248,7 +248,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-009
-STATUS: Proposed
+STATUS: Draft
 TITLE: Antenna
 STATEMENT: The sensor antenna shall reach a signal strength (RSSI) of TBD dBm at TBD m from the hub.
 COMMENT: >>>

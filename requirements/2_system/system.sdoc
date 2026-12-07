@@ -22,7 +22,7 @@ STATEMENT: Seeing and controlling the home, at home and away.
 
 [REQUIREMENT]
 UID: SYS-CTL-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Local control
 STATEMENT: The system shall control devices from the tablet without an internet connection.
 RELATIONS:
@@ -31,7 +31,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-CTL-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Remote control through the cloud
 STATEMENT: The system shall provide device control through the cloud.
 RELATIONS:
@@ -49,7 +49,7 @@ STATEMENT: Registration, login and the user's profile.
 
 [REQUIREMENT]
 UID: SYS-ACC-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Login session lifetime
 STATEMENT: A login session shall expire after a time set by the administrator.
 COMMENT: >>>
@@ -62,7 +62,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ACC-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Blocked users cannot notify
 STATEMENT: A blocked user shall not be able to create notifications for the user who blocked them.
 COMMENT: >>>
@@ -84,7 +84,7 @@ STATEMENT: Adding a home board to an account and sharing it with other people.
 
 [REQUIREMENT]
 UID: SYS-SHR-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Ownership levels
 STATEMENT: Each user of a board shall have one level: OWNER, GUEST or CHILD.
 COMMENT: >>>
@@ -97,7 +97,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: OWNER has full control
 STATEMENT: An OWNER shall have full control of the board, including its users.
 COMMENT: Board: FEATURES 1.1.
@@ -113,7 +113,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: OWNER removal
 STATEMENT: An OWNER shall be removed from a board only by their own choice or by a factory reset of the tablet.
 COMMENT: >>>
@@ -126,7 +126,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: First user becomes OWNER
 STATEMENT: The first user added to a board shall become its OWNER.
 COMMENT: >>>
@@ -139,7 +139,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-005
-STATUS: Proposed
+STATUS: Draft
 TITLE: Confirm the first user on the tablet
 STATEMENT: When a user adds a board that has no users, the tablet shall ask for confirmation by a tap on its screen.
 COMMENT: >>>
@@ -152,7 +152,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-006
-STATUS: Proposed
+STATUS: Draft
 TITLE: Owners get join requests
 STATEMENT: When a user asks to join a board that has owners, every owner shall get a request.
 COMMENT: >>>
@@ -165,7 +165,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-007
-STATUS: Proposed
+STATUS: Draft
 TITLE: One approval is enough
 STATEMENT: A user shall be added to the board when one owner approves the request.
 COMMENT: Board: CLOUD Roles 1.3.
@@ -175,7 +175,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-008
-STATUS: Proposed
+STATUS: Draft
 TITLE: Added user gets the board
 STATEMENT: When a user is added, the board shall appear in their list of connected boards and they shall get a "DEVICE ADDED" notification.
 COMMENT: Board: CLOUD Roles 1.4.
@@ -187,7 +187,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-009
-STATUS: Proposed
+STATUS: Draft
 TITLE: Removed user is notified
 STATEMENT: A user removed from a board shall be notified.
 COMMENT: >>>
@@ -202,7 +202,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-010
-STATUS: Proposed
+STATUS: Draft
 TITLE: Who can change rights
 STATEMENT: Any OWNER shall be able to change the rights of users who are not OWNERs.
 COMMENT: Board: CLOUD Roles 4.1.
@@ -212,7 +212,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-011
-STATUS: Proposed
+STATUS: Draft
 TITLE: Remove everyone
 STATEMENT: An owner shall be able to remove all users from a board (CLEAR_USERS).
 COMMENT: >>>
@@ -225,7 +225,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-012
-STATUS: Proposed
+STATUS: Draft
 TITLE: Everyone removed is notified
 STATEMENT: Every user removed by CLEAR_USERS shall be notified that they lost access.
 COMMENT: Board: CLOUD Roles 5.1.
@@ -237,7 +237,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-013
-STATUS: Proposed
+STATUS: Draft
 TITLE: The only OWNER cannot leave
 STATEMENT: The only OWNER of a board shall not be able to leave it; they can only remove everyone.
 COMMENT: >>>
@@ -259,7 +259,7 @@ STATEMENT: Messages about events at home and changes to the user's account and b
 
 [REQUIREMENT]
 UID: SYS-NTF-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Severity
 STATEMENT: Each notification shall have a severity: minor or major.
 COMMENT: >>>
@@ -272,7 +272,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Read state
 STATEMENT: Each notification shall be read or unread.
 COMMENT: >>>
@@ -285,7 +285,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Mark unread again
 STATEMENT: A read notification shall be able to become unread again.
 COMMENT: Board: DJANGO Notifications 3.
@@ -295,7 +295,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: Time of the event
 STATEMENT: Each notification shall store the date and time of the event.
 COMMENT: Board: DJANGO Notifications 4. State the time zone (UTC).
@@ -305,7 +305,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-005
-STATUS: Proposed
+STATUS: Draft
 TITLE: Action type
 STATEMENT: TBD.
 COMMENT: Board: DJANGO Notifications 5. Not defined.
@@ -315,7 +315,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-006
-STATUS: Proposed
+STATUS: Draft
 TITLE: SMS delivery
 STATEMENT: Notifications shall be sendable as SMS to the board's users.
 COMMENT: >>>
@@ -337,7 +337,7 @@ STATEMENT: Behaviour shared by every sensor: tamper, LED, power button, battery.
 
 [REQUIREMENT]
 UID: SYS-SNS-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Tamper report
 STATEMENT: Each sensor shall tell the hub when its tamper switch is pressed or released.
 COMMENT: Board: SENSOR Base 1.1.
@@ -347,7 +347,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: No false alarms at power-up
 STATEMENT: A sensor shall not report detections or tamper while it powers up.
 COMMENT: >>>
@@ -362,7 +362,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Keep events while disconnected
 STATEMENT: A sensor shall keep its events while it is disconnected from the hub and send them after it reconnects.
 COMMENT: >>>
@@ -375,7 +375,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: LED on and off
 STATEMENT: A sensor's LED shall be turned on and off by a configuration setting.
 COMMENT: >>>
@@ -388,7 +388,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-005
-STATUS: Proposed
+STATUS: Draft
 TITLE: Blink on power-on
 STATEMENT: A sensor shall blink 2 times when it powers on.
 COMMENT: Board: SENSOR Base 5.4, 6.1 (written twice).
@@ -398,7 +398,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-006
-STATUS: Proposed
+STATUS: Draft
 TITLE: Blink before power-off
 STATEMENT: A sensor shall blink 3 times in the last second before it powers off.
 COMMENT: Board: SENSOR Base 5.2, 6.2 (written twice).
@@ -408,7 +408,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-007
-STATUS: Proposed
+STATUS: Draft
 TITLE: Blink during calibration
 STATEMENT: A sensor shall blink fast during calibration.
 COMMENT: >>>
@@ -421,7 +421,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-008
-STATUS: Proposed
+STATUS: Draft
 TITLE: Blink on detection
 STATEMENT: A sensor shall blink fast when it detects.
 COMMENT: >>>
@@ -434,7 +434,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-009
-STATUS: Proposed
+STATUS: Draft
 TITLE: Detection on and off
 STATEMENT: A sensor's detection shall be turned on and off by a configuration setting.
 COMMENT: >>>
@@ -447,7 +447,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-010
-STATUS: Proposed
+STATUS: Draft
 TITLE: Calibration report
 STATEMENT: A sensor shall tell the hub when calibration starts and ends.
 COMMENT: Board: SENSOR Base 4.1.
@@ -457,7 +457,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-011
-STATUS: Proposed
+STATUS: Draft
 TITLE: Low battery report
 STATEMENT: A sensor shall tell the hub when its battery voltage is critically low.
 COMMENT: >>>
@@ -470,7 +470,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-012
-STATUS: Proposed
+STATUS: Draft
 TITLE: Switch off with the button
 STATEMENT: Holding a sensor's power button for 3 seconds shall switch the sensor off.
 COMMENT: >>>
@@ -483,7 +483,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-013
-STATUS: Proposed
+STATUS: Draft
 TITLE: Wake with the button
 STATEMENT: Pressing a sensor's power button shall switch the sensor on.
 COMMENT: Board: SENSOR Base 5.3.
@@ -493,7 +493,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-014
-STATUS: Proposed
+STATUS: Draft
 TITLE: Battery check
 STATEMENT: A sensor shall check its battery periodically and report it to the hub.
 COMMENT: >>>
@@ -506,7 +506,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-015
-STATUS: Proposed
+STATUS: Draft
 TITLE: Battery life estimate
 STATEMENT: The backend shall estimate each sensor's remaining battery life.
 COMMENT: Board: SENSOR Base 7.3.
@@ -525,7 +525,7 @@ STATEMENT: The motion sensor.
 
 [REQUIREMENT]
 UID: SYS-MOT-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Detection report
 STATEMENT: The motion sensor shall tell the hub when its detection state changes.
 COMMENT: Board: SENSOR Motion 1.6, Base 4.2 (written twice).
@@ -546,7 +546,7 @@ STATEMENT: Sound alarms on danger.
 
 [REQUIREMENT]
 UID: SYS-ALM-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Siren
 STATEMENT: The system shall sound a siren on a high-priority danger.
 COMMENT: Board: SENSOR Base 8.1.
@@ -556,7 +556,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ALM-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Buzzer on notification
 STATEMENT: A sensor shall sound its buzzer on a notification when this option is on.
 COMMENT: Board: SENSOR Base 1.4.
@@ -575,7 +575,7 @@ STATEMENT: Devices from other makers controlled through the hub.
 
 [REQUIREMENT]
 UID: SYS-INT-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Third-party control
 STATEMENT: The hub shall control supported third-party devices through their own interfaces.
 COMMENT: Board: DJANGO API controller.
@@ -596,7 +596,7 @@ STATEMENT: Reaching home devices and cameras from outside the home.
 
 [REQUIREMENT]
 UID: SYS-RMT-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Web access tunnel
 STATEMENT: The cloud shall forward a home device's web page to the user through a tunnel.
 COMMENT: >>>
@@ -609,7 +609,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RMT-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Media between camera and phone
 STATEMENT: The system shall transfer audio and video between a home camera and the mobile app.
 COMMENT: Board: CLOUD VoIP 1.
@@ -628,7 +628,7 @@ STATEMENT: Software updates for every part of the system.
 
 [REQUIREMENT]
 UID: SYS-UPD-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Update one part at a time
 STATEMENT: Updating one part of the system shall not require updating every part.
 COMMENT: >>>
@@ -641,7 +641,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Compatible versions
 STATEMENT: Parts that talk to each other shall run versions that are compatible with each other.
 COMMENT: Board: FEATURES System update 2.
@@ -651,7 +651,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Bridge versions
 STATEMENT: An update shall not skip a bridge version.
 COMMENT: >>>
@@ -664,7 +664,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: Updates for hardware samples
 STATEMENT: TBD.
 COMMENT: Board: FEATURES System update 4 ("NOT YET SPECIFIED").
@@ -674,7 +674,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-005
-STATUS: Proposed
+STATUS: Draft
 TITLE: Version traceability
 STATEMENT: Every version shall be traceable from the Git tag and the build to the backend and to the version stored on the device.
 COMMENT: Board: SENSOR Versioning 1 (written as Jenkins - Git - BACK - OAD NVM).
@@ -684,7 +684,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-006
-STATUS: Proposed
+STATUS: Draft
 TITLE: Retry failed sensor updates
 STATEMENT: A failed sensor update shall be retried.
 COMMENT: >>>
@@ -706,7 +706,7 @@ STATEMENT: Managing the cloud service.
 
 [REQUIREMENT]
 UID: SYS-ADM-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Policies
 STATEMENT: An administrator shall be able to manage the service's policies.
 COMMENT: >>>
@@ -716,7 +716,7 @@ Open: "control on all data" conflicts with privacy; define what admins can see.
 
 [REQUIREMENT]
 UID: SYS-ADM-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: User statistics
 STATEMENT: TBD.
 COMMENT: Board: CLOUD Admin page 2. Which statistics is not stated.
@@ -732,7 +732,7 @@ STATEMENT: Tablet hardware and operating system.
 
 [REQUIREMENT]
 UID: SYS-TAB-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Wireless
 STATEMENT: The tablet shall support a wireless protocol for sensors.
 COMMENT: >>>
@@ -745,7 +745,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Microphone
 STATEMENT: The tablet shall have a working microphone.
 COMMENT: Board: TABLET 2, LINUX 2.
@@ -755,7 +755,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Speaker
 STATEMENT: The tablet shall have a working speaker.
 COMMENT: Board: TABLET 3, LINUX 3.
@@ -765,7 +765,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: Camera stream
 STATEMENT: The tablet shall stream video from a camera.
 COMMENT: Board: TABLET 4, LINUX 4.
@@ -777,7 +777,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-005
-STATUS: Proposed
+STATUS: Draft
 TITLE: Power management
 STATEMENT: The tablet shall manage its battery and power.
 COMMENT: Board: TABLET 5, LINUX 5.
@@ -787,7 +787,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-006
-STATUS: Proposed
+STATUS: Draft
 TITLE: Mobile modem
 STATEMENT: The tablet shall connect to the internet with a mobile modem.
 COMMENT: Board: TABLET 6, LINUX 6.
@@ -797,7 +797,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-007
-STATUS: Proposed
+STATUS: Draft
 TITLE: Intercom
 STATEMENT: The tablet shall work as an intercom.
 COMMENT: Board: TABLET 7, LINUX 7.
