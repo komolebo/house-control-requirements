@@ -247,6 +247,20 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-003
 
+[REQUIREMENT]
+UID: SYS-ACC-033
+STATUS: Draft
+TITLE: Verification code
+STATEMENT: A phone verification code sent by SMS shall work only once, shall expire 10 minutes after it is sent, and the user shall be able to have it sent again.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (phone verification).
+Failed attempts are limited by SYS-ACC-011.
+Open: confirm the time.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-004
+
 [[/SECTION]]
 
 [[SECTION]]

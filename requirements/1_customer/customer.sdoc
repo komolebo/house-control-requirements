@@ -80,11 +80,15 @@ RELATIONS:
 UID: CUS-ACC-004
 STATUS: Draft
 TITLE: Verify phone
-STATEMENT: The user shall be able to verify their phone number.
+STATEMENT: The user shall verify a phone number before it can be used to log in or to receive SMS notifications, and again after changing it.
 COMMENT: >>>
 Board: CLOUD Registration 1.2.2, Account 1.2.
 Open: needs an SMS provider, which is not in the architecture.
+Changed 2026-12-08: verification is a condition for using the phone, not for using the account.
 <<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-002
 
 [REQUIREMENT]
 UID: CUS-ACC-005
