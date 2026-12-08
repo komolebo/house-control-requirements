@@ -65,8 +65,16 @@ COMMENT: Board: CLOUD Registration 1.1 (email and phone both optional). Changed 
 UID: CUS-ACC-003
 STATUS: Draft
 TITLE: Verify email
-STATEMENT: The user shall be able to verify their email address.
-COMMENT: Board: CLOUD Registration 1.2.1 (TODO) and Account 1.2 (ANALYZING): the same need twice.
+STATEMENT: The user shall verify their email address before they can use the account, and again after changing it. An email address received from Google counts as verified.
+COMMENT: >>>
+Board: CLOUD Registration 1.2.1 (TODO) and Account 1.2 (ANALYZING): the same need twice.
+Changed 2026-12-08: verification is required; the account cannot be used until the email is verified.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-001
+- TYPE: Parent
+  VALUE: CUS-ACC-009
 
 [REQUIREMENT]
 UID: CUS-ACC-004

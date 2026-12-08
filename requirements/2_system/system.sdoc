@@ -234,6 +234,19 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-008
 
+[REQUIREMENT]
+UID: SYS-ACC-032
+STATUS: Draft
+TITLE: Verification link
+STATEMENT: An email verification link shall work only once, shall expire 24 hours after it is sent, and the user shall be able to have it sent again.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (email verification).
+Open: confirm the time.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-003
+
 [[/SECTION]]
 
 [[SECTION]]
