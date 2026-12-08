@@ -146,16 +146,15 @@ Changed 2026-12-08: no login or surname. A new email or phone is used only after
 [REQUIREMENT]
 UID: CUS-ACC-010
 STATUS: Draft
-TITLE: Choose a default avatar
-STATEMENT: The user shall be able to choose an avatar from default pictures.
-COMMENT: Board: CLOUD Account 1.3.
-
-[REQUIREMENT]
-UID: CUS-ACC-011
-STATUS: Draft
-TITLE: Upload an avatar
-STATEMENT: The user shall be able to upload their own avatar picture.
-COMMENT: Board: cloud architecture notes ("Upload and preserve user logos").
+TITLE: Profile picture
+STATEMENT: The user shall be able to choose a default profile picture or upload their own, and remove it. Other users of their tablets see it next to their name.
+COMMENT: >>>
+Board: CLOUD Account 1.3 (default pictures) and cloud architecture notes ("Upload and preserve user logos").
+Changed 2026-12-08: merged with the former CUS-ACC-011.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-009
 
 [REQUIREMENT]
 UID: CUS-ACC-012

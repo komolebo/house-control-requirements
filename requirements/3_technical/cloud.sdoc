@@ -31,8 +31,6 @@ COMMENT: Board: cloud architecture notes.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-010
-- TYPE: Parent
-  VALUE: CUS-ACC-011
 
 [REQUIREMENT]
 UID: CLOUD-ACC-002

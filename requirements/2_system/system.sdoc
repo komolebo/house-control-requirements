@@ -261,6 +261,19 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-004
 
+[REQUIREMENT]
+UID: SYS-ACC-034
+STATUS: Draft
+TITLE: Picture upload
+STATEMENT: An uploaded profile picture shall be a JPEG or PNG file of at most 5 MB. The cloud shall crop it to a square and remove its location and other metadata before storing it.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (profile picture).
+Open: confirm the formats and the size limit.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-010
+
 [[/SECTION]]
 
 [[SECTION]]
