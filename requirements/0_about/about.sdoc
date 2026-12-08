@@ -68,6 +68,8 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 
 - **Detection**: a sensor noticed something, such as motion, a water leak or an opened door. Most detections are harmless and are not alarms (CUS-NTF-001).
 - **Alarm**: a detection the system treats as danger, such as motion while the home is armed or any water leak (CUS-ALM-003). The siren sounds, and the alarm must be acknowledged.
+- **Armed / disarmed**: whether the home is protected against intruders. Armed means nobody should be home: motion or an opened door causes an alarm after the entry delay. Disarmed means people are home: motion is only a detection. Danger sensors such as the leak sensor cause an alarm in both states (CUS-ALM-002, CUS-ALM-003). The interface may call it "away mode".
+- **Exit delay / entry delay**: the time after arming to leave the home, and the time after coming in to disarm before the siren sounds (CUS-ALM-004).
 - **Notification**: a message to a user about anything: an alarm, a chosen detection, or a change to their account or tablets. It needs no acknowledgment. Not to be confused with BLE GATT notifications and indications, which are technical terms of the bridge and sensors.
 - **Severity**: **TBD**. How urgent a notification is: minor or major; the siren needs a critical level. [Notifications task: critical severity]
 - **Tamper**: someone opening or interfering with a sensor, reported by the sensor's tamper switch.

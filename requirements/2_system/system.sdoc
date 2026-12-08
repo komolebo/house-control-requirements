@@ -1203,7 +1203,7 @@ STATEMENT: The tablet shall manage its battery and power.
 COMMENT: Board: TABLET 5, LINUX 5.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-HOM-002
+  VALUE: CUS-HOM-009
 
 [REQUIREMENT]
 UID: SYS-TAB-006

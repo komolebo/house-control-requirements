@@ -35,6 +35,453 @@ COMMENT: Board: implied by the CLOUD section. Not written on the board.
 [[/SECTION]]
 
 [[SECTION]]
+UID: CUS-HOM
+TITLE: Home screen
+
+[TEXT]
+STATEMENT: The screen the tablet shows first. It answers at a glance: is my home OK, and what do I want to do right now?
+
+[REQUIREMENT]
+UID: CUS-HOM-006
+STATUS: Draft
+TITLE: Home status
+STATEMENT: The home screen shall show whether the home is armed or disarmed, any active alarm, and the sensors that need attention: low battery, offline, tampered or paused.
+COMMENT: >>>
+Board: FRONT Home page 1.5 ("Graphics with sensors completeness, safety").
+Added 2026-12-08: replaces the undefined "safety overview" (CUS-HOM-005).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-ALM-002
+
+[REQUIREMENT]
+UID: CUS-HOM-007
+STATUS: Draft
+TITLE: Quick actions
+STATEMENT: The home screen shall let the user arm and disarm the home and switch a few favourite devices, chosen by the user, with one tap.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08.
+Arming needs the home security permission or the admin PIN (CUS-ALM-002).
+Open: how many favourites fit on the screen.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-HOM-008
+STATUS: Draft
+TITLE: Recent events
+STATEMENT: The home screen shall show the latest notifications, with a way to open the full list (CUS-NTF-003).
+COMMENT: Board: not on the board. Added 2026-12-08.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-003
+
+[REQUIREMENT]
+UID: CUS-HOM-009
+STATUS: Draft
+TITLE: Tablet status bar
+STATEMENT: The tablet shall always show how it is connected (Ethernet, Wi-Fi or mobile network), whether the cloud is reachable, and its battery level when running on battery.
+COMMENT: >>>
+Board: FRONT Home page 1.2 and 1.3.
+Added 2026-12-08: merges "Tablet battery" (CUS-HOM-002) and "Internet connection" (CUS-HOM-003); the cloud link added.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-HOM-010
+STATUS: Draft
+TITLE: Weather
+STATEMENT: The user shall be able to turn on a weather display on the home screen. It shall be off by default.
+COMMENT: >>>
+Board: FRONT Home page 1.1.
+Changed 2026-12-08: optional extra, since it is not about the home (was CUS-HOM-001). The intercom panel (CUS-HOM-004) was removed: an incoming intercom call is covered by CUS-RMT-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: CUS-DRM
+TITLE: Devices and rooms
+
+[TEXT]
+STATEMENT: Finding, adding and showing sensors and appliances.
+
+[REQUIREMENT]
+UID: CUS-DRM-001
+STATUS: Draft
+TITLE: See sensors
+STATEMENT: The user shall be able to see all sensors and their state.
+COMMENT: Board: FRONT Devices 2.1.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-DRM-002
+STATUS: Draft
+TITLE: See appliances
+STATEMENT: The user shall be able to see all appliances and their state.
+COMMENT: Board: FRONT Devices 2.2.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-DRM-003
+STATUS: Draft
+TITLE: Rooms
+STATEMENT: The user shall be able to group devices by room.
+COMMENT: Board: FRONT 3. One word on the board.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-DRM-004
+STATUS: Draft
+TITLE: Statistics
+STATEMENT: TBD.
+COMMENT: Board: FRONT 4. One word on the board.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-DRM-005
+STATUS: Draft
+TITLE: Routines
+STATEMENT: TBD. Expected: the user sets up automatic actions.
+COMMENT: >>>
+Board: FRONT 5.
+Open: one word for a large feature (automation).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: CUS-INT
+TITLE: Third-party devices
+
+[TEXT]
+STATEMENT: Devices from other makers controlled through the tablet.
+
+[REQUIREMENT]
+UID: CUS-INT-001
+STATUS: Draft
+TITLE: Control smart lights
+STATEMENT: The user shall be able to control MagicLight smart lights.
+COMMENT: Board: DJANGO API controller 1.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-INT-002
+STATUS: Draft
+TITLE: Control boiler and air conditioner
+STATEMENT: The user shall be able to control a boiler or an air conditioner.
+COMMENT: Board: DJANGO API controller 2.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: CUS-SNS
+TITLE: Sensor basics
+
+[TEXT]
+STATEMENT: Behaviour shared by every sensor: tamper, LED, power button, battery.
+
+[REQUIREMENT]
+UID: CUS-SNS-001
+STATUS: Draft
+TITLE: Warn when a sensor is opened
+STATEMENT: The user shall be warned when someone opens or tampers with a sensor.
+COMMENT: Board: SENSOR Base 1.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-001
+
+[REQUIREMENT]
+UID: CUS-SNS-002
+STATUS: Draft
+TITLE: Warn when a sensor battery is low
+STATEMENT: The user shall be warned when a sensor's battery is low.
+COMMENT: Board: SENSOR Base 4.3, 7.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-001
+
+[REQUIREMENT]
+UID: CUS-SNS-003
+STATUS: Draft
+TITLE: Turn the sensor LED off
+STATEMENT: The user shall be able to turn a sensor's LED off.
+COMMENT: Board: SENSOR Base 2.1.
+
+[REQUIREMENT]
+UID: CUS-SNS-004
+STATUS: Draft
+TITLE: Pause a sensor
+STATEMENT: The user shall be able to turn a sensor's detection off and on.
+COMMENT: Board: SENSOR Base 2.2.
+
+[REQUIREMENT]
+UID: CUS-SNS-005
+STATUS: Draft
+TITLE: Switch a sensor off and on
+STATEMENT: The user shall be able to switch a sensor off and on with its button.
+COMMENT: Board: SENSOR Base 5.
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: CUS-MOT
+TITLE: Motion detection
+
+[TEXT]
+STATEMENT: The motion sensor.
+
+[REQUIREMENT]
+UID: CUS-MOT-001
+STATUS: Draft
+TITLE: Detect motion
+STATEMENT: The system shall detect motion in a room.
+COMMENT: Board: SENSOR 7 Motion.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-MOT-002
+STATUS: Draft
+TITLE: Tell me about motion
+STATEMENT: The user shall be able to be notified when motion is detected, if they choose so for that sensor.
+COMMENT: >>>
+Board: SENSOR Base 4.2, Motion 1.6.
+Changed 2026-12-08: optional per sensor (CUS-NTF-001). Motion while the home is armed is an alarm (CUS-ALM-003).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-001
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: CUS-OSN
+TITLE: Other sensors
+
+[TEXT]
+STATEMENT: Sensors planned after the motion sensor.
+
+[REQUIREMENT]
+UID: CUS-OSN-001
+STATUS: Draft
+TITLE: Smart plug
+STATEMENT: The user shall be able to switch appliances on and off with a smart plug.
+COMMENT: Board: SENSOR 4 Plug.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-OSN-002
+STATUS: Draft
+TITLE: Climate sensor
+STATEMENT: The system shall measure room temperature and humidity.
+COMMENT: Board: SENSOR 5 Climate (what it measures is not stated).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-OSN-003
+STATUS: Draft
+TITLE: Leak sensor
+STATEMENT: The system shall detect water leaks and tell the user.
+COMMENT: Board: SENSOR 6 Leak.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-001
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: CUS-ALM
+TITLE: Alarm
+
+[TEXT]
+STATEMENT: Arming the home and sounding alarms on danger.
+
+[REQUIREMENT]
+UID: CUS-ALM-001
+STATUS: Draft
+TITLE: Siren on danger
+STATEMENT: A siren shall sound when the system detects a dangerous event.
+COMMENT: >>>
+Board: SENSOR Base 8.1 and 1.4 (buzzer): the same need twice.
+Changed 2026-12-08: dangerous events are defined in CUS-ALM-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-ALM-002
+STATUS: Draft
+TITLE: Arm and disarm the home
+STATEMENT: The user shall be able to arm the home when everyone leaves and disarm it when they return, on the tablet or remotely. The tablet shall show whether the home is armed.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08; "arm and disarm" was used in CUS-SHR-013 but not defined.
+Who may do it: a person with the home security permission (CUS-SHR-013), or anyone at the tablet with the admin PIN (CUS-ACC-030).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-ALM-003
+STATUS: Draft
+TITLE: What causes an alarm
+STATEMENT: Motion shall cause an alarm only while the home is armed. A water leak shall cause an alarm whether the home is armed or not. A paused sensor (CUS-SNS-004) shall cause no alarm.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08.
+Open: which future sensors (for example smoke) also always cause an alarm.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-001
+- TYPE: Parent
+  VALUE: CUS-ALM-002
+
+[REQUIREMENT]
+UID: CUS-ALM-004
+STATUS: Draft
+TITLE: Time to leave and to disarm
+STATEMENT: After arming, the user shall have time to leave before motion causes an alarm. On return, the user shall have time to disarm before the siren sounds.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08.
+Open: the times (commonly 30 to 60 seconds) and whether the user can set them.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-002
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: CUS-NTF
+TITLE: Notifications
+
+[TEXT]
+STATEMENT: Messages about events at home and changes to the user's account and tablets.
+
+[REQUIREMENT]
+UID: CUS-NTF-001
+STATUS: Draft
+TITLE: Notifications about the home
+STATEMENT: Every user of a tablet shall be notified of its alarms (CUS-ALM-003). A user shall be notified of other detections only for the sensors they choose.
+COMMENT: >>>
+Board: implied by DJANGO Notifications. Not written on the board.
+Changed 2026-12-08: a detection (a sensor noticed something) is not an alarm (the system judged it dangerous); notifying every detection would mean dozens of messages a day.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: CUS-NTF-002
+STATUS: Draft
+TITLE: Notifications about tablets and account
+STATEMENT: The user shall be notified when they are added to or removed from a tablet.
+COMMENT: Board: CLOUD Roles 1.4, 3.2, 5.1.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: CUS-NTF-003
+STATUS: Draft
+TITLE: Notification list
+STATEMENT: The user shall see their notifications as a list, with new ones marked and counted until they are seen. The user shall be able to delete a notification or clear the list. Notifications shall be removed automatically after a set time.
+COMMENT: >>>
+Board: DJANGO Notifications 3 ("mark read or unread").
+Changed 2026-12-08: notifications become read when seen; no manual "mark unread". They are kept as the home's history rather than deleted once read.
+Open: how long notifications are kept (for example 90 days).
+<<<
+
+[REQUIREMENT]
+UID: CUS-NTF-004
+STATUS: Draft
+TITLE: Choose how to be notified
+STATEMENT: Every notification shall appear in the user's notification list (CUS-NTF-003). A user with a verified phone number (CUS-ACC-004) shall be able to get alarms by SMS. It shall be on by default for OWNERs and off by default for MEMBERs and GUESTs, and each user shall be able to turn it on or off for themselves. No other notifications shall be sent by SMS, except the security alert to the old number when the phone number changes (CUS-ACC-024).
+COMMENT: >>>
+Board: DJANGO Notifications 2 ("notifications as SMS").
+Changed 2026-12-08: SMS limited to alarms, on by default only for OWNERs; each SMS costs money, and alarms are what must reach the user without internet.
+Open: push notifications on the phone, once the mobile app exists.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: CUS-RMD
+TITLE: Reminders
+
+[TEXT]
+STATEMENT: Reminders of events and house maintenance.
+
+[REQUIREMENT]
+UID: CUS-RMD-001
+STATUS: Draft
+TITLE: Calendar reminders
+STATEMENT: The user shall be reminded of calendar events.
+COMMENT: >>>
+Board: DJANGO Personal data 1.1.
+Open: where reminders appear (tablet, phone, email) is not stated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-RMD-002
+STATUS: Draft
+TITLE: Maintenance reminders
+STATEMENT: The user shall be reminded of house maintenance, such as air conditioner cleaning, vacuum cleaner repair and boiler service.
+COMMENT: Board: DJANGO Personal data 1.3.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-RMD-003
+STATUS: Draft
+TITLE: Choose reminders
+STATEMENT: The user shall be able to choose which maintenance items they are reminded of.
+COMMENT: Board: DJANGO Personal data 1.2.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[[/SECTION]]
+
+[[SECTION]]
 UID: CUS-ACC
 TITLE: Account
 
@@ -511,185 +958,41 @@ RELATIONS:
 [[/SECTION]]
 
 [[SECTION]]
-UID: CUS-NTF
-TITLE: Notifications
+UID: CUS-RMT
+TITLE: Remote access and calls
 
 [TEXT]
-STATEMENT: Messages about events at home and changes to the user's account and tablets.
+STATEMENT: Reaching home devices and cameras from outside the home.
 
 [REQUIREMENT]
-UID: CUS-NTF-001
+UID: CUS-RMT-001
 STATUS: Draft
-TITLE: Notifications about the home
-STATEMENT: Every user of a tablet shall be notified of its alarms (CUS-ALM-003). A user shall be notified of other detections only for the sensors they choose.
-COMMENT: >>>
-Board: implied by DJANGO Notifications. Not written on the board.
-Changed 2026-12-08: a detection (a sensor noticed something) is not an alarm (the system judged it dangerous); notifying every detection would mean dozens of messages a day.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-- TYPE: Parent
-  VALUE: CUS-CTL-002
-
-[REQUIREMENT]
-UID: CUS-NTF-002
-STATUS: Draft
-TITLE: Notifications about tablets and account
-STATEMENT: The user shall be notified when they are added to or removed from a tablet.
-COMMENT: Board: CLOUD Roles 1.4, 3.2, 5.1.
+TITLE: Open a home device's page remotely
+STATEMENT: The user shall be able to open a home device's web page when away from home.
+COMMENT: Board: CLOUD IP tunneling 1.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
 
 [REQUIREMENT]
-UID: CUS-NTF-003
+UID: CUS-RMT-002
 STATUS: Draft
-TITLE: Notification list
-STATEMENT: The user shall see their notifications as a list, with new ones marked and counted until they are seen. The user shall be able to delete a notification or clear the list. Notifications shall be removed automatically after a set time.
+TITLE: Video call with a home camera
+STATEMENT: The user shall be able to see and talk through a home camera from their phone.
 COMMENT: >>>
-Board: DJANGO Notifications 3 ("mark read or unread").
-Changed 2026-12-08: notifications become read when seen; no manual "mark unread". They are kept as the home's history rather than deleted once read.
-Open: how long notifications are kept (for example 90 days).
-<<<
-
-[REQUIREMENT]
-UID: CUS-NTF-004
-STATUS: Draft
-TITLE: Choose how to be notified
-STATEMENT: Every notification shall appear in the user's notification list (CUS-NTF-003). A user with a verified phone number (CUS-ACC-004) shall be able to get alarms by SMS. It shall be on by default for OWNERs and off by default for MEMBERs and GUESTs, and each user shall be able to turn it on or off for themselves. No other notifications shall be sent by SMS, except the security alert to the old number when the phone number changes (CUS-ACC-024).
-COMMENT: >>>
-Board: DJANGO Notifications 2 ("notifications as SMS").
-Changed 2026-12-08: SMS limited to alarms, on by default only for OWNERs; each SMS costs money, and alarms are what must reach the user without internet.
-Open: push notifications on the phone, once the mobile app exists.
-<<<
-
-[[/SECTION]]
-
-[[SECTION]]
-UID: CUS-HOM
-TITLE: Home screen
-
-[TEXT]
-STATEMENT: The overview the tablet shows first.
-
-[REQUIREMENT]
-UID: CUS-HOM-001
-STATUS: Draft
-TITLE: Weather
-STATEMENT: The home screen shall show the weather.
-COMMENT: Board: FRONT Home page 1.1.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-HOM-002
-STATUS: Draft
-TITLE: Tablet battery
-STATEMENT: The home screen shall show the tablet's battery level.
-COMMENT: >>>
-Board: FRONT Home page 1.2.
-Open: the tablet power manager is BACKLOG (SYS-TAB-005).
+Board: CLOUD VoIP 1.
+Open: needs a mobile app (no repository) and a camera (SYS-TAB-004 is BACKLOG).
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-CTL-001
+  VALUE: CUS-CTL-002
 
 [REQUIREMENT]
-UID: CUS-HOM-003
+UID: CUS-RMT-003
 STATUS: Draft
-TITLE: Internet connection
-STATEMENT: The home screen shall show whether the tablet is connected by Ethernet, Wi-Fi or mobile network.
-COMMENT: Board: FRONT Home page 1.3.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-HOM-004
-STATUS: Draft
-TITLE: Intercom panel
-STATEMENT: The home screen shall show the intercom, inside and outside, with saved recordings.
-COMMENT: >>>
-Board: FRONT Home page 1.4.
-Open: the intercom is BACKLOG (SYS-TAB-007).
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-HOM-005
-STATUS: Draft
-TITLE: Safety overview
-STATEMENT: The home screen shall show an overview of the home's safety.
-COMMENT: >>>
-Board: FRONT Home page 1.5 ("Graphics with sensors completeness, safety").
-Open: what the overview shows is not defined.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[[/SECTION]]
-
-[[SECTION]]
-UID: CUS-DRM
-TITLE: Devices and rooms
-
-[TEXT]
-STATEMENT: Finding, adding and showing sensors and appliances.
-
-[REQUIREMENT]
-UID: CUS-DRM-001
-STATUS: Draft
-TITLE: See sensors
-STATEMENT: The user shall be able to see all sensors and their state.
-COMMENT: Board: FRONT Devices 2.1.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-DRM-002
-STATUS: Draft
-TITLE: See appliances
-STATEMENT: The user shall be able to see all appliances and their state.
-COMMENT: Board: FRONT Devices 2.2.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-DRM-003
-STATUS: Draft
-TITLE: Rooms
-STATEMENT: The user shall be able to group devices by room.
-COMMENT: Board: FRONT 3. One word on the board.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-DRM-004
-STATUS: Draft
-TITLE: Statistics
-STATEMENT: TBD.
-COMMENT: Board: FRONT 4. One word on the board.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-DRM-005
-STATUS: Draft
-TITLE: Routines
-STATEMENT: TBD. Expected: the user sets up automatic actions.
-COMMENT: >>>
-Board: FRONT 5.
-Open: one word for a large feature (automation).
-<<<
+TITLE: Intercom
+STATEMENT: The user shall be able to answer the door intercom from the tablet.
+COMMENT: Board: TABLET 7, LINUX 7, FRONT Home page 1.4.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -745,303 +1048,6 @@ COMMENT: >>>
 Board: FRONT Settings 6.2.
 Open: a reset removes all OWNERs (SYS-SHR-003); not stated whether the cloud is told and remote users lose access.
 <<<
-
-[[/SECTION]]
-
-[[SECTION]]
-UID: CUS-SNS
-TITLE: Sensor basics
-
-[TEXT]
-STATEMENT: Behaviour shared by every sensor: tamper, LED, power button, battery.
-
-[REQUIREMENT]
-UID: CUS-SNS-001
-STATUS: Draft
-TITLE: Warn when a sensor is opened
-STATEMENT: The user shall be warned when someone opens or tampers with a sensor.
-COMMENT: Board: SENSOR Base 1.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-NTF-001
-
-[REQUIREMENT]
-UID: CUS-SNS-002
-STATUS: Draft
-TITLE: Warn when a sensor battery is low
-STATEMENT: The user shall be warned when a sensor's battery is low.
-COMMENT: Board: SENSOR Base 4.3, 7.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-NTF-001
-
-[REQUIREMENT]
-UID: CUS-SNS-003
-STATUS: Draft
-TITLE: Turn the sensor LED off
-STATEMENT: The user shall be able to turn a sensor's LED off.
-COMMENT: Board: SENSOR Base 2.1.
-
-[REQUIREMENT]
-UID: CUS-SNS-004
-STATUS: Draft
-TITLE: Pause a sensor
-STATEMENT: The user shall be able to turn a sensor's detection off and on.
-COMMENT: Board: SENSOR Base 2.2.
-
-[REQUIREMENT]
-UID: CUS-SNS-005
-STATUS: Draft
-TITLE: Switch a sensor off and on
-STATEMENT: The user shall be able to switch a sensor off and on with its button.
-COMMENT: Board: SENSOR Base 5.
-
-[[/SECTION]]
-
-[[SECTION]]
-UID: CUS-MOT
-TITLE: Motion detection
-
-[TEXT]
-STATEMENT: The motion sensor.
-
-[REQUIREMENT]
-UID: CUS-MOT-001
-STATUS: Draft
-TITLE: Detect motion
-STATEMENT: The system shall detect motion in a room.
-COMMENT: Board: SENSOR 7 Motion.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-MOT-002
-STATUS: Draft
-TITLE: Tell me about motion
-STATEMENT: The user shall be able to be notified when motion is detected, if they choose so for that sensor.
-COMMENT: >>>
-Board: SENSOR Base 4.2, Motion 1.6.
-Changed 2026-12-08: optional per sensor (CUS-NTF-001). Motion while the home is armed is an alarm (CUS-ALM-003).
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-NTF-001
-
-[[/SECTION]]
-
-[[SECTION]]
-UID: CUS-OSN
-TITLE: Other sensors
-
-[TEXT]
-STATEMENT: Sensors planned after the motion sensor.
-
-[REQUIREMENT]
-UID: CUS-OSN-001
-STATUS: Draft
-TITLE: Smart plug
-STATEMENT: The user shall be able to switch appliances on and off with a smart plug.
-COMMENT: Board: SENSOR 4 Plug.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-OSN-002
-STATUS: Draft
-TITLE: Climate sensor
-STATEMENT: The system shall measure room temperature and humidity.
-COMMENT: Board: SENSOR 5 Climate (what it measures is not stated).
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-OSN-003
-STATUS: Draft
-TITLE: Leak sensor
-STATEMENT: The system shall detect water leaks and tell the user.
-COMMENT: Board: SENSOR 6 Leak.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-NTF-001
-
-[[/SECTION]]
-
-[[SECTION]]
-UID: CUS-ALM
-TITLE: Alarm
-
-[TEXT]
-STATEMENT: Arming the home and sounding alarms on danger.
-
-[REQUIREMENT]
-UID: CUS-ALM-001
-STATUS: Draft
-TITLE: Siren on danger
-STATEMENT: A siren shall sound when the system detects a dangerous event.
-COMMENT: >>>
-Board: SENSOR Base 8.1 and 1.4 (buzzer): the same need twice.
-Changed 2026-12-08: dangerous events are defined in CUS-ALM-003.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-ALM-002
-STATUS: Draft
-TITLE: Arm and disarm the home
-STATEMENT: The user shall be able to arm the home when everyone leaves and disarm it when they return, on the tablet or remotely. The tablet shall show whether the home is armed.
-COMMENT: >>>
-Board: not on the board. Added 2026-12-08; "arm and disarm" was used in CUS-SHR-013 but not defined.
-Who may do it: a person with the home security permission (CUS-SHR-013), or anyone at the tablet with the admin PIN (CUS-ACC-030).
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-ALM-003
-STATUS: Draft
-TITLE: What causes an alarm
-STATEMENT: Motion shall cause an alarm only while the home is armed. A water leak shall cause an alarm whether the home is armed or not. A paused sensor (CUS-SNS-004) shall cause no alarm.
-COMMENT: >>>
-Board: not on the board. Added 2026-12-08.
-Open: which future sensors (for example smoke) also always cause an alarm.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-ALM-001
-- TYPE: Parent
-  VALUE: CUS-ALM-002
-
-[REQUIREMENT]
-UID: CUS-ALM-004
-STATUS: Draft
-TITLE: Time to leave and to disarm
-STATEMENT: After arming, the user shall have time to leave before motion causes an alarm. On return, the user shall have time to disarm before the siren sounds.
-COMMENT: >>>
-Board: not on the board. Added 2026-12-08.
-Open: the times (commonly 30 to 60 seconds) and whether the user can set them.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-ALM-002
-
-[[/SECTION]]
-
-[[SECTION]]
-UID: CUS-INT
-TITLE: Third-party devices
-
-[TEXT]
-STATEMENT: Devices from other makers controlled through the tablet.
-
-[REQUIREMENT]
-UID: CUS-INT-001
-STATUS: Draft
-TITLE: Control smart lights
-STATEMENT: The user shall be able to control MagicLight smart lights.
-COMMENT: Board: DJANGO API controller 1.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-INT-002
-STATUS: Draft
-TITLE: Control boiler and air conditioner
-STATEMENT: The user shall be able to control a boiler or an air conditioner.
-COMMENT: Board: DJANGO API controller 2.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[[/SECTION]]
-
-[[SECTION]]
-UID: CUS-RMD
-TITLE: Reminders
-
-[TEXT]
-STATEMENT: Reminders of events and house maintenance.
-
-[REQUIREMENT]
-UID: CUS-RMD-001
-STATUS: Draft
-TITLE: Calendar reminders
-STATEMENT: The user shall be reminded of calendar events.
-COMMENT: >>>
-Board: DJANGO Personal data 1.1.
-Open: where reminders appear (tablet, phone, email) is not stated.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-RMD-002
-STATUS: Draft
-TITLE: Maintenance reminders
-STATEMENT: The user shall be reminded of house maintenance, such as air conditioner cleaning, vacuum cleaner repair and boiler service.
-COMMENT: Board: DJANGO Personal data 1.3.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-RMD-003
-STATUS: Draft
-TITLE: Choose reminders
-STATEMENT: The user shall be able to choose which maintenance items they are reminded of.
-COMMENT: Board: DJANGO Personal data 1.2.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[[/SECTION]]
-
-[[SECTION]]
-UID: CUS-RMT
-TITLE: Remote access and calls
-
-[TEXT]
-STATEMENT: Reaching home devices and cameras from outside the home.
-
-[REQUIREMENT]
-UID: CUS-RMT-001
-STATUS: Draft
-TITLE: Open a home device's page remotely
-STATEMENT: The user shall be able to open a home device's web page when away from home.
-COMMENT: Board: CLOUD IP tunneling 1.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-002
-
-[REQUIREMENT]
-UID: CUS-RMT-002
-STATUS: Draft
-TITLE: Video call with a home camera
-STATEMENT: The user shall be able to see and talk through a home camera from their phone.
-COMMENT: >>>
-Board: CLOUD VoIP 1.
-Open: needs a mobile app (no repository) and a camera (SYS-TAB-004 is BACKLOG).
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-002
-
-[REQUIREMENT]
-UID: CUS-RMT-003
-STATUS: Draft
-TITLE: Intercom
-STATEMENT: The user shall be able to answer the door intercom from the tablet.
-COMMENT: Board: TABLET 7, LINUX 7, FRONT Home page 1.4.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
 
 [[/SECTION]]
 

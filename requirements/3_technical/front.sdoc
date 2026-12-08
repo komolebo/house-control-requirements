@@ -20,57 +20,7 @@ UID: FRONT-HOM
 TITLE: Home screen
 
 [TEXT]
-STATEMENT: The overview the tablet shows first.
-
-[REQUIREMENT]
-UID: FRONT-HOM-001
-STATUS: Draft
-TITLE: Weather widget
-STATEMENT: The home page shall have a weather widget.
-COMMENT: Board: FRONT Home page 1.1.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HOM-001
-
-[REQUIREMENT]
-UID: FRONT-HOM-002
-STATUS: Draft
-TITLE: Battery widget
-STATEMENT: The home page shall show the battery percentage and voltage.
-COMMENT: Board: FRONT Home page 1.2 ("battery (%) - vbatt").
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HOM-002
-
-[REQUIREMENT]
-UID: FRONT-HOM-003
-STATUS: Draft
-TITLE: Connection widget
-STATEMENT: The home page shall show the active connection: Ethernet, Wi-Fi or GSM.
-COMMENT: Board: FRONT Home page 1.3.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HOM-003
-
-[REQUIREMENT]
-UID: FRONT-HOM-004
-STATUS: Draft
-TITLE: Intercom widget
-STATEMENT: The home page shall show the inner and outer intercom and saved recordings.
-COMMENT: Board: FRONT Home page 1.4.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HOM-004
-
-[REQUIREMENT]
-UID: FRONT-HOM-005
-STATUS: Draft
-TITLE: Safety charts
-STATEMENT: The home page shall show charts of sensor coverage and safety.
-COMMENT: Board: FRONT Home page 1.5.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HOM-005
+STATEMENT: The screen the tablet shows first. Front-end requirements for the new home screen (CUS-HOM-006..010) are still to be written; the board's widget list (FRONT-HOM-001..005) was removed on 2026-12-08.
 
 [[/SECTION]]
 
