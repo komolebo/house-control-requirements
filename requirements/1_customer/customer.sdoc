@@ -242,11 +242,54 @@ COMMENT: Board: CLOUD Roles 6.1 (numbered 8.1 on the board).
 UID: CUS-SHR-008
 STATUS: Draft
 TITLE: Give temporary access
-STATEMENT: A board owner shall be able to give a person access to the board for a limited time, such as a guest, a cleaner or a babysitter.
+STATEMENT: A board owner shall be able to give a GUEST access to the board for a limited time.
 COMMENT: Board: not on the board. Added 2026-12-08 with the OWNER, MEMBER, GUEST roles.
 RELATIONS:
 - TYPE: Parent
+  VALUE: CUS-SHR-011
+
+[REQUIREMENT]
+UID: CUS-SHR-009
+STATUS: Draft
+TITLE: OWNER
+STATEMENT: An OWNER shall be a person who controls the home and decides who else has access to it and what they may do.
+COMMENT: Board: FEATURES 1.1. Defined at customer level 2026-12-08.
+RELATIONS:
+- TYPE: Parent
   VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: CUS-SHR-010
+STATUS: Draft
+TITLE: MEMBER
+STATEMENT: An owner shall be able to give a household member, such as a family member, lasting access to the home as a MEMBER.
+COMMENT: Board: not on the board. Added 2026-12-08; replaces CHILD.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: CUS-SHR-011
+STATUS: Draft
+TITLE: GUEST
+STATEMENT: An owner shall be able to give a visitor, such as a cleaner or a babysitter, limited access to the home as a GUEST.
+COMMENT: Board: FEATURES 1.1 ("QUEST", probably GUEST). Time limit in CUS-SHR-008.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: CUS-SHR-012
+STATUS: Draft
+TITLE: Choose what each person may do
+STATEMENT: An owner shall be able to choose, for each MEMBER and GUEST, whether they may control home security, control the home when away, and change devices and rooms.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08.
+Open: whether more permissions are needed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-004
 
 [[/SECTION]]
 

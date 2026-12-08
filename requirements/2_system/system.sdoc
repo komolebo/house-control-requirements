@@ -168,6 +168,12 @@ Changed 2026-12-08: CHILD removed. A child is a MEMBER with security and remote 
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SHR-004
+- TYPE: Parent
+  VALUE: CUS-SHR-009
+- TYPE: Parent
+  VALUE: CUS-SHR-010
+- TYPE: Parent
+  VALUE: CUS-SHR-011
 
 [REQUIREMENT]
 UID: SYS-SHR-002
@@ -176,6 +182,8 @@ TITLE: OWNER has full control
 STATEMENT: An OWNER shall have full control of the board, including its users.
 COMMENT: Board: FEATURES 1.1.
 RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-009
 - TYPE: Parent
   VALUE: CUS-SHR-003
 - TYPE: Parent
@@ -333,7 +341,9 @@ Open: the default for each permission; the full list of permissions.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-004
+  VALUE: CUS-SHR-010
+- TYPE: Parent
+  VALUE: CUS-SHR-012
 
 [REQUIREMENT]
 UID: SYS-SHR-015
@@ -347,6 +357,8 @@ Open: whether access without an end date is allowed for a GUEST.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SHR-008
+- TYPE: Parent
+  VALUE: CUS-SHR-011
 
 [[/SECTION]]
 
