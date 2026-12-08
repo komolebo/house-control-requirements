@@ -58,7 +58,7 @@ COMMENT: Board: CLOUD Registration 1.1 (login and name). Changed 2026-12-08: the
 UID: CUS-ACC-002
 STATUS: Draft
 TITLE: Add a phone number
-STATEMENT: The user shall be able to add a phone number to the account. The phone number is optional.
+STATEMENT: The user shall be able to add a phone number to the account, to log in with it (CUS-ACC-008) and to get SMS notifications (CUS-NTF-004). The phone number is optional.
 COMMENT: Board: CLOUD Registration 1.1 (email and phone both optional). Changed 2026-12-08: email is mandatory (CUS-ACC-001) and phone optional, so every account can be restored by email.
 
 [REQUIREMENT]
@@ -108,6 +108,9 @@ STATUS: Draft
 TITLE: Log in by phone
 STATEMENT: The user shall be able to log in with their verified phone number and password.
 COMMENT: Board: CLOUD Registration 2.2. Changed 2026-12-08: email login moved to CUS-ACC-007.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-002
 
 [REQUIREMENT]
 UID: CUS-ACC-009
