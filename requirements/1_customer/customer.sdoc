@@ -29,8 +29,11 @@ COMMENT: Board: implied by every section. Not written on the board.
 UID: CUS-CTL-002
 STATUS: Draft
 TITLE: Control the home remotely
-STATEMENT: The user shall be able to see and control home devices when away from home.
-COMMENT: Board: implied by the CLOUD section. Not written on the board.
+STATEMENT: The user shall be able to see and control home devices when away from home, including a device's own web page, such as a router or a camera.
+COMMENT: >>>
+Board: implied by the CLOUD section. Not written on the board.
+Changed 2026-12-08: device web pages added (was CUS-RMT-001, removed). Who may do it: CUS-SHR-014.
+<<<
 
 [[/SECTION]]
 
@@ -1694,29 +1697,20 @@ RELATIONS:
 
 [[SECTION]]
 UID: CUS-RMT
-TITLE: Remote access and calls
+TITLE: Cameras and intercom
 
 [TEXT]
-STATEMENT: Reaching home devices and cameras from outside the home.
-
-[REQUIREMENT]
-UID: CUS-RMT-001
-STATUS: Draft
-TITLE: Open a home device's page remotely
-STATEMENT: The user shall be able to open a home device's web page when away from home.
-COMMENT: Board: CLOUD IP tunneling 1.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-002
+STATEMENT: IP cameras that watch the home and its surroundings, and the door intercom; on the tablet and from away.
 
 [REQUIREMENT]
 UID: CUS-RMT-002
 STATUS: Draft
-TITLE: Video call with a home camera
-STATEMENT: The user shall be able to see and talk through a home camera from their phone.
+TITLE: See cameras live
+STATEMENT: The user shall be able to watch the home's IP cameras live, on the tablet and from away in the web app.
 COMMENT: >>>
-Board: CLOUD VoIP 1.
-Open: needs a mobile app (no repository) and a camera (SYS-TAB-004 is BACKLOG).
+Board: CLOUD VoIP 1 ("video call with a home camera").
+Changed 2026-12-08: the camera is a separate IP camera watching the home and its surroundings, not the tablet's camera. Talking through it: CUS-RMT-004.
+Open: a phone app (no repository yet).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1726,11 +1720,68 @@ RELATIONS:
 UID: CUS-RMT-003
 STATUS: Draft
 TITLE: Intercom
-STATEMENT: The user shall be able to answer the door intercom from the tablet.
-COMMENT: Board: TABLET 7, LINUX 7, FRONT Home page 1.4.
+STATEMENT: The user shall be able to answer the door intercom from the tablet, and from away in the web app.
+COMMENT: >>>
+Board: TABLET 7, LINUX 7, FRONT Home page 1.4.
+Changed 2026-12-08: answering from away added.
+Open: which intercoms are supported (a third-party device, see CUS-INT).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-RMT-004
+STATUS: Draft
+TITLE: Talk through a camera
+STATEMENT: If a camera has a speaker and a microphone, the user shall be able to talk through it while watching it live.
+COMMENT: >>>
+Added 2026-12-08.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RMT-002
+
+[REQUIREMENT]
+UID: CUS-RMT-005
+STATUS: Draft
+TITLE: Supported cameras
+STATEMENT: The system shall support IP cameras that use common standards, so that the user can add cameras from different makers.
+COMMENT: >>>
+Added 2026-12-08. Proposed standards: ONVIF and RTSP. Same idea as CUS-INT-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RMT-002
+- TYPE: Parent
+  VALUE: CUS-INT-003
+
+[REQUIREMENT]
+UID: CUS-RMT-006
+STATUS: Draft
+TITLE: Camera events
+STATEMENT: Motion detected by a camera shall be an information notification (CUS-NTF-008), and, if the user chooses so for that camera, an alarm while the home is armed (CUS-ALM-003).
+COMMENT: >>>
+Added 2026-12-08.
+Open: whether the notification includes a snapshot.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RMT-002
+- TYPE: Parent
+  VALUE: CUS-NTF-001
+
+[REQUIREMENT]
+UID: CUS-RMT-007
+STATUS: Draft
+TITLE: Recordings
+STATEMENT: The user shall be able to record camera video and watch recordings later.
+COMMENT: >>>
+Added 2026-12-08. Later: needs storage and raises privacy questions (where video is kept, for how long, who may watch it).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RMT-002
 
 [[/SECTION]]
 

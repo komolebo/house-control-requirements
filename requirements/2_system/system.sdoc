@@ -1028,7 +1028,7 @@ Open: the riskiest feature on the board; needs authentication and an allow-list.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-RMT-001
+  VALUE: CUS-CTL-002
 
 [REQUIREMENT]
 UID: SYS-RMT-002
