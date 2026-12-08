@@ -8,7 +8,7 @@ IMPORT_FROM_FILE: requirements.sgra
 STATEMENT: >>>
 Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feature code is used at every level, so CUS-MOT, SYS-MOT and DEV-MOT are the customer, system and technical parts of motion detection.
 
-"Open:" in a comment marks a gap found in the Miro board review; each gap is also a task in the HomeNET GitHub project.
+"Open:" in a comment marks an open question; those found in the first review are also tasks in the HomeNET GitHub project.
 <<<
 
 [[SECTION]]
@@ -23,7 +23,6 @@ UID: CUS-CTL-001
 STATUS: Draft
 TITLE: Control the home from the tablet
 STATEMENT: The user shall be able to see and control home devices from the tablet at home.
-COMMENT: Board: implied by every section. Not written on the board.
 
 [REQUIREMENT]
 UID: CUS-CTL-002
@@ -31,7 +30,6 @@ STATUS: Draft
 TITLE: Control the home remotely
 STATEMENT: The user shall be able to see and control home devices when away from home, including a device's own web page, such as a router or a camera.
 COMMENT: >>>
-Board: implied by the CLOUD section. Not written on the board.
 Changed 2026-12-08: device web pages added (was a separate requirement in Cameras and intercom, removed). Who may do it: CUS-SHR-011.
 <<<
 
@@ -62,7 +60,6 @@ STATUS: Draft
 TITLE: Home status
 STATEMENT: The home screen shall show whether the home is armed or disarmed, any active alarm, and the sensors that need attention: low battery, offline, tampered or paused.
 COMMENT: >>>
-Board: FRONT Home page 1.5 ("Graphics with sensors completeness, safety").
 Added 2026-12-08: replaces the undefined "safety overview".
 <<<
 RELATIONS:
@@ -77,7 +74,7 @@ STATUS: Draft
 TITLE: Quick actions
 STATEMENT: The home screen shall let the user arm and disarm the home and switch a few favourite devices, chosen by the user, with one tap.
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08.
+Added 2026-12-08.
 Arming needs the home security permission or the admin PIN (CUS-ALM-001).
 Open: how many favourites fit on the screen.
 <<<
@@ -90,7 +87,7 @@ UID: CUS-HOM-003
 STATUS: Draft
 TITLE: Recent events
 STATEMENT: The home screen shall show the latest notifications, with a way to open the full list (CUS-NTF-004).
-COMMENT: Board: not on the board. Added 2026-12-08.
+COMMENT: Added 2026-12-08.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-004
@@ -101,7 +98,6 @@ STATUS: Draft
 TITLE: Tablet status bar
 STATEMENT: The tablet shall always show how it is connected (Ethernet, Wi-Fi or mobile network), whether the cloud is reachable, and its battery level when running on battery.
 COMMENT: >>>
-Board: FRONT Home page 1.2 and 1.3.
 Added 2026-12-08: merges the former "Tablet battery" and "Internet connection" requirements; the cloud link added.
 <<<
 RELATIONS:
@@ -114,7 +110,6 @@ STATUS: Draft
 TITLE: Weather
 STATEMENT: The user shall be able to turn on a weather display on the home screen. It shall be off by default.
 COMMENT: >>>
-Board: FRONT Home page 1.1.
 Changed 2026-12-08: optional extra, since it is not about the home. The former intercom panel requirement was removed: an incoming intercom call is covered by CUS-RMT-002.
 <<<
 RELATIONS:
@@ -136,7 +131,7 @@ STATUS: Draft
 TITLE: Add a device
 STATEMENT: The user shall be able to add a new sensor or appliance to the tablet and give it a name and a room while adding it. Adding shall be allowed either by entering the admin PIN on the tablet or, when the tablet is linked to an account and online, by an OWNER approving a request notification (CUS-NTF-001) from the web app. The request shall expire if no OWNER approves it in time.
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08.
+Added 2026-12-08.
 Changed 2026-12-08: OWNER approval from the web app added as an alternative to the PIN; the PIN always works, also offline and without an account. Pairing itself always happens next to the tablet.
 Open: how long the approval request is valid (proposal: 2 minutes); phone push (see CUS-NTF-005).
 Open: how the device is put into pairing mode (button, QR code) and how long the tablet searches.
@@ -153,7 +148,6 @@ STATUS: Draft
 TITLE: See sensors
 STATEMENT: The user shall be able to see all sensors and, for each one: its current reading, which depends on the sensor type (motion or no motion, leak or dry, temperature and humidity); whether it is online or offline; its battery level as a simple indicator (Good, Low, Replace now) rather than a percentage; its signal strength; and when it was last heard from.
 COMMENT: >>>
-Board: FRONT Devices 2.1.
 Changed 2026-12-08: "state" spelled out; the same list feeds "sensors that need attention" on the home screen (CUS-HOM-001).
 Changed 2026-12-08: battery shown as a simple level, because a sensor battery's voltage stays almost flat for most of its life, so a percentage would mislead. The low-battery warning (CUS-SNS-002) comes when the level turns Low.
 <<<
@@ -167,7 +161,6 @@ STATUS: Draft
 TITLE: See appliances
 STATEMENT: The user shall be able to see all appliances, whether each one is on or off and whether it is online or offline, and switch them on and off from the list.
 COMMENT: >>>
-Board: FRONT Devices 2.2.
 Changed 2026-12-08: state spelled out; switching from the list made explicit.
 <<<
 RELATIONS:
@@ -179,7 +172,7 @@ UID: CUS-DRM-004
 STATUS: Draft
 TITLE: Device details
 STATEMENT: The user shall be able to open a device to see its full state, its recent events, its own charts from Statistics (CUS-STA) and its settings, such as the LED (CUS-SNS-006), pause (CUS-SNS-007) and notifications (CUS-MOT-002). It shall also offer help for that device type: how to pair, mount and reset it, and how to replace the battery (CUS-SNS-004). Help shall work without internet.
-COMMENT: Board: not on the board. Added 2026-12-08.
+COMMENT: Added 2026-12-08.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -189,7 +182,7 @@ UID: CUS-DRM-005
 STATUS: Draft
 TITLE: Rename a device
 STATEMENT: The user shall be able to rename a sensor or appliance.
-COMMENT: Board: not on the board. Added 2026-12-08. Who may do it: CUS-SHR-012.
+COMMENT: Added 2026-12-08. Who may do it: CUS-SHR-012.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -200,7 +193,6 @@ STATUS: Draft
 TITLE: Rooms
 STATEMENT: The user shall be able to create, rename and delete rooms, and move devices between them. Each device shall be in at most one room. Devices without a room shall be shown in an "Unassigned" group, and devices of a deleted room shall move there.
 COMMENT: >>>
-Board: FRONT 3. One word on the board.
 Changed 2026-12-08: room management spelled out. Who may do it: CUS-SHR-012.
 <<<
 RELATIONS:
@@ -213,7 +205,7 @@ STATUS: Draft
 TITLE: Remove a device
 STATEMENT: The user shall be able to remove a sensor or appliance from the tablet. Removing shall be allowed in the same ways as adding (CUS-DRM-001): the admin PIN on the tablet, or an OWNER approving the request from the web app. The device's settings shall be removed with it.
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08.
+Added 2026-12-08.
 Changed 2026-12-08: OWNER approval from the web app added as an alternative to the PIN.
 Open: whether the device's event history is kept after removal.
 <<<
@@ -238,7 +230,7 @@ STATUS: Draft
 TITLE: Where statistics are shown
 STATEMENT: The tablet shall have a Statistics page of its own, where the user can choose a room or a device and a period: last day, week or month. Each device's details (CUS-DRM-004) shall show the same charts for that device.
 COMMENT: >>>
-Added 2026-12-08: replaces the one-word "Statistics" (board FRONT 4).
+Added 2026-12-08: replaces the one-word "Statistics".
 Open: whether statistics are also shown in the web app. That needs the history sent to the cloud, which also affects the personal data copy (CUS-ACC-023).
 <<<
 RELATIONS:
@@ -334,7 +326,7 @@ STATUS: Draft
 TITLE: Create a routine
 STATEMENT: The user shall be able to create a routine: when something happens (trigger), if a condition holds (optional), then the tablet does something (action).
 COMMENT: >>>
-Added 2026-12-08: replaces the one-line "Routines" (board FRONT 5).
+Added 2026-12-08: replaces the one-line "Routines".
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -459,7 +451,7 @@ TITLE: Devices with only their own app
 STATEMENT: Devices that have only their maker's own app or cloud shall be supported only for makers chosen one by one, not in general.
 COMMENT: >>>
 Added 2026-12-08. Each maker needs its own integration, which breaks when the maker changes it.
-MagicLight smart lights are the only maker integration so far (board: DJANGO API controller 1; a separate requirement until 2026-12-08).
+MagicLight smart lights are the only maker integration so far (a separate requirement until 2026-12-08).
 Open: which other makers, if any.
 <<<
 RELATIONS:
@@ -473,7 +465,7 @@ TITLE: Appliances with no interface
 STATEMENT: The user shall be able to control an appliance that has no interface from outside: switch it on and off with a smart plug (CUS-OSN-001), send it remote-control commands with an infrared transmitter (such as an air conditioner or a TV), or switch it through a relay (such as a boiler's on/off thermostat input).
 COMMENT: >>>
 Added 2026-12-08. A smart plug that measures power can also tell whether the appliance is running.
-Boiler and air conditioner (board: DJANGO API controller 2; a separate requirement until 2026-12-08) are the main use, through a standard (CUS-INT-001) or here.
+Boiler and air conditioner (a separate requirement until 2026-12-08) are the main use, through a standard (CUS-INT-001) or here.
 Open: infrared transmitter and relay are new devices that do not exist yet; boiler temperature control (OpenTherm) is a later step.
 <<<
 RELATIONS:
@@ -507,7 +499,6 @@ STATUS: Draft
 TITLE: Warn when a sensor is opened
 STATEMENT: The user shall be warned when someone opens or tampers with a sensor. While the home is armed, tampering shall cause an alarm (CUS-ALM-004). A sensor in maintenance mode (CUS-SNS-005) is the exception. When the case is closed again, the sensor's status shall return to normal, but the warning shall stay, showing when the case was opened and closed, until someone with the home security permission acknowledges it (a warning to review, CUS-NTF-001).
 COMMENT: >>>
-Board: SENSOR Base 1.
 Changed 2026-12-08: alarm while armed added. Detected by the sensor's tamper switch (see the glossary).
 <<<
 RELATIONS:
@@ -522,7 +513,6 @@ STATUS: Draft
 TITLE: Warn when a sensor battery is low
 STATEMENT: The user shall get a condition notification (CUS-NTF-001) when a sensor's battery level turns Low (CUS-DRM-002), early enough to replace it before it runs out, and be reminded until it is replaced. Replacing the battery shall keep the sensor's pairing and settings.
 COMMENT: >>>
-Board: SENSOR Base 4.3, 7.
 Changed 2026-12-08: early warning, reminders and battery replacement added.
 Open: how early (proposal: about 2 weeks before it runs out) and how often to remind.
 <<<
@@ -536,7 +526,7 @@ STATUS: Draft
 TITLE: Warn when a sensor stops reporting
 STATEMENT: The user shall get a condition notification (CUS-NTF-001) when a sensor has not been heard from for a set time, for example because its battery is dead, it is out of range or its signal is jammed.
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08: a silent sensor is the worst failure for a security system.
+Added 2026-12-08: a silent sensor is the worst failure for a security system.
 Open: how long without contact (depends on how often sensors report); whether it causes an alarm while the home is armed.
 <<<
 RELATIONS:
@@ -549,7 +539,7 @@ STATUS: Draft
 TITLE: Battery replacement guide
 STATEMENT: The tablet shall show a step-by-step guide to replacing the battery for each sensor type: which battery to use, how to open the case, and a check that the sensor reports back afterwards. The guide shall open from the low-battery warning (CUS-SNS-002) and from the sensor's details (CUS-DRM-004), and work without internet.
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08.
+Added 2026-12-08.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -561,7 +551,7 @@ STATUS: Draft
 TITLE: Maintenance mode
 STATEMENT: Starting the battery replacement guide shall put that sensor into maintenance mode: opening its case causes no tamper warning or alarm for a short time. Maintenance mode shall end by itself when the sensor reports a new battery or when the time runs out. Only people with the home security permission (CUS-SHR-010) shall be able to start it.
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08: otherwise every battery change would be reported as tampering.
+Added 2026-12-08: otherwise every battery change would be reported as tampering.
 Open: how long (proposal: 10 minutes); whether it is also used for other maintenance.
 <<<
 RELATIONS:
@@ -574,7 +564,6 @@ STATUS: Draft
 TITLE: Turn the sensor LED off
 STATEMENT: The user shall be able to turn the LED off and on for each sensor separately.
 COMMENT: >>>
-Board: SENSOR Base 2.1.
 Changed 2026-12-08: per sensor.
 Open: whether there is also one switch for all sensors at once.
 <<<
@@ -585,7 +574,6 @@ STATUS: Draft
 TITLE: Pause a sensor
 STATEMENT: The user shall be able to pause a sensor's detection, either until it is resumed or for a chosen time after which it resumes by itself. Only people with the home security permission (CUS-SHR-010), or anyone at the tablet with the admin PIN (CUS-ACC-002), shall be able to pause and resume sensors. A sensor shall not be paused while the home is armed. A leak sensor shall only be paused for a limited time. If a sensor stays paused for 24 hours, the user shall get a condition notification (CUS-NTF-001). A paused sensor causes no alarm (CUS-ALM-004) and is shown on the home screen (CUS-HOM-001).
 COMMENT: >>>
-Board: SENSOR Base 2.2.
 Changed 2026-12-08: timed pause, permission and effects added; admin PIN as for arming (CUS-ALM-001); no pausing while armed; limited pause for leak sensors, since a leak causes an alarm even when disarmed; reminder after 24 hours. Pause is the way to stop a working sensor from detecting; the power button (CUS-SNS-008) is not.
 Main uses: a faulty sensor giving false alarms; a pet in a room.
 Open: the longest pause for a leak sensor (proposal: 1 hour).
@@ -597,7 +585,6 @@ STATUS: Draft
 TITLE: Power button for storage and pairing
 STATEMENT: The user shall be able to switch a sensor off with its button for storage or shipping, to save the battery, and on again before pairing it. Switching off a sensor that is paired and in use shall always be treated as tampering (CUS-SNS-001): a warning while the home is disarmed and an alarm while it is armed.
 COMMENT: >>>
-Board: SENSOR Base 5.
 Changed 2026-12-08: otherwise anyone at the sensor could bypass pause (CUS-SNS-007) and its permission; to stop a working sensor from detecting, pause it.
 <<<
 
@@ -615,7 +602,6 @@ UID: CUS-MOT-001
 STATUS: Draft
 TITLE: Detect motion
 STATEMENT: The system shall detect motion in a room.
-COMMENT: Board: SENSOR 7 Motion.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -626,7 +612,6 @@ STATUS: Draft
 TITLE: Tell me about motion
 STATEMENT: The user shall be able to get an information notification (CUS-NTF-001) when motion is detected, if they choose so for that sensor.
 COMMENT: >>>
-Board: SENSOR Base 4.2, Motion 1.6.
 Changed 2026-12-08: optional per sensor (CUS-NTF-002). Motion while the home is armed is an alarm (CUS-ALM-004).
 <<<
 RELATIONS:
@@ -749,7 +734,6 @@ UID: CUS-OSN-001
 STATUS: Draft
 TITLE: Smart plug
 STATEMENT: The user shall be able to switch appliances on and off with a smart plug.
-COMMENT: Board: SENSOR 4 Plug.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -760,7 +744,6 @@ STATUS: Draft
 TITLE: Climate sensor
 STATEMENT: The system shall measure room temperature and humidity and show the current values, in degrees Celsius or Fahrenheit as the user chooses. The climate sensor's values are used by Statistics (CUS-STA-002) and Routines (CUS-RTN-002).
 COMMENT: >>>
-Board: SENSOR 5 Climate (what it measures is not stated).
 Changed 2026-12-08: display and units added.
 Open: how often the values are updated (for example every few minutes).
 <<<
@@ -789,7 +772,6 @@ STATUS: Draft
 TITLE: Leak sensor
 STATEMENT: The system shall detect water leaks and tell the user. A leak is always an alarm (CUS-ALM-004). The leak sensor shall also beep by itself, so a leak is heard even if the tablet is off or out of range, and the tablet shall show the sensor as "Dry" again once the water is gone. The device help (CUS-DRM-004) shall suggest where to place leak sensors: under the washing machine, dishwasher, boiler and sinks.
 COMMENT: >>>
-Board: SENSOR 6 Leak.
 Changed 2026-12-08: own beeper, "Dry" state and placement tips added.
 <<<
 RELATIONS:
@@ -852,7 +834,7 @@ STATUS: Draft
 TITLE: Arm and disarm the home
 STATEMENT: The user shall be able to arm the home when everyone leaves and disarm it when they return, on the tablet or remotely. The tablet shall show whether the home is armed.
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08; "arm and disarm" was used in CUS-SHR-010 but not defined.
+Added 2026-12-08; "arm and disarm" was used in CUS-SHR-010 but not defined.
 Who may do it: a person with the home security permission (CUS-SHR-010), at the tablet with their personal code (CUS-SHR-013), or anyone at the tablet with the admin PIN (CUS-ACC-002).
 <<<
 RELATIONS:
@@ -865,7 +847,7 @@ STATUS: Draft
 TITLE: Time to leave and to disarm
 STATEMENT: After arming, the user shall have time to leave before motion causes an alarm. On return, the user shall have time to disarm before the siren sounds.
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08.
+Added 2026-12-08.
 Open: the times (commonly 30 to 60 seconds) and whether the user can set them.
 <<<
 RELATIONS:
@@ -878,7 +860,7 @@ STATUS: Draft
 TITLE: Check before arming
 STATEMENT: When the user arms the home, the tablet shall first list any sensors that are tampered, offline, switched off or paused. The user shall then either fix them and arm, or arm anyway; with "arm anyway" the listed sensors are left out of this arming, and the home screen shows that the home is armed with sensors left out. A left-out sensor that comes back to normal and then changes again while the home is armed shall be treated as a new event (CUS-ALM-004). When a routine arms the home (CUS-RTN-004), it shall arm anyway and send a condition notification (CUS-NTF-001) listing the sensors left out.
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08: covers a sensor tampered before arming that stays tampered, which would otherwise not be reported again.
+Added 2026-12-08: covers a sensor tampered before arming that stays tampered, which would otherwise not be reported again.
 Open: whether remote arming from the web app shows the same list.
 <<<
 RELATIONS:
@@ -891,7 +873,7 @@ STATUS: Draft
 TITLE: What causes an alarm
 STATEMENT: Motion, and a door or window being opened (CUS-OSN-006), shall cause an alarm only while the home is armed. A water leak, smoke or heat (CUS-OSN-007) shall cause an alarm whether the home is armed or not. A paused sensor (CUS-SNS-007) shall cause no alarm. Tampering with a sensor or switching it off with its button, or tampering with the tablet, shall cause an alarm while the home is armed (CUS-SNS-001, CUS-SNS-008, CUS-ALM-010).
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08.
+Added 2026-12-08.
 Changed 2026-12-08: tampering and switching off added.
 Changed 2026-12-08: door and window contact, smoke and heat added (planned sensors).
 <<<
@@ -907,7 +889,6 @@ STATUS: Draft
 TITLE: Siren and ending an alarm
 STATEMENT: A siren shall sound when an alarm starts (CUS-ALM-004). The siren shall stop by itself after a time limit, but the alarm shall stay active. "Silence" shall stop the siren; "Acknowledge" shall end the alarm. Both shall need the home security permission (CUS-SHR-010) or the admin PIN at the tablet (CUS-ACC-002). Disarming the home shall also acknowledge an alarm caused while it was armed.
 COMMENT: >>>
-Board: SENSOR Base 8.1 and 1.4 (buzzer): the same need twice.
 Changed 2026-12-08: dangerous events are defined in CUS-ALM-004; time limit, silence and acknowledge added.
 Open: where the siren sounds (tablet speaker, a separate siren, the sensors' own beepers); the time limit (proposal: 3 minutes, noise rules differ by country).
 <<<
@@ -1043,7 +1024,7 @@ Every notification shall be of one of these kinds:
 - Information: something that happened and needs nothing, such as a chosen detection, a security alert about the account, or a routine's message. It stays as history; repeats are grouped (CUS-NTF-008).
 <<<
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08. Actions (CUS-NTF-006), grouping (CUS-NTF-008) and channels (CUS-NTF-005) work across all kinds.
+Added 2026-12-08. Actions (CUS-NTF-006), grouping (CUS-NTF-008) and channels (CUS-NTF-005) work across all kinds.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1055,7 +1036,6 @@ STATUS: Draft
 TITLE: Notifications about the home
 STATEMENT: Every user of a tablet shall get an alarm notification (CUS-NTF-001) for each of its alarms (CUS-ALM-004). A user shall get information notifications about other detections only for the sensors they choose.
 COMMENT: >>>
-Board: implied by DJANGO Notifications. Not written on the board.
 Changed 2026-12-08: a detection (a sensor noticed something) is not an alarm (the system judged it dangerous); notifying every detection would mean dozens of messages a day.
 <<<
 RELATIONS:
@@ -1069,7 +1049,6 @@ UID: CUS-NTF-003
 STATUS: Draft
 TITLE: Notifications about tablets and account
 STATEMENT: The user shall get an information notification (CUS-NTF-001) when they are added to or removed from a tablet.
-COMMENT: Board: CLOUD Roles 1.4, 3.2, 5.1.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
@@ -1080,7 +1059,6 @@ STATUS: Draft
 TITLE: Notification list
 STATEMENT: The user shall see their notifications as a list, with new ones marked and counted until they are seen. The user shall be able to delete a notification or clear the list. Notifications shall be removed automatically after a set time.
 COMMENT: >>>
-Board: DJANGO Notifications 3 ("mark read or unread").
 Changed 2026-12-08: notifications become read when seen; no manual "mark unread". They are kept as the home's history rather than deleted once read.
 Open: how long notifications are kept (for example 90 days).
 <<<
@@ -1091,7 +1069,6 @@ STATUS: Draft
 TITLE: Choose how to be notified
 STATEMENT: Every notification shall appear in the user's notification list (CUS-NTF-004). A user with a verified phone number (CUS-ACC-010) shall be able to get alarm notifications by SMS. It shall be on by default for OWNERs and off by default for MEMBERs and GUESTs, and each user shall be able to turn it on or off for themselves. No other notifications shall be sent by SMS, except the security alert to the old number when the phone number changes (CUS-ACC-018).
 COMMENT: >>>
-Board: DJANGO Notifications 2 ("notifications as SMS").
 Changed 2026-12-08: SMS limited to alarms, on by default only for OWNERs; each SMS costs money, and alarms are what must reach the user without internet.
 Open: push notifications on the phone, once the mobile app exists.
 <<<
@@ -1102,7 +1079,7 @@ STATUS: Draft
 TITLE: Notification actions
 STATEMENT: A notification may offer actions the user can take straight from it, such as "Approve" on a request for a new device (CUS-DRM-001), "Open guide" on a low-battery condition (CUS-SNS-004), "Resume" on a long-paused-sensor condition (CUS-SNS-007), "Turn off" for a plug on a leak alarm, or "Disarm" on an alarm (kinds: CUS-NTF-001). An action shall be offered only to users with the permission it needs (CUS-SHR-010..012). Actions that weaken security, such as disarming, silencing an alarm or approving a device, shall ask for confirmation first. After someone takes an action, the notification shall show who did what, for everyone who received it.
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08. Term: notification action (see the glossary).
+Added 2026-12-08. Term: notification action (see the glossary).
 Open: which actions work from phone push (CUS-NTF-005).
 <<<
 RELATIONS:
@@ -1115,7 +1092,7 @@ STATUS: Draft
 TITLE: Notifications that clear themselves
 STATEMENT: A condition or a request (CUS-NTF-001) shall stop asking for attention once the reason is gone: another user acted or decided, the situation fixed itself, or the request expired. It shall then stay in the list as resolved, showing who or what resolved it, and be removed from phone lock screens. Alarms and warnings to review never clear themselves: they end only when someone acknowledges them. Information stays in the list as history.
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08. Changed 2026-12-08: uses the kinds from CUS-NTF-001; tamper warnings are a deliberate exception.
+Added 2026-12-08. Changed 2026-12-08: uses the kinds from CUS-NTF-001; tamper warnings are a deliberate exception.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1127,7 +1104,7 @@ STATUS: Draft
 TITLE: Group repeated notifications
 STATEMENT: Repeats of the same information notification or alarm notification (CUS-NTF-001) from the same device shall be shown as one entry with a count and the time of the latest one, for example "Motion in the hall, 12 times, last at 14:35". Opening the entry shall show every occurrence. Only the first occurrence shall alert by phone or SMS; later ones update the entry quietly. Once the user has seen the entry, the next occurrence starts a new one. Alarms are the exception: every new alarm shall alert again, even if it is grouped in the list.
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08.
+Added 2026-12-08.
 Open: whether a group also ends after a fixed time (for example one hour).
 <<<
 RELATIONS:
@@ -1149,7 +1126,6 @@ STATUS: Draft
 TITLE: Home calendar
 STATEMENT: The tablet shall have a home calendar shared by everyone in the home. Users shall be able to add, change and delete events, optionally repeating (for example "bins every Tuesday"), and choose when to be reminded.
 COMMENT: >>>
-Board: DJANGO Personal data 1.1.
 Changed 2026-12-08: a calendar of the home's own, on the tablet; works without internet.
 Open: whether the web app shows and edits it too.
 <<<
@@ -1163,7 +1139,6 @@ STATUS: Draft
 TITLE: Maintenance reminders
 STATEMENT: The tablet shall offer ready-made maintenance items with a repeat interval, such as an air conditioner filter every 3 months, a yearly boiler service, a monthly smoke sensor test and a water filter change, and users shall be able to add their own. Marking an item "Done" shall restart its interval; "Snooze" shall postpone it.
 COMMENT: >>>
-Board: DJANGO Personal data 1.3 (air conditioner cleaning, vacuum cleaner repair, boiler service).
 Changed 2026-12-08: ready-made items, intervals, Done and Snooze.
 Open: the list of ready-made items and their default intervals.
 <<<
@@ -1177,7 +1152,6 @@ STATUS: Draft
 TITLE: Who gets a reminder
 STATEMENT: Each calendar event and maintenance item shall be either for the whole home or for chosen people. Each user shall be able to turn off reminders they do not want.
 COMMENT: >>>
-Board: DJANGO Personal data 1.2.
 Changed 2026-12-08: covers calendar events too, not only maintenance.
 <<<
 RELATIONS:
@@ -1246,7 +1220,7 @@ UID: CUS-ACC-001
 STATUS: Draft
 TITLE: Use the tablet without an account
 STATEMENT: The user shall be able to set up and use the tablet without creating an account.
-COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+COMMENT: Agreed 2026-12-08 (account and ownership model).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -1257,7 +1231,7 @@ STATUS: Draft
 TITLE: Admin PIN
 STATEMENT: The user shall set an admin PIN during first setup of the tablet. The PIN shall protect security actions, adding and removing devices, network settings, linking to the cloud and factory reset.
 COMMENT: >>>
-Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+Agreed 2026-12-08 (account and ownership model).
 Decided 2026-12-08: a forgotten PIN is recovered only by a factory reset with physical access to the tablet, which clears everything (see Factory reset).
 <<<
 RELATIONS:
@@ -1269,7 +1243,7 @@ UID: CUS-ACC-003
 STATUS: Draft
 TITLE: Account adds remote features
 STATEMENT: A cloud account shall be needed only for remote control, notifications away from home, sharing with people outside the home, and backup.
-COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+COMMENT: Agreed 2026-12-08 (account and ownership model).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
@@ -1279,7 +1253,7 @@ UID: CUS-ACC-004
 STATUS: Draft
 TITLE: Link the tablet to an account
 STATEMENT: The user shall be able to link the tablet to their cloud account; the link shall be confirmed on the tablet with the admin PIN.
-COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+COMMENT: Agreed 2026-12-08 (account and ownership model).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-006
@@ -1291,7 +1265,7 @@ UID: CUS-ACC-005
 STATUS: Draft
 TITLE: Unlink from the cloud
 STATEMENT: The local admin shall be able to unlink the tablet from the cloud at any time with the admin PIN, which removes all cloud access to the home.
-COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+COMMENT: Agreed 2026-12-08 (account and ownership model).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-004
@@ -1312,7 +1286,7 @@ STATEMENT: >>>
 The user shall be able to create a cloud account with an email address and a display name, either with a password or with a Google account (CUS-ACC-011).
 <<<
 COMMENT: >>>
-Board: CLOUD Registration 1.1 (login and name). Changed 2026-12-08: the email address is the account identifier; there is no username.
+Changed 2026-12-08: the email address is the account identifier; there is no username.
 <<<
 
 [REQUIREMENT]
@@ -1321,7 +1295,7 @@ STATUS: Draft
 TITLE: Accept terms and privacy policy
 STATEMENT: The user shall accept the terms of use and the privacy policy when they create an account.
 COMMENT: >>>
-Board: not on the board. Added in the account gap review (2026-12-08).
+Added in the account gap review (2026-12-08).
 Open: the terms and the privacy policy do not exist yet.
 <<<
 RELATIONS:
@@ -1333,7 +1307,7 @@ UID: CUS-ACC-008
 STATUS: Draft
 TITLE: Add a phone number
 STATEMENT: The user shall be able to add a phone number to the account, to log in with it (CUS-ACC-013) and to get SMS notifications (CUS-NTF-005). The phone number is optional.
-COMMENT: Board: CLOUD Registration 1.1 (email and phone both optional). Changed 2026-12-08: email is mandatory (CUS-ACC-006) and phone optional, so every account can be restored by email.
+COMMENT: Changed 2026-12-08: email is mandatory (CUS-ACC-006) and phone optional, so every account can be restored by email.
 
 [REQUIREMENT]
 UID: CUS-ACC-009
@@ -1341,7 +1315,6 @@ STATUS: Draft
 TITLE: Verify email
 STATEMENT: The user shall verify their email address before they can use the account, and again after changing it. An email address received from Google counts as verified.
 COMMENT: >>>
-Board: CLOUD Registration 1.2.1 (TODO) and Account 1.2 (ANALYZING): the same need twice.
 Changed 2026-12-08: verification is required; the account cannot be used until the email is verified.
 <<<
 RELATIONS:
@@ -1356,7 +1329,6 @@ STATUS: Draft
 TITLE: Verify phone
 STATEMENT: The user shall verify a phone number before it can be used to log in or to receive SMS notifications, and again after changing it.
 COMMENT: >>>
-Board: CLOUD Registration 1.2.2, Account 1.2.
 Open: needs an SMS provider, which is not in the architecture.
 Changed 2026-12-08: verification is a condition for using the phone, not for using the account.
 <<<
@@ -1369,7 +1341,7 @@ UID: CUS-ACC-011
 STATUS: Draft
 TITLE: Use a Google account
 STATEMENT: The user shall be able to create an account and log in with their Google account instead of a password. If an account with the same email already exists, the Google account shall be linked to it. A Google user shall be able to set a password later.
-COMMENT: Board: CLOUD Registration 1.3. Changed 2026-12-08: linking to an existing account and setting a password later.
+COMMENT: Changed 2026-12-08: linking to an existing account and setting a password later.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-006
@@ -1388,7 +1360,7 @@ STATUS: Draft
 TITLE: Log in by email
 STATEMENT: The user shall be able to log in to the HomeNET web app with their email address and password, or with their Google account (CUS-ACC-011).
 COMMENT: >>>
-Board: CLOUD Registration 2.1 (by username). Changed 2026-12-08: there is no username.
+Changed 2026-12-08: there is no username.
 Changed 2026-12-08: login happens in the web app, not on the tablet (SYS-ACC-019).
 <<<
 
@@ -1397,7 +1369,7 @@ UID: CUS-ACC-013
 STATUS: Draft
 TITLE: Log in by phone
 STATEMENT: The user shall be able to log in to the HomeNET web app with their verified phone number and password.
-COMMENT: Board: CLOUD Registration 2.2. Changed 2026-12-08: email login moved to CUS-ACC-012.
+COMMENT: Changed 2026-12-08: email login moved to CUS-ACC-012.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-008
@@ -1408,7 +1380,7 @@ STATUS: Draft
 TITLE: Log out
 STATEMENT: The user shall be able to log out of the web app on the device they are using, or on all their devices at once.
 COMMENT: >>>
-Board: not on the board. Added in the account gap review (2026-12-08).
+Added in the account gap review (2026-12-08).
 Logging out everywhere is for a lost phone or a shared computer.
 Changed 2026-12-08: merged with "Log out everywhere"; "web app" because a cloud account never logs in on the tablet.
 <<<
@@ -1422,7 +1394,6 @@ STATUS: Draft
 TITLE: Reset a forgotten password
 STATEMENT: A user who has forgotten their password shall be able to set a new one using their verified email address or verified phone number. A user of a Google account restores access through Google.
 COMMENT: >>>
-Board: CLOUD Registration 1.4 ("restore access by email or phone").
 Changed 2026-12-08: merged with a former requirement on recovering access. Losing access to the email account itself is handled by support, not by this requirement.
 <<<
 RELATIONS:
@@ -1435,7 +1406,7 @@ STATUS: Draft
 TITLE: Change password
 STATEMENT: A user who logs in with a password shall be able to change it.
 COMMENT: >>>
-Board: not on the board. Added in the account gap review (2026-12-08).
+Added in the account gap review (2026-12-08).
 Changed 2026-12-08: limited to password users; Google users have no HomeNET password.
 <<<
 RELATIONS:
@@ -1448,7 +1419,7 @@ STATUS: Draft
 TITLE: Two-step login
 STATEMENT: The user shall be able to turn on a second login step in addition to the password.
 COMMENT: >>>
-Board: not on the board. Added in the account gap review (2026-12-08).
+Added in the account gap review (2026-12-08).
 Open: decide whether this is in scope for the first release.
 <<<
 RELATIONS:
@@ -1463,7 +1434,7 @@ STATUS: Draft
 TITLE: Security alerts
 STATEMENT: The user shall be told when their password, email or phone is changed, and when their account is used to log in on a new device. When the email changes, the old address shall be told too.
 COMMENT: >>>
-Board: not on the board. Added in the account gap review (2026-12-08).
+Added in the account gap review (2026-12-08).
 Changed 2026-12-08: the old email address is told too, so an attacker cannot hide the change.
 <<<
 RELATIONS:
@@ -1486,7 +1457,6 @@ STATUS: Draft
 TITLE: Edit profile
 STATEMENT: The user shall be able to change their display name, email address and phone number.
 COMMENT: >>>
-Board: CLOUD Account 1.1 (login, name, surname, email, phone).
 Changed 2026-12-08: no login or surname. A new email or phone is used only after it is verified (SYS-ACC-028).
 <<<
 
@@ -1496,7 +1466,6 @@ STATUS: Draft
 TITLE: Profile picture
 STATEMENT: The user shall be able to choose a default profile picture or upload their own, and remove it. Other users of their tablets see it next to their name.
 COMMENT: >>>
-Board: CLOUD Account 1.3 (default pictures) and cloud architecture notes ("Upload and preserve user logos").
 Changed 2026-12-08: merged with a former requirement on default pictures.
 <<<
 RELATIONS:
@@ -1508,14 +1477,14 @@ UID: CUS-ACC-021
 STATUS: Draft
 TITLE: Choose language
 STATEMENT: The user shall be able to choose the interface language of the tablet (on the tablet) and of the web app (in their account). Emails and SMS shall use the account's language. Languages: English, Ukrainian, Russian, Polish, German, French. By default, the device or browser language is used, falling back to English.
-COMMENT: Board: CLOUD Account 1.5. Changed 2026-12-08: tablet and web app set separately; languages listed.
+COMMENT: Changed 2026-12-08: tablet and web app set separately; languages listed.
 
 [REQUIREMENT]
 UID: CUS-ACC-022
 STATUS: Draft
 TITLE: Choose theme
 STATEMENT: The user shall be able to choose a light theme, a dark theme, or to follow the device setting, separately for the tablet and for the web app.
-COMMENT: Board: CLOUD Account 1.6. Changed 2026-12-08: added "follow the device setting"; tablet and web app set separately.
+COMMENT: Changed 2026-12-08: added "follow the device setting"; tablet and web app set separately.
 
 [[/SECTION]]
 
@@ -1531,7 +1500,7 @@ STATUS: Draft
 TITLE: Get a copy of my personal data
 STATEMENT: The user shall be able to get a copy of the personal data the cloud holds about them, on request. Home history kept on the tablet is not part of it.
 COMMENT: >>>
-Board: not on the board. Added in the account gap review (2026-12-08).
+Added in the account gap review (2026-12-08).
 Needed for GDPR (right of access and data portability). A self-service download button is recommended by GDPR but not required.
 Changed 2026-12-08: "on request" instead of a download; home history excluded.
 <<<
@@ -1542,7 +1511,6 @@ STATUS: Draft
 TITLE: Delete account
 STATEMENT: The user shall be able to delete their account and their personal data. If they are the only OWNER of a tablet, they shall first be warned that the tablet will be disconnected from the cloud for all its other users, and told how to make someone else an OWNER instead.
 COMMENT: >>>
-Board: CLOUD Account 1.4.
 Decided 2026-12-08: the last OWNER may delete; the tablet is unlinked (SYS-ACC-034).
 Changed 2026-12-08: merged with "My data is removed".
 <<<
@@ -1552,7 +1520,7 @@ UID: CUS-ACC-025
 STATUS: Draft
 TITLE: Change my mind about deletion
 STATEMENT: The user shall be able to cancel the deletion of their account for a period after asking for it.
-COMMENT: Board: not on the board. Added in the account gap review (2026-12-08).
+COMMENT: Added in the account gap review (2026-12-08).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-024
@@ -1574,8 +1542,7 @@ STATUS: Draft
 TITLE: Add a tablet to my account
 STATEMENT: The user shall be able to add a tablet to their account using the tablet's ID.
 COMMENT: >>>
-Board: CLOUD Roles 1.1.
-Open: the Miro board also asks for the tablet's IP address, which the cloud cannot use.
+Open: showing the tablet's IP address was also proposed, but the cloud cannot use it.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1587,7 +1554,6 @@ STATUS: Draft
 TITLE: Invite a person
 STATEMENT: An OWNER shall be able to invite a person to the tablet by email, choosing their role and what they may do (CUS-SHR-009). Nobody shall be able to join a tablet that already has OWNERs without an invite.
 COMMENT: >>>
-Board: CLOUD Roles 1.3 (join requests).
 Changed 2026-12-08: invites replace join requests. Blocking users was dropped, since strangers can no longer ask to join.
 <<<
 RELATIONS:
@@ -1599,7 +1565,6 @@ UID: CUS-SHR-003
 STATUS: Draft
 TITLE: See who has access
 STATEMENT: An OWNER shall be able to see every user who has access to the tablet.
-COMMENT: Board: CLOUD Roles 2.
 
 [REQUIREMENT]
 UID: CUS-SHR-004
@@ -1607,7 +1572,6 @@ STATUS: Draft
 TITLE: Change user rights
 STATEMENT: An OWNER shall be able to change what other users may do on the tablet. Changing another OWNER's role shall need the admin PIN on the tablet, as adding an OWNER does.
 COMMENT: >>>
-Board: CLOUD Roles 4.
 Changed 2026-12-08: PIN rule for OWNERs; roles stay OWNER, MEMBER and GUEST.
 <<<
 
@@ -1617,7 +1581,6 @@ STATUS: Draft
 TITLE: Remove a user
 STATEMENT: An OWNER shall be able to remove a user's access to the tablet. Removing a MEMBER or GUEST shall be possible from the tablet or the web app; removing another OWNER shall need the admin PIN on the tablet, as adding an OWNER does. A removed user shall get an information notification (CUS-NTF-001).
 COMMENT: >>>
-Board: CLOUD Roles 3.
 Changed 2026-12-08: decided that an OWNER may remove another OWNER, only with the admin PIN on the tablet.
 <<<
 
@@ -1627,7 +1590,6 @@ STATUS: Draft
 TITLE: Leave a tablet
 STATEMENT: Any user, an OWNER included, shall be able to leave a tablet. When the last OWNER leaves, the tablet is unlinked from the cloud (SYS-ACC-034).
 COMMENT: >>>
-Board: CLOUD Roles 6.1 (numbered 8.1 on the board).
 Changed 2026-12-08: OWNERs may leave too, as agreed for the last OWNER.
 <<<
 
@@ -1636,7 +1598,7 @@ UID: CUS-SHR-007
 STATUS: Draft
 TITLE: MEMBER
 STATEMENT: An OWNER shall be able to give a household member, such as a family member, lasting access to the home as a MEMBER.
-COMMENT: Board: not on the board. Added 2026-12-08; replaces CHILD.
+COMMENT: Added 2026-12-08; replaces CHILD.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
@@ -1647,7 +1609,6 @@ STATUS: Draft
 TITLE: GUEST
 STATEMENT: An OWNER shall be able to give a visitor, such as a cleaner or a babysitter, limited access to the home as a GUEST, until a date and time the OWNER sets.
 COMMENT: >>>
-Board: FEATURES 1.1 ("QUEST", probably GUEST).
 Changed 2026-12-08: merged with "Give temporary access". The former "OWNER" requirement was removed: it was a definition, kept in the glossary.
 <<<
 RELATIONS:
@@ -1660,7 +1621,7 @@ STATUS: Draft
 TITLE: Choose what each person may do
 STATEMENT: An OWNER shall be able to choose, for each MEMBER and GUEST, whether they may control home security, control the home when away, and change devices and rooms. A new MEMBER shall get all three allowed and a new GUEST none, until an OWNER changes them.
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08.
+Added 2026-12-08.
 Changed 2026-12-08: defaults per role added. Permissions stay per person (not fixed per role), so a child can be a MEMBER with some permissions off.
 Open: whether more permissions are needed.
 <<<
@@ -1674,7 +1635,7 @@ STATUS: Draft
 TITLE: Permission: home security
 STATEMENT: A person with the home security permission shall be able to arm and disarm the alarm and to pause and resume sensors.
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08 to define the permissions in CUS-SHR-009.
+Added 2026-12-08 to define the permissions in CUS-SHR-009.
 The permissions apply to what a person does through their account. At the tablet itself, security actions are protected by the admin PIN (CUS-ACC-002).
 <<<
 RELATIONS:
@@ -1686,7 +1647,7 @@ UID: CUS-SHR-011
 STATUS: Draft
 TITLE: Permission: remote control
 STATEMENT: A person with the remote control permission shall be able to do from away everything they may do at home, including opening a home device's web page. Without it, they shall still get notifications but shall not be able to control the home from away.
-COMMENT: Board: not on the board. Added 2026-12-08 to define the permissions in CUS-SHR-009.
+COMMENT: Added 2026-12-08 to define the permissions in CUS-SHR-009.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SHR-009
@@ -1698,7 +1659,7 @@ UID: CUS-SHR-012
 STATUS: Draft
 TITLE: Permission: edit devices and rooms
 STATEMENT: A person with the edit devices and rooms permission shall be able to rename devices, create and rename rooms, and move devices between rooms. Adding and removing devices shall stay protected by the admin PIN or an OWNER's approval (CUS-DRM-001, CUS-DRM-007); resetting devices by the admin PIN.
-COMMENT: Board: not on the board. Added 2026-12-08 to define the permissions in CUS-SHR-009.
+COMMENT: Added 2026-12-08 to define the permissions in CUS-SHR-009.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SHR-009
@@ -1735,7 +1696,6 @@ STATUS: Draft
 TITLE: See cameras live
 STATEMENT: The user shall be able to watch the home's IP cameras live, on the tablet and from away in the web app.
 COMMENT: >>>
-Board: CLOUD VoIP 1 ("video call with a home camera").
 Changed 2026-12-08: the camera is a separate IP camera watching the home and its surroundings, not the tablet's camera. Talking through it: CUS-RMT-003.
 Open: a phone app (no repository yet).
 <<<
@@ -1749,7 +1709,6 @@ STATUS: Draft
 TITLE: Intercom
 STATEMENT: The user shall be able to answer the door intercom from the tablet, and from away in the web app.
 COMMENT: >>>
-Board: TABLET 7, LINUX 7, FRONT Home page 1.4.
 Changed 2026-12-08: answering from away added.
 Open: which intercoms are supported (a third-party device, see CUS-INT).
 <<<
@@ -1837,7 +1796,6 @@ UID: CUS-NET-002
 STATUS: Draft
 TITLE: Use Ethernet
 STATEMENT: The user shall be able to connect the tablet to the internet by Ethernet.
-COMMENT: Board: FRONT Settings 6.1.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
@@ -1847,7 +1805,6 @@ UID: CUS-NET-003
 STATUS: Draft
 TITLE: Use Wi-Fi
 STATEMENT: The user shall be able to connect the tablet to the internet by Wi-Fi.
-COMMENT: Board: FRONT Settings 6.1.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
@@ -1858,7 +1815,6 @@ STATUS: Draft
 TITLE: Use mobile network
 STATEMENT: The user shall be able to connect the tablet to the internet by mobile network. When the tablet also uses Wi-Fi or Ethernet, the mobile network shall serve as a backup: if the main connection is lost, alarms and alarm SMS shall still be sent over it (CUS-ALM-009).
 COMMENT: >>>
-Board: FRONT Settings 6.1.
 Open: needs the modem, which is BACKLOG (SYS-TAB-006).
 Changed 2026-12-08: backup role added. A mobile connection is optional but the recommended backup for alarms, because the internet line or power can be cut. Without it, Silent tablet (CUS-ALM-011) still alerts users from the cloud.
 <<<
@@ -1941,7 +1897,6 @@ STATUS: Draft
 TITLE: Factory reset
 STATEMENT: The user shall be able to reset the tablet to factory settings. A reset shall clear the admin PIN, all users and their roles, the link to the cloud, and the home's data: paired devices, rooms, routines, history, calendar and settings, including Wi-Fi. From the settings screen, a reset shall need the admin PIN. Without the PIN, a reset shall be possible only with physical access to the tablet (for example by holding a hidden button), and it shall always clear everything. A reset without the PIN shall always be possible, also while the home is armed, so that an owner who forgot the PIN is never locked out. It shall always count as tampering with the tablet (CUS-ALM-010): the alarm or warning shall be raised and recorded before the tablet resets. Before clearing everything, the tablet shall tell all sirens to stop. A tablet that was linked to the cloud shall then be locked (CUS-NET-011). All former users shall get an information notification (CUS-NTF-001) that the tablet was reset and they lost access; it shall replace the tampering warning to review about the same reset, which shall be closed automatically, since no one keeps the permission to acknowledge it.
 COMMENT: >>>
-Board: FRONT Settings 6.2.
 Changed 2026-12-08: what is cleared, who may reset, and who is told. The cloud removes all memberships (SYS-SHR-003). Sensors must be paired again after a reset.
 Changed 2026-12-08: a reset without the PIN is allowed while armed, as tampering. Blocking it would lock out an owner who forgot the PIN, also when a linked tablet is offline and cannot be disarmed remotely. An intruder gains little: the tablet could be unplugged or smashed anyway, the cloud raises an alarm when a linked tablet goes silent (CUS-ALM-011), and the reset tablet stays locked (CUS-NET-011).
 Changed 2026-12-08: the reset notification closes the tampering warning, which otherwise could never be acknowledged.
@@ -2047,7 +2002,6 @@ UID: CUS-UPD-001
 STATUS: Draft
 TITLE: Keep the system up to date
 STATEMENT: Every part of the system shall be able to receive software updates.
-COMMENT: Board: implied by FEATURES System update and CLOUD Updater. Not written on the board.
 
 [REQUIREMENT]
 UID: CUS-UPD-002

@@ -38,7 +38,7 @@ TITLE: Terms
 
 [TEXT]
 STATEMENT: >>>
-Words used across the requirements, with their meaning in this project. **TBD** marks a term that still needs a decision; the task it depends on is named in brackets. In comments, "Board:" cites the Miro board; the unit once called "board" is now the tablet, and "hub" is no longer used (the bridge firmware repository, house-control-bridge, was called house-control-hub).
+Words used across the requirements, with their meaning in this project. **TBD** marks a term that still needs a decision; the task it depends on is named in brackets. The unit once called "board" is now the tablet, and "hub" is no longer used (the bridge firmware repository, house-control-bridge, was called house-control-hub).
 
 **System parts**
 
@@ -62,7 +62,7 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **MEMBER**: a lasting user of a tablet, such as a family member. Uses the tablet's devices; an OWNER allows or denies each MEMBER's permissions separately (CUS-SHR-007, SYS-SHR-012).
 - **GUEST**: a temporary user of a tablet, such as a visitor, a cleaner or a babysitter. Has the rights of a MEMBER with every permission off by default; access ends at a time the OWNER sets (CUS-SHR-008, SYS-SHR-013).
 - **Permission**: a right an OWNER grants or denies to a MEMBER or GUEST: home security, remote control, and editing devices and rooms (CUS-SHR-010..012).
-- **Service operator**: the person who runs the cloud service (called "administrator" on the Miro board). Has no rights on any tablet unless invited to it like any other user.
+- **Service operator**: the person who runs the cloud service. Has no rights on any tablet unless invited to it like any other user.
 
 **Events**
 

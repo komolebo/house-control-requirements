@@ -12,7 +12,7 @@ Code repository: house-control-devices
 
 Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feature code is used at every level, so CUS-MOT, SYS-MOT and DEV-MOT are the customer, system and technical parts of motion detection.
 
-"Open:" in a comment marks a gap found in the Miro board review; each gap is also a task in the HomeNET GitHub project.
+"Open:" in a comment marks an open question; those found in the first review are also tasks in the HomeNET GitHub project.
 <<<
 
 [[SECTION]]
@@ -27,7 +27,6 @@ UID: DEV-SNS-001
 STATUS: Draft
 TITLE: Battery Service
 STATEMENT: The sensor shall provide its battery level through the Bluetooth Battery Service.
-COMMENT: Board: SENSOR Base 7.4 ("provide data in profile").
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-014
@@ -47,7 +46,6 @@ STATUS: Draft
 TITLE: Sensor part
 STATEMENT: The motion sensor shall use a pyroelectric infrared sensor: HC-SR501, IRS-B210ST01-R1 or IML-0669.
 COMMENT: >>>
-Board: SENSOR Motion 1.1.
 Open: HC-SR501 is a 5 V module with a digital output; it does not fit a 3 V battery sensor or ADC sampling. The Murata IRS-B210ST01 (analog) does.
 <<<
 RELATIONS:
@@ -60,7 +58,6 @@ STATUS: Draft
 TITLE: Calibration time
 STATEMENT: The motion sensor shall calibrate for X seconds after it starts.
 COMMENT: >>>
-Board: SENSOR Motion 1.2.
 Open: X is not a value.
 <<<
 RELATIONS:
@@ -73,7 +70,6 @@ STATUS: Draft
 TITLE: Periodic ADC reading
 STATEMENT: The motion sensor shall wake up periodically to read the ADC.
 COMMENT: >>>
-Board: SENSOR Motion 1.3.
 Open: the period is not stated.
 <<<
 RELATIONS:
@@ -86,7 +82,6 @@ STATUS: Draft
 TITLE: Averaging
 STATEMENT: The motion sensor shall average X ADC samples.
 COMMENT: >>>
-Board: SENSOR Motion 1.4.
 Open: X is not a value.
 <<<
 RELATIONS:
@@ -98,7 +93,6 @@ UID: DEV-MOT-005
 STATUS: Draft
 TITLE: Detection threshold
 STATEMENT: The motion sensor shall detect when the averaged ADC value passes a threshold.
-COMMENT: Board: SENSOR Base 3.1 ("PIR, Motion" are the same sensor).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -109,7 +103,6 @@ STATUS: Draft
 TITLE: Hold-off
 STATEMENT: After a detection, the motion sensor shall wait X seconds before detecting again.
 COMMENT: >>>
-Board: SENSOR Motion 1.5.
 Open: X is not a value.
 <<<
 RELATIONS:
@@ -121,7 +114,6 @@ UID: DEV-MOT-007
 STATUS: Draft
 TITLE: Fresnel lens
 STATEMENT: The motion sensor shall have a Fresnel lens.
-COMMENT: Board: SENSOR PCB 7.1 (listed for all sensors).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -140,7 +132,6 @@ UID: DEV-UPD-001
 STATUS: Draft
 TITLE: Update state machine
 STATEMENT: The sensor firmware shall run the firmware update (OAD) as a state machine.
-COMMENT: Board: SENSOR OAD 1.1.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-001
@@ -150,7 +141,6 @@ UID: DEV-UPD-002
 STATUS: Draft
 TITLE: Update error codes
 STATEMENT: The firmware update shall return negative response codes defined in PROTO-UPD-001.
-COMMENT: Board: SENSOR OAD 1.2.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-006
@@ -169,7 +159,6 @@ UID: DEV-PCB-001
 STATUS: Draft
 TITLE: Crystals
 STATEMENT: The sensor PCB shall have a high-speed and a low-speed crystal oscillator.
-COMMENT: Board: SENSOR PCB 1.1.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -179,7 +168,6 @@ UID: DEV-PCB-002
 STATUS: Draft
 TITLE: Supply rails
 STATEMENT: The sensor PCB shall supply VDDR, VDDS and VDDS2.
-COMMENT: Board: SENSOR PCB 2.1.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -189,7 +177,6 @@ UID: DEV-PCB-003
 STATUS: Draft
 TITLE: DC-DC converter
 STATEMENT: The sensor PCB shall use the chip's DC-DC converter.
-COMMENT: Board: SENSOR PCB 2.2.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -199,7 +186,6 @@ UID: DEV-PCB-004
 STATUS: Draft
 TITLE: Battery connectors
 STATEMENT: The sensor PCB shall have battery connectors.
-COMMENT: Board: SENSOR PCB 2.3.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -209,7 +195,6 @@ UID: DEV-PCB-005
 STATUS: Draft
 TITLE: JTAG connector
 STATEMENT: The sensor PCB shall have a JTAG connector.
-COMMENT: Board: SENSOR PCB 3.1.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -219,7 +204,6 @@ UID: DEV-PCB-006
 STATUS: Draft
 TITLE: ADC connectors
 STATEMENT: The sensor PCB shall have ADC connectors.
-COMMENT: Board: SENSOR PCB 4.1 (section titled JTAG on the board).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -229,7 +213,6 @@ UID: DEV-PCB-007
 STATUS: Draft
 TITLE: Buttons
 STATEMENT: The sensor PCB shall have buttons.
-COMMENT: Board: SENSOR PCB 5.1.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-012
@@ -241,7 +224,6 @@ UID: DEV-PCB-008
 STATUS: Draft
 TITLE: LEDs
 STATEMENT: The sensor PCB shall have LEDs.
-COMMENT: Board: SENSOR PCB 5.2.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-005
@@ -252,7 +234,6 @@ STATUS: Draft
 TITLE: Antenna
 STATEMENT: The sensor antenna shall reach a signal strength (RSSI) of TBD dBm at TBD m from the tablet.
 COMMENT: >>>
-Board: SENSOR PCB 6.1 (with TI CC26xx antenna application notes).
 Open: no target value; the architecture still says "Clarify BLE chip version".
 <<<
 RELATIONS:
