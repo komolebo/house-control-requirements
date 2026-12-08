@@ -51,10 +51,10 @@ STATEMENT: Registration, login and the user's profile.
 UID: SYS-ACC-001
 STATUS: Draft
 TITLE: Login session lifetime
-STATEMENT: A login session shall expire after a time set by the administrator.
+STATEMENT: A login session shall expire after a time set by the service operator.
 COMMENT: >>>
 Board: CLOUD Account 1.7 ("set up token time to live" as a user setting).
-Open: the board makes it a user setting; it should be an admin policy.
+Open: the board makes it a user setting; it should be a service operator policy.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -852,7 +852,7 @@ RELATIONS:
 
 [[SECTION]]
 UID: SYS-ADM
-TITLE: Administration
+TITLE: Service operation
 
 [TEXT]
 STATEMENT: Managing the cloud service.
@@ -861,10 +861,10 @@ STATEMENT: Managing the cloud service.
 UID: SYS-ADM-001
 STATUS: Draft
 TITLE: Policies
-STATEMENT: An administrator shall be able to manage the service's policies.
+STATEMENT: The service operator shall be able to manage the service's policies.
 COMMENT: >>>
 Board: CLOUD Admin page 1 ("update politics and control on all data").
-Open: "control on all data" conflicts with privacy; define what admins can see.
+Open: "control on all data" conflicts with privacy; define what the service operator can see.
 <<<
 
 [REQUIREMENT]

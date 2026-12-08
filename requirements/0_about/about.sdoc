@@ -63,7 +63,7 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **MEMBER**: a lasting user of a board, such as a family member. Uses the board's devices; an OWNER allows or denies each MEMBER's permissions separately (CUS-SHR-010, SYS-SHR-014).
 - **GUEST**: a temporary user of a board, such as a visitor, a cleaner or a babysitter. Has the rights of a MEMBER with every permission off by default; access ends at a time the OWNER sets (CUS-SHR-011, SYS-SHR-015).
 - **Permission**: a right an OWNER grants or denies to a MEMBER or GUEST: controlling security, remote access, and editing devices and rooms.
-- **Administrator**: a person who manages the cloud service, not a home.
+- **Service operator**: the person who runs the cloud service (called "administrator" on the Miro board). Has no rights on any board unless invited to it like any other user.
 - **CLEAR_USERS**: the OWNER action that removes every user from a board at once.
 
 **Events**
