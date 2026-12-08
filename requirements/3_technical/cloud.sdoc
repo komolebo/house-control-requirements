@@ -30,7 +30,7 @@ STATEMENT: The cloud shall keep predefined and uploaded avatar pictures in Cloud
 COMMENT: Board: cloud architecture notes.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-ACC-010
+  VALUE: CUS-ACC-020
 
 [REQUIREMENT]
 UID: CLOUD-ACC-002
@@ -43,9 +43,9 @@ Open: Gmail limits automated mail; use a mail service for production.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-ACC-003
+  VALUE: CUS-ACC-009
 - TYPE: Parent
-  VALUE: CUS-ACC-006
+  VALUE: CUS-ACC-015
 
 [[/SECTION]]
 

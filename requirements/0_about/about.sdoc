@@ -55,24 +55,24 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 **Users and rights**
 
 - **User**: a person who uses the home, with or without a cloud account.
-- **Account**: a person's identity in the cloud, used for remote control, notifications away from home and sharing (CUS-ACC-031).
-- **Admin PIN**: the PIN set on the tablet at first setup; it protects security, devices, network, cloud linking and factory reset. Stored only on the tablet (CUS-ACC-030, SYS-ACC-023).
-- **Local admin**: whoever holds the tablet's admin PIN; needs no account. Separate from the cloud OWNER: the cloud never learns who holds the PIN (SYS-ACC-021).
+- **Account**: a person's identity in the cloud, used for remote control, notifications away from home and sharing (CUS-ACC-003).
+- **Admin PIN**: the PIN set on the tablet at first setup; it protects security, devices, network, cloud linking and factory reset. Stored only on the tablet (CUS-ACC-002, SYS-ACC-022).
+- **Local admin**: whoever holds the tablet's admin PIN; needs no account. Separate from the cloud OWNER: the cloud never learns who holds the PIN (SYS-ACC-020).
 - **OWNER**: a user with full control of a tablet, including its users. The first user added to a tablet becomes its OWNER (SYS-SHR-002, SYS-SHR-004).
-- **MEMBER**: a lasting user of a tablet, such as a family member. Uses the tablet's devices; an OWNER allows or denies each MEMBER's permissions separately (CUS-SHR-010, SYS-SHR-014).
-- **GUEST**: a temporary user of a tablet, such as a visitor, a cleaner or a babysitter. Has the rights of a MEMBER with every permission off by default; access ends at a time the OWNER sets (CUS-SHR-011, SYS-SHR-015).
-- **Permission**: a right an OWNER grants or denies to a MEMBER or GUEST: home security, remote control, and editing devices and rooms (CUS-SHR-013..015).
+- **MEMBER**: a lasting user of a tablet, such as a family member. Uses the tablet's devices; an OWNER allows or denies each MEMBER's permissions separately (CUS-SHR-007, SYS-SHR-012).
+- **GUEST**: a temporary user of a tablet, such as a visitor, a cleaner or a babysitter. Has the rights of a MEMBER with every permission off by default; access ends at a time the OWNER sets (CUS-SHR-008, SYS-SHR-013).
+- **Permission**: a right an OWNER grants or denies to a MEMBER or GUEST: home security, remote control, and editing devices and rooms (CUS-SHR-010..012).
 - **Service operator**: the person who runs the cloud service (called "administrator" on the Miro board). Has no rights on any tablet unless invited to it like any other user.
 
 **Events**
 
-- **Detection**: a sensor noticed something, such as motion, a water leak or an opened door. Most detections are harmless and are not alarms (CUS-NTF-001).
-- **Alarm**: a detection the system treats as danger, such as motion while the home is armed or any water leak (CUS-ALM-003). The siren sounds, and the alarm must be acknowledged.
-- **Armed / disarmed**: whether the home is protected against intruders. Armed means nobody should be home: motion or an opened door causes an alarm after the entry delay. Disarmed means people are home: motion is only a detection. Danger sensors such as the leak sensor cause an alarm in both states (CUS-ALM-002, CUS-ALM-003). The interface may call it "away mode". Night mode is a partial arming for when people are at home: doors and windows are watched, motion is not (CUS-ALM-006).
-- **Exit delay / entry delay**: the time after arming to leave the home, and the time after coming in to disarm before the siren sounds (CUS-ALM-004).
+- **Detection**: a sensor noticed something, such as motion, a water leak or an opened door. Most detections are harmless and are not alarms (CUS-NTF-002).
+- **Alarm**: a detection the system treats as danger, such as motion while the home is armed or any water leak (CUS-ALM-004). The siren sounds, and the alarm must be acknowledged.
+- **Armed / disarmed**: whether the home is protected against intruders. Armed means nobody should be home: motion or an opened door causes an alarm after the entry delay. Disarmed means people are home: motion is only a detection. Danger sensors such as the leak sensor cause an alarm in both states (CUS-ALM-001, CUS-ALM-004). The interface may call it "away mode". Night mode is a partial arming for when people are at home: doors and windows are watched, motion is not (CUS-ALM-006).
+- **Exit delay / entry delay**: the time after arming to leave the home, and the time after coming in to disarm before the siren sounds (CUS-ALM-002).
 - **Notification**: a message to a user about anything: an alarm, a chosen detection, or a change to their account or tablets. It needs no acknowledgment. Not to be confused with BLE GATT notifications and indications, which are technical terms of the bridge and sensors.
-- **Notification kinds**: alarm, warning to review, condition, request and information. They differ in how they end: an alarm and a warning to review end only when acknowledged; a condition clears itself when the reason is gone; a request ends when someone decides or it expires; information needs nothing and stays as history (CUS-NTF-008).
-- **Notification action**: a button in a notification that performs an action directly, such as "Approve" or "Disarm", without opening the app first. Offered only to users with the needed permission (CUS-NTF-005).
+- **Notification kinds**: alarm, warning to review, condition, request and information. They differ in how they end: an alarm and a warning to review end only when acknowledged; a condition clears itself when the reason is gone; a request ends when someone decides or it expires; information needs nothing and stays as history (CUS-NTF-001).
+- **Notification action**: a button in a notification that performs an action directly, such as "Approve" or "Disarm", without opening the app first. Offered only to users with the needed permission (CUS-NTF-006).
 - **Severity**: **TBD**. How urgent a notification is: minor or major; the siren needs a critical level. [Notifications task: critical severity]
 - **Tamper**: someone opening or interfering with a sensor, reported by the sensor's tamper switch.
 - **Calibration**: the time after a sensor starts when it measures its surroundings before it begins detecting.

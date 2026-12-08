@@ -20,7 +20,7 @@ UID: FRONT-HOM
 TITLE: Home screen
 
 [TEXT]
-STATEMENT: The screen the tablet shows first. Front-end requirements for the new home screen (CUS-HOM-006..010) are still to be written; the board's widget list (FRONT-HOM-001..005) was removed on 2026-12-08.
+STATEMENT: The screen the tablet shows first. Front-end requirements for the new home screen (CUS-HOM-001..005) are still to be written; the board's widget list was removed on 2026-12-08.
 
 [[/SECTION]]
 
@@ -39,7 +39,7 @@ STATEMENT: The front end shall have a page listing all sensors.
 COMMENT: Board: FRONT Devices 2.1.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-DRM-001
+  VALUE: CUS-DRM-002
 
 [REQUIREMENT]
 UID: FRONT-DRM-002
@@ -49,7 +49,7 @@ STATEMENT: Each appliance shall have a card showing whether it is connected, its
 COMMENT: Board: FRONT Devices 2.2.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-DRM-002
+  VALUE: CUS-DRM-003
 
 [[/SECTION]]
 
@@ -68,7 +68,7 @@ STATEMENT: The settings shall let the user set up the Ethernet interface.
 COMMENT: Board: FRONT Settings 6.1.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-001
+  VALUE: CUS-NET-002
 
 [REQUIREMENT]
 UID: FRONT-NET-002
@@ -78,7 +78,7 @@ STATEMENT: The settings shall let the user set up the Wi-Fi interface.
 COMMENT: Board: FRONT Settings 6.1.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-002
+  VALUE: CUS-NET-003
 
 [REQUIREMENT]
 UID: FRONT-NET-003
@@ -88,7 +88,7 @@ STATEMENT: The settings shall let the user set up the mobile network.
 COMMENT: Board: FRONT Settings 6.1.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-003
+  VALUE: CUS-NET-004
 
 [REQUIREMENT]
 UID: FRONT-NET-004
@@ -98,7 +98,7 @@ STATEMENT: The settings shall offer a factory reset.
 COMMENT: Board: FRONT Settings 6.2.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-004
+  VALUE: CUS-NET-010
 
 [[/SECTION]]
 
