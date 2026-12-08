@@ -136,10 +136,11 @@ RELATIONS:
 UID: CUS-DRM-001
 STATUS: Draft
 TITLE: See sensors
-STATEMENT: The user shall be able to see all sensors and, for each one: its current reading, which depends on the sensor type (motion or no motion, leak or dry, temperature and humidity); whether it is online or offline; its battery level; its signal strength; and when it was last heard from.
+STATEMENT: The user shall be able to see all sensors and, for each one: its current reading, which depends on the sensor type (motion or no motion, leak or dry, temperature and humidity); whether it is online or offline; its battery level as a simple indicator (Good, Low, Replace now) rather than a percentage; its signal strength; and when it was last heard from.
 COMMENT: >>>
 Board: FRONT Devices 2.1.
 Changed 2026-12-08: "state" spelled out; the same list feeds "sensors that need attention" on the home screen (CUS-HOM-006).
+Changed 2026-12-08: battery shown as a simple level, because a sensor battery's voltage stays almost flat for most of its life, so a percentage would mislead. The low-battery warning (CUS-SNS-002) comes when the level turns Low.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -162,7 +163,7 @@ RELATIONS:
 UID: CUS-DRM-009
 STATUS: Draft
 TITLE: Device details
-STATEMENT: The user shall be able to open a device to see its full state, its recent events, its own charts from Statistics (CUS-STA) and its settings, such as the LED (CUS-SNS-003), pause (CUS-SNS-004) and notifications (CUS-MOT-002).
+STATEMENT: The user shall be able to open a device to see its full state, its recent events, its own charts from Statistics (CUS-STA) and its settings, such as the LED (CUS-SNS-003), pause (CUS-SNS-004) and notifications (CUS-MOT-002). It shall also offer help for that device type: how to pair, mount and reset it, and how to replace the battery (CUS-SNS-007). Help shall work without internet.
 COMMENT: Board: not on the board. Added 2026-12-08.
 RELATIONS:
 - TYPE: Parent
@@ -483,48 +484,107 @@ UID: CUS-SNS
 TITLE: Sensor basics
 
 [TEXT]
-STATEMENT: Behaviour shared by every sensor: tamper, LED, power button, battery.
+STATEMENT: Behaviour shared by every sensor, in three groups: warnings (tamper, low battery, stops reporting), battery maintenance (replacement guide, maintenance mode), and per-sensor controls (LED, pause, power button).
 
 [REQUIREMENT]
 UID: CUS-SNS-001
 STATUS: Draft
 TITLE: Warn when a sensor is opened
-STATEMENT: The user shall be warned when someone opens or tampers with a sensor.
-COMMENT: Board: SENSOR Base 1.
+STATEMENT: The user shall be warned when someone opens or tampers with a sensor. While the home is armed, tampering shall cause an alarm (CUS-ALM-003). A sensor in maintenance mode (CUS-SNS-008) is the exception. When the case is closed again, the sensor's status shall return to normal, but the warning shall stay, showing when the case was opened and closed, until someone with the home security permission acknowledges it (a warning to review, CUS-NTF-008).
+COMMENT: >>>
+Board: SENSOR Base 1.
+Changed 2026-12-08: alarm while armed added. Detected by the sensor's tamper switch (see the glossary).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-001
+- TYPE: Parent
+  VALUE: CUS-ALM-003
 
 [REQUIREMENT]
 UID: CUS-SNS-002
 STATUS: Draft
 TITLE: Warn when a sensor battery is low
-STATEMENT: The user shall be warned when a sensor's battery is low.
-COMMENT: Board: SENSOR Base 4.3, 7.
+STATEMENT: The user shall be warned when a sensor's battery level turns Low (CUS-DRM-001), early enough to replace it before it runs out, and reminded until it is replaced. Replacing the battery shall keep the sensor's pairing and settings.
+COMMENT: >>>
+Board: SENSOR Base 4.3, 7.
+Changed 2026-12-08: early warning, reminders and battery replacement added.
+Open: how early (proposal: about 2 weeks before it runs out) and how often to remind.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-001
 
 [REQUIREMENT]
+UID: CUS-SNS-006
+STATUS: Draft
+TITLE: Warn when a sensor stops reporting
+STATEMENT: The user shall be warned when a sensor has not been heard from for a set time, for example because its battery is dead, it is out of range or its signal is jammed.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08: a silent sensor is the worst failure for a security system.
+Open: how long without contact (depends on how often sensors report); whether it causes an alarm while the home is armed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-001
+
+[REQUIREMENT]
+UID: CUS-SNS-007
+STATUS: Draft
+TITLE: Battery replacement guide
+STATEMENT: The tablet shall show a step-by-step guide to replacing the battery for each sensor type: which battery to use, how to open the case, and a check that the sensor reports back afterwards. The guide shall open from the low-battery warning (CUS-SNS-002) and from the sensor's details (CUS-DRM-009), and work without internet.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SNS-002
+
+[REQUIREMENT]
+UID: CUS-SNS-008
+STATUS: Draft
+TITLE: Maintenance mode
+STATEMENT: Starting the battery replacement guide shall put that sensor into maintenance mode: opening its case causes no tamper warning or alarm for a short time. Maintenance mode shall end by itself when the sensor reports a new battery or when the time runs out. Only people with the home security permission (CUS-SHR-013) shall be able to start it.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08: otherwise every battery change would be reported as tampering.
+Open: how long (proposal: 10 minutes); whether it is also used for other maintenance.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SNS-001
+
+[REQUIREMENT]
 UID: CUS-SNS-003
 STATUS: Draft
 TITLE: Turn the sensor LED off
-STATEMENT: The user shall be able to turn a sensor's LED off.
-COMMENT: Board: SENSOR Base 2.1.
+STATEMENT: The user shall be able to turn the LED off and on for each sensor separately.
+COMMENT: >>>
+Board: SENSOR Base 2.1.
+Changed 2026-12-08: per sensor.
+Open: whether there is also one switch for all sensors at once.
+<<<
 
 [REQUIREMENT]
 UID: CUS-SNS-004
 STATUS: Draft
 TITLE: Pause a sensor
-STATEMENT: The user shall be able to turn a sensor's detection off and on.
-COMMENT: Board: SENSOR Base 2.2.
+STATEMENT: The user shall be able to pause a sensor's detection, either until it is resumed or for a chosen time after which it resumes by itself. Only people with the home security permission (CUS-SHR-013), or anyone at the tablet with the admin PIN (CUS-ACC-030), shall be able to pause and resume sensors. A sensor shall not be paused while the home is armed. A leak sensor shall only be paused for a limited time. If a sensor stays paused for 24 hours, the user shall be reminded. A paused sensor causes no alarm (CUS-ALM-003) and is shown on the home screen (CUS-HOM-006).
+COMMENT: >>>
+Board: SENSOR Base 2.2.
+Changed 2026-12-08: timed pause, permission and effects added; admin PIN as for arming (CUS-ALM-002); no pausing while armed; limited pause for leak sensors, since a leak causes an alarm even when disarmed; reminder after 24 hours. Pause is the way to stop a working sensor from detecting; the power button (CUS-SNS-005) is not.
+Main uses: a faulty sensor giving false alarms; a pet in a room.
+Open: the longest pause for a leak sensor (proposal: 1 hour).
+<<<
 
 [REQUIREMENT]
 UID: CUS-SNS-005
 STATUS: Draft
-TITLE: Switch a sensor off and on
-STATEMENT: The user shall be able to switch a sensor off and on with its button.
-COMMENT: Board: SENSOR Base 5.
+TITLE: Power button for storage and pairing
+STATEMENT: The user shall be able to switch a sensor off with its button for storage or shipping, to save the battery, and on again before pairing it. Switching off a sensor that is paired and in use shall always be treated as tampering (CUS-SNS-001): a warning while the home is disarmed and an alarm while it is armed.
+COMMENT: >>>
+Board: SENSOR Base 5.
+Changed 2026-12-08: otherwise anyone at the sensor could bypass pause (CUS-SNS-004) and its permission; to stop a working sensor from detecting, pause it.
+<<<
 
 [[/SECTION]]
 
@@ -633,12 +693,26 @@ RELATIONS:
   VALUE: CUS-CTL-001
 
 [REQUIREMENT]
+UID: CUS-ALM-005
+STATUS: Draft
+TITLE: Check before arming
+STATEMENT: When the user arms the home, the tablet shall first list any sensors that are tampered, offline, switched off or paused. The user shall then either fix them and arm, or arm anyway; with "arm anyway" the listed sensors are left out of this arming, and the home screen shows that the home is armed with sensors left out. A left-out sensor that comes back to normal and then changes again while the home is armed shall be treated as a new event (CUS-ALM-003). When a routine arms the home (CUS-RTN-004), it shall arm anyway and notify the user of the sensors left out.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08: covers a sensor tampered before arming that stays tampered, which would otherwise not be reported again.
+Open: whether remote arming from the web app shows the same list.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-002
+
+[REQUIREMENT]
 UID: CUS-ALM-003
 STATUS: Draft
 TITLE: What causes an alarm
-STATEMENT: Motion shall cause an alarm only while the home is armed. A water leak shall cause an alarm whether the home is armed or not. A paused sensor (CUS-SNS-004) shall cause no alarm.
+STATEMENT: Motion shall cause an alarm only while the home is armed. A water leak shall cause an alarm whether the home is armed or not. A paused sensor (CUS-SNS-004) shall cause no alarm. Tampering with a sensor or switching it off with its button shall cause an alarm while the home is armed (CUS-SNS-001, CUS-SNS-005).
 COMMENT: >>>
 Board: not on the board. Added 2026-12-08.
+Changed 2026-12-08: tampering and switching off added.
 Open: which future sensors (for example smoke) also always cause an alarm.
 <<<
 RELATIONS:
@@ -667,7 +741,27 @@ UID: CUS-NTF
 TITLE: Notifications
 
 [TEXT]
-STATEMENT: Messages about events at home and changes to the user's account and tablets.
+STATEMENT: Messages about events at home and changes to the user's account and tablets. Notifications come in five kinds, which differ in how they end; see Kinds of notification (CUS-NTF-008).
+
+[REQUIREMENT]
+UID: CUS-NTF-008
+STATUS: Draft
+TITLE: Kinds of notification
+STATEMENT: >>>
+Every notification shall be of one of these kinds:
+
+- Alarm: danger, such as motion while armed, a water leak, or tampering or switching a sensor off while armed (CUS-ALM-003). The siren sounds, every new alarm alerts again, and it ends only when someone acknowledges it.
+- Warning to review: something suspicious that may already be over, such as tampering while disarmed (CUS-SNS-001). It ends only when someone with the home security permission acknowledges it, even if the cause is gone.
+- Condition: something that needs doing, such as a low battery, a sensor that is offline or stops reporting, a sensor paused for 24 hours, or a home armed with sensors left out. It clears itself when the reason is gone (CUS-NTF-006).
+- Request: a question waiting for a decision, such as an OWNER approval to add or remove a device (CUS-DRM-006). It ends when someone decides or when it expires.
+- Information: something that happened and needs nothing, such as a chosen detection, a security alert about the account, or a routine's message. It stays as history; repeats are grouped (CUS-NTF-007).
+<<<
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08. Actions (CUS-NTF-005), grouping (CUS-NTF-007) and channels (CUS-NTF-004) work across all kinds.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-001
 
 [REQUIREMENT]
 UID: CUS-NTF-001
@@ -715,6 +809,44 @@ Board: DJANGO Notifications 2 ("notifications as SMS").
 Changed 2026-12-08: SMS limited to alarms, on by default only for OWNERs; each SMS costs money, and alarms are what must reach the user without internet.
 Open: push notifications on the phone, once the mobile app exists.
 <<<
+
+[REQUIREMENT]
+UID: CUS-NTF-005
+STATUS: Draft
+TITLE: Notification actions
+STATEMENT: A notification may offer actions the user can take straight from it, such as "Approve" for a new device (CUS-DRM-006), "Open guide" for a low battery (CUS-SNS-007), "Resume" for a long-paused sensor (CUS-SNS-004), "Turn off" for a plug after a leak, or "Disarm" for an alarm. An action shall be offered only to users with the permission it needs (CUS-SHR-013..015). Actions that weaken security, such as disarming, silencing an alarm or approving a device, shall ask for confirmation first. After someone takes an action, the notification shall show who did what, for everyone who received it.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08. Term: notification action (see the glossary).
+Open: which actions work from phone push (CUS-NTF-004).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-001
+
+[REQUIREMENT]
+UID: CUS-NTF-006
+STATUS: Draft
+TITLE: Notifications that clear themselves
+STATEMENT: A condition or a request (CUS-NTF-008) shall stop asking for attention once the reason is gone: another user acted or decided, the situation fixed itself, or the request expired. It shall then stay in the list as resolved, showing who or what resolved it, and be removed from phone lock screens. Alarms and warnings to review never clear themselves: they end only when someone acknowledges them. Information stays in the list as history.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08. Changed 2026-12-08: uses the kinds from CUS-NTF-008; tamper warnings are a deliberate exception.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-003
+
+[REQUIREMENT]
+UID: CUS-NTF-007
+STATUS: Draft
+TITLE: Group repeated notifications
+STATEMENT: Repeats of the same kind of notification from the same device shall be shown as one entry with a count and the time of the latest one, for example "Motion in the hall, 12 times, last at 14:35". Opening the entry shall show every occurrence. Only the first occurrence shall alert by phone or SMS; later ones update the entry quietly. Once the user has seen the entry, the next occurrence starts a new one. Alarms are the exception: every new alarm shall alert again, even if it is grouped in the list.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08.
+Open: whether a group also ends after a fixed time (for example one hour).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-003
 
 [[/SECTION]]
 
