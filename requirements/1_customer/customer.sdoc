@@ -238,6 +238,16 @@ TITLE: Leave a board
 STATEMENT: A user who is not an owner shall be able to leave a board shared with them.
 COMMENT: Board: CLOUD Roles 6.1 (numbered 8.1 on the board).
 
+[REQUIREMENT]
+UID: CUS-SHR-008
+STATUS: Draft
+TITLE: Give temporary access
+STATEMENT: A board owner shall be able to give a person access to the board for a limited time, such as a guest, a cleaner or a babysitter.
+COMMENT: Board: not on the board. Added 2026-12-08 with the OWNER, MEMBER, GUEST roles.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
 [[/SECTION]]
 
 [[SECTION]]

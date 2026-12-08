@@ -86,10 +86,10 @@ STATEMENT: Adding a home board to an account and sharing it with other people.
 UID: SYS-SHR-001
 STATUS: Draft
 TITLE: Ownership levels
-STATEMENT: Each user of a board shall have one level: OWNER, GUEST or CHILD.
+STATEMENT: Each user of a board shall have one role: OWNER, MEMBER or GUEST.
 COMMENT: >>>
-Board: FEATURES 1.1 ("QUEST" on the board, probably GUEST).
-Open: rights of GUEST and CHILD are not defined.
+Board: FEATURES 1.1 (OWNER, "QUEST" (probably GUEST) and CHILD).
+Changed 2026-12-08: CHILD removed. A child is a MEMBER with security and remote access turned off (SYS-SHR-014).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -247,6 +247,32 @@ Open: CUS-ACC-012 lets this user delete their account.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SHR-007
+
+[REQUIREMENT]
+UID: SYS-SHR-014
+STATUS: Draft
+TITLE: MEMBER rights
+STATEMENT: A MEMBER shall be able to use the board's devices. An OWNER shall be able to allow or deny each MEMBER separately: controlling security (alarm, pausing sensors), remote access, and editing devices and rooms.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08 to replace CHILD.
+Open: the default for each permission; the full list of permissions.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-004
+
+[REQUIREMENT]
+UID: SYS-SHR-015
+STATUS: Draft
+TITLE: GUEST access is temporary
+STATEMENT: A GUEST shall have the rights of a MEMBER with every permission denied by default, and their access shall end at a date and time set by the OWNER.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08.
+Open: whether access without an end date is allowed for a GUEST.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-008
 
 [[/SECTION]]
 
