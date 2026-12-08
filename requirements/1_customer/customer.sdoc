@@ -829,20 +829,7 @@ UID: CUS-ALM
 TITLE: Alarm
 
 [TEXT]
-STATEMENT: Arming the home and sounding alarms on danger.
-
-[REQUIREMENT]
-UID: CUS-ALM-001
-STATUS: Draft
-TITLE: Siren on danger
-STATEMENT: A siren shall sound when the system detects a dangerous event.
-COMMENT: >>>
-Board: SENSOR Base 8.1 and 1.4 (buzzer): the same need twice.
-Changed 2026-12-08: dangerous events are defined in CUS-ALM-003.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
+STATEMENT: Arming the home, what causes an alarm, and how an alarm sounds and ends.
 
 [REQUIREMENT]
 UID: CUS-ALM-002
@@ -856,6 +843,19 @@ Who may do it: a person with the home security permission (CUS-SHR-013), or anyo
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-ALM-004
+STATUS: Draft
+TITLE: Time to leave and to disarm
+STATEMENT: After arming, the user shall have time to leave before motion causes an alarm. On return, the user shall have time to disarm before the siren sounds.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08.
+Open: the times (commonly 30 to 60 seconds) and whether the user can set them.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-002
 
 [REQUIREMENT]
 UID: CUS-ALM-005
@@ -887,17 +887,96 @@ RELATIONS:
   VALUE: CUS-ALM-002
 
 [REQUIREMENT]
-UID: CUS-ALM-004
+UID: CUS-ALM-001
 STATUS: Draft
-TITLE: Time to leave and to disarm
-STATEMENT: After arming, the user shall have time to leave before motion causes an alarm. On return, the user shall have time to disarm before the siren sounds.
+TITLE: Siren and ending an alarm
+STATEMENT: A siren shall sound when an alarm starts (CUS-ALM-003). The siren shall stop by itself after a time limit, but the alarm shall stay active. "Silence" shall stop the siren; "Acknowledge" shall end the alarm. Both shall need the home security permission (CUS-SHR-013) or the admin PIN at the tablet (CUS-ACC-030). Disarming the home shall also acknowledge an alarm caused while it was armed.
 COMMENT: >>>
-Board: not on the board. Added 2026-12-08.
-Open: the times (commonly 30 to 60 seconds) and whether the user can set them.
+Board: SENSOR Base 8.1 and 1.4 (buzzer): the same need twice.
+Changed 2026-12-08: dangerous events are defined in CUS-ALM-003; time limit, silence and acknowledge added.
+Open: where the siren sounds (tablet speaker, a separate siren, the sensors' own beepers); the time limit (proposal: 3 minutes, noise rules differ by country).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-ALM-006
+STATUS: Draft
+TITLE: Night mode
+STATEMENT: The user shall be able to arm the home in night mode, for when people are at home: doors and windows are watched and tampering causes an alarm as when armed, but motion causes no alarm. The tablet shall show which mode is on.
+COMMENT: >>>
+Added 2026-12-08: partial arming, the most used mode in alarm systems.
+Open: whether night mode uses the entry delay or alarms at once; whether chosen motion sensors (for example in the hall) stay active.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-002
+
+[REQUIREMENT]
+UID: CUS-ALM-007
+STATUS: Draft
+TITLE: Panic button
+STATEMENT: The tablet shall have a panic button that starts an alarm at once, without a PIN.
+COMMENT: >>>
+Added 2026-12-08: for example when someone threatening is at the door.
+Open: whether the web app has it too.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-001
+
+[REQUIREMENT]
+UID: CUS-ALM-008
+STATUS: Draft
+TITLE: Wrong PIN
+STATEMENT: After several wrong PINs while disarming, the alarm shall start at once, without waiting for the rest of the entry delay.
+COMMENT: >>>
+Added 2026-12-08: so nobody can try PINs during the entry delay.
+Open: how many tries (proposal: 3).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-002
+
+[REQUIREMENT]
+UID: CUS-ALM-009
+STATUS: Draft
+TITLE: Alarm without internet or power
+STATEMENT: Detection, alarms and the siren shall work on the tablet alone, without internet and on the tablet's battery during a power cut. If the internet is down, alarm notifications shall be sent over the mobile network when the tablet has one (CUS-NET).
+COMMENT: >>>
+Added 2026-12-08.
+Open: how long the tablet runs on battery.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-001
+- TYPE: Parent
+  VALUE: CUS-ACC-029
+
+[REQUIREMENT]
+UID: CUS-ALM-010
+STATUS: Draft
+TITLE: Duress PIN
+STATEMENT: The user shall be able to set a duress PIN that disarms the home as usual but silently alerts the other users.
+COMMENT: >>>
+Added 2026-12-08. Later: not needed in the first version.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-002
+
+[REQUIREMENT]
+UID: CUS-ALM-011
+STATUS: Draft
+TITLE: Emergency contacts
+STATEMENT: The user shall be able to choose emergency contacts who are called or sent a message when an alarm starts, including people without an account.
+COMMENT: >>>
+Added 2026-12-08. Later: not needed in the first version.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-001
 
 [[/SECTION]]
 
