@@ -93,9 +93,12 @@ RELATIONS:
 [REQUIREMENT]
 UID: CUS-ACC-005
 STATUS: Draft
-TITLE: Register with Google
-STATEMENT: The user shall be able to register and log in with a Google account.
-COMMENT: Board: CLOUD Registration 1.3.
+TITLE: Use a Google account
+STATEMENT: The user shall be able to create an account and log in with their Google account instead of a password. If an account with the same email already exists, the Google account shall be linked to it. A Google user shall be able to set a password later.
+COMMENT: Board: CLOUD Registration 1.3. Changed 2026-12-08: linking to an existing account and setting a password later.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-001
 
 [REQUIREMENT]
 UID: CUS-ACC-006
