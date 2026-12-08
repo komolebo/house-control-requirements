@@ -35,6 +35,18 @@ Board: implied by the CLOUD section. Not written on the board.
 Changed 2026-12-08: device web pages added (was CUS-RMT-001, removed). Who may do it: CUS-SHR-014.
 <<<
 
+[REQUIREMENT]
+UID: CUS-CTL-003
+STATUS: Draft
+TITLE: Help and user guide
+STATEMENT: There shall be a user guide on the web and built-in help on the tablet; the help on the tablet shall work without internet. Both shall be available in every language of the product and shall cover at least: first setup (CUS-NET-006), recovering access when the PIN, password or recovery code is lost (CUS-NET-004, CUS-NET-005, CUS-NET-012), updates, including updating from a USB stick (CUS-UPD-010), and the help for each device type (CUS-DRM-009). The tablet shall link to the matching help page from the screens it describes.
+COMMENT: >>>
+Added 2026-12-08: no requirement asked for a user guide; how-to steps belong there, the requirements only say what must exist. Languages: see the language requirement in the Account section.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -2036,5 +2048,118 @@ STATUS: Draft
 TITLE: Keep the system up to date
 STATEMENT: Every part of the system shall be able to receive software updates.
 COMMENT: Board: implied by FEATURES System update and CLOUD Updater. Not written on the board.
+
+[REQUIREMENT]
+UID: CUS-UPD-002
+STATUS: Draft
+TITLE: Automatic updates
+STATEMENT: Updates for the tablet, the bridge and the sensors shall be installed automatically by default, at night within a quiet time window. The local admin or an OWNER shall be able to choose "ask me first" instead, and to change the time window. The web app shall update itself without any action from the user.
+COMMENT: >>>
+Added 2026-12-08 (updates concept).
+Open: default time window.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-001
+
+[REQUIREMENT]
+UID: CUS-UPD-003
+STATUS: Draft
+TITLE: Security during updates
+STATEMENT: An update shall never start during an alarm. After the tablet restarts for an update, it shall return to the same state, so an armed home stays armed. While the home is armed, the restart shall be as short as possible, and the cloud shall not report "Tablet offline" (CUS-ALM-013) for a planned update restart.
+COMMENT: >>>
+Added 2026-12-08 (updates concept).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-001
+
+[REQUIREMENT]
+UID: CUS-UPD-004
+STATUS: Draft
+TITLE: Safe update
+STATEMENT: If an update fails, the tablet shall go back to the previous version by itself and the home shall keep working. Users shall get a condition notification (CUS-NTF-008) "Update failed", which clears when a later update succeeds.
+COMMENT: >>>
+Added 2026-12-08 (updates concept).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-001
+
+[REQUIREMENT]
+UID: CUS-UPD-005
+STATUS: Draft
+TITLE: Sensor updates
+STATEMENT: Sensors shall be updated in the background, one at a time, and only when their battery is Good (CUS-DRM-001). A sensor shall keep protecting the home during its update, except for a short moment when it restarts.
+COMMENT: >>>
+Added 2026-12-08 (updates concept). Failed sensor updates are retried (SYS-UPD-006).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-001
+
+[REQUIREMENT]
+UID: CUS-UPD-006
+STATUS: Draft
+TITLE: Security updates
+STATEMENT: Security updates shall not be refused. With "ask me first" (CUS-UPD-002), a security update may be postponed for a few days, after which it shall be installed in the next time window.
+COMMENT: >>>
+Added 2026-12-08 (updates concept).
+Open: how many days.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-001
+
+[REQUIREMENT]
+UID: CUS-UPD-007
+STATUS: Draft
+TITLE: Updates without an account
+STATEMENT: A tablet not linked to the cloud, or locked (CUS-NET-005), shall still get updates whenever it is online. Without internet, the tablet shall show that it is out of date when a newer version is known to it, or when it has not checked for updates for a long time.
+COMMENT: >>>
+Added 2026-12-08 (updates concept). Security fixes should not depend on having an account.
+Open: what "a long time" is.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-001
+
+[REQUIREMENT]
+UID: CUS-UPD-008
+STATUS: Draft
+TITLE: What's new
+STATEMENT: After an update, users shall get an information notification (CUS-NTF-008) with a short list of what changed. The current versions of the tablet, the bridge and each sensor shall be shown in About this tablet (CUS-NET-010).
+COMMENT: >>>
+Added 2026-12-08 (updates concept).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-001
+
+[REQUIREMENT]
+UID: CUS-UPD-009
+STATUS: Draft
+TITLE: Support period
+STATEMENT: The product shall state for how many years it will receive security updates, at the time of sale and in About this tablet (CUS-NET-010). When the end of the support period is near, users shall be told in advance.
+COMMENT: >>>
+Added 2026-12-08 (updates concept). The EU Cyber Resilience Act will require a stated support period for smart home products sold in the EU from December 2027, normally at least 5 years.
+Open: the number of years.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-001
+
+[REQUIREMENT]
+UID: CUS-UPD-010
+STATUS: Draft
+TITLE: Update from a USB stick
+STATEMENT: Later: the local admin shall be able to update a tablet that never goes online from a USB stick, with the admin PIN. The steps shall be described in the user guide (CUS-CTL-003).
+COMMENT: >>>
+Added 2026-12-08 (updates concept). Later, not for the first version.
+Open: how the update file is checked to be genuine.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-001
 
 [[/SECTION]]

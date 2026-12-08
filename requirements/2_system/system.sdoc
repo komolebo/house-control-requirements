@@ -1131,6 +1131,8 @@ Open: no maximum number of retries.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001
+- TYPE: Parent
+  VALUE: CUS-UPD-005
 
 [[/SECTION]]
 
