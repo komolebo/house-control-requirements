@@ -337,9 +337,9 @@ RELATIONS:
 UID: SYS-SHR-011
 STATUS: Draft
 TITLE: Remove everyone
-STATEMENT: An OWNER shall be able to remove all users from a board (CLEAR_USERS).
+STATEMENT: An OWNER shall be able to remove all users from a board at once.
 COMMENT: >>>
-Board: CLOUD Roles 5.
+Board: CLOUD Roles 5 (CLEAR_USERS).
 Open: conflicts with SYS-SHR-003 if it removes other OWNERs.
 <<<
 RELATIONS:
@@ -350,7 +350,7 @@ RELATIONS:
 UID: SYS-SHR-012
 STATUS: Draft
 TITLE: Everyone removed is notified
-STATEMENT: Every user removed by CLEAR_USERS shall be notified that they lost access.
+STATEMENT: Every user removed when an OWNER removes everyone (SYS-SHR-011) shall be notified that they lost access.
 COMMENT: Board: CLOUD Roles 5.1.
 RELATIONS:
 - TYPE: Parent
