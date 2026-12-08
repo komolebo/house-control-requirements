@@ -181,16 +181,6 @@ STATEMENT: The user shall be able to choose a light theme, a dark theme, or to f
 COMMENT: Board: CLOUD Account 1.6. Changed 2026-12-08: added "follow the device setting"; tablet and web app set separately.
 
 [REQUIREMENT]
-UID: CUS-ACC-016
-STATUS: Draft
-TITLE: Subscription
-STATEMENT: TBD.
-COMMENT: >>>
-Board: CLOUD Account 3.
-Open: one word on the board; no plans, prices or features. Not testable.
-<<<
-
-[REQUIREMENT]
 UID: CUS-ACC-029
 STATUS: Draft
 TITLE: Use the tablet without an account
