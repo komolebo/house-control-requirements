@@ -727,7 +727,7 @@ UID: CUS-OSN
 TITLE: Other sensors
 
 [TEXT]
-STATEMENT: Sensors planned after the motion sensor.
+STATEMENT: Devices planned after the motion sensor. A sensor gets its own section, like Motion detection, when its development starts.
 
 [REQUIREMENT]
 UID: CUS-OSN-001
@@ -743,21 +743,84 @@ RELATIONS:
 UID: CUS-OSN-002
 STATUS: Draft
 TITLE: Climate sensor
-STATEMENT: The system shall measure room temperature and humidity.
-COMMENT: Board: SENSOR 5 Climate (what it measures is not stated).
+STATEMENT: The system shall measure room temperature and humidity and show the current values, in degrees Celsius or Fahrenheit as the user chooses. The climate sensor's values are used by Statistics (CUS-STA-002) and Routines (CUS-RTN-002).
+COMMENT: >>>
+Board: SENSOR 5 Climate (what it measures is not stated).
+Changed 2026-12-08: display and units added.
+Open: how often the values are updated (for example every few minutes).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
 
 [REQUIREMENT]
+UID: CUS-OSN-004
+STATUS: Draft
+TITLE: Climate limits
+STATEMENT: The user shall be able to set limits for each room, such as below 5 degrees Celsius (frozen pipes), above 30 degrees Celsius, or humidity above 70 percent (mould). Crossing a limit shall send a condition notification (CUS-NTF-008) that clears when the value is back within the limit.
+COMMENT: >>>
+Added 2026-12-08.
+Open: default limits, and whether any limit is on by default.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OSN-002
+- TYPE: Parent
+  VALUE: CUS-NTF-001
+
+[REQUIREMENT]
 UID: CUS-OSN-003
 STATUS: Draft
 TITLE: Leak sensor
-STATEMENT: The system shall detect water leaks and tell the user.
-COMMENT: Board: SENSOR 6 Leak.
+STATEMENT: The system shall detect water leaks and tell the user. A leak is always an alarm (CUS-ALM-003). The leak sensor shall also beep by itself, so a leak is heard even if the tablet is off or out of range, and the tablet shall show the sensor as "Dry" again once the water is gone. The device help (CUS-DRM-009) shall suggest where to place leak sensors: under the washing machine, dishwasher, boiler and sinks.
+COMMENT: >>>
+Board: SENSOR 6 Leak.
+Changed 2026-12-08: own beeper, "Dry" state and placement tips added.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-001
+
+[REQUIREMENT]
+UID: CUS-OSN-005
+STATUS: Draft
+TITLE: Automatic water shut-off
+STATEMENT: When a leak is detected, the system shall be able to close the main water valve automatically, if a shut-off valve is installed.
+COMMENT: >>>
+Added 2026-12-08. Later: needs a valve actuator (see CUS-INT-005 for relays).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OSN-003
+
+[REQUIREMENT]
+UID: CUS-OSN-006
+STATUS: Draft
+TITLE: Door and window contact
+STATEMENT: The system shall detect when a door or window is opened or closed and show it as "Open" or "Closed". Opening a door or window while the home is armed shall cause an alarm after the entry delay (CUS-ALM-004). Open doors and windows shall be listed by the check before arming (CUS-ALM-005).
+COMMENT: >>>
+Added 2026-12-08: the most common security sensor; the glossary already speaks of an opened door.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-ALM-003
+
+[REQUIREMENT]
+UID: CUS-OSN-007
+STATUS: Draft
+TITLE: Smoke and heat
+STATEMENT: The system shall detect smoke and high heat. Smoke or heat shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself.
+COMMENT: >>>
+Added 2026-12-08: answers the open question in CUS-ALM-003.
+Open: whether it must meet a fire alarm standard. Ideas for later: carbon monoxide, glass break.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-ALM-003
 
 [[/SECTION]]
 
@@ -811,11 +874,11 @@ RELATIONS:
 UID: CUS-ALM-003
 STATUS: Draft
 TITLE: What causes an alarm
-STATEMENT: Motion shall cause an alarm only while the home is armed. A water leak shall cause an alarm whether the home is armed or not. A paused sensor (CUS-SNS-004) shall cause no alarm. Tampering with a sensor or switching it off with its button shall cause an alarm while the home is armed (CUS-SNS-001, CUS-SNS-005).
+STATEMENT: Motion, and a door or window being opened (CUS-OSN-006), shall cause an alarm only while the home is armed. A water leak, smoke or heat (CUS-OSN-007) shall cause an alarm whether the home is armed or not. A paused sensor (CUS-SNS-004) shall cause no alarm. Tampering with a sensor or switching it off with its button shall cause an alarm while the home is armed (CUS-SNS-001, CUS-SNS-005).
 COMMENT: >>>
 Board: not on the board. Added 2026-12-08.
 Changed 2026-12-08: tampering and switching off added.
-Open: which future sensors (for example smoke) also always cause an alarm.
+Changed 2026-12-08: door and window contact, smoke and heat added (planned sensors).
 <<<
 RELATIONS:
 - TYPE: Parent
