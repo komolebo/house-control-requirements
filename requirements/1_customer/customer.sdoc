@@ -51,18 +51,15 @@ The cloud owns identities (who a person is and how they log in). The tablet owns
 UID: CUS-ACC-001
 STATUS: Draft
 TITLE: Create an account
-STATEMENT: The user shall be able to create an account with a login and a name.
-COMMENT: Board: CLOUD Registration 1.1.
+STATEMENT: The user shall be able to create a cloud account with an email address and a display name, either with a password or with a Google account (CUS-ACC-005).
+COMMENT: Board: CLOUD Registration 1.1 (login and name). Changed 2026-12-08: the email address is the account identifier; there is no username.
 
 [REQUIREMENT]
 UID: CUS-ACC-002
 STATUS: Draft
-TITLE: Give contact details
-STATEMENT: The user shall be able to add an email address and a phone number to the account.
-COMMENT: >>>
-Board: CLOUD Registration 1.1 (both optional).
-Open: with both optional, a user who gives neither can never restore the account (CUS-ACC-006).
-<<<
+TITLE: Add a phone number
+STATEMENT: The user shall be able to add a phone number to the account. The phone number is optional.
+COMMENT: Board: CLOUD Registration 1.1 (email and phone both optional). Changed 2026-12-08: email is mandatory (CUS-ACC-001) and phone optional, so every account can be restored by email.
 
 [REQUIREMENT]
 UID: CUS-ACC-003
@@ -98,28 +95,28 @@ COMMENT: Board: CLOUD Registration 1.4.
 [REQUIREMENT]
 UID: CUS-ACC-007
 STATUS: Draft
-TITLE: Log in by username
-STATEMENT: The user shall be able to log in with their username and password.
+TITLE: Log in by email
+STATEMENT: The user shall be able to log in with their email address and password, or with their Google account.
 COMMENT: >>>
-Board: CLOUD Registration 2.1.
+Board: CLOUD Registration 2.1 (by username). Changed 2026-12-08: there is no username.
 Open: still TODO, but features that need a logged-in user are VERIFYING or WORKING.
 <<<
 
 [REQUIREMENT]
 UID: CUS-ACC-008
 STATUS: Draft
-TITLE: Log in by email or phone
-STATEMENT: The user shall be able to log in with their email address or phone number.
-COMMENT: Board: CLOUD Registration 2.2.
+TITLE: Log in by phone
+STATEMENT: The user shall be able to log in with their verified phone number and password.
+COMMENT: Board: CLOUD Registration 2.2. Changed 2026-12-08: email login moved to CUS-ACC-007.
 
 [REQUIREMENT]
 UID: CUS-ACC-009
 STATUS: Draft
 TITLE: Edit profile
-STATEMENT: The user shall be able to change their login, name, surname, email and phone.
+STATEMENT: The user shall be able to change their display name, email address and phone number.
 COMMENT: >>>
-Board: CLOUD Account 1.1.
-Open: changing login or email should require verification again; surname is not collected at registration.
+Board: CLOUD Account 1.1 (login, name, surname, email, phone).
+Changed 2026-12-08: no login or surname. A new email or phone is used only after it is verified (SYS-ACC-029).
 <<<
 
 [REQUIREMENT]

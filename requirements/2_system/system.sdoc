@@ -188,6 +188,52 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-029
 
+[REQUIREMENT]
+UID: SYS-ACC-029
+STATUS: Draft
+TITLE: Only verified contacts
+STATEMENT: An email address or phone number shall be usable for login and recovery only after it is verified.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (email mandatory, phone optional).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-003
+- TYPE: Parent
+  VALUE: CUS-ACC-004
+- TYPE: Parent
+  VALUE: CUS-ACC-007
+- TYPE: Parent
+  VALUE: CUS-ACC-008
+- TYPE: Parent
+  VALUE: CUS-ACC-009
+
+[REQUIREMENT]
+UID: SYS-ACC-030
+STATUS: Draft
+TITLE: Unique contacts
+STATEMENT: Each email address and each phone number shall belong to at most one account.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (email mandatory, phone optional).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-001
+- TYPE: Parent
+  VALUE: CUS-ACC-002
+
+[REQUIREMENT]
+UID: SYS-ACC-031
+STATUS: Draft
+TITLE: Reassigned phone numbers
+STATEMENT: A password reset through the phone shall also require a code sent to the account's email address.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (email mandatory, phone optional).
+Mobile operators give old numbers to new people, who could otherwise take over the account.
+Open: confirm, or accept the risk for the first release.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-006
+- TYPE: Parent
+  VALUE: CUS-ACC-008
+
 [[/SECTION]]
 
 [[SECTION]]
