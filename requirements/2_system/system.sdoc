@@ -492,6 +492,20 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SHR-007
 
+[REQUIREMENT]
+UID: SYS-ACC-036
+STATUS: Draft
+TITLE: Recovery code format and checks
+STATEMENT: A recovery code shall have 16 characters from the Crockford Base32 set (digits and letters without I, L, O and U), shown in four groups of four, such as K7QD-3MXR-9FHT-2WPA. When it is typed, letter case and dashes shall be ignored. The cloud shall store only a slow hash of the code (such as Argon2id), never the code itself. After 5 wrong codes for a tablet, the cloud shall refuse further tries for one hour and shall tell the OWNERs about the failed attempts. A code shall stop working once it is used or replaced; a new code is created when the tablet is linked again.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (recovery code).
+16 characters of 5 bits give 80 bits, enough even if the stored hashes leak. Characters that look alike are left out so the code can be copied from paper.
+Open: confirm the number of tries and the waiting time.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NET-012
+
 [[/SECTION]]
 
 [[SECTION]]

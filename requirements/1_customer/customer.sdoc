@@ -841,7 +841,7 @@ TITLE: Arm and disarm the home
 STATEMENT: The user shall be able to arm the home when everyone leaves and disarm it when they return, on the tablet or remotely. The tablet shall show whether the home is armed.
 COMMENT: >>>
 Board: not on the board. Added 2026-12-08; "arm and disarm" was used in CUS-SHR-013 but not defined.
-Who may do it: a person with the home security permission (CUS-SHR-013), or anyone at the tablet with the admin PIN (CUS-ACC-030).
+Who may do it: a person with the home security permission (CUS-SHR-013), at the tablet with their personal code (CUS-SHR-016), or anyone at the tablet with the admin PIN (CUS-ACC-030).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1693,6 +1693,21 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-030
 
+[REQUIREMENT]
+UID: CUS-SHR-016
+STATUS: Draft
+TITLE: Personal codes at the tablet
+STATEMENT: Each user shall be able to set a personal code for the tablet. At the tablet, a personal code shall allow what that person's permissions allow, such as arming and disarming with the home security permission (CUS-SHR-013). The history shall show whose code was used. A GUEST's code shall stop working when their access ends, and a removed user's code at once. The admin PIN (CUS-ACC-030) stays for setup and admin actions.
+COMMENT: >>>
+Added 2026-12-08: the tablet is shared and does not know who stands in front of it; otherwise everyone at home shares the admin PIN.
+Open: codes for household members without a cloud account (local users created by the local admin); code length.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-012
+- TYPE: Parent
+  VALUE: CUS-ACC-030
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -1787,10 +1802,23 @@ RELATIONS:
 
 [[SECTION]]
 UID: CUS-NET
-TITLE: Network and settings
+TITLE: Tablet setup and settings
 
 [TEXT]
-STATEMENT: Tablet connection settings and factory reset.
+STATEMENT: Setting up the tablet, connecting it, its own settings, backup, and resetting it.
+
+[REQUIREMENT]
+UID: CUS-NET-006
+STATUS: Draft
+TITLE: First setup
+STATEMENT: When the tablet starts for the first time, it shall guide the user through: language, network connection, date and time zone, setting the admin PIN (CUS-ACC-030), optionally linking a cloud account (CUS-ACC-032) or, after logging in as an OWNER, restoring a backup of their home (CUS-NET-011), and adding the first devices (CUS-DRM-006). Every step except the admin PIN shall be possible to skip and do later. If the user skips linking a cloud account, the tablet shall say plainly what is missing without one: no alerts on phones when nobody is home, an alarm is only the siren in the house; no alert if the tablet is smashed or unplugged (CUS-ALM-013); no anti-theft lock (CUS-NET-005); no remote control; and no backup, so a forgotten admin PIN means a factory reset (CUS-NET-004) and setting everything up again, including pairing the devices.
+COMMENT: >>>
+Added 2026-12-08: CUS-ACC-030 refers to first setup, which was not described.
+Changed 2026-12-08: warning when skipping the account; the account stays optional. Without it the tablet is a local smart home with a siren, not a full security system for an empty house.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
 
 [REQUIREMENT]
 UID: CUS-NET-001
@@ -1827,13 +1855,86 @@ RELATIONS:
   VALUE: CUS-CTL-002
 
 [REQUIREMENT]
+UID: CUS-NET-007
+STATUS: Draft
+TITLE: Which connection is used
+STATEMENT: When several connections are available, the tablet shall use Ethernet first, then Wi-Fi, then the mobile network, and switch automatically when one fails. Changing network settings shall need the admin PIN (CUS-ACC-030).
+COMMENT: >>>
+Added 2026-12-08.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: CUS-NET-008
+STATUS: Draft
+TITLE: Date and time
+STATEMENT: The tablet shall set its date and time automatically from the internet and let the user choose the time zone. Without internet, the user shall be able to set the date and time by hand.
+COMMENT: >>>
+Added 2026-12-08: routines, reminders, history and statistics depend on the right time.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-NET-009
+STATUS: Draft
+TITLE: Display and sound
+STATEMENT: The user shall be able to set the tablet's screen brightness, when the screen dims or turns off, a darker screen at night, and the sound volume. Alarms shall always sound at full volume.
+COMMENT: >>>
+Added 2026-12-08: a wall tablet that glows all night is a common complaint.
+Open: whether the screen wakes on approach (needs a proximity sensor).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-NET-010
+STATUS: Draft
+TITLE: About this tablet
+STATEMENT: The tablet shall show its ID (used to add it to an account, CUS-SHR-001), its software versions and its current connection.
+COMMENT: >>>
+Added 2026-12-08.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-NET-011
+STATUS: Draft
+TITLE: Backup and restore
+STATEMENT: >>>
+When the tablet is linked to an account, it shall back up its devices, rooms, routines, settings and calendar to the cloud automatically, at least daily and after changes. The admin PIN shall never be backed up.
+
+An OWNER shall be able to restore a backup onto a new or reset tablet during first setup (CUS-NET-006): log in, choose the home's backup, and the tablet takes over the devices, rooms, routines, settings and calendar. The new tablet shall take the old tablet's place: all users keep their roles and permissions, and the old tablet is unlinked. The OWNER then sets a new admin PIN. Devices that must be paired again shall be listed with their names and rooms already filled in.
+
+Without an account there is no backup.
+<<<
+COMMENT: >>>
+Added 2026-12-08: CUS-ACC-031 names backup, which was not described.
+Changed 2026-12-08: restore flow added (no separate restore button; it is part of first setup). The tablet is the working copy; the cloud only keeps a backup copy.
+Open: whether sensors must be paired again after a restore (depends on the Bluetooth keys); how many backups are kept and for how long; whether history is included.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-031
+
+[REQUIREMENT]
 UID: CUS-NET-004
 STATUS: Draft
 TITLE: Factory reset
-STATEMENT: The user shall be able to reset the tablet to factory settings. A reset shall clear the admin PIN, all users and their roles, the link to the cloud, and the home's data: paired devices, rooms, routines, history, calendar and settings, including Wi-Fi. From the settings screen, a reset shall need the admin PIN. Without the PIN, a reset shall be possible only with physical access to the tablet (for example by holding a hidden button), and it shall always clear everything. A reset without the PIN shall not be possible while the home is armed; trying it shall count as tampering with the tablet (CUS-ALM-012). All former users shall get an information notification (CUS-NTF-008) that the tablet was reset and they lost access.
+STATEMENT: The user shall be able to reset the tablet to factory settings. A reset shall clear the admin PIN, all users and their roles, the link to the cloud, and the home's data: paired devices, rooms, routines, history, calendar and settings, including Wi-Fi. From the settings screen, a reset shall need the admin PIN. Without the PIN, a reset shall be possible only with physical access to the tablet (for example by holding a hidden button), and it shall always clear everything. A reset without the PIN shall always be possible, also while the home is armed, so that an owner who forgot the PIN is never locked out. It shall always count as tampering with the tablet (CUS-ALM-012): the alarm or warning shall be raised and recorded before the tablet resets. Before clearing everything, the tablet shall tell all sirens to stop. A tablet that was linked to the cloud shall then be locked (CUS-NET-005). All former users shall get an information notification (CUS-NTF-008) that the tablet was reset and they lost access; it shall replace the tampering warning to review about the same reset, which shall be closed automatically, since no one keeps the permission to acknowledge it.
 COMMENT: >>>
 Board: FRONT Settings 6.2.
 Changed 2026-12-08: what is cleared, who may reset, and who is told. The cloud removes all memberships (SYS-SHR-003). Sensors must be paired again after a reset.
+Changed 2026-12-08: a reset without the PIN is allowed while armed, as tampering. Blocking it would lock out an owner who forgot the PIN, also when a linked tablet is offline and cannot be disarmed remotely. An intruder gains little: the tablet could be unplugged or smashed anyway, the cloud raises an alarm when a linked tablet goes silent (CUS-ALM-013), and the reset tablet stays locked (CUS-NET-005).
+Changed 2026-12-08: the reset notification closes the tampering warning, which otherwise could never be acknowledged.
+Changed 2026-12-08: sirens are stopped before the reset, since a separate siren would lose its pairing and keep sounding until its own time limit.
+Linked means the tablet has been tied to a cloud account (has an OWNER there); it stays linked while offline.
 Open: how the physical reset works on the tablet hardware.
 <<<
 
@@ -1841,14 +1942,84 @@ Open: how the physical reset works on the tablet hardware.
 UID: CUS-NET-005
 STATUS: Draft
 TITLE: Anti-theft lock
-STATEMENT: If the tablet was linked to the cloud, then after a reset without the PIN it shall show "Locked" and shall not be set up at all, with or without an account, until it is unlocked. It shall be unlocked by logging in on the tablet with the account of a former OWNER, or by a former OWNER releasing it from the web app. A reset with the PIN shall not lock the tablet.
+STATEMENT: If the tablet was linked to the cloud and is reset without the PIN, the cloud shall keep it locked. The tablet itself keeps nothing after the reset, so the lock shall be checked when it next connects to the cloud. Until then it can be set up and used without an account. Once it is online, a locked tablet shall show "Locked" and shall not link to any account, back up, restore or be reached remotely, until it is unlocked. It shall be unlocked by logging in on the tablet with the account of a former OWNER, with the recovery code (CUS-NET-012), or by a former OWNER releasing it from the web app. Logging in as a former OWNER during first setup shall unlock it at once. A reset with the PIN shall not lock the tablet.
 COMMENT: >>>
 Added 2026-12-08. Later: makes a stolen tablet useless, like the activation lock on phones.
-Changed 2026-12-08: the lock blocks any setup, not only linking to a new account, since the tablet also works without an account. An owner who forgot the PIN resets, logs in with their account and sets a new PIN. Selling the tablet: reset with the PIN, or release it from the web app.
+Changed 2026-12-08: the lock is checked only online and blocks the cloud features, not local use. Blocking local use too would need a mark that survives a reset in protected memory; a stolen tablet that can never go online is of little use (no alerts, remote control or backup). An owner who forgot the PIN resets, logs in with their account and sets a new PIN. Selling the tablet: reset with the PIN, or release it from the web app.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NET-004
+
+[REQUIREMENT]
+UID: CUS-NET-012
+STATUS: Draft
+TITLE: Recovery code and release by the service operator
+STATEMENT: If no former OWNER can unlock a locked tablet (CUS-NET-005), for example because the only OWNER lost access to their password, email and phone, the owner shall be able to release it with a recovery code. When the tablet is first linked to the cloud, the OWNER shall be shown a recovery code once, with a printable sheet, and asked to keep it safe; any OWNER shall be able to create a new code in the web app, which replaces the old one. Entering the code on the locked tablet shall release it, once the tablet is online. The owner may also give the code to the service operator as proof of ownership. Without the code, the service operator shall release the tablet only after checking other proof that it belongs to that person, such as the purchase receipt and the serial number on the tablet. After the release, the tablet shall be set up as new; the backup stays with the old account and cannot be restored.
+COMMENT: >>>
+Added 2026-12-08: last resort when the only OWNER forgot the PIN and the password and has lost the email and phone, or has died or cannot be reached. Same approach as phone activation locks and alarm makers' support. Changed 2026-12-08: recovery code added instead of security questions, which are easy to guess or forget (NIST SP 800-63B advises against them). Open: which other proofs are accepted and how long the check takes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NET-005
+
+[TEXT]
+STATEMENT: >>>
+**Recovering access: overview**
+
+This table is only an overview of the rules in CUS-NET-004, CUS-NET-005, CUS-NET-012, CUS-ALM-012 and CUS-ACC-006; it adds no rules of its own. When one of those requirements changes, update this table too.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 4 12 10 12 12 22 28
+
+   * - #
+     - Tablet
+     - Admin PIN
+     - Account password
+     - Recovery code
+     - How the owner gets back in
+     - Result
+   * - 1
+     - Linked or not
+     - Known
+     - Any
+     - Any
+     - If armed, disarm with the PIN. Reset from settings with the PIN (CUS-NET-004).
+     - No alarm, no lock. A linked tablet can restore its backup (CUS-NET-011).
+   * - 2
+     - Not linked
+     - Forgotten
+     - No account
+     - None
+     - Physical reset (CUS-NET-004), then first setup (CUS-NET-006).
+     - No lock. Everything set up again, devices paired again.
+   * - 3
+     - Linked
+     - Forgotten
+     - Has access, or resets it (CUS-ACC-006)
+     - Not needed
+     - If armed, optionally disarm from the web app first (tablet online). Physical reset, connect to the internet in first setup, log in as the former OWNER, which unlocks it (CUS-NET-005), restore backup (CUS-NET-011), set a new PIN.
+     - Nothing lost.
+   * - 4
+     - Linked
+     - Forgotten
+     - Lost (no email or phone)
+     - Has it
+     - Physical reset, set up as new. Online it shows "Locked"; enter the recovery code (CUS-NET-012).
+     - Works offline at once; unlocked for the cloud with the code. The backup stays with the lost account.
+   * - 5
+     - Linked
+     - Forgotten
+     - Lost
+     - Lost
+     - Physical reset, set up as new. Online it shows "Locked"; the service operator checks proof of ownership (CUS-NET-012).
+     - Works offline at once; unlocked for the cloud after the check. No backup.
+
+Armed or disarmed: a reset without the PIN is tampering (CUS-ALM-012). While armed it is an alarm with the siren, while disarmed a warning to review. Sirens are stopped before the reset clears everything, and the reset notification replaces the tampering warning. For a linked tablet the alarm or warning is sent to users if the tablet is online; for a tablet that is not linked it is only recorded on the tablet.
+
+In rows 3 to 5, another OWNER can release the lock from the web app instead, and still has the backup. Unlocking always needs the tablet to be online; until then it can be used without an account.
+<<<
 
 [[/SECTION]]
 
