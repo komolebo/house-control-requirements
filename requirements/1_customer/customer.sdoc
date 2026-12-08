@@ -1099,16 +1099,17 @@ UID: CUS-RMD
 TITLE: Reminders
 
 [TEXT]
-STATEMENT: Reminders of events and house maintenance.
+STATEMENT: Household reminders on the tablet: a home calendar and house maintenance.
 
 [REQUIREMENT]
 UID: CUS-RMD-001
 STATUS: Draft
-TITLE: Calendar reminders
-STATEMENT: The user shall be reminded of calendar events.
+TITLE: Home calendar
+STATEMENT: The tablet shall have a home calendar shared by everyone in the home. Users shall be able to add, change and delete events, optionally repeating (for example "bins every Tuesday"), and choose when to be reminded.
 COMMENT: >>>
 Board: DJANGO Personal data 1.1.
-Open: where reminders appear (tablet, phone, email) is not stated.
+Changed 2026-12-08: a calendar of the home's own, on the tablet; works without internet.
+Open: whether the web app shows and edits it too.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1118,8 +1119,12 @@ RELATIONS:
 UID: CUS-RMD-002
 STATUS: Draft
 TITLE: Maintenance reminders
-STATEMENT: The user shall be reminded of house maintenance, such as air conditioner cleaning, vacuum cleaner repair and boiler service.
-COMMENT: Board: DJANGO Personal data 1.3.
+STATEMENT: The tablet shall offer ready-made maintenance items with a repeat interval, such as an air conditioner filter every 3 months, a yearly boiler service, a monthly smoke sensor test and a water filter change, and users shall be able to add their own. Marking an item "Done" shall restart its interval; "Snooze" shall postpone it.
+COMMENT: >>>
+Board: DJANGO Personal data 1.3 (air conditioner cleaning, vacuum cleaner repair, boiler service).
+Changed 2026-12-08: ready-made items, intervals, Done and Snooze.
+Open: the list of ready-made items and their default intervals.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -1127,12 +1132,51 @@ RELATIONS:
 [REQUIREMENT]
 UID: CUS-RMD-003
 STATUS: Draft
-TITLE: Choose reminders
-STATEMENT: The user shall be able to choose which maintenance items they are reminded of.
-COMMENT: Board: DJANGO Personal data 1.2.
+TITLE: Who gets a reminder
+STATEMENT: Each calendar event and maintenance item shall be either for the whole home or for chosen people. Each user shall be able to turn off reminders they do not want.
+COMMENT: >>>
+Board: DJANGO Personal data 1.2.
+Changed 2026-12-08: covers calendar events too, not only maintenance.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-RMD-004
+STATUS: Draft
+TITLE: Reminders are condition notifications
+STATEMENT: A reminder shall be a condition notification (CUS-NTF-008): it stays until someone marks it "Done" or snoozes it, and then shows as resolved. "Done" and "Snooze" shall be notification actions (CUS-NTF-005).
+COMMENT: >>>
+Added 2026-12-08.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-008
+
+[REQUIREMENT]
+UID: CUS-RMD-005
+STATUS: Draft
+TITLE: Sync with an online calendar
+STATEMENT: The user shall be able to connect an online calendar, such as Google Calendar, and see its events in the home calendar.
+COMMENT: >>>
+Added 2026-12-08. Later: needs account linking and an outside service.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RMD-001
+
+[REQUIREMENT]
+UID: CUS-RMD-006
+STATUS: Draft
+TITLE: Reminders based on use
+STATEMENT: A maintenance item shall be able to repeat after a set amount of use instead of time, for example after 30 runs of a washing machine on a smart plug.
+COMMENT: >>>
+Added 2026-12-08. Later: needs the appliance usage from CUS-STA-004.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RMD-002
 
 [[/SECTION]]
 
