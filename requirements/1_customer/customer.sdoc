@@ -119,7 +119,7 @@ STATEMENT: Finding, adding and showing sensors and appliances.
 UID: CUS-DRM-006
 STATUS: Draft
 TITLE: Add a device
-STATEMENT: The user shall be able to add a new sensor or appliance to the tablet and give it a name and a room while adding it. Adding shall be allowed either by entering the admin PIN on the tablet or, when the tablet is linked to an account and online, by an OWNER approving the request from the web app. The request shall expire if no OWNER approves it in time.
+STATEMENT: The user shall be able to add a new sensor or appliance to the tablet and give it a name and a room while adding it. Adding shall be allowed either by entering the admin PIN on the tablet or, when the tablet is linked to an account and online, by an OWNER approving a request notification (CUS-NTF-008) from the web app. The request shall expire if no OWNER approves it in time.
 COMMENT: >>>
 Board: not on the board. Added 2026-12-08.
 Changed 2026-12-08: OWNER approval from the web app added as an alternative to the PIN; the PIN always works, also offline and without an account. Pairing itself always happens next to the tablet.
@@ -354,7 +354,7 @@ RELATIONS:
 UID: CUS-RTN-004
 STATUS: Draft
 TITLE: Actions
-STATEMENT: A routine shall be able to switch an appliance on or off, optionally for a set time, send a notification, and arm the home.
+STATEMENT: A routine shall be able to switch an appliance on or off, optionally for a set time, send an information notification (CUS-NTF-008), and arm the home.
 COMMENT: >>>
 Added 2026-12-08. Lights and boiler (CUS-INT) to be added as actions later.
 <<<
@@ -505,7 +505,7 @@ RELATIONS:
 UID: CUS-SNS-002
 STATUS: Draft
 TITLE: Warn when a sensor battery is low
-STATEMENT: The user shall be warned when a sensor's battery level turns Low (CUS-DRM-001), early enough to replace it before it runs out, and reminded until it is replaced. Replacing the battery shall keep the sensor's pairing and settings.
+STATEMENT: The user shall get a condition notification (CUS-NTF-008) when a sensor's battery level turns Low (CUS-DRM-001), early enough to replace it before it runs out, and be reminded until it is replaced. Replacing the battery shall keep the sensor's pairing and settings.
 COMMENT: >>>
 Board: SENSOR Base 4.3, 7.
 Changed 2026-12-08: early warning, reminders and battery replacement added.
@@ -519,7 +519,7 @@ RELATIONS:
 UID: CUS-SNS-006
 STATUS: Draft
 TITLE: Warn when a sensor stops reporting
-STATEMENT: The user shall be warned when a sensor has not been heard from for a set time, for example because its battery is dead, it is out of range or its signal is jammed.
+STATEMENT: The user shall get a condition notification (CUS-NTF-008) when a sensor has not been heard from for a set time, for example because its battery is dead, it is out of range or its signal is jammed.
 COMMENT: >>>
 Board: not on the board. Added 2026-12-08: a silent sensor is the worst failure for a security system.
 Open: how long without contact (depends on how often sensors report); whether it causes an alarm while the home is armed.
@@ -568,7 +568,7 @@ Open: whether there is also one switch for all sensors at once.
 UID: CUS-SNS-004
 STATUS: Draft
 TITLE: Pause a sensor
-STATEMENT: The user shall be able to pause a sensor's detection, either until it is resumed or for a chosen time after which it resumes by itself. Only people with the home security permission (CUS-SHR-013), or anyone at the tablet with the admin PIN (CUS-ACC-030), shall be able to pause and resume sensors. A sensor shall not be paused while the home is armed. A leak sensor shall only be paused for a limited time. If a sensor stays paused for 24 hours, the user shall be reminded. A paused sensor causes no alarm (CUS-ALM-003) and is shown on the home screen (CUS-HOM-006).
+STATEMENT: The user shall be able to pause a sensor's detection, either until it is resumed or for a chosen time after which it resumes by itself. Only people with the home security permission (CUS-SHR-013), or anyone at the tablet with the admin PIN (CUS-ACC-030), shall be able to pause and resume sensors. A sensor shall not be paused while the home is armed. A leak sensor shall only be paused for a limited time. If a sensor stays paused for 24 hours, the user shall get a condition notification (CUS-NTF-008). A paused sensor causes no alarm (CUS-ALM-003) and is shown on the home screen (CUS-HOM-006).
 COMMENT: >>>
 Board: SENSOR Base 2.2.
 Changed 2026-12-08: timed pause, permission and effects added; admin PIN as for arming (CUS-ALM-002); no pausing while armed; limited pause for leak sensors, since a leak causes an alarm even when disarmed; reminder after 24 hours. Pause is the way to stop a working sensor from detecting; the power button (CUS-SNS-005) is not.
@@ -609,7 +609,7 @@ RELATIONS:
 UID: CUS-MOT-002
 STATUS: Draft
 TITLE: Tell me about motion
-STATEMENT: The user shall be able to be notified when motion is detected, if they choose so for that sensor.
+STATEMENT: The user shall be able to get an information notification (CUS-NTF-008) when motion is detected, if they choose so for that sensor.
 COMMENT: >>>
 Board: SENSOR Base 4.2, Motion 1.6.
 Changed 2026-12-08: optional per sensor (CUS-NTF-001). Motion while the home is armed is an alarm (CUS-ALM-003).
@@ -712,7 +712,7 @@ RELATIONS:
 UID: CUS-MOT-010
 STATUS: Draft
 TITLE: No activity alert
-STATEMENT: The user shall be able to be warned when a chosen motion sensor detects no movement for a chosen time, for example to check on an elderly relative.
+STATEMENT: The user shall be able to get a condition notification (CUS-NTF-008) when a chosen motion sensor detects no movement for a chosen time, for example to check on an elderly relative.
 COMMENT: >>>
 Added 2026-12-08. Later: not needed in the first version.
 <<<
@@ -861,7 +861,7 @@ RELATIONS:
 UID: CUS-ALM-005
 STATUS: Draft
 TITLE: Check before arming
-STATEMENT: When the user arms the home, the tablet shall first list any sensors that are tampered, offline, switched off or paused. The user shall then either fix them and arm, or arm anyway; with "arm anyway" the listed sensors are left out of this arming, and the home screen shows that the home is armed with sensors left out. A left-out sensor that comes back to normal and then changes again while the home is armed shall be treated as a new event (CUS-ALM-003). When a routine arms the home (CUS-RTN-004), it shall arm anyway and notify the user of the sensors left out.
+STATEMENT: When the user arms the home, the tablet shall first list any sensors that are tampered, offline, switched off or paused. The user shall then either fix them and arm, or arm anyway; with "arm anyway" the listed sensors are left out of this arming, and the home screen shows that the home is armed with sensors left out. A left-out sensor that comes back to normal and then changes again while the home is armed shall be treated as a new event (CUS-ALM-003). When a routine arms the home (CUS-RTN-004), it shall arm anyway and send a condition notification (CUS-NTF-008) listing the sensors left out.
 COMMENT: >>>
 Board: not on the board. Added 2026-12-08: covers a sensor tampered before arming that stays tampered, which would otherwise not be reported again.
 Open: whether remote arming from the web app shows the same list.
@@ -958,7 +958,7 @@ RELATIONS:
 UID: CUS-ALM-010
 STATUS: Draft
 TITLE: Duress PIN
-STATEMENT: The user shall be able to set a duress PIN that disarms the home as usual but silently alerts the other users.
+STATEMENT: The user shall be able to set a duress PIN that disarms the home as usual but silently sends an alarm notification (CUS-NTF-008) to the other users.
 COMMENT: >>>
 Added 2026-12-08. Later: not needed in the first version.
 <<<
@@ -1011,7 +1011,7 @@ RELATIONS:
 UID: CUS-NTF-001
 STATUS: Draft
 TITLE: Notifications about the home
-STATEMENT: Every user of a tablet shall be notified of its alarms (CUS-ALM-003). A user shall be notified of other detections only for the sensors they choose.
+STATEMENT: Every user of a tablet shall get an alarm notification (CUS-NTF-008) for each of its alarms (CUS-ALM-003). A user shall get information notifications about other detections only for the sensors they choose.
 COMMENT: >>>
 Board: implied by DJANGO Notifications. Not written on the board.
 Changed 2026-12-08: a detection (a sensor noticed something) is not an alarm (the system judged it dangerous); notifying every detection would mean dozens of messages a day.
@@ -1026,7 +1026,7 @@ RELATIONS:
 UID: CUS-NTF-002
 STATUS: Draft
 TITLE: Notifications about tablets and account
-STATEMENT: The user shall be notified when they are added to or removed from a tablet.
+STATEMENT: The user shall get an information notification (CUS-NTF-008) when they are added to or removed from a tablet.
 COMMENT: Board: CLOUD Roles 1.4, 3.2, 5.1.
 RELATIONS:
 - TYPE: Parent
@@ -1047,7 +1047,7 @@ Open: how long notifications are kept (for example 90 days).
 UID: CUS-NTF-004
 STATUS: Draft
 TITLE: Choose how to be notified
-STATEMENT: Every notification shall appear in the user's notification list (CUS-NTF-003). A user with a verified phone number (CUS-ACC-004) shall be able to get alarms by SMS. It shall be on by default for OWNERs and off by default for MEMBERs and GUESTs, and each user shall be able to turn it on or off for themselves. No other notifications shall be sent by SMS, except the security alert to the old number when the phone number changes (CUS-ACC-024).
+STATEMENT: Every notification shall appear in the user's notification list (CUS-NTF-003). A user with a verified phone number (CUS-ACC-004) shall be able to get alarm notifications by SMS. It shall be on by default for OWNERs and off by default for MEMBERs and GUESTs, and each user shall be able to turn it on or off for themselves. No other notifications shall be sent by SMS, except the security alert to the old number when the phone number changes (CUS-ACC-024).
 COMMENT: >>>
 Board: DJANGO Notifications 2 ("notifications as SMS").
 Changed 2026-12-08: SMS limited to alarms, on by default only for OWNERs; each SMS costs money, and alarms are what must reach the user without internet.
@@ -1058,7 +1058,7 @@ Open: push notifications on the phone, once the mobile app exists.
 UID: CUS-NTF-005
 STATUS: Draft
 TITLE: Notification actions
-STATEMENT: A notification may offer actions the user can take straight from it, such as "Approve" for a new device (CUS-DRM-006), "Open guide" for a low battery (CUS-SNS-007), "Resume" for a long-paused sensor (CUS-SNS-004), "Turn off" for a plug after a leak, or "Disarm" for an alarm. An action shall be offered only to users with the permission it needs (CUS-SHR-013..015). Actions that weaken security, such as disarming, silencing an alarm or approving a device, shall ask for confirmation first. After someone takes an action, the notification shall show who did what, for everyone who received it.
+STATEMENT: A notification may offer actions the user can take straight from it, such as "Approve" on a request for a new device (CUS-DRM-006), "Open guide" on a low-battery condition (CUS-SNS-007), "Resume" on a long-paused-sensor condition (CUS-SNS-004), "Turn off" for a plug on a leak alarm, or "Disarm" on an alarm (kinds: CUS-NTF-008). An action shall be offered only to users with the permission it needs (CUS-SHR-013..015). Actions that weaken security, such as disarming, silencing an alarm or approving a device, shall ask for confirmation first. After someone takes an action, the notification shall show who did what, for everyone who received it.
 COMMENT: >>>
 Board: not on the board. Added 2026-12-08. Term: notification action (see the glossary).
 Open: which actions work from phone push (CUS-NTF-004).
@@ -1083,7 +1083,7 @@ RELATIONS:
 UID: CUS-NTF-007
 STATUS: Draft
 TITLE: Group repeated notifications
-STATEMENT: Repeats of the same kind of notification from the same device shall be shown as one entry with a count and the time of the latest one, for example "Motion in the hall, 12 times, last at 14:35". Opening the entry shall show every occurrence. Only the first occurrence shall alert by phone or SMS; later ones update the entry quietly. Once the user has seen the entry, the next occurrence starts a new one. Alarms are the exception: every new alarm shall alert again, even if it is grouped in the list.
+STATEMENT: Repeats of the same information notification or alarm notification (CUS-NTF-008) from the same device shall be shown as one entry with a count and the time of the latest one, for example "Motion in the hall, 12 times, last at 14:35". Opening the entry shall show every occurrence. Only the first occurrence shall alert by phone or SMS; later ones update the entry quietly. Once the user has seen the entry, the next occurrence starts a new one. Alarms are the exception: every new alarm shall alert again, even if it is grouped in the list.
 COMMENT: >>>
 Board: not on the board. Added 2026-12-08.
 Open: whether a group also ends after a fixed time (for example one hour).
