@@ -31,3 +31,75 @@ STATUS describes the requirement, not the code: how far the implementation has g
 <<<
 
 [[/SECTION]]
+
+[[SECTION]]
+UID: TRM
+TITLE: Terms
+
+[TEXT]
+STATEMENT: >>>
+Words used across the requirements, with their meaning in this project. **TBD** marks a term that still needs a decision; the task it depends on is named in brackets. In comments, "Board:" cites the Miro board; the unit once called "board" is now the tablet, and "hub" is no longer used (the bridge firmware repository, house-control-bridge, was called house-control-hub).
+
+**System parts**
+
+- **Tablet**: the touch-screen device in the home. It runs the front end and the core, on Linux. One home has exactly one tablet. Users add a tablet to their account by its ID and are given a role on it (OWNER, MEMBER or GUEST); the tablet holds the admin PIN.
+- **Front end**: the tablet's user interface (house-control-front).
+- **Core**: the tablet's back end, which talks to the sensors and the cloud (house-control-core).
+- **Bridge**: the Bluetooth Low Energy chip that connects the tablet to the sensors over UART, using HCI (house-control-bridge).
+- **Cloud**: the servers that provide accounts, remote access and updates (house-control-cloud).
+- **Device**: anything connected to the tablet that the user can see or control: a sensor or an appliance.
+- **Sensor**: a battery-powered Bluetooth device that measures or detects something, such as motion (house-control-devices).
+- **Appliance**: a device the user controls, such as a smart plug, a light or a boiler.
+- **Mobile app**: **TBD**. The phone app for remote access and video calls; no repository yet. [VoIP task]
+
+**Users and rights**
+
+- **User**: a person who uses the home, with or without a cloud account.
+- **Account**: a person's identity in the cloud, used for remote control, notifications away from home and sharing (CUS-ACC-031).
+- **Admin PIN**: the PIN set on the tablet at first setup; it protects security, devices, network, cloud linking and factory reset. Stored only on the tablet (CUS-ACC-030, SYS-ACC-023).
+- **Local admin**: whoever holds the tablet's admin PIN; needs no account. Separate from the cloud OWNER: the cloud never learns who holds the PIN (SYS-ACC-021).
+- **OWNER**: a user with full control of a tablet, including its users. The first user added to a tablet becomes its OWNER (SYS-SHR-002, SYS-SHR-004).
+- **MEMBER**: a lasting user of a tablet, such as a family member. Uses the tablet's devices; an OWNER allows or denies each MEMBER's permissions separately (CUS-SHR-010, SYS-SHR-014).
+- **GUEST**: a temporary user of a tablet, such as a visitor, a cleaner or a babysitter. Has the rights of a MEMBER with every permission off by default; access ends at a time the OWNER sets (CUS-SHR-011, SYS-SHR-015).
+- **Permission**: a right an OWNER grants or denies to a MEMBER or GUEST: home security, remote control, and editing devices and rooms (CUS-SHR-013..015).
+- **Service operator**: the person who runs the cloud service (called "administrator" on the Miro board). Has no rights on any tablet unless invited to it like any other user.
+
+**Events**
+
+- **Notification**: a message to a user about an event at home or a change to their account or tablets.
+- **Severity**: **TBD**. How urgent a notification is: minor or major; the siren needs a critical level. [Notifications task: critical severity]
+- **Tamper**: someone opening or interfering with a sensor, reported by the sensor's tamper switch.
+- **Calibration**: the time after a sensor starts when it measures its surroundings before it begins detecting.
+- **Detection state**: whether a sensor currently detects (for example, motion seen or not).
+- **Hold-off**: the time after a detection during which the sensor does not detect again.
+
+**Updates**
+
+- **OAD** (Over-the-Air Download): TI's method of updating sensor firmware over Bluetooth.
+- **Mandatory version**: a software version that every update must pass through, so that no update skips it (SYS-UPD-003). Which versions are mandatory is **TBD**. [Updates task: compatibility table]
+
+**Protocols and interfaces**
+
+- **PROTO.1 to PROTO.4**: the named protocols between front end, core, cloud and bridge, defined in house-control-proto. Which link uses which is **TBD**. [Glossary task]
+
+**Abbreviations**
+
+- **ADC**: Analog-to-Digital Converter.
+- **BLE**: Bluetooth Low Energy.
+- **DC-DC**: a DC-to-DC voltage converter.
+- **GATT**: Generic Attribute Profile, how Bluetooth devices expose values (characteristics).
+- **HCI**: Host Controller Interface, the standard link between a Bluetooth host and its controller chip.
+- **HTTPS, WSS**: encrypted web and WebSocket connections.
+- **JTAG**: the debugging and programming interface of the chip.
+- **NVM**: Non-Volatile Memory, which keeps data without power.
+- **PCB**: Printed Circuit Board.
+- **PIR**: Passive Infrared, the type of motion sensor.
+- **RSSI**: Received Signal Strength Indicator, in dBm.
+- **SFTP**: SSH File Transfer Protocol.
+- **SMTP**: Simple Mail Transfer Protocol, for sending email.
+- **UART**: a serial interface between two chips.
+- **UUID**: Universally Unique Identifier; in Bluetooth, the ID of a service or characteristic.
+- **VDDR, VDDS**: supply pins of the TI CC26xx chip.
+<<<
+
+[[/SECTION]]

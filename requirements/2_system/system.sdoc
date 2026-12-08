@@ -6,7 +6,7 @@ IMPORT_FROM_FILE: requirements.sgra
 
 [TEXT]
 STATEMENT: >>>
-How the whole smart home system behaves, across tablet, hub, sensors and cloud, grouped by feature. Each requirement links to the customer requirements it serves.
+How the whole smart home system behaves, across tablet, bridge, sensors and cloud, grouped by feature. Each requirement links to the customer requirements it serves.
 
 Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feature code is used at every level, so CUS-MOT, SYS-MOT and DEV-MOT are the customer, system and technical parts of motion detection.
 
@@ -22,7 +22,7 @@ STATEMENT: Seeing and controlling the home, at home and away.
 
 [REQUIREMENT]
 UID: SYS-CTL-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Local control
 STATEMENT: The system shall control devices from the tablet without an internet connection.
 RELATIONS:
@@ -31,7 +31,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-CTL-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Remote control through the cloud
 STATEMENT: The system shall provide device control through the cloud.
 RELATIONS:
@@ -49,57 +49,480 @@ STATEMENT: Registration, login and the user's profile.
 
 [REQUIREMENT]
 UID: SYS-ACC-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Login session lifetime
-STATEMENT: A login session shall expire after a time set by the administrator.
+STATEMENT: A login session shall expire after a time set by the service operator.
 COMMENT: >>>
 Board: CLOUD Account 1.7 ("set up token time to live" as a user setting).
-Open: the board makes it a user setting; it should be an admin policy.
+Open: the board makes it a user setting; it should be a service operator policy.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-007
 
 [REQUIREMENT]
-UID: SYS-ACC-002
-STATUS: Proposed
-TITLE: Blocked users cannot notify
-STATEMENT: A blocked user shall not be able to create notifications for the user who blocked them.
+UID: SYS-ACC-003
+STATUS: Draft
+TITLE: Password rules
+STATEMENT: A password shall have at least 12 characters and shall not be on a list of common or leaked passwords.
 COMMENT: >>>
-Board: CLOUD Account 2.
-Open: what happens to a blocked user's request to join a board (SYS-SHR-006) is not defined.
+Board: not on the board. Added in the account gap review (2026-12-08).
+Open: confirm the length. NIST SP 800-63B is the usual reference. No rules about mixing character types.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-ACC-015
+  VALUE: CUS-ACC-001
+- TYPE: Parent
+  VALUE: CUS-ACC-018
+- TYPE: Parent
+  VALUE: CUS-ACC-006
+
+[REQUIREMENT]
+UID: SYS-ACC-004
+STATUS: Draft
+TITLE: Password storage
+STATEMENT: Passwords shall be stored only as salted hashes made with a slow password-hashing algorithm such as Argon2id or bcrypt, and shall never be written to logs.
+COMMENT: Board: not on the board. Added in the account gap review (2026-12-08).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-001
+
+[REQUIREMENT]
+UID: SYS-ACC-005
+STATUS: Draft
+TITLE: Confirm with the current password
+STATEMENT: Changing the password, email or phone shall require the user's current password.
+COMMENT: Board: not on the board. Added in the account gap review (2026-12-08).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-018
+- TYPE: Parent
+  VALUE: CUS-ACC-009
+
+[REQUIREMENT]
+UID: SYS-ACC-006
+STATUS: Draft
+TITLE: Reset link
+STATEMENT: A password reset link or code shall work only once and shall expire 1 hour after it is sent.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Open: confirm the time.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-006
+
+[REQUIREMENT]
+UID: SYS-ACC-007
+STATUS: Draft
+TITLE: Reset does not reveal accounts
+STATEMENT: A password reset request shall get the same answer whether or not an account exists for the given email or phone.
+COMMENT: Board: not on the board. Added in the account gap review (2026-12-08).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-006
+
+[REQUIREMENT]
+UID: SYS-ACC-008
+STATUS: Draft
+TITLE: Log out other devices on password change
+STATEMENT: Changing or resetting the password shall end every other login session of the user.
+COMMENT: Board: not on the board. Added in the account gap review (2026-12-08).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-018
+- TYPE: Parent
+  VALUE: CUS-ACC-006
+- TYPE: Parent
+  VALUE: CUS-ACC-020
+
+[REQUIREMENT]
+UID: SYS-ACC-009
+STATUS: Draft
+TITLE: Logout ends the session on the server
+STATEMENT: Logging out shall make the session's tokens stop working on the server, not only remove them from the device.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+The cloud uses JWT, which cannot be withdrawn by itself; see SYS-ACC-010.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-020
+
+[REQUIREMENT]
+UID: SYS-ACC-010
+STATUS: Draft
+TITLE: Short access tokens
+STATEMENT: An access token shall expire after at most 15 minutes and be renewed with a refresh token that the server can withdraw.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Open: SYS-ACC-001 (session lifetime) then applies to the refresh token. Confirm the times.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-020
+- TYPE: Parent
+  VALUE: CUS-ACC-007
+
+[REQUIREMENT]
+UID: SYS-ACC-011
+STATUS: Draft
+TITLE: Limit login attempts
+STATEMENT: After 5 failed logins to one account within 15 minutes, further logins to that account shall be refused for 15 minutes; the same limit shall apply to reset requests and verification codes.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Open: confirm the numbers; also decide on a limit per IP address.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-007
+- TYPE: Parent
+  VALUE: CUS-ACC-008
+
+[REQUIREMENT]
+UID: SYS-ACC-012
+STATUS: Draft
+TITLE: Second login step
+STATEMENT: The second login step shall use a code from an authenticator app (TOTP).
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Open: depends on CUS-ACC-023 being in scope; SMS codes need an SMS provider (CUS-ACC-004).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-023
+
+[REQUIREMENT]
+UID: SYS-ACC-013
+STATUS: Draft
+TITLE: Security emails
+STATEMENT: The cloud shall send the user an email and an in-app notification when their password, email or phone changes and when they log in on a new device. When the email changes, the email shall also go to the old address. When the phone number changes, an SMS shall go to the old number.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Changed 2026-12-08: added the in-app notification and the SMS to the old number. No other SMS: the phone is optional and SMS costs money.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-024
+
+[REQUIREMENT]
+UID: SYS-ACC-014
+STATUS: Draft
+TITLE: Confirm deletion
+STATEMENT: Deleting an account shall require the user's password, or a new Google login for Google accounts.
+COMMENT: Board: not on the board. Added in the account gap review (2026-12-08).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-012
+
+[REQUIREMENT]
+UID: SYS-ACC-015
+STATUS: Draft
+TITLE: Deletion grace period
+STATEMENT: An account shall be deleted 30 days after the user asks; logging in during that time shall offer to cancel the deletion. Until then the account shall be frozen: it can be used only to cancel the deletion, and its access to tablets is paused. A tablet is unlinked (SYS-ACC-035) only when the deletion becomes final.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Changed 2026-12-08: the account is frozen during the grace period, so a stolen password cannot unlink a household's tablet at once.
+Open: confirm the period.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-026
+
+[REQUIREMENT]
+UID: SYS-ACC-016
+STATUS: Draft
+TITLE: What deletion removes
+STATEMENT: Deleting an account shall remove the user's profile, contact details, avatar, sessions, notifications, tablet memberships and pending invites.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Decided 2026-12-08: a tablet whose only OWNER is deleted is unlinked from the cloud (SYS-ACC-035).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-012
+
+[REQUIREMENT]
+UID: SYS-ACC-017
+STATUS: Draft
+TITLE: Deleted data in backups
+STATEMENT: Personal data of a deleted account shall disappear from backups when those backups expire.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Open: the backup retention period is not defined.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-012
+
+[REQUIREMENT]
+UID: SYS-ACC-018
+STATUS: Draft
+TITLE: Data export
+STATEMENT: A request for a copy of personal data shall be made to the service operator through a contact given in the privacy policy. The service operator shall answer within 30 days, free of charge, only to the account's verified email, with a machine-readable file (JSON). The file shall contain the account's identity and contact details, profile and settings, consents, sessions and login history, tablet memberships with roles and rights, invites, notifications, and actions the user took through the cloud. It shall not contain the password hash or the two-step login secret.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Changed 2026-12-08: handled manually by the service operator instead of a download; contents listed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-027
+
+[REQUIREMENT]
+UID: SYS-ACC-019
+STATUS: Draft
+TITLE: Record consent
+STATEMENT: The cloud shall store which version of the terms and privacy policy each user accepted and when, and shall ask again when a new version is published.
+COMMENT: Board: not on the board. Added in the account gap review (2026-12-08).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-028
+
+[REQUIREMENT]
+UID: SYS-ACC-020
+STATUS: Draft
+TITLE: Cloud is the identity provider
+STATEMENT: The cloud shall store accounts, credentials and login sessions. The tablet shall never store passwords or login tokens of cloud users.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-001
+- TYPE: Parent
+  VALUE: CUS-ACC-031
+
+[REQUIREMENT]
+UID: SYS-ACC-021
+STATUS: Draft
+TITLE: Tablet is the root of trust
+STATEMENT: The tablet shall decide which cloud accounts have rights in its home. A cloud account shall become OWNER only after approval on the tablet with the admin PIN.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+Extends SYS-SHR-005, which asks only for a tap. The local admin and the cloud OWNER stay separate: the cloud never learns who holds the PIN.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-032
+- TYPE: Parent
+  VALUE: CUS-SHR-001
+
+[REQUIREMENT]
+UID: SYS-ACC-022
+STATUS: Draft
+TITLE: New OWNERs need the tablet
+STATEMENT: Adding a further OWNER shall require approval on the tablet with the admin PIN after they accept an invite. Adding a MEMBER or GUEST shall need only an OWNER's invite in the cloud (CUS-SHR-002).
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+Changed 2026-12-08: invites replace join requests.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-002
+- TYPE: Parent
+  VALUE: CUS-ACC-030
+
+[REQUIREMENT]
+UID: SYS-ACC-023
+STATUS: Draft
+TITLE: The PIN stays local
+STATEMENT: The admin PIN shall be stored only on the tablet, as a hash. The cloud shall not be able to read, reset or change it.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-030
+
+[REQUIREMENT]
+UID: SYS-ACC-024
+STATUS: Draft
+TITLE: Membership copy on the tablet
+STATEMENT: The tablet shall keep a copy of its cloud users: account ID, display name, avatar, role, permissions and expiry. The cloud shall push every change to the tablet.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+The copy holds no contact details, passwords or tokens.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-031
+- TYPE: Parent
+  VALUE: CUS-SHR-012
+
+[REQUIREMENT]
+UID: SYS-ACC-025
+STATUS: Draft
+TITLE: Tablet checks remote commands
+STATEMENT: The tablet shall check every remote command against its copy of the user's role and permissions, and shall not rely on the cloud alone.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-012
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: SYS-ACC-026
+STATUS: Draft
+TITLE: Removal takes effect at once
+STATEMENT: A removal or an expiry shall take effect on the tablet as soon as the tablet learns of it. A removed user shall keep no rights from an old copy.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-005
+- TYPE: Parent
+  VALUE: CUS-SHR-011
+
+[REQUIREMENT]
+UID: SYS-ACC-027
+STATUS: Draft
+TITLE: Unlink and reset
+STATEMENT: Unlinking or a factory reset shall delete the membership copy on the tablet and tell the cloud, which shall then remove all memberships of the tablet.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+Answers the open point in CUS-NET-004.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-033
+- TYPE: Parent
+  VALUE: CUS-NET-004
+
+[REQUIREMENT]
+UID: SYS-ACC-028
+STATUS: Draft
+TITLE: Actions at the tablet
+STATEMENT: Actions taken on the tablet itself shall be recorded as made "at the tablet".
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-029
+
+[REQUIREMENT]
+UID: SYS-ACC-029
+STATUS: Draft
+TITLE: Only verified contacts
+STATEMENT: An email address or phone number shall be usable for login and recovery only after it is verified.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (email mandatory, phone optional).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-003
+- TYPE: Parent
+  VALUE: CUS-ACC-004
+- TYPE: Parent
+  VALUE: CUS-ACC-007
+- TYPE: Parent
+  VALUE: CUS-ACC-008
+- TYPE: Parent
+  VALUE: CUS-ACC-009
+
+[REQUIREMENT]
+UID: SYS-ACC-030
+STATUS: Draft
+TITLE: Unique contacts
+STATEMENT: Each email address and each phone number shall belong to at most one account.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (email mandatory, phone optional).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-001
+- TYPE: Parent
+  VALUE: CUS-ACC-002
+
+[REQUIREMENT]
+UID: SYS-ACC-031
+STATUS: Draft
+TITLE: Reassigned phone numbers
+STATEMENT: A password reset through the phone shall also require a code sent to the account's email address.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (email mandatory, phone optional).
+Mobile operators give old numbers to new people, who could otherwise take over the account.
+Open: confirm, or accept the risk for the first release.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-006
+- TYPE: Parent
+  VALUE: CUS-ACC-008
+
+[REQUIREMENT]
+UID: SYS-ACC-032
+STATUS: Draft
+TITLE: Verification link
+STATEMENT: An email verification link shall work only once, shall expire 24 hours after it is sent, and the user shall be able to have it sent again.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (email verification).
+Open: confirm the time.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-003
+
+[REQUIREMENT]
+UID: SYS-ACC-033
+STATUS: Draft
+TITLE: Verification code
+STATEMENT: A phone verification code sent by SMS shall work only once, shall expire 10 minutes after it is sent, and the user shall be able to have it sent again.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (phone verification).
+Failed attempts are limited by SYS-ACC-011.
+Open: confirm the time.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-004
+
+[REQUIREMENT]
+UID: SYS-ACC-034
+STATUS: Draft
+TITLE: Picture upload
+STATEMENT: An uploaded profile picture shall be a JPEG or PNG file of at most 5 MB. The cloud shall crop it to a square and remove its location and other metadata before storing it.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (profile picture).
+Open: confirm the formats and the size limit.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-010
+
+[REQUIREMENT]
+UID: SYS-ACC-035
+STATUS: Draft
+TITLE: Last OWNER leaves
+STATEMENT: When the only OWNER of a tablet deletes their account or leaves the tablet, the cloud shall unlink the tablet, remove all its memberships and notify the former users. The tablet shall keep working locally, and the local admin can link it again with the admin PIN.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (deleting the last OWNER).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-012
+- TYPE: Parent
+  VALUE: CUS-SHR-007
 
 [[/SECTION]]
 
 [[SECTION]]
 UID: SYS-SHR
-TITLE: Board sharing and ownership
+TITLE: Tablet sharing and ownership
 
 [TEXT]
-STATEMENT: Adding a home board to an account and sharing it with other people.
+STATEMENT: Adding a tablet to an account and sharing it with other people.
 
 [REQUIREMENT]
 UID: SYS-SHR-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Ownership levels
-STATEMENT: Each user of a board shall have one level: OWNER, GUEST or CHILD.
+STATEMENT: Each user of a tablet shall have one role: OWNER, MEMBER or GUEST.
 COMMENT: >>>
-Board: FEATURES 1.1 ("QUEST" on the board, probably GUEST).
-Open: rights of GUEST and CHILD are not defined.
+Board: FEATURES 1.1 (OWNER, "QUEST" (probably GUEST) and CHILD).
+Changed 2026-12-08: CHILD removed. A child is a MEMBER with security and remote access turned off (SYS-SHR-014).
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SHR-004
+- TYPE: Parent
+  VALUE: CUS-SHR-010
+- TYPE: Parent
+  VALUE: CUS-SHR-011
 
 [REQUIREMENT]
 UID: SYS-SHR-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: OWNER has full control
-STATEMENT: An OWNER shall have full control of the board, including its users.
+STATEMENT: An OWNER shall have full control of the tablet, including its users.
 COMMENT: Board: FEATURES 1.1.
 RELATIONS:
 - TYPE: Parent
@@ -108,17 +531,15 @@ RELATIONS:
   VALUE: CUS-SHR-004
 - TYPE: Parent
   VALUE: CUS-SHR-005
-- TYPE: Parent
-  VALUE: CUS-SHR-006
 
 [REQUIREMENT]
 UID: SYS-SHR-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: OWNER removal
-STATEMENT: An OWNER shall be removed from a board only by their own choice or by a factory reset of the tablet.
+STATEMENT: An OWNER shall be removed from a tablet only by their own choice or by a factory reset of the tablet.
 COMMENT: >>>
 Board: FEATURES 1.1.
-Open: conflicts with SYS-SHR-011 (remove everyone) and CUS-ACC-012 (delete account).
+Decided 2026-12-08: "remove everyone" (CLOUD Roles 5) was dropped, so there is no conflict left.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -126,12 +547,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: First user becomes OWNER
-STATEMENT: The first user added to a board shall become its OWNER.
+STATEMENT: The first user added to a tablet shall become its OWNER. A tablet may have several OWNERs; each further OWNER shall be approved on the tablet with the admin PIN (SYS-ACC-022).
 COMMENT: >>>
 Board: FEATURES 2.1 ("the very first device registered to the device"), 2.2 ("Another OWNER", unfinished).
-Open: can a board have several OWNERs?
+Decided 2026-12-08: several OWNERs are allowed, and an OWNER cannot add another OWNER through the cloud alone.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -139,9 +560,9 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-005
-STATUS: Proposed
+STATUS: Draft
 TITLE: Confirm the first user on the tablet
-STATEMENT: When a user adds a board that has no users, the tablet shall ask for confirmation by a tap on its screen.
+STATEMENT: When a user adds a tablet that has no users, the tablet shall ask for confirmation by a tap on its screen.
 COMMENT: >>>
 Board: CLOUD Roles 1.2.
 Open: no timeout.
@@ -152,12 +573,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-006
-STATUS: Proposed
-TITLE: Owners get join requests
-STATEMENT: When a user asks to join a board that has owners, every owner shall get a request.
+STATUS: Draft
+TITLE: Invite by email
+STATEMENT: An invite shall be sent by email with a link. A person without an account shall be able to create one through the link and then accept the invite. When an invite is accepted, the tablet's OWNERs shall be notified.
 COMMENT: >>>
-Board: CLOUD Roles 1.3.
-Open: no expiry.
+Board: CLOUD Roles 1.3 (join requests).
+Changed 2026-12-08: invites replace join requests.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -165,19 +586,23 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-007
-STATUS: Proposed
-TITLE: One approval is enough
-STATEMENT: A user shall be added to the board when one owner approves the request.
-COMMENT: Board: CLOUD Roles 1.3.
+STATUS: Draft
+TITLE: Invites expire and can be cancelled
+STATEMENT: An invite shall expire after 7 days if it is not accepted. Every OWNER shall be able to see the tablet's pending invites and cancel them.
+COMMENT: >>>
+Board: CLOUD Roles 1.3.
+Changed 2026-12-08: replaces "one approval is enough" (join requests).
+Open: confirm 7 days.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SHR-002
 
 [REQUIREMENT]
 UID: SYS-SHR-008
-STATUS: Proposed
-TITLE: Added user gets the board
-STATEMENT: When a user is added, the board shall appear in their list of connected boards and they shall get a "DEVICE ADDED" notification.
+STATUS: Draft
+TITLE: Added user gets the tablet
+STATEMENT: When a user is added, the tablet shall appear in their list of connected tablets and they shall get a "DEVICE ADDED" notification.
 COMMENT: Board: CLOUD Roles 1.4.
 RELATIONS:
 - TYPE: Parent
@@ -187,9 +612,9 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-009
-STATUS: Proposed
+STATUS: Draft
 TITLE: Removed user is notified
-STATEMENT: A user removed from a board shall be notified.
+STATEMENT: A user removed from a tablet shall be notified.
 COMMENT: >>>
 Board: CLOUD Roles 3.2.
 Open: can an OWNER remove another OWNER? SYS-SHR-003 says no.
@@ -202,7 +627,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SHR-010
-STATUS: Proposed
+STATUS: Draft
 TITLE: Who can change rights
 STATEMENT: Any OWNER shall be able to change the rights of users who are not OWNERs.
 COMMENT: Board: CLOUD Roles 4.1.
@@ -211,42 +636,46 @@ RELATIONS:
   VALUE: CUS-SHR-004
 
 [REQUIREMENT]
-UID: SYS-SHR-011
-STATUS: Proposed
-TITLE: Remove everyone
-STATEMENT: An owner shall be able to remove all users from a board (CLEAR_USERS).
-COMMENT: >>>
-Board: CLOUD Roles 5.
-Open: conflicts with SYS-SHR-003 if it removes other OWNERs.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-SHR-006
-
-[REQUIREMENT]
-UID: SYS-SHR-012
-STATUS: Proposed
-TITLE: Everyone removed is notified
-STATEMENT: Every user removed by CLEAR_USERS shall be notified that they lost access.
-COMMENT: Board: CLOUD Roles 5.1.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-SHR-006
-- TYPE: Parent
-  VALUE: CUS-NTF-002
-
-[REQUIREMENT]
 UID: SYS-SHR-013
-STATUS: Proposed
-TITLE: The only OWNER cannot leave
-STATEMENT: The only OWNER of a board shall not be able to leave it; they can only remove everyone.
+STATUS: Draft
+TITLE: The only OWNER leaves
+STATEMENT: The only OWNER of a tablet shall be able to leave it after the same warning as in CUS-ACC-012; the tablet is then unlinked from the cloud (SYS-ACC-035).
 COMMENT: >>>
 Board: CLOUD Roles 6.2.
-Open: CUS-ACC-012 lets this user delete their account.
+Changed 2026-12-08: was "cannot leave; can only remove everyone".
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SHR-007
+
+[REQUIREMENT]
+UID: SYS-SHR-014
+STATUS: Draft
+TITLE: MEMBER rights
+STATEMENT: A MEMBER shall be able to use the tablet's devices. An OWNER shall be able to allow or deny each MEMBER separately: controlling security (alarm, pausing sensors), remote access, and editing devices and rooms.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08 to replace CHILD.
+Decided 2026-12-08: a new MEMBER gets every permission allowed; an OWNER can turn each off (CUS-SHR-012).
+Open: the full list of permissions.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-010
+- TYPE: Parent
+  VALUE: CUS-SHR-012
+
+[REQUIREMENT]
+UID: SYS-SHR-015
+STATUS: Draft
+TITLE: GUEST access is temporary
+STATEMENT: A GUEST shall have the rights of a MEMBER with every permission denied by default, and their access shall end at a date and time set by the OWNER.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08.
+Open: whether access without an end date is allowed for a GUEST.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-011
 
 [[/SECTION]]
 
@@ -255,11 +684,11 @@ UID: SYS-NTF
 TITLE: Notifications
 
 [TEXT]
-STATEMENT: Messages about events at home and changes to the user's account and boards.
+STATEMENT: Messages about events at home and changes to the user's account and tablets.
 
 [REQUIREMENT]
 UID: SYS-NTF-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Severity
 STATEMENT: Each notification shall have a severity: minor or major.
 COMMENT: >>>
@@ -272,12 +701,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Read state
 STATEMENT: Each notification shall be read or unread.
 COMMENT: >>>
 Board: DJANGO Notifications 3.
-Open: both the hub and the cloud keep notifications; the source of truth is not defined.
+Open: both the tablet and the cloud keep notifications; the source of truth is not defined.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -285,7 +714,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Mark unread again
 STATEMENT: A read notification shall be able to become unread again.
 COMMENT: Board: DJANGO Notifications 3.
@@ -295,7 +724,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: Time of the event
 STATEMENT: Each notification shall store the date and time of the event.
 COMMENT: Board: DJANGO Notifications 4. State the time zone (UTC).
@@ -305,7 +734,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-005
-STATUS: Proposed
+STATUS: Draft
 TITLE: Action type
 STATEMENT: TBD.
 COMMENT: Board: DJANGO Notifications 5. Not defined.
@@ -315,9 +744,9 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-006
-STATUS: Proposed
+STATUS: Draft
 TITLE: SMS delivery
-STATEMENT: Notifications shall be sendable as SMS to the board's users.
+STATEMENT: Notifications shall be sendable as SMS to the tablet's users.
 COMMENT: >>>
 Board: DJANGO Notifications 2.
 Open: no SMS provider in the architecture.
@@ -337,9 +766,9 @@ STATEMENT: Behaviour shared by every sensor: tamper, LED, power button, battery.
 
 [REQUIREMENT]
 UID: SYS-SNS-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Tamper report
-STATEMENT: Each sensor shall tell the hub when its tamper switch is pressed or released.
+STATEMENT: Each sensor shall tell the tablet when its tamper switch is pressed or released.
 COMMENT: Board: SENSOR Base 1.1.
 RELATIONS:
 - TYPE: Parent
@@ -347,7 +776,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: No false alarms at power-up
 STATEMENT: A sensor shall not report detections or tamper while it powers up.
 COMMENT: >>>
@@ -362,9 +791,9 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Keep events while disconnected
-STATEMENT: A sensor shall keep its events while it is disconnected from the hub and send them after it reconnects.
+STATEMENT: A sensor shall keep its events while it is disconnected from the tablet and send them after it reconnects.
 COMMENT: >>>
 Board: SENSOR Base 1.3.
 Open: buffer size and what happens when it is full are not stated.
@@ -375,7 +804,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: LED on and off
 STATEMENT: A sensor's LED shall be turned on and off by a configuration setting.
 COMMENT: >>>
@@ -388,7 +817,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-005
-STATUS: Proposed
+STATUS: Draft
 TITLE: Blink on power-on
 STATEMENT: A sensor shall blink 2 times when it powers on.
 COMMENT: Board: SENSOR Base 5.4, 6.1 (written twice).
@@ -398,7 +827,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-006
-STATUS: Proposed
+STATUS: Draft
 TITLE: Blink before power-off
 STATEMENT: A sensor shall blink 3 times in the last second before it powers off.
 COMMENT: Board: SENSOR Base 5.2, 6.2 (written twice).
@@ -408,7 +837,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-007
-STATUS: Proposed
+STATUS: Draft
 TITLE: Blink during calibration
 STATEMENT: A sensor shall blink fast during calibration.
 COMMENT: >>>
@@ -421,7 +850,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-008
-STATUS: Proposed
+STATUS: Draft
 TITLE: Blink on detection
 STATEMENT: A sensor shall blink fast when it detects.
 COMMENT: >>>
@@ -434,12 +863,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-009
-STATUS: Proposed
+STATUS: Draft
 TITLE: Detection on and off
 STATEMENT: A sensor's detection shall be turned on and off by a configuration setting.
 COMMENT: >>>
 Board: SENSOR Base 2.2.
-Open: who may do it, and owners are not alerted.
+Open: who may do it, and OWNERs are not alerted.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -447,9 +876,9 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-010
-STATUS: Proposed
+STATUS: Draft
 TITLE: Calibration report
-STATEMENT: A sensor shall tell the hub when calibration starts and ends.
+STATEMENT: A sensor shall tell the tablet when calibration starts and ends.
 COMMENT: Board: SENSOR Base 4.1.
 RELATIONS:
 - TYPE: Parent
@@ -457,9 +886,9 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-011
-STATUS: Proposed
+STATUS: Draft
 TITLE: Low battery report
-STATEMENT: A sensor shall tell the hub when its battery voltage is critically low.
+STATEMENT: A sensor shall tell the tablet when its battery voltage is critically low.
 COMMENT: >>>
 Board: SENSOR Base 4.3.
 Open: the voltage is not stated.
@@ -470,12 +899,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-012
-STATUS: Proposed
+STATUS: Draft
 TITLE: Switch off with the button
 STATEMENT: Holding a sensor's power button for 3 seconds shall switch the sensor off.
 COMMENT: >>>
 Board: SENSOR Base 5.1.
-Open: an intruder can switch off a security sensor; report it to the hub first, like tamper.
+Open: an intruder can switch off a security sensor; report it to the tablet first, like tamper.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -483,7 +912,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-013
-STATUS: Proposed
+STATUS: Draft
 TITLE: Wake with the button
 STATEMENT: Pressing a sensor's power button shall switch the sensor on.
 COMMENT: Board: SENSOR Base 5.3.
@@ -493,9 +922,9 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-014
-STATUS: Proposed
+STATUS: Draft
 TITLE: Battery check
-STATEMENT: A sensor shall check its battery periodically and report it to the hub.
+STATEMENT: A sensor shall check its battery periodically and report it to the tablet.
 COMMENT: >>>
 Board: SENSOR Base 7.1, 7.2.
 Open: the interval is not stated.
@@ -506,7 +935,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SNS-015
-STATUS: Proposed
+STATUS: Draft
 TITLE: Battery life estimate
 STATEMENT: The backend shall estimate each sensor's remaining battery life.
 COMMENT: Board: SENSOR Base 7.3.
@@ -525,9 +954,9 @@ STATEMENT: The motion sensor.
 
 [REQUIREMENT]
 UID: SYS-MOT-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Detection report
-STATEMENT: The motion sensor shall tell the hub when its detection state changes.
+STATEMENT: The motion sensor shall tell the tablet when its detection state changes.
 COMMENT: Board: SENSOR Motion 1.6, Base 4.2 (written twice).
 RELATIONS:
 - TYPE: Parent
@@ -546,7 +975,7 @@ STATEMENT: Sound alarms on danger.
 
 [REQUIREMENT]
 UID: SYS-ALM-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Siren
 STATEMENT: The system shall sound a siren on a high-priority danger.
 COMMENT: Board: SENSOR Base 8.1.
@@ -556,7 +985,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ALM-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Buzzer on notification
 STATEMENT: A sensor shall sound its buzzer on a notification when this option is on.
 COMMENT: Board: SENSOR Base 1.4.
@@ -571,13 +1000,13 @@ UID: SYS-INT
 TITLE: Third-party devices
 
 [TEXT]
-STATEMENT: Devices from other makers controlled through the hub.
+STATEMENT: Devices from other makers controlled through the tablet.
 
 [REQUIREMENT]
 UID: SYS-INT-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Third-party control
-STATEMENT: The hub shall control supported third-party devices through their own interfaces.
+STATEMENT: The tablet shall control supported third-party devices through their own interfaces.
 COMMENT: Board: DJANGO API controller.
 RELATIONS:
 - TYPE: Parent
@@ -596,7 +1025,7 @@ STATEMENT: Reaching home devices and cameras from outside the home.
 
 [REQUIREMENT]
 UID: SYS-RMT-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Web access tunnel
 STATEMENT: The cloud shall forward a home device's web page to the user through a tunnel.
 COMMENT: >>>
@@ -609,7 +1038,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RMT-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Media between camera and phone
 STATEMENT: The system shall transfer audio and video between a home camera and the mobile app.
 COMMENT: Board: CLOUD VoIP 1.
@@ -628,7 +1057,7 @@ STATEMENT: Software updates for every part of the system.
 
 [REQUIREMENT]
 UID: SYS-UPD-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Update one part at a time
 STATEMENT: Updating one part of the system shall not require updating every part.
 COMMENT: >>>
@@ -641,7 +1070,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Compatible versions
 STATEMENT: Parts that talk to each other shall run versions that are compatible with each other.
 COMMENT: Board: FEATURES System update 2.
@@ -651,12 +1080,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-003
-STATUS: Proposed
-TITLE: Bridge versions
-STATEMENT: An update shall not skip a bridge version.
+STATUS: Draft
+TITLE: Mandatory versions
+STATEMENT: An update shall not skip a mandatory version.
 COMMENT: >>>
 Board: FEATURES System update 3.
-Open: which versions are bridges, and where the list lives, is not defined.
+Open: which versions are mandatory, and where the list lives, is not defined.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -664,7 +1093,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: Updates for hardware samples
 STATEMENT: TBD.
 COMMENT: Board: FEATURES System update 4 ("NOT YET SPECIFIED").
@@ -674,7 +1103,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-005
-STATUS: Proposed
+STATUS: Draft
 TITLE: Version traceability
 STATEMENT: Every version shall be traceable from the Git tag and the build to the backend and to the version stored on the device.
 COMMENT: Board: SENSOR Versioning 1 (written as Jenkins - Git - BACK - OAD NVM).
@@ -684,7 +1113,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-006
-STATUS: Proposed
+STATUS: Draft
 TITLE: Retry failed sensor updates
 STATEMENT: A failed sensor update shall be retried.
 COMMENT: >>>
@@ -699,24 +1128,24 @@ RELATIONS:
 
 [[SECTION]]
 UID: SYS-ADM
-TITLE: Administration
+TITLE: Service operation
 
 [TEXT]
 STATEMENT: Managing the cloud service.
 
 [REQUIREMENT]
 UID: SYS-ADM-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Policies
-STATEMENT: An administrator shall be able to manage the service's policies.
+STATEMENT: The service operator shall be able to manage the service's policies.
 COMMENT: >>>
 Board: CLOUD Admin page 1 ("update politics and control on all data").
-Open: "control on all data" conflicts with privacy; define what admins can see.
+Open: "control on all data" conflicts with privacy; define what the service operator can see.
 <<<
 
 [REQUIREMENT]
 UID: SYS-ADM-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: User statistics
 STATEMENT: TBD.
 COMMENT: Board: CLOUD Admin page 2. Which statistics is not stated.
@@ -732,7 +1161,7 @@ STATEMENT: Tablet hardware and operating system.
 
 [REQUIREMENT]
 UID: SYS-TAB-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Wireless
 STATEMENT: The tablet shall support a wireless protocol for sensors.
 COMMENT: >>>
@@ -745,7 +1174,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Microphone
 STATEMENT: The tablet shall have a working microphone.
 COMMENT: Board: TABLET 2, LINUX 2.
@@ -755,7 +1184,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Speaker
 STATEMENT: The tablet shall have a working speaker.
 COMMENT: Board: TABLET 3, LINUX 3.
@@ -765,7 +1194,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: Camera stream
 STATEMENT: The tablet shall stream video from a camera.
 COMMENT: Board: TABLET 4, LINUX 4.
@@ -777,7 +1206,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-005
-STATUS: Proposed
+STATUS: Draft
 TITLE: Power management
 STATEMENT: The tablet shall manage its battery and power.
 COMMENT: Board: TABLET 5, LINUX 5.
@@ -787,7 +1216,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-006
-STATUS: Proposed
+STATUS: Draft
 TITLE: Mobile modem
 STATEMENT: The tablet shall connect to the internet with a mobile modem.
 COMMENT: Board: TABLET 6, LINUX 6.
@@ -797,7 +1226,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-007
-STATUS: Proposed
+STATUS: Draft
 TITLE: Intercom
 STATEMENT: The tablet shall work as an intercom.
 COMMENT: Board: TABLET 7, LINUX 7.

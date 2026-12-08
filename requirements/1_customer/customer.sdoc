@@ -20,14 +20,14 @@ STATEMENT: Seeing and controlling the home, at home and away.
 
 [REQUIREMENT]
 UID: CUS-CTL-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Control the home from the tablet
 STATEMENT: The user shall be able to see and control home devices from the tablet at home.
 COMMENT: Board: implied by every section. Not written on the board.
 
 [REQUIREMENT]
 UID: CUS-CTL-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Control the home remotely
 STATEMENT: The user shall be able to see and control home devices when away from home.
 COMMENT: Board: implied by the CLOUD section. Not written on the board.
@@ -39,155 +39,355 @@ UID: CUS-ACC
 TITLE: Account
 
 [TEXT]
-STATEMENT: Registration, login and the user's profile.
+STATEMENT: >>>
+Registration, login and the user's profile.
+
+The tablet controls the home on its own and needs no account. Whoever holds the tablet's admin PIN is the local admin. A cloud account is optional: it identifies a person and adds what only the cloud can do, such as remote control, notifications away from home, sharing and backup.
+
+The cloud owns identities (who a person is and how they log in). The tablet owns decisions about its home (who may do what there). A cloud account gets rights in a home only after approval on the tablet. The local admin and the cloud OWNER are separate: the cloud never learns who holds the PIN.
+<<<
+
+[[SECTION]]
+TITLE: Tablet and account
+
+[TEXT]
+STATEMENT: Using the tablet with or without a cloud account.
+
+[REQUIREMENT]
+UID: CUS-ACC-029
+STATUS: Draft
+TITLE: Use the tablet without an account
+STATEMENT: The user shall be able to set up and use the tablet without creating an account.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-ACC-030
+STATUS: Draft
+TITLE: Admin PIN
+STATEMENT: The user shall set an admin PIN during first setup of the tablet. The PIN shall protect security actions, adding and removing devices, network settings, linking to the cloud and factory reset.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+Open: how a forgotten PIN is recovered (factory reset only?).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-029
+
+[REQUIREMENT]
+UID: CUS-ACC-031
+STATUS: Draft
+TITLE: Account adds remote features
+STATEMENT: A cloud account shall be needed only for remote control, notifications away from home, sharing with people outside the home, and backup.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: CUS-ACC-032
+STATUS: Draft
+TITLE: Link the tablet to an account
+STATEMENT: The user shall be able to link the tablet to their cloud account; the link shall be confirmed on the tablet with the admin PIN.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-001
+- TYPE: Parent
+  VALUE: CUS-SHR-001
+
+[REQUIREMENT]
+UID: CUS-ACC-033
+STATUS: Draft
+TITLE: Unlink from the cloud
+STATEMENT: The local admin shall be able to unlink the tablet from the cloud at any time with the admin PIN, which removes all cloud access to the home.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-032
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Sign up
+
+[TEXT]
+STATEMENT: Creating an account and confirming the user's contact details.
 
 [REQUIREMENT]
 UID: CUS-ACC-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Create an account
-STATEMENT: The user shall be able to create an account with a login and a name.
-COMMENT: Board: CLOUD Registration 1.1.
+STATEMENT: >>>
+The user shall be able to create a cloud account with an email address and a display name, either with a password or with a Google account (CUS-ACC-005).
+<<<
+COMMENT: >>>
+Board: CLOUD Registration 1.1 (login and name). Changed 2026-12-08: the email address is the account identifier; there is no username.
+<<<
+
+[REQUIREMENT]
+UID: CUS-ACC-028
+STATUS: Draft
+TITLE: Accept terms and privacy policy
+STATEMENT: The user shall accept the terms of use and the privacy policy when they create an account.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Open: the terms and the privacy policy do not exist yet.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-001
 
 [REQUIREMENT]
 UID: CUS-ACC-002
-STATUS: Proposed
-TITLE: Give contact details
-STATEMENT: The user shall be able to add an email address and a phone number to the account.
-COMMENT: >>>
-Board: CLOUD Registration 1.1 (both optional).
-Open: with both optional, a user who gives neither can never restore the account (CUS-ACC-006).
-<<<
+STATUS: Draft
+TITLE: Add a phone number
+STATEMENT: The user shall be able to add a phone number to the account, to log in with it (CUS-ACC-008) and to get SMS notifications (CUS-NTF-004). The phone number is optional.
+COMMENT: Board: CLOUD Registration 1.1 (email and phone both optional). Changed 2026-12-08: email is mandatory (CUS-ACC-001) and phone optional, so every account can be restored by email.
 
 [REQUIREMENT]
 UID: CUS-ACC-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Verify email
-STATEMENT: The user shall be able to verify their email address.
-COMMENT: Board: CLOUD Registration 1.2.1 (TODO) and Account 1.2 (ANALYZING): the same need twice.
+STATEMENT: The user shall verify their email address before they can use the account, and again after changing it. An email address received from Google counts as verified.
+COMMENT: >>>
+Board: CLOUD Registration 1.2.1 (TODO) and Account 1.2 (ANALYZING): the same need twice.
+Changed 2026-12-08: verification is required; the account cannot be used until the email is verified.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-001
+- TYPE: Parent
+  VALUE: CUS-ACC-009
 
 [REQUIREMENT]
 UID: CUS-ACC-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: Verify phone
-STATEMENT: The user shall be able to verify their phone number.
+STATEMENT: The user shall verify a phone number before it can be used to log in or to receive SMS notifications, and again after changing it.
 COMMENT: >>>
 Board: CLOUD Registration 1.2.2, Account 1.2.
 Open: needs an SMS provider, which is not in the architecture.
+Changed 2026-12-08: verification is a condition for using the phone, not for using the account.
 <<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-002
 
 [REQUIREMENT]
 UID: CUS-ACC-005
-STATUS: Proposed
-TITLE: Register with Google
-STATEMENT: The user shall be able to register and log in with a Google account.
-COMMENT: Board: CLOUD Registration 1.3.
+STATUS: Draft
+TITLE: Use a Google account
+STATEMENT: The user shall be able to create an account and log in with their Google account instead of a password. If an account with the same email already exists, the Google account shall be linked to it. A Google user shall be able to set a password later.
+COMMENT: Board: CLOUD Registration 1.3. Changed 2026-12-08: linking to an existing account and setting a password later.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-001
 
-[REQUIREMENT]
-UID: CUS-ACC-006
-STATUS: Proposed
-TITLE: Restore access
-STATEMENT: The user shall be able to restore access to their account by email or phone.
-COMMENT: Board: CLOUD Registration 1.4.
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Log in and security
+
+[TEXT]
+STATEMENT: Logging in and out, passwords, and keeping the account safe.
 
 [REQUIREMENT]
 UID: CUS-ACC-007
-STATUS: Proposed
-TITLE: Log in by username
-STATEMENT: The user shall be able to log in with their username and password.
+STATUS: Draft
+TITLE: Log in by email
+STATEMENT: The user shall be able to log in to the HomeNET web app with their email address and password, or with their Google account (CUS-ACC-005).
 COMMENT: >>>
-Board: CLOUD Registration 2.1.
-Open: still TODO, but features that need a logged-in user are VERIFYING or WORKING.
+Board: CLOUD Registration 2.1 (by username). Changed 2026-12-08: there is no username.
+Changed 2026-12-08: login happens in the web app, not on the tablet (SYS-ACC-020).
 <<<
 
 [REQUIREMENT]
 UID: CUS-ACC-008
-STATUS: Proposed
-TITLE: Log in by email or phone
-STATEMENT: The user shall be able to log in with their email address or phone number.
-COMMENT: Board: CLOUD Registration 2.2.
+STATUS: Draft
+TITLE: Log in by phone
+STATEMENT: The user shall be able to log in to the HomeNET web app with their verified phone number and password.
+COMMENT: Board: CLOUD Registration 2.2. Changed 2026-12-08: email login moved to CUS-ACC-007.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-002
+
+[REQUIREMENT]
+UID: CUS-ACC-020
+STATUS: Draft
+TITLE: Log out
+STATEMENT: The user shall be able to log out of the web app on the device they are using, or on all their devices at once.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Logging out everywhere is for a lost phone or a shared computer.
+Changed 2026-12-08: merged with "Log out everywhere" (CUS-ACC-021); "web app" because a cloud account never logs in on the tablet.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-007
+
+[REQUIREMENT]
+UID: CUS-ACC-006
+STATUS: Draft
+TITLE: Reset a forgotten password
+STATEMENT: A user who has forgotten their password shall be able to set a new one using their verified email address or verified phone number. A user of a Google account restores access through Google.
+COMMENT: >>>
+Board: CLOUD Registration 1.4 ("restore access by email or phone").
+Changed 2026-12-08: merged with the former CUS-ACC-019. Losing access to the email account itself is handled by support, not by this requirement.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-007
+
+[REQUIREMENT]
+UID: CUS-ACC-018
+STATUS: Draft
+TITLE: Change password
+STATEMENT: A user who logs in with a password shall be able to change it.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Changed 2026-12-08: limited to password users; Google users have no HomeNET password.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-007
+
+[REQUIREMENT]
+UID: CUS-ACC-023
+STATUS: Draft
+TITLE: Two-step login
+STATEMENT: The user shall be able to turn on a second login step in addition to the password.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Open: decide whether this is in scope for the first release.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-007
+- TYPE: Parent
+  VALUE: CUS-ACC-008
+
+[REQUIREMENT]
+UID: CUS-ACC-024
+STATUS: Draft
+TITLE: Security alerts
+STATEMENT: The user shall be told when their password, email or phone is changed, and when their account is used to log in on a new device. When the email changes, the old address shall be told too.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Changed 2026-12-08: the old email address is told too, so an attacker cannot hide the change.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-009
+- TYPE: Parent
+  VALUE: CUS-ACC-018
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Profile and settings
+
+[TEXT]
+STATEMENT: What the user can change about their profile and the apps.
 
 [REQUIREMENT]
 UID: CUS-ACC-009
-STATUS: Proposed
+STATUS: Draft
 TITLE: Edit profile
-STATEMENT: The user shall be able to change their login, name, surname, email and phone.
+STATEMENT: The user shall be able to change their display name, email address and phone number.
 COMMENT: >>>
-Board: CLOUD Account 1.1.
-Open: changing login or email should require verification again; surname is not collected at registration.
+Board: CLOUD Account 1.1 (login, name, surname, email, phone).
+Changed 2026-12-08: no login or surname. A new email or phone is used only after it is verified (SYS-ACC-029).
 <<<
 
 [REQUIREMENT]
 UID: CUS-ACC-010
-STATUS: Proposed
-TITLE: Choose a default avatar
-STATEMENT: The user shall be able to choose an avatar from default pictures.
-COMMENT: Board: CLOUD Account 1.3.
-
-[REQUIREMENT]
-UID: CUS-ACC-011
-STATUS: Proposed
-TITLE: Upload an avatar
-STATEMENT: The user shall be able to upload their own avatar picture.
-COMMENT: Board: cloud architecture notes ("Upload and preserve user logos").
-
-[REQUIREMENT]
-UID: CUS-ACC-012
-STATUS: Proposed
-TITLE: Delete account
-STATEMENT: The user shall be able to delete their account.
+STATUS: Draft
+TITLE: Profile picture
+STATEMENT: The user shall be able to choose a default profile picture or upload their own, and remove it. Other users of their tablets see it next to their name.
 COMMENT: >>>
-Board: CLOUD Account 1.4.
-Open: undefined when the user is the only OWNER of a board (SYS-SHR-013).
+Board: CLOUD Account 1.3 (default pictures) and cloud architecture notes ("Upload and preserve user logos").
+Changed 2026-12-08: merged with the former CUS-ACC-011.
 <<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-009
 
 [REQUIREMENT]
 UID: CUS-ACC-013
-STATUS: Proposed
+STATUS: Draft
 TITLE: Choose language
-STATEMENT: The user shall be able to choose the language of the interface.
-COMMENT: Board: CLOUD Account 1.5. The languages are not listed.
+STATEMENT: The user shall be able to choose the interface language of the tablet (on the tablet) and of the web app (in their account). Emails and SMS shall use the account's language. Languages: English, Ukrainian, Russian, Polish, German, French. By default, the device or browser language is used, falling back to English.
+COMMENT: Board: CLOUD Account 1.5. Changed 2026-12-08: tablet and web app set separately; languages listed.
 
 [REQUIREMENT]
 UID: CUS-ACC-014
-STATUS: Proposed
+STATUS: Draft
 TITLE: Choose theme
-STATEMENT: The user shall be able to choose a dark or light theme.
-COMMENT: Board: CLOUD Account 1.6.
+STATEMENT: The user shall be able to choose a light theme, a dark theme, or to follow the device setting, separately for the tablet and for the web app.
+COMMENT: Board: CLOUD Account 1.6. Changed 2026-12-08: added "follow the device setting"; tablet and web app set separately.
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: My data and deletion
+
+[TEXT]
+STATEMENT: Getting a copy of the user's data and deleting the account.
 
 [REQUIREMENT]
-UID: CUS-ACC-015
-STATUS: Proposed
-TITLE: Block users
-STATEMENT: The user shall be able to block other users.
-COMMENT: Board: CLOUD Account 2.
-
-[REQUIREMENT]
-UID: CUS-ACC-016
-STATUS: Proposed
-TITLE: Subscription
-STATEMENT: TBD.
+UID: CUS-ACC-027
+STATUS: Draft
+TITLE: Get a copy of my personal data
+STATEMENT: The user shall be able to get a copy of the personal data the cloud holds about them, on request. Home history kept on the tablet is not part of it.
 COMMENT: >>>
-Board: CLOUD Account 3.
-Open: one word on the board; no plans, prices or features. Not testable.
+Board: not on the board. Added in the account gap review (2026-12-08).
+Needed for GDPR (right of access and data portability). A self-service download button is recommended by GDPR but not required.
+Changed 2026-12-08: "on request" instead of a download; home history excluded.
 <<<
+
+[REQUIREMENT]
+UID: CUS-ACC-012
+STATUS: Draft
+TITLE: Delete account
+STATEMENT: The user shall be able to delete their account and their personal data. If they are the only OWNER of a tablet, they shall first be warned that the tablet will be disconnected from the cloud for all its other users, and told how to make someone else an OWNER instead.
+COMMENT: >>>
+Board: CLOUD Account 1.4.
+Decided 2026-12-08: the last OWNER may delete; the tablet is unlinked (SYS-ACC-035).
+Changed 2026-12-08: merged with "My data is removed" (CUS-ACC-025).
+<<<
+
+[REQUIREMENT]
+UID: CUS-ACC-026
+STATUS: Draft
+TITLE: Change my mind about deletion
+STATEMENT: The user shall be able to cancel the deletion of their account for a period after asking for it.
+COMMENT: Board: not on the board. Added in the account gap review (2026-12-08).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-012
+
+[[/SECTION]]
 
 [[/SECTION]]
 
 [[SECTION]]
 UID: CUS-SHR
-TITLE: Board sharing and ownership
+TITLE: Tablet sharing and ownership
 
 [TEXT]
-STATEMENT: Adding a home board to an account and sharing it with other people.
+STATEMENT: Adding a tablet to an account and sharing it with other people.
 
 [REQUIREMENT]
 UID: CUS-SHR-001
-STATUS: Proposed
-TITLE: Add a board to my account
-STATEMENT: The user shall be able to add a home board to their account using the board's ID.
+STATUS: Draft
+TITLE: Add a tablet to my account
+STATEMENT: The user shall be able to add a tablet to their account using the tablet's ID.
 COMMENT: >>>
 Board: CLOUD Roles 1.1.
-Open: the board also asks for the board's IP address, which the cloud cannot use.
+Open: the Miro board also asks for the tablet's IP address, which the cloud cannot use.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -195,48 +395,118 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SHR-002
-STATUS: Proposed
-TITLE: Ask to join a shared board
-STATEMENT: A user shall be able to ask for access to a board that already has owners.
-COMMENT: Board: CLOUD Roles 1.3.
+STATUS: Draft
+TITLE: Invite a person
+STATEMENT: An OWNER shall be able to invite a person to the tablet by email, choosing their role and what they may do (CUS-SHR-012). Nobody shall be able to join a tablet that already has OWNERs without an invite.
+COMMENT: >>>
+Board: CLOUD Roles 1.3 (join requests).
+Changed 2026-12-08: invites replace join requests. Blocking users (CUS-ACC-015, SYS-ACC-002) was dropped, since strangers can no longer ask to join.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
 
 [REQUIREMENT]
 UID: CUS-SHR-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: See who has access
-STATEMENT: A board owner shall be able to see every user who has access to the board.
+STATEMENT: An OWNER shall be able to see every user who has access to the tablet.
 COMMENT: Board: CLOUD Roles 2.
 
 [REQUIREMENT]
 UID: CUS-SHR-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: Change user rights
-STATEMENT: A board owner shall be able to change what other users may do on the board.
+STATEMENT: An OWNER shall be able to change what other users may do on the tablet.
 COMMENT: Board: CLOUD Roles 4.
 
 [REQUIREMENT]
 UID: CUS-SHR-005
-STATUS: Proposed
+STATUS: Draft
 TITLE: Remove a user
-STATEMENT: A board owner shall be able to remove a user's access to the board.
+STATEMENT: An OWNER shall be able to remove a user's access to the tablet.
 COMMENT: Board: CLOUD Roles 3.
 
 [REQUIREMENT]
-UID: CUS-SHR-006
-STATUS: Proposed
-TITLE: Remove everyone
-STATEMENT: A board owner shall be able to remove all users from the board at once.
-COMMENT: Board: CLOUD Roles 5.
+UID: CUS-SHR-007
+STATUS: Draft
+TITLE: Leave a tablet
+STATEMENT: A user who is not an OWNER shall be able to leave a tablet shared with them.
+COMMENT: Board: CLOUD Roles 6.1 (numbered 8.1 on the board).
 
 [REQUIREMENT]
-UID: CUS-SHR-007
-STATUS: Proposed
-TITLE: Leave a board
-STATEMENT: A user who is not an owner shall be able to leave a board shared with them.
-COMMENT: Board: CLOUD Roles 6.1 (numbered 8.1 on the board).
+UID: CUS-SHR-010
+STATUS: Draft
+TITLE: MEMBER
+STATEMENT: An OWNER shall be able to give a household member, such as a family member, lasting access to the home as a MEMBER.
+COMMENT: Board: not on the board. Added 2026-12-08; replaces CHILD.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: CUS-SHR-011
+STATUS: Draft
+TITLE: GUEST
+STATEMENT: An OWNER shall be able to give a visitor, such as a cleaner or a babysitter, limited access to the home as a GUEST, until a date and time the OWNER sets.
+COMMENT: >>>
+Board: FEATURES 1.1 ("QUEST", probably GUEST).
+Changed 2026-12-08: merged with "Give temporary access" (CUS-SHR-008). "OWNER" (CUS-SHR-009) was removed: it was a definition, kept in the glossary.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: CUS-SHR-012
+STATUS: Draft
+TITLE: Choose what each person may do
+STATEMENT: An OWNER shall be able to choose, for each MEMBER and GUEST, whether they may control home security, control the home when away, and change devices and rooms. A new MEMBER shall get all three allowed and a new GUEST none, until an OWNER changes them.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08.
+Changed 2026-12-08: defaults per role added. Permissions stay per person (not fixed per role), so a child can be a MEMBER with some permissions off.
+Open: whether more permissions are needed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-004
+
+[REQUIREMENT]
+UID: CUS-SHR-013
+STATUS: Draft
+TITLE: Permission: home security
+STATEMENT: A person with the home security permission shall be able to arm and disarm the alarm and to pause and resume sensors.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08 to define the permissions in CUS-SHR-012.
+The permissions apply to what a person does through their account. At the tablet itself, security actions are protected by the admin PIN (CUS-ACC-030).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-012
+
+[REQUIREMENT]
+UID: CUS-SHR-014
+STATUS: Draft
+TITLE: Permission: remote control
+STATEMENT: A person with the remote control permission shall be able to do from away everything they may do at home, including opening a home device's web page. Without it, they shall still get notifications but shall not be able to control the home from away.
+COMMENT: Board: not on the board. Added 2026-12-08 to define the permissions in CUS-SHR-012.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-012
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: CUS-SHR-015
+STATUS: Draft
+TITLE: Permission: edit devices and rooms
+STATEMENT: A person with the edit devices and rooms permission shall be able to rename devices, create and rename rooms, and move devices between rooms. Adding, removing and resetting devices shall stay protected by the admin PIN.
+COMMENT: Board: not on the board. Added 2026-12-08 to define the permissions in CUS-SHR-012.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-012
+- TYPE: Parent
+  VALUE: CUS-ACC-030
 
 [[/SECTION]]
 
@@ -245,11 +515,11 @@ UID: CUS-NTF
 TITLE: Notifications
 
 [TEXT]
-STATEMENT: Messages about events at home and changes to the user's account and boards.
+STATEMENT: Messages about events at home and changes to the user's account and tablets.
 
 [REQUIREMENT]
 UID: CUS-NTF-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Notifications about the home
 STATEMENT: The user shall be notified of events at home, such as detections and alarms.
 COMMENT: Board: implied by DJANGO Notifications. Not written on the board.
@@ -261,9 +531,9 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-NTF-002
-STATUS: Proposed
-TITLE: Notifications about boards and account
-STATEMENT: The user shall be notified when they are added to or removed from a board.
+STATUS: Draft
+TITLE: Notifications about tablets and account
+STATEMENT: The user shall be notified when they are added to or removed from a tablet.
 COMMENT: Board: CLOUD Roles 1.4, 3.2, 5.1.
 RELATIONS:
 - TYPE: Parent
@@ -271,14 +541,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-NTF-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Mark notifications read or unread
 STATEMENT: The user shall be able to mark a notification as read or unread.
 COMMENT: Board: DJANGO Notifications 3.
 
 [REQUIREMENT]
 UID: CUS-NTF-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: Notifications by SMS
 STATEMENT: The user shall be able to get notifications as SMS.
 COMMENT: Board: DJANGO Notifications 2.
@@ -294,7 +564,7 @@ STATEMENT: The overview the tablet shows first.
 
 [REQUIREMENT]
 UID: CUS-HOM-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Weather
 STATEMENT: The home screen shall show the weather.
 COMMENT: Board: FRONT Home page 1.1.
@@ -304,7 +574,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-HOM-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Tablet battery
 STATEMENT: The home screen shall show the tablet's battery level.
 COMMENT: >>>
@@ -317,7 +587,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-HOM-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Internet connection
 STATEMENT: The home screen shall show whether the tablet is connected by Ethernet, Wi-Fi or mobile network.
 COMMENT: Board: FRONT Home page 1.3.
@@ -327,7 +597,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-HOM-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: Intercom panel
 STATEMENT: The home screen shall show the intercom, inside and outside, with saved recordings.
 COMMENT: >>>
@@ -340,7 +610,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-HOM-005
-STATUS: Proposed
+STATUS: Draft
 TITLE: Safety overview
 STATEMENT: The home screen shall show an overview of the home's safety.
 COMMENT: >>>
@@ -362,7 +632,7 @@ STATEMENT: Finding, adding and showing sensors and appliances.
 
 [REQUIREMENT]
 UID: CUS-DRM-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: See sensors
 STATEMENT: The user shall be able to see all sensors and their state.
 COMMENT: Board: FRONT Devices 2.1.
@@ -372,7 +642,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-DRM-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: See appliances
 STATEMENT: The user shall be able to see all appliances and their state.
 COMMENT: Board: FRONT Devices 2.2.
@@ -382,7 +652,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-DRM-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Rooms
 STATEMENT: The user shall be able to group devices by room.
 COMMENT: Board: FRONT 3. One word on the board.
@@ -392,7 +662,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-DRM-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: Statistics
 STATEMENT: TBD.
 COMMENT: Board: FRONT 4. One word on the board.
@@ -402,7 +672,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-DRM-005
-STATUS: Proposed
+STATUS: Draft
 TITLE: Routines
 STATEMENT: TBD. Expected: the user sets up automatic actions.
 COMMENT: >>>
@@ -424,7 +694,7 @@ STATEMENT: Tablet connection settings and factory reset.
 
 [REQUIREMENT]
 UID: CUS-NET-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Use Ethernet
 STATEMENT: The user shall be able to connect the tablet to the internet by Ethernet.
 COMMENT: Board: FRONT Settings 6.1.
@@ -434,7 +704,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-NET-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Use Wi-Fi
 STATEMENT: The user shall be able to connect the tablet to the internet by Wi-Fi.
 COMMENT: Board: FRONT Settings 6.1.
@@ -444,7 +714,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-NET-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Use mobile network
 STATEMENT: The user shall be able to connect the tablet to the internet by mobile network.
 COMMENT: >>>
@@ -457,12 +727,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-NET-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: Factory reset
 STATEMENT: The user shall be able to reset the tablet to factory settings.
 COMMENT: >>>
 Board: FRONT Settings 6.2.
-Open: a reset removes all owners (SYS-SHR-003); not stated whether the cloud is told and remote users lose access.
+Open: a reset removes all OWNERs (SYS-SHR-003); not stated whether the cloud is told and remote users lose access.
 <<<
 
 [[/SECTION]]
@@ -476,7 +746,7 @@ STATEMENT: Behaviour shared by every sensor: tamper, LED, power button, battery.
 
 [REQUIREMENT]
 UID: CUS-SNS-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Warn when a sensor is opened
 STATEMENT: The user shall be warned when someone opens or tampers with a sensor.
 COMMENT: Board: SENSOR Base 1.
@@ -486,7 +756,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SNS-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Warn when a sensor battery is low
 STATEMENT: The user shall be warned when a sensor's battery is low.
 COMMENT: Board: SENSOR Base 4.3, 7.
@@ -496,21 +766,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SNS-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Turn the sensor LED off
 STATEMENT: The user shall be able to turn a sensor's LED off.
 COMMENT: Board: SENSOR Base 2.1.
 
 [REQUIREMENT]
 UID: CUS-SNS-004
-STATUS: Proposed
+STATUS: Draft
 TITLE: Pause a sensor
 STATEMENT: The user shall be able to turn a sensor's detection off and on.
 COMMENT: Board: SENSOR Base 2.2.
 
 [REQUIREMENT]
 UID: CUS-SNS-005
-STATUS: Proposed
+STATUS: Draft
 TITLE: Switch a sensor off and on
 STATEMENT: The user shall be able to switch a sensor off and on with its button.
 COMMENT: Board: SENSOR Base 5.
@@ -526,7 +796,7 @@ STATEMENT: The motion sensor.
 
 [REQUIREMENT]
 UID: CUS-MOT-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Detect motion
 STATEMENT: The system shall detect motion in a room.
 COMMENT: Board: SENSOR 7 Motion.
@@ -536,7 +806,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-MOT-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Tell me about motion
 STATEMENT: The user shall be notified when motion is detected.
 COMMENT: Board: SENSOR Base 4.2, Motion 1.6.
@@ -555,7 +825,7 @@ STATEMENT: Sensors planned after the motion sensor.
 
 [REQUIREMENT]
 UID: CUS-OSN-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Smart plug
 STATEMENT: The user shall be able to switch appliances on and off with a smart plug.
 COMMENT: Board: SENSOR 4 Plug.
@@ -565,7 +835,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OSN-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Climate sensor
 STATEMENT: The system shall measure room temperature and humidity.
 COMMENT: Board: SENSOR 5 Climate (what it measures is not stated).
@@ -575,7 +845,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OSN-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Leak sensor
 STATEMENT: The system shall detect water leaks and tell the user.
 COMMENT: Board: SENSOR 6 Leak.
@@ -594,7 +864,7 @@ STATEMENT: Sound alarms on danger.
 
 [REQUIREMENT]
 UID: CUS-ALM-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Siren on danger
 STATEMENT: A siren shall sound when the system detects a dangerous event.
 COMMENT: >>>
@@ -612,11 +882,11 @@ UID: CUS-INT
 TITLE: Third-party devices
 
 [TEXT]
-STATEMENT: Devices from other makers controlled through the hub.
+STATEMENT: Devices from other makers controlled through the tablet.
 
 [REQUIREMENT]
 UID: CUS-INT-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Control smart lights
 STATEMENT: The user shall be able to control MagicLight smart lights.
 COMMENT: Board: DJANGO API controller 1.
@@ -626,7 +896,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-INT-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Control boiler and air conditioner
 STATEMENT: The user shall be able to control a boiler or an air conditioner.
 COMMENT: Board: DJANGO API controller 2.
@@ -645,7 +915,7 @@ STATEMENT: Reminders of events and house maintenance.
 
 [REQUIREMENT]
 UID: CUS-RMD-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Calendar reminders
 STATEMENT: The user shall be reminded of calendar events.
 COMMENT: >>>
@@ -658,7 +928,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-RMD-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Maintenance reminders
 STATEMENT: The user shall be reminded of house maintenance, such as air conditioner cleaning, vacuum cleaner repair and boiler service.
 COMMENT: Board: DJANGO Personal data 1.3.
@@ -668,7 +938,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-RMD-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Choose reminders
 STATEMENT: The user shall be able to choose which maintenance items they are reminded of.
 COMMENT: Board: DJANGO Personal data 1.2.
@@ -687,7 +957,7 @@ STATEMENT: Reaching home devices and cameras from outside the home.
 
 [REQUIREMENT]
 UID: CUS-RMT-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Open a home device's page remotely
 STATEMENT: The user shall be able to open a home device's web page when away from home.
 COMMENT: Board: CLOUD IP tunneling 1.
@@ -697,7 +967,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-RMT-002
-STATUS: Proposed
+STATUS: Draft
 TITLE: Video call with a home camera
 STATEMENT: The user shall be able to see and talk through a home camera from their phone.
 COMMENT: >>>
@@ -710,7 +980,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-RMT-003
-STATUS: Proposed
+STATUS: Draft
 TITLE: Intercom
 STATEMENT: The user shall be able to answer the door intercom from the tablet.
 COMMENT: Board: TABLET 7, LINUX 7, FRONT Home page 1.4.
@@ -729,7 +999,7 @@ STATEMENT: Software updates for every part of the system.
 
 [REQUIREMENT]
 UID: CUS-UPD-001
-STATUS: Proposed
+STATUS: Draft
 TITLE: Keep the system up to date
 STATEMENT: Every part of the system shall be able to receive software updates.
 COMMENT: Board: implied by FEATURES System update and CLOUD Updater. Not written on the board.
