@@ -117,17 +117,17 @@ RELATIONS:
 UID: CUS-ACC-007
 STATUS: Draft
 TITLE: Log in by email
-STATEMENT: The user shall be able to log in with their email address and password, or with their Google account.
+STATEMENT: The user shall be able to log in to the HomeNET web app with their email address and password, or with their Google account (CUS-ACC-005).
 COMMENT: >>>
 Board: CLOUD Registration 2.1 (by username). Changed 2026-12-08: there is no username.
-Open: still TODO, but features that need a logged-in user are VERIFYING or WORKING.
+Changed 2026-12-08: login happens in the web app, not on the tablet (SYS-ACC-020).
 <<<
 
 [REQUIREMENT]
 UID: CUS-ACC-008
 STATUS: Draft
 TITLE: Log in by phone
-STATEMENT: The user shall be able to log in with their verified phone number and password.
+STATEMENT: The user shall be able to log in to the HomeNET web app with their verified phone number and password.
 COMMENT: Board: CLOUD Registration 2.2. Changed 2026-12-08: email login moved to CUS-ACC-007.
 RELATIONS:
 - TYPE: Parent
