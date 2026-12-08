@@ -116,11 +116,31 @@ TITLE: Devices and rooms
 STATEMENT: Finding, adding and showing sensors and appliances.
 
 [REQUIREMENT]
+UID: CUS-DRM-006
+STATUS: Draft
+TITLE: Add a device
+STATEMENT: The user shall be able to add a new sensor or appliance to the tablet and give it a name and a room while adding it. Adding shall be allowed either by entering the admin PIN on the tablet or, when the tablet is linked to an account and online, by an OWNER approving the request from the web app. The request shall expire if no OWNER approves it in time.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08.
+Changed 2026-12-08: OWNER approval from the web app added as an alternative to the PIN; the PIN always works, also offline and without an account. Pairing itself always happens next to the tablet.
+Open: how long the approval request is valid (proposal: 2 minutes); phone push (see CUS-NTF-004).
+Open: how the device is put into pairing mode (button, QR code) and how long the tablet searches.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-ACC-030
+
+[REQUIREMENT]
 UID: CUS-DRM-001
 STATUS: Draft
 TITLE: See sensors
-STATEMENT: The user shall be able to see all sensors and their state.
-COMMENT: Board: FRONT Devices 2.1.
+STATEMENT: The user shall be able to see all sensors and, for each one: its current reading, which depends on the sensor type (motion or no motion, leak or dry, temperature and humidity); whether it is online or offline; its battery level; its signal strength; and when it was last heard from.
+COMMENT: >>>
+Board: FRONT Devices 2.1.
+Changed 2026-12-08: "state" spelled out; the same list feeds "sensors that need attention" on the home screen (CUS-HOM-006).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -129,8 +149,31 @@ RELATIONS:
 UID: CUS-DRM-002
 STATUS: Draft
 TITLE: See appliances
-STATEMENT: The user shall be able to see all appliances and their state.
-COMMENT: Board: FRONT Devices 2.2.
+STATEMENT: The user shall be able to see all appliances, whether each one is on or off and whether it is online or offline, and switch them on and off from the list.
+COMMENT: >>>
+Board: FRONT Devices 2.2.
+Changed 2026-12-08: state spelled out; switching from the list made explicit.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-DRM-009
+STATUS: Draft
+TITLE: Device details
+STATEMENT: The user shall be able to open a device to see its full state, its recent events, its own charts from Statistics (CUS-STA) and its settings, such as the LED (CUS-SNS-003), pause (CUS-SNS-004) and notifications (CUS-MOT-002).
+COMMENT: Board: not on the board. Added 2026-12-08.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-DRM-008
+STATUS: Draft
+TITLE: Rename a device
+STATEMENT: The user shall be able to rename a sensor or appliance.
+COMMENT: Board: not on the board. Added 2026-12-08. Who may do it: CUS-SHR-015.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -139,30 +182,233 @@ RELATIONS:
 UID: CUS-DRM-003
 STATUS: Draft
 TITLE: Rooms
-STATEMENT: The user shall be able to group devices by room.
-COMMENT: Board: FRONT 3. One word on the board.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-DRM-004
-STATUS: Draft
-TITLE: Statistics
-STATEMENT: TBD.
-COMMENT: Board: FRONT 4. One word on the board.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
-[REQUIREMENT]
-UID: CUS-DRM-005
-STATUS: Draft
-TITLE: Routines
-STATEMENT: TBD. Expected: the user sets up automatic actions.
+STATEMENT: The user shall be able to create, rename and delete rooms, and move devices between them. Each device shall be in at most one room. Devices without a room shall be shown in an "Unassigned" group, and devices of a deleted room shall move there.
 COMMENT: >>>
-Board: FRONT 5.
-Open: one word for a large feature (automation).
+Board: FRONT 3. One word on the board.
+Changed 2026-12-08: room management spelled out. Who may do it: CUS-SHR-015.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-DRM-007
+STATUS: Draft
+TITLE: Remove a device
+STATEMENT: The user shall be able to remove a sensor or appliance from the tablet. Removing shall be allowed in the same ways as adding (CUS-DRM-006): the admin PIN on the tablet, or an OWNER approving the request from the web app. The device's settings shall be removed with it.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08.
+Changed 2026-12-08: OWNER approval from the web app added as an alternative to the PIN.
+Open: whether the device's event history is kept after removal.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-ACC-030
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: CUS-STA
+TITLE: Statistics
+
+[TEXT]
+STATEMENT: What has been happening in the home over time: charts built from the history of sensors and appliances.
+
+[REQUIREMENT]
+UID: CUS-STA-001
+STATUS: Draft
+TITLE: Where statistics are shown
+STATEMENT: The tablet shall have a Statistics page of its own, where the user can choose a room or a device and a period: last day, week or month. Each device's details (CUS-DRM-009) shall show the same charts for that device.
+COMMENT: >>>
+Added 2026-12-08: replaces the one-word "Statistics" (CUS-DRM-004, board FRONT 4).
+Open: whether statistics are also shown in the web app. That needs the history sent to the cloud, which also affects the personal data copy (CUS-ACC-027).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-STA-002
+STATUS: Draft
+TITLE: Climate history
+STATEMENT: The user shall be able to see temperature and humidity charts for each room that has a climate sensor.
+COMMENT: >>>
+Added 2026-12-08.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-STA-003
+STATUS: Draft
+TITLE: Activity
+STATEMENT: The user shall be able to see how often motion was detected in each room, by hour or by day.
+COMMENT: >>>
+Added 2026-12-08. Example use: see whether anyone was home while away.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-STA-004
+STATUS: Draft
+TITLE: Appliance usage
+STATEMENT: The user shall be able to see how long each appliance on a smart plug was on per day, and how much energy it used if the plug can measure power.
+COMMENT: >>>
+Added 2026-12-08.
+Open: whether the smart plug measures power.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-STA-005
+STATUS: Draft
+TITLE: Security history
+STATEMENT: The user shall be able to see how many alarms happened and when the home was armed and disarmed.
+COMMENT: >>>
+Added 2026-12-08.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-STA-006
+STATUS: Draft
+TITLE: Device health
+STATEMENT: The user shall be able to see each sensor's battery level over time and how often it went offline.
+COMMENT: >>>
+Added 2026-12-08. Helps spot a dying battery or a sensor with a weak signal.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-STA-007
+STATUS: Draft
+TITLE: How long history is kept
+STATEMENT: The tablet shall keep the history used for statistics for a fixed period and delete older data automatically.
+COMMENT: >>>
+Added 2026-12-08.
+Open: the period (proposal: 90 days); whether it matches how long notifications are kept (CUS-NTF-003).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: CUS-RTN
+TITLE: Routines
+
+[TEXT]
+STATEMENT: Automatic actions the tablet takes on its own: when something happens, if a condition holds, then do something.
+
+[REQUIREMENT]
+UID: CUS-RTN-001
+STATUS: Draft
+TITLE: Create a routine
+STATEMENT: The user shall be able to create a routine: when something happens (trigger), if a condition holds (optional), then the tablet does something (action).
+COMMENT: >>>
+Added 2026-12-08: replaces the one-line "Routines" (CUS-DRM-005, board FRONT 5).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-RTN-002
+STATUS: Draft
+TITLE: Triggers
+STATEMENT: A routine shall be able to start at a time or on a schedule (for example 22:00 on weekdays), on a sensor event (motion, leak, temperature above or below a value), or when the home is armed or disarmed.
+COMMENT: >>>
+Added 2026-12-08.
+Open: whether sunrise and sunset are triggers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-RTN-003
+STATUS: Draft
+TITLE: Conditions
+STATEMENT: A routine shall be able to run only within chosen hours, only on chosen days, or only when the home is armed or disarmed.
+COMMENT: >>>
+Added 2026-12-08.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-RTN-004
+STATUS: Draft
+TITLE: Actions
+STATEMENT: A routine shall be able to switch an appliance on or off, optionally for a set time, send a notification, and arm the home.
+COMMENT: >>>
+Added 2026-12-08. Lights and boiler (CUS-INT) to be added as actions later.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-RTN-005
+STATUS: Draft
+TITLE: Safety limits
+STATEMENT: A routine shall never disarm the home, silence an alarm or turn off a leak warning; those always need a person.
+COMMENT: >>>
+Added 2026-12-08.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-ALM-002
+
+[REQUIREMENT]
+UID: CUS-RTN-006
+STATUS: Draft
+TITLE: Routines work offline
+STATEMENT: Routines shall run on the tablet and keep working without internet and without an account.
+COMMENT: >>>
+Added 2026-12-08.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-ACC-029
+
+[REQUIREMENT]
+UID: CUS-RTN-007
+STATUS: Draft
+TITLE: Manage routines
+STATEMENT: The user shall be able to edit, turn on and off, and delete routines, and see when each routine last ran. Only people with the edit devices and rooms permission (CUS-SHR-015) shall be able to create or change routines.
+COMMENT: >>>
+Added 2026-12-08.
+Open: how many routines a home can have; whether routines can also be edited from the web app.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-RTN-008
+STATUS: Draft
+TITLE: Ready-made examples
+STATEMENT: The tablet shall offer a few ready-made routines to start from, such as "Leak detected: turn off the washing machine plug" and "Arm the home every night at 23:00".
+COMMENT: >>>
+Added 2026-12-08. Nice to have, not needed in the first version.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -947,7 +1193,7 @@ RELATIONS:
 UID: CUS-SHR-015
 STATUS: Draft
 TITLE: Permission: edit devices and rooms
-STATEMENT: A person with the edit devices and rooms permission shall be able to rename devices, create and rename rooms, and move devices between rooms. Adding, removing and resetting devices shall stay protected by the admin PIN.
+STATEMENT: A person with the edit devices and rooms permission shall be able to rename devices, create and rename rooms, and move devices between rooms. Adding and removing devices shall stay protected by the admin PIN or an OWNER's approval (CUS-DRM-006, CUS-DRM-007); resetting devices by the admin PIN.
 COMMENT: Board: not on the board. Added 2026-12-08 to define the permissions in CUS-SHR-012.
 RELATIONS:
 - TYPE: Parent
