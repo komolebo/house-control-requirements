@@ -81,7 +81,6 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 **Protocols and interfaces**
 
 - **PROTO.1 to PROTO.4**: the named protocols between front end, core, cloud and bridge, defined in house-control-proto. Which link uses which is **TBD**. [Glossary task]
-- **Frontier**: the core's interface that the front end uses to read and write device values.
 
 **Abbreviations**
 
