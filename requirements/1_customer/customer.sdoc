@@ -421,24 +421,57 @@ UID: CUS-INT
 TITLE: Third-party devices
 
 [TEXT]
-STATEMENT: Devices from other makers controlled through the tablet.
+STATEMENT: Devices from other makers controlled through the tablet. They come in three kinds: devices that use a common standard, devices with only their maker's own app, and appliances with no interface at all. This is a later phase: the first version covers the system's own sensors and the smart plug.
 
 [REQUIREMENT]
-UID: CUS-INT-001
+UID: CUS-INT-003
 STATUS: Draft
-TITLE: Control smart lights
-STATEMENT: The user shall be able to control MagicLight smart lights.
-COMMENT: Board: DJANGO API controller 1.
+TITLE: Devices that use a common standard
+STATEMENT: The user shall be able to add third-party devices that support a common smart home standard and use them like the system's own devices: see their real state and control them.
+COMMENT: >>>
+Added 2026-12-08. Proposed standard: Matter over Wi-Fi or Ethernet (lights, plugs, thermostats, air conditioners); needs no extra radio on the tablet.
+Open: Matter over Thread and Zigbee need extra hardware on the tablet or the bridge.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
 
 [REQUIREMENT]
-UID: CUS-INT-002
+UID: CUS-INT-004
 STATUS: Draft
-TITLE: Control boiler and air conditioner
-STATEMENT: The user shall be able to control a boiler or an air conditioner.
-COMMENT: Board: DJANGO API controller 2.
+TITLE: Devices with only their own app
+STATEMENT: Devices that have only their maker's own app or cloud shall be supported only for makers chosen one by one, not in general.
+COMMENT: >>>
+Added 2026-12-08. Each maker needs its own integration, which breaks when the maker changes it.
+MagicLight smart lights are the only maker integration so far (board: DJANGO API controller 1; was CUS-INT-001, removed 2026-12-08).
+Open: which other makers, if any.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-INT-005
+STATUS: Draft
+TITLE: Appliances with no interface
+STATEMENT: The user shall be able to control an appliance that has no interface from outside: switch it on and off with a smart plug (CUS-OSN-001), send it remote-control commands with an infrared transmitter (such as an air conditioner or a TV), or switch it through a relay (such as a boiler's on/off thermostat input).
+COMMENT: >>>
+Added 2026-12-08. A smart plug that measures power can also tell whether the appliance is running.
+Boiler and air conditioner (board: DJANGO API controller 2; was CUS-INT-002, removed 2026-12-08) are the main use, through a standard (CUS-INT-003) or here.
+Open: infrared transmitter and relay are new devices that do not exist yet; boiler temperature control (OpenTherm) is a later step.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-INT-006
+STATUS: Draft
+TITLE: Real or assumed state
+STATEMENT: For every third-party device, the app shall show whether the state is real (reported by the device) or assumed (the last command sent, for example with an infrared transmitter).
+COMMENT: >>>
+Added 2026-12-08.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001

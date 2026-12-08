@@ -1001,9 +1001,11 @@ STATEMENT: The tablet shall control supported third-party devices through their 
 COMMENT: Board: DJANGO API controller.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-INT-001
+  VALUE: CUS-INT-003
 - TYPE: Parent
-  VALUE: CUS-INT-002
+  VALUE: CUS-INT-004
+- TYPE: Parent
+  VALUE: CUS-INT-005
 
 [[/SECTION]]
 
