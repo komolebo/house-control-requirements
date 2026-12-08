@@ -103,9 +103,15 @@ RELATIONS:
 [REQUIREMENT]
 UID: CUS-ACC-006
 STATUS: Draft
-TITLE: Restore access
-STATEMENT: The user shall be able to restore access to their account by email or phone.
-COMMENT: Board: CLOUD Registration 1.4.
+TITLE: Reset a forgotten password
+STATEMENT: A user who has forgotten their password shall be able to set a new one using their verified email address or verified phone number. A user of a Google account restores access through Google.
+COMMENT: >>>
+Board: CLOUD Registration 1.4 ("restore access by email or phone").
+Changed 2026-12-08: merged with the former CUS-ACC-019. Losing access to the email account itself is handled by support, not by this requirement.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-007
 
 [REQUIREMENT]
 UID: CUS-ACC-007
