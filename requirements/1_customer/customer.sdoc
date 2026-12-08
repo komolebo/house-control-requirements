@@ -726,7 +726,7 @@ UID: CUS-INT
 TITLE: Third-party devices
 
 [TEXT]
-STATEMENT: Devices from other makers controlled through the hub.
+STATEMENT: Devices from other makers controlled through the tablet.
 
 [REQUIREMENT]
 UID: CUS-INT-001

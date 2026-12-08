@@ -250,7 +250,7 @@ RELATIONS:
 UID: DEV-PCB-009
 STATUS: Draft
 TITLE: Antenna
-STATEMENT: The sensor antenna shall reach a signal strength (RSSI) of TBD dBm at TBD m from the hub.
+STATEMENT: The sensor antenna shall reach a signal strength (RSSI) of TBD dBm at TBD m from the tablet.
 COMMENT: >>>
 Board: SENSOR PCB 6.1 (with TI CC26xx antenna application notes).
 Open: no target value; the architecture still says "Clarify BLE chip version".

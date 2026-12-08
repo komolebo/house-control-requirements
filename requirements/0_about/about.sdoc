@@ -38,7 +38,7 @@ TITLE: Terms
 
 [TEXT]
 STATEMENT: >>>
-Words used across the requirements, with their meaning in this project. **TBD** marks a term that still needs a decision; the task it depends on is named in brackets.
+Words used across the requirements, with their meaning in this project. **TBD** marks a term that still needs a decision; the task it depends on is named in brackets. In comments, "Board:" cites the Miro board; the unit once called "board" is now the tablet, and "hub" is no longer used (the repository house-control-hub holds the bridge firmware).
 
 **System parts**
 
@@ -46,9 +46,8 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **Front end**: the tablet's user interface (house-control-front).
 - **Core**: the tablet's back end, which talks to the sensors and the cloud (house-control-core).
 - **Bridge**: the Bluetooth Low Energy chip that connects the tablet to the sensors over UART, using HCI (house-control-hub).
-- **Hub**: **TBD**. Used for both the core ("the sensor tells the hub") and the bridge (the repository house-control-hub). [Glossary task]
-- **Board**: former word for the tablet as the unit users add to their account and share; replaced by "tablet" (2026-12-08). In comments, "Board:" cites the Miro board.
 - **Cloud**: the servers that provide accounts, remote access and updates (house-control-cloud).
+- **Device**: anything connected to the tablet that the user can see or control: a sensor or an appliance.
 - **Sensor**: a battery-powered Bluetooth device that measures or detects something, such as motion (house-control-devices).
 - **Appliance**: a device the user controls, such as a smart plug, a light or a boiler.
 - **Mobile app**: **TBD**. The phone app for remote access and video calls; no repository yet. [VoIP task]
@@ -77,8 +76,7 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 **Updates**
 
 - **OAD** (Over-the-Air Download): TI's method of updating sensor firmware over Bluetooth.
-- **Bridge version**: **TBD**. A software version that every update must pass through, so that no update skips it. Not related to the Bluetooth bridge. [Updates task: compatibility table]
-- **NRC** (Negative Response Code): an error code an update returns when it fails.
+- **Mandatory version**: a software version that every update must pass through, so that no update skips it (SYS-UPD-003). Which versions are mandatory is **TBD**. [Updates task: compatibility table]
 
 **Protocols and interfaces**
 

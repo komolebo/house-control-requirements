@@ -195,7 +195,7 @@ UID: CORE-INT
 TITLE: Third-party devices
 
 [TEXT]
-STATEMENT: Devices from other makers controlled through the hub.
+STATEMENT: Devices from other makers controlled through the tablet.
 
 [REQUIREMENT]
 UID: CORE-INT-001
