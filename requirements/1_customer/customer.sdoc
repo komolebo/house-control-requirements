@@ -593,7 +593,7 @@ UID: CUS-MOT
 TITLE: Motion detection
 
 [TEXT]
-STATEMENT: The motion sensor.
+STATEMENT: The motion sensor: what it detects, what the user sees, and how to set it up. Alarms while armed are in Alarm (CUS-ALM-003), activity charts in Statistics (CUS-STA-003).
 
 [REQUIREMENT]
 UID: CUS-MOT-001
@@ -617,6 +617,108 @@ Changed 2026-12-08: optional per sensor (CUS-NTF-001). Motion while the home is 
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-001
+
+[REQUIREMENT]
+UID: CUS-MOT-003
+STATUS: Draft
+TITLE: Coverage
+STATEMENT: The user shall be told the range and angle a motion sensor covers.
+COMMENT: >>>
+Added 2026-12-08.
+Open: the values, which depend on the sensor and its lens (for example about 10 m and about 100 degrees).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[REQUIREMENT]
+UID: CUS-MOT-004
+STATUS: Draft
+TITLE: Sensitivity
+STATEMENT: The user shall be able to set each motion sensor's sensitivity: Low, Normal or High.
+COMMENT: >>>
+Added 2026-12-08: helps against false detections in difficult places.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[REQUIREMENT]
+UID: CUS-MOT-005
+STATUS: Draft
+TITLE: Pet immunity
+STATEMENT: The user shall be able to set a motion sensor to ignore pets up to a certain weight.
+COMMENT: >>>
+Added 2026-12-08: false alarms from pets are the main complaint about motion alarms.
+Open: whether the hardware supports it, and the weight (often up to 20 to 25 kg).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[REQUIREMENT]
+UID: CUS-MOT-006
+STATUS: Draft
+TITLE: Motion state
+STATEMENT: The tablet shall show a motion sensor as "Motion" when it detects movement and return to "No motion" after a set time without movement.
+COMMENT: >>>
+Added 2026-12-08: the customer-facing side of the hold-off (DEV-MOT-006); continuous movement is not reported every second.
+Open: the time.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[REQUIREMENT]
+UID: CUS-MOT-007
+STATUS: Draft
+TITLE: Warming up
+STATEMENT: After a motion sensor is switched on or gets a new battery, the tablet shall show it as "Warming up" until it is ready to detect.
+COMMENT: >>>
+Added 2026-12-08: the customer-facing side of the calibration time (DEV-MOT-002), so the user does not think the sensor is broken.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[REQUIREMENT]
+UID: CUS-MOT-008
+STATUS: Draft
+TITLE: Walk test
+STATEMENT: The user shall be able to start a walk test for a motion sensor: during the test, the sensor's LED blinks on every detection and the tablet shows each detection live, without the usual wait between detections. The test shall end by itself after a few minutes.
+COMMENT: >>>
+Added 2026-12-08: to check the coverage while placing the sensor.
+Open: how long the test lasts.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[REQUIREMENT]
+UID: CUS-MOT-009
+STATUS: Draft
+TITLE: Placement tips
+STATEMENT: The help for motion sensors (CUS-DRM-009) shall explain where to mount them: height, angle, and away from heaters, air conditioners and windows in direct sun.
+COMMENT: >>>
+Added 2026-12-08.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+- TYPE: Parent
+  VALUE: CUS-DRM-009
+
+[REQUIREMENT]
+UID: CUS-MOT-010
+STATUS: Draft
+TITLE: No activity alert
+STATEMENT: The user shall be able to be warned when a chosen motion sensor detects no movement for a chosen time, for example to check on an elderly relative.
+COMMENT: >>>
+Added 2026-12-08. Later: not needed in the first version.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
 
 [[/SECTION]]
 
