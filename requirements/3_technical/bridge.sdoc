@@ -12,7 +12,7 @@ Code repository: house-control-bridge
 
 Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feature code is used at every level, so CUS-MOT, SYS-MOT and DEV-MOT are the customer, system and technical parts of motion detection.
 
-"Open:" in a comment marks a gap found in the Miro board review; each gap is also a task in the HomeNET GitHub project.
+"Open:" in a comment marks an open question; those found in the first review are also tasks in the HomeNET GitHub project.
 <<<
 
 [[SECTION]]
@@ -28,8 +28,7 @@ STATUS: Draft
 TITLE: Bluetooth chip
 STATEMENT: The bridge shall use a TI CC2640R2 Bluetooth Low Energy chip.
 COMMENT: >>>
-Board: architecture ("Clarify BLE chip version").
-Open: this document names CC2640R2, but the board says the chip is not decided.
+Open: this document names CC2640R2, but the chip is not decided yet.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -40,7 +39,6 @@ UID: BRIDGE-PLT-002
 STATUS: Draft
 TITLE: UART link
 STATEMENT: The bridge shall connect to the tablet over UART.
-COMMENT: Board: architecture (UART, "Clarify interface type and port").
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -50,7 +48,6 @@ UID: BRIDGE-PLT-003
 STATUS: Draft
 TITLE: HCI
 STATEMENT: The bridge shall expose the Bluetooth controller to the tablet through HCI.
-COMMENT: Board: architecture (HCI, HCI Driver).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001

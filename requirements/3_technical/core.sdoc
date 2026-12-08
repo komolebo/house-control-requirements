@@ -12,7 +12,7 @@ Code repository: house-control-core
 
 Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feature code is used at every level, so CUS-MOT, SYS-MOT and DEV-MOT are the customer, system and technical parts of motion detection.
 
-"Open:" in a comment marks a gap found in the Miro board review; each gap is also a task in the HomeNET GitHub project.
+"Open:" in a comment marks an open question; those found in the first review are also tasks in the HomeNET GitHub project.
 <<<
 
 [[SECTION]]
@@ -27,7 +27,6 @@ UID: CORE-DRM-001
 STATUS: Draft
 TITLE: Device records
 STATEMENT: The core shall create, read, update and delete device records.
-COMMENT: Board: DJANGO Device manager 0.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -37,7 +36,6 @@ UID: CORE-DRM-002
 STATUS: Draft
 TITLE: Scan on request
 STATEMENT: The core shall scan for Bluetooth devices when the user asks.
-COMMENT: Board: DJANGO Device manager 1.1.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -48,7 +46,6 @@ STATUS: Draft
 TITLE: Periodic scan
 STATEMENT: The core shall scan for Bluetooth devices periodically.
 COMMENT: >>>
-Board: DJANGO Device manager 1.2.
 Open: the interval is not stated.
 <<<
 RELATIONS:
@@ -60,7 +57,6 @@ UID: CORE-DRM-004
 STATUS: Draft
 TITLE: Approve new devices
 STATEMENT: The core shall add a new device only after the user approves it in the front end.
-COMMENT: Board: DJANGO Device manager 1.3.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -71,7 +67,6 @@ STATUS: Draft
 TITLE: Detect disconnection
 STATEMENT: The core shall detect when a device disconnects.
 COMMENT: >>>
-Board: DJANGO Device manager 1.4.
 Open: the timeout is not stated.
 <<<
 RELATIONS:
@@ -83,7 +78,6 @@ UID: CORE-DRM-006
 STATUS: Draft
 TITLE: Report disconnection
 STATEMENT: The core shall tell the front end when a device disconnects.
-COMMENT: Board: DJANGO Device manager 1.4.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -93,7 +87,6 @@ UID: CORE-DRM-007
 STATUS: Draft
 TITLE: Force disconnect
 STATEMENT: The core shall be able to disconnect a device.
-COMMENT: Board: DJANGO Device manager 1.5.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -103,7 +96,6 @@ UID: CORE-DRM-008
 STATUS: Draft
 TITLE: Service UUIDs per device type
 STATEMENT: The core shall know the Bluetooth service UUIDs of each device type.
-COMMENT: Board: DJANGO Device manager 2.1.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -113,7 +105,6 @@ UID: CORE-DRM-009
 STATUS: Draft
 TITLE: Enable notifications
 STATEMENT: During discovery, the core shall enable the device's notifications and indications.
-COMMENT: Board: DJANGO Device manager 2.2.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -123,7 +114,6 @@ UID: CORE-DRM-010
 STATUS: Draft
 TITLE: Read defaults
 STATEMENT: During discovery, the core shall read the device's default values.
-COMMENT: Board: DJANGO Device manager 2.3, 3.2.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -133,7 +123,6 @@ UID: CORE-DRM-011
 STATUS: Draft
 TITLE: Read and write characteristics
 STATEMENT: The core shall read and write device characteristics using the sensors' UUID table.
-COMMENT: Board: DJANGO Device manager 3.1.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -143,7 +132,6 @@ UID: CORE-DRM-012
 STATUS: Draft
 TITLE: Handle notifications
 STATEMENT: The core shall handle incoming notifications and indications.
-COMMENT: Board: DJANGO Device manager 3.3.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -153,7 +141,6 @@ UID: CORE-DRM-013
 STATUS: Draft
 TITLE: Get value by name
 STATEMENT: The core shall let the front end read a device value by its configuration name.
-COMMENT: Board: DJANGO Frontier 1.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -163,7 +150,6 @@ UID: CORE-DRM-014
 STATUS: Draft
 TITLE: Set value by name
 STATEMENT: The core shall let the front end write a device value by its configuration name.
-COMMENT: Board: DJANGO Frontier 3.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -173,7 +159,6 @@ UID: CORE-DRM-015
 STATUS: Draft
 TITLE: Forward notifications
 STATEMENT: The core shall forward device notifications and indications to the front end.
-COMMENT: Board: DJANGO Frontier 2.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -183,7 +168,6 @@ UID: CORE-DRM-016
 STATUS: Draft
 TITLE: Add and remove devices
 STATEMENT: The core shall let the front end add and remove devices.
-COMMENT: Board: DJANGO Frontier 5.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -202,7 +186,6 @@ UID: CORE-INT-001
 STATUS: Draft
 TITLE: MagicLight
 STATEMENT: The core shall control MagicLight lights.
-COMMENT: Board: DJANGO API controller 1.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-INT-001
@@ -212,7 +195,6 @@ UID: CORE-INT-002
 STATUS: Draft
 TITLE: Boiler and air conditioner
 STATEMENT: The core shall control a boiler or an air conditioner.
-COMMENT: Board: DJANGO API controller 2 ("investigate").
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-INT-001
@@ -231,7 +213,6 @@ UID: CORE-UPD-001
 STATUS: Draft
 TITLE: Update progress
 STATEMENT: The core shall tell the front end when a sensor update starts, its progress in percent, and when it completes.
-COMMENT: Board: DJANGO Frontier 4.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-001
@@ -251,8 +232,7 @@ STATUS: Draft
 TITLE: Local database
 STATEMENT: The core shall store its data in a local database with as few writes as possible.
 COMMENT: >>>
-Board: DJANGO MySQL 1.
-Open: MySQL here, PostgreSQL in the cloud, Redis on the board. Many writes wear out flash; SQLite or batching fits better.
+Open: MySQL here, PostgreSQL in the cloud, Redis in the current design. Many writes wear out flash; SQLite or batching fits better.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -264,7 +244,6 @@ STATUS: Draft
 TITLE: Background services
 STATEMENT: The core shall run the update manager, sensor updater, routine monitor and data processor as Celery workers over RabbitMQ.
 COMMENT: >>>
-Board: tablet architecture.
 Open: these services are drawn but have no requirements of their own.
 <<<
 RELATIONS:

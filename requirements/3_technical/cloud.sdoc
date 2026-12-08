@@ -12,7 +12,7 @@ Code repository: house-control-cloud
 
 Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feature code is used at every level, so CUS-MOT, SYS-MOT and DEV-MOT are the customer, system and technical parts of motion detection.
 
-"Open:" in a comment marks a gap found in the Miro board review; each gap is also a task in the HomeNET GitHub project.
+"Open:" in a comment marks an open question; those found in the first review are also tasks in the HomeNET GitHub project.
 <<<
 
 [[SECTION]]
@@ -27,10 +27,9 @@ UID: CLOUD-ACC-001
 STATUS: Draft
 TITLE: Avatar storage
 STATEMENT: The cloud shall keep predefined and uploaded avatar pictures in Cloudinary.
-COMMENT: Board: cloud architecture notes.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-ACC-010
+  VALUE: CUS-ACC-020
 
 [REQUIREMENT]
 UID: CLOUD-ACC-002
@@ -38,14 +37,13 @@ STATUS: Draft
 TITLE: Sending email
 STATEMENT: The cloud shall send email over SMTP.
 COMMENT: >>>
-Board: cloud architecture notes (gmail.com).
 Open: Gmail limits automated mail; use a mail service for production.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-ACC-003
+  VALUE: CUS-ACC-009
 - TYPE: Parent
-  VALUE: CUS-ACC-006
+  VALUE: CUS-ACC-015
 
 [[/SECTION]]
 
@@ -61,7 +59,6 @@ UID: CLOUD-UPD-001
 STATUS: Draft
 TITLE: Collect sensor builds
 STATEMENT: The cloud shall collect sensor firmware builds for updates.
-COMMENT: Board: CLOUD Updater 1.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-005
@@ -71,7 +68,6 @@ UID: CLOUD-UPD-002
 STATUS: Draft
 TITLE: Connect the build system
 STATEMENT: The cloud shall get builds from Jenkins or another build system.
-COMMENT: Board: CLOUD Updater 2.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-005
@@ -82,7 +78,6 @@ STATUS: Draft
 TITLE: Get builds over SFTP
 STATEMENT: The cloud shall get builds over SFTP.
 COMMENT: >>>
-Board: cloud architecture ("FTP Server" and "Retrieve builds over SFTP").
 Open: plain FTP and SFTP are both drawn; pick SFTP.
 <<<
 RELATIONS:
@@ -104,8 +99,7 @@ STATUS: Draft
 TITLE: Database
 STATEMENT: The cloud shall store its data in PostgreSQL, database homenet_db, using its own database user.
 COMMENT: >>>
-Board: cloud architecture notes.
-Open: the board uses the postgres superuser.
+Open: the current design uses the postgres superuser.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -117,8 +111,7 @@ STATUS: Draft
 TITLE: HTTPS
 STATEMENT: All cloud web pages and APIs shall use HTTPS.
 COMMENT: >>>
-Board: cloud architecture notes (http://homenet.com/api).
-Open: the board uses plain http; homenet.com is someone else's domain, mark it as a placeholder.
+Open: the current design uses plain http; homenet.com is someone else's domain, mark it as a placeholder.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -129,7 +122,6 @@ UID: CLOUD-PLT-003
 STATUS: Draft
 TITLE: Secure WebSockets
 STATEMENT: All WebSocket connections shall use WSS.
-COMMENT: Board: cloud architecture notes (ws://homenet.com/ws/tablet/sensors).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -140,7 +132,6 @@ STATUS: Draft
 TITLE: Tablet front delivery
 STATEMENT: The cloud shall serve the tablet front end from the npm package tablet-front.
 COMMENT: >>>
-Board: cloud architecture notes (www.homenet.com/tablet/<id>).
 Open: the tablet ID is in a public URL; it must not be the only protection.
 <<<
 RELATIONS:
@@ -152,7 +143,6 @@ UID: CLOUD-PLT-005
 STATUS: Draft
 TITLE: Web server
 STATEMENT: The cloud shall serve web traffic through Nginx.
-COMMENT: Board: cloud architecture (port 80).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -162,7 +152,6 @@ UID: CLOUD-PLT-006
 STATUS: Draft
 TITLE: Message broker
 STATEMENT: The cloud shall use RabbitMQ, with its management page not reachable from the internet.
-COMMENT: Board: cloud architecture (port 15672).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -172,7 +161,7 @@ UID: CLOUD-PLT-007
 STATUS: Draft
 TITLE: Cache
 STATEMENT: The cloud shall use Redis.
-COMMENT: Board: cloud architecture (port 6379). What it caches is not stated.
+COMMENT: What it caches is not stated.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
