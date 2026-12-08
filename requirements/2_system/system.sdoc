@@ -67,7 +67,7 @@ TITLE: Blocked users cannot notify
 STATEMENT: A blocked user shall not be able to create notifications for the user who blocked them.
 COMMENT: >>>
 Board: CLOUD Account 2.
-Open: what happens to a blocked user's request to join a board (SYS-SHR-006) is not defined.
+Open: what happens to a blocked user's request to join a tablet (SYS-SHR-006) is not defined.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -128,7 +128,7 @@ RELATIONS:
 UID: SYS-ACC-024
 STATUS: Draft
 TITLE: Membership copy on the tablet
-STATEMENT: The tablet shall keep a copy of the cloud users of its board: account ID, display name, avatar, role, permissions and expiry. The cloud shall push every change to the tablet.
+STATEMENT: The tablet shall keep a copy of its cloud users: account ID, display name, avatar, role, permissions and expiry. The cloud shall push every change to the tablet.
 COMMENT: >>>
 Board: not on the board. Agreed 2026-12-08 (account and ownership model).
 The copy holds no contact details, passwords or tokens.
@@ -167,7 +167,7 @@ RELATIONS:
 UID: SYS-ACC-027
 STATUS: Draft
 TITLE: Unlink and reset
-STATEMENT: Unlinking or a factory reset shall delete the membership copy on the tablet and tell the cloud, which shall then remove all memberships of the board.
+STATEMENT: Unlinking or a factory reset shall delete the membership copy on the tablet and tell the cloud, which shall then remove all memberships of the tablet.
 COMMENT: >>>
 Board: not on the board. Agreed 2026-12-08 (account and ownership model).
 Answers the open point in CUS-NET-004.
@@ -192,16 +192,16 @@ RELATIONS:
 
 [[SECTION]]
 UID: SYS-SHR
-TITLE: Board sharing and ownership
+TITLE: Tablet sharing and ownership
 
 [TEXT]
-STATEMENT: Adding a home board to an account and sharing it with other people.
+STATEMENT: Adding a tablet to an account and sharing it with other people.
 
 [REQUIREMENT]
 UID: SYS-SHR-001
 STATUS: Draft
 TITLE: Ownership levels
-STATEMENT: Each user of a board shall have one role: OWNER, MEMBER or GUEST.
+STATEMENT: Each user of a tablet shall have one role: OWNER, MEMBER or GUEST.
 COMMENT: >>>
 Board: FEATURES 1.1 (OWNER, "QUEST" (probably GUEST) and CHILD).
 Changed 2026-12-08: CHILD removed. A child is a MEMBER with security and remote access turned off (SYS-SHR-014).
@@ -220,7 +220,7 @@ RELATIONS:
 UID: SYS-SHR-002
 STATUS: Draft
 TITLE: OWNER has full control
-STATEMENT: An OWNER shall have full control of the board, including its users.
+STATEMENT: An OWNER shall have full control of the tablet, including its users.
 COMMENT: Board: FEATURES 1.1.
 RELATIONS:
 - TYPE: Parent
@@ -238,7 +238,7 @@ RELATIONS:
 UID: SYS-SHR-003
 STATUS: Draft
 TITLE: OWNER removal
-STATEMENT: An OWNER shall be removed from a board only by their own choice or by a factory reset of the tablet.
+STATEMENT: An OWNER shall be removed from a tablet only by their own choice or by a factory reset of the tablet.
 COMMENT: >>>
 Board: FEATURES 1.1.
 Open: conflicts with SYS-SHR-011 (remove everyone) and CUS-ACC-012 (delete account).
@@ -251,10 +251,10 @@ RELATIONS:
 UID: SYS-SHR-004
 STATUS: Draft
 TITLE: First user becomes OWNER
-STATEMENT: The first user added to a board shall become its OWNER.
+STATEMENT: The first user added to a tablet shall become its OWNER.
 COMMENT: >>>
 Board: FEATURES 2.1 ("the very first device registered to the device"), 2.2 ("Another OWNER", unfinished).
-Open: can a board have several OWNERs?
+Open: can a tablet have several OWNERs?
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -264,7 +264,7 @@ RELATIONS:
 UID: SYS-SHR-005
 STATUS: Draft
 TITLE: Confirm the first user on the tablet
-STATEMENT: When a user adds a board that has no users, the tablet shall ask for confirmation by a tap on its screen.
+STATEMENT: When a user adds a tablet that has no users, the tablet shall ask for confirmation by a tap on its screen.
 COMMENT: >>>
 Board: CLOUD Roles 1.2.
 Open: no timeout.
@@ -277,7 +277,7 @@ RELATIONS:
 UID: SYS-SHR-006
 STATUS: Draft
 TITLE: OWNERs get join requests
-STATEMENT: When a user asks to join a board that has OWNERs, every OWNER shall get a request.
+STATEMENT: When a user asks to join a tablet that has OWNERs, every OWNER shall get a request.
 COMMENT: >>>
 Board: CLOUD Roles 1.3.
 Open: no expiry.
@@ -290,7 +290,7 @@ RELATIONS:
 UID: SYS-SHR-007
 STATUS: Draft
 TITLE: One approval is enough
-STATEMENT: A user shall be added to the board when one OWNER approves the request.
+STATEMENT: A user shall be added to the tablet when one OWNER approves the request.
 COMMENT: Board: CLOUD Roles 1.3.
 RELATIONS:
 - TYPE: Parent
@@ -299,8 +299,8 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-SHR-008
 STATUS: Draft
-TITLE: Added user gets the board
-STATEMENT: When a user is added, the board shall appear in their list of connected boards and they shall get a "DEVICE ADDED" notification.
+TITLE: Added user gets the tablet
+STATEMENT: When a user is added, the tablet shall appear in their list of connected tablets and they shall get a "DEVICE ADDED" notification.
 COMMENT: Board: CLOUD Roles 1.4.
 RELATIONS:
 - TYPE: Parent
@@ -312,7 +312,7 @@ RELATIONS:
 UID: SYS-SHR-009
 STATUS: Draft
 TITLE: Removed user is notified
-STATEMENT: A user removed from a board shall be notified.
+STATEMENT: A user removed from a tablet shall be notified.
 COMMENT: >>>
 Board: CLOUD Roles 3.2.
 Open: can an OWNER remove another OWNER? SYS-SHR-003 says no.
@@ -337,7 +337,7 @@ RELATIONS:
 UID: SYS-SHR-011
 STATUS: Draft
 TITLE: Remove everyone
-STATEMENT: An OWNER shall be able to remove all users from a board at once.
+STATEMENT: An OWNER shall be able to remove all users from a tablet at once.
 COMMENT: >>>
 Board: CLOUD Roles 5 (CLEAR_USERS).
 Open: conflicts with SYS-SHR-003 if it removes other OWNERs.
@@ -362,7 +362,7 @@ RELATIONS:
 UID: SYS-SHR-013
 STATUS: Draft
 TITLE: The only OWNER cannot leave
-STATEMENT: The only OWNER of a board shall not be able to leave it; they can only remove everyone.
+STATEMENT: The only OWNER of a tablet shall not be able to leave it; they can only remove everyone.
 COMMENT: >>>
 Board: CLOUD Roles 6.2.
 Open: CUS-ACC-012 lets this user delete their account.
@@ -375,7 +375,7 @@ RELATIONS:
 UID: SYS-SHR-014
 STATUS: Draft
 TITLE: MEMBER rights
-STATEMENT: A MEMBER shall be able to use the board's devices. An OWNER shall be able to allow or deny each MEMBER separately: controlling security (alarm, pausing sensors), remote access, and editing devices and rooms.
+STATEMENT: A MEMBER shall be able to use the tablet's devices. An OWNER shall be able to allow or deny each MEMBER separately: controlling security (alarm, pausing sensors), remote access, and editing devices and rooms.
 COMMENT: >>>
 Board: not on the board. Added 2026-12-08 to replace CHILD.
 Open: the default for each permission; the full list of permissions.
@@ -408,7 +408,7 @@ UID: SYS-NTF
 TITLE: Notifications
 
 [TEXT]
-STATEMENT: Messages about events at home and changes to the user's account and boards.
+STATEMENT: Messages about events at home and changes to the user's account and tablets.
 
 [REQUIREMENT]
 UID: SYS-NTF-001
@@ -470,7 +470,7 @@ RELATIONS:
 UID: SYS-NTF-006
 STATUS: Draft
 TITLE: SMS delivery
-STATEMENT: Notifications shall be sendable as SMS to the board's users.
+STATEMENT: Notifications shall be sendable as SMS to the tablet's users.
 COMMENT: >>>
 Board: DJANGO Notifications 2.
 Open: no SMS provider in the architecture.

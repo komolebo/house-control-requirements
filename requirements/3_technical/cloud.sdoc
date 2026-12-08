@@ -143,7 +143,7 @@ TITLE: Tablet front delivery
 STATEMENT: The cloud shall serve the tablet front end from the npm package tablet-front.
 COMMENT: >>>
 Board: cloud architecture notes (www.homenet.com/tablet/<id>).
-Open: the board ID is in a public URL; it must not be the only protection.
+Open: the tablet ID is in a public URL; it must not be the only protection.
 <<<
 RELATIONS:
 - TYPE: Parent

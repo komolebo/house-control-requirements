@@ -42,12 +42,12 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 
 **System parts**
 
-- **Tablet**: the touch-screen device in the home. It runs the front end and the core, on Linux.
+- **Tablet**: the touch-screen device in the home. It runs the front end and the core, on Linux. One home has exactly one tablet. Users add a tablet to their account by its ID and are given a role on it (OWNER, MEMBER or GUEST); the tablet holds the admin PIN.
 - **Front end**: the tablet's user interface (house-control-front).
 - **Core**: the tablet's back end, which talks to the sensors and the cloud (house-control-core).
 - **Bridge**: the Bluetooth Low Energy chip that connects the tablet to the sensors over UART, using HCI (house-control-hub).
 - **Hub**: **TBD**. Used for both the core ("the sensor tells the hub") and the bridge (the repository house-control-hub). [Glossary task]
-- **Board** (home board): **TBD**. The home unit a user adds to their account by its ID and shares with others; probably the tablet. Not to be confused with a printed circuit board or the Miro board. [Glossary task]
+- **Board**: former word for the tablet as the unit users add to their account and share; replaced by "tablet" (2026-12-08). In comments, "Board:" cites the Miro board.
 - **Cloud**: the servers that provide accounts, remote access and updates (house-control-cloud).
 - **Sensor**: a battery-powered Bluetooth device that measures or detects something, such as motion (house-control-devices).
 - **Appliance**: a device the user controls, such as a smart plug, a light or a boiler.
@@ -59,15 +59,15 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **Account**: a person's identity in the cloud, used for remote control, notifications away from home and sharing (CUS-ACC-031).
 - **Admin PIN**: the PIN set on the tablet at first setup; it protects security, devices, network, cloud linking and factory reset. Stored only on the tablet (CUS-ACC-030, SYS-ACC-023).
 - **Local admin**: whoever holds the tablet's admin PIN; needs no account. Separate from the cloud OWNER: the cloud never learns who holds the PIN (SYS-ACC-021).
-- **OWNER**: a user with full control of a board, including its users. The first user added to a board becomes its OWNER (CUS-SHR-009).
-- **MEMBER**: a lasting user of a board, such as a family member. Uses the board's devices; an OWNER allows or denies each MEMBER's permissions separately (CUS-SHR-010, SYS-SHR-014).
-- **GUEST**: a temporary user of a board, such as a visitor, a cleaner or a babysitter. Has the rights of a MEMBER with every permission off by default; access ends at a time the OWNER sets (CUS-SHR-011, SYS-SHR-015).
+- **OWNER**: a user with full control of a tablet, including its users. The first user added to a tablet becomes its OWNER (CUS-SHR-009).
+- **MEMBER**: a lasting user of a tablet, such as a family member. Uses the tablet's devices; an OWNER allows or denies each MEMBER's permissions separately (CUS-SHR-010, SYS-SHR-014).
+- **GUEST**: a temporary user of a tablet, such as a visitor, a cleaner or a babysitter. Has the rights of a MEMBER with every permission off by default; access ends at a time the OWNER sets (CUS-SHR-011, SYS-SHR-015).
 - **Permission**: a right an OWNER grants or denies to a MEMBER or GUEST: controlling security, remote access, and editing devices and rooms.
-- **Service operator**: the person who runs the cloud service (called "administrator" on the Miro board). Has no rights on any board unless invited to it like any other user.
+- **Service operator**: the person who runs the cloud service (called "administrator" on the Miro board). Has no rights on any tablet unless invited to it like any other user.
 
 **Events**
 
-- **Notification**: a message to a user about an event at home or a change to their account or boards.
+- **Notification**: a message to a user about an event at home or a change to their account or tablets.
 - **Severity**: **TBD**. How urgent a notification is: minor or major; the siren needs a critical level. [Notifications task: critical severity]
 - **Tamper**: someone opening or interfering with a sensor, reported by the sensor's tamper switch.
 - **Calibration**: the time after a sensor starts when it measures its surroundings before it begins detecting.

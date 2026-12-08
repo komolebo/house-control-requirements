@@ -143,7 +143,7 @@ TITLE: Delete account
 STATEMENT: The user shall be able to delete their account.
 COMMENT: >>>
 Board: CLOUD Account 1.4.
-Open: undefined when the user is the only OWNER of a board (SYS-SHR-013).
+Open: undefined when the user is the only OWNER of a tablet (SYS-SHR-013).
 <<<
 
 [REQUIREMENT]
@@ -236,19 +236,19 @@ RELATIONS:
 
 [[SECTION]]
 UID: CUS-SHR
-TITLE: Board sharing and ownership
+TITLE: Tablet sharing and ownership
 
 [TEXT]
-STATEMENT: Adding a home board to an account and sharing it with other people.
+STATEMENT: Adding a tablet to an account and sharing it with other people.
 
 [REQUIREMENT]
 UID: CUS-SHR-001
 STATUS: Draft
-TITLE: Add a board to my account
-STATEMENT: The user shall be able to add a home board to their account using the board's ID.
+TITLE: Add a tablet to my account
+STATEMENT: The user shall be able to add a tablet to their account using the tablet's ID.
 COMMENT: >>>
 Board: CLOUD Roles 1.1.
-Open: the board also asks for the board's IP address, which the cloud cannot use.
+Open: the Miro board also asks for the tablet's IP address, which the cloud cannot use.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -257,8 +257,8 @@ RELATIONS:
 [REQUIREMENT]
 UID: CUS-SHR-002
 STATUS: Draft
-TITLE: Ask to join a shared board
-STATEMENT: A user shall be able to ask for access to a board that already has OWNERs.
+TITLE: Ask to join a shared tablet
+STATEMENT: A user shall be able to ask for access to a tablet that already has OWNERs.
 COMMENT: Board: CLOUD Roles 1.3.
 RELATIONS:
 - TYPE: Parent
@@ -268,42 +268,42 @@ RELATIONS:
 UID: CUS-SHR-003
 STATUS: Draft
 TITLE: See who has access
-STATEMENT: An OWNER shall be able to see every user who has access to the board.
+STATEMENT: An OWNER shall be able to see every user who has access to the tablet.
 COMMENT: Board: CLOUD Roles 2.
 
 [REQUIREMENT]
 UID: CUS-SHR-004
 STATUS: Draft
 TITLE: Change user rights
-STATEMENT: An OWNER shall be able to change what other users may do on the board.
+STATEMENT: An OWNER shall be able to change what other users may do on the tablet.
 COMMENT: Board: CLOUD Roles 4.
 
 [REQUIREMENT]
 UID: CUS-SHR-005
 STATUS: Draft
 TITLE: Remove a user
-STATEMENT: An OWNER shall be able to remove a user's access to the board.
+STATEMENT: An OWNER shall be able to remove a user's access to the tablet.
 COMMENT: Board: CLOUD Roles 3.
 
 [REQUIREMENT]
 UID: CUS-SHR-006
 STATUS: Draft
 TITLE: Remove everyone
-STATEMENT: An OWNER shall be able to remove all users from the board at once.
+STATEMENT: An OWNER shall be able to remove all users from the tablet at once.
 COMMENT: Board: CLOUD Roles 5.
 
 [REQUIREMENT]
 UID: CUS-SHR-007
 STATUS: Draft
-TITLE: Leave a board
-STATEMENT: A user who is not an OWNER shall be able to leave a board shared with them.
+TITLE: Leave a tablet
+STATEMENT: A user who is not an OWNER shall be able to leave a tablet shared with them.
 COMMENT: Board: CLOUD Roles 6.1 (numbered 8.1 on the board).
 
 [REQUIREMENT]
 UID: CUS-SHR-008
 STATUS: Draft
 TITLE: Give temporary access
-STATEMENT: An OWNER shall be able to give a GUEST access to the board for a limited time.
+STATEMENT: An OWNER shall be able to give a GUEST access to the tablet for a limited time.
 COMMENT: Board: not on the board. Added 2026-12-08 with the OWNER, MEMBER, GUEST roles.
 RELATIONS:
 - TYPE: Parent
@@ -359,7 +359,7 @@ UID: CUS-NTF
 TITLE: Notifications
 
 [TEXT]
-STATEMENT: Messages about events at home and changes to the user's account and boards.
+STATEMENT: Messages about events at home and changes to the user's account and tablets.
 
 [REQUIREMENT]
 UID: CUS-NTF-001
@@ -376,8 +376,8 @@ RELATIONS:
 [REQUIREMENT]
 UID: CUS-NTF-002
 STATUS: Draft
-TITLE: Notifications about boards and account
-STATEMENT: The user shall be notified when they are added to or removed from a board.
+TITLE: Notifications about tablets and account
+STATEMENT: The user shall be notified when they are added to or removed from a tablet.
 COMMENT: Board: CLOUD Roles 1.4, 3.2, 5.1.
 RELATIONS:
 - TYPE: Parent
