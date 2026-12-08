@@ -42,9 +42,9 @@ TITLE: Account
 STATEMENT: >>>
 Registration, login and the user's profile.
 
-The tablet controls the home on its own and needs no account. Whoever holds the tablet's admin PIN is the local owner. A cloud account is optional: it identifies a person and adds what only the cloud can do, such as remote control, notifications away from home, sharing and backup.
+The tablet controls the home on its own and needs no account. Whoever holds the tablet's admin PIN is the local admin. A cloud account is optional: it identifies a person and adds what only the cloud can do, such as remote control, notifications away from home, sharing and backup.
 
-The cloud owns identities (who a person is and how they log in). The tablet owns decisions about its home (who may do what there). A cloud account gets rights in a home only after approval on the tablet. The local owner and the cloud OWNER are separate: the cloud never learns who holds the PIN.
+The cloud owns identities (who a person is and how they log in). The tablet owns decisions about its home (who may do what there). A cloud account gets rights in a home only after approval on the tablet. The local admin and the cloud OWNER are separate: the cloud never learns who holds the PIN.
 <<<
 
 [REQUIREMENT]
@@ -226,7 +226,7 @@ RELATIONS:
 UID: CUS-ACC-033
 STATUS: Draft
 TITLE: Unlink from the cloud
-STATEMENT: The local owner shall be able to unlink the tablet from the cloud at any time with the admin PIN, which removes all cloud access to the home.
+STATEMENT: The local admin shall be able to unlink the tablet from the cloud at any time with the admin PIN, which removes all cloud access to the home.
 COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
 RELATIONS:
 - TYPE: Parent
@@ -258,7 +258,7 @@ RELATIONS:
 UID: CUS-SHR-002
 STATUS: Draft
 TITLE: Ask to join a shared board
-STATEMENT: A user shall be able to ask for access to a board that already has owners.
+STATEMENT: A user shall be able to ask for access to a board that already has OWNERs.
 COMMENT: Board: CLOUD Roles 1.3.
 RELATIONS:
 - TYPE: Parent
@@ -268,42 +268,42 @@ RELATIONS:
 UID: CUS-SHR-003
 STATUS: Draft
 TITLE: See who has access
-STATEMENT: A board owner shall be able to see every user who has access to the board.
+STATEMENT: An OWNER shall be able to see every user who has access to the board.
 COMMENT: Board: CLOUD Roles 2.
 
 [REQUIREMENT]
 UID: CUS-SHR-004
 STATUS: Draft
 TITLE: Change user rights
-STATEMENT: A board owner shall be able to change what other users may do on the board.
+STATEMENT: An OWNER shall be able to change what other users may do on the board.
 COMMENT: Board: CLOUD Roles 4.
 
 [REQUIREMENT]
 UID: CUS-SHR-005
 STATUS: Draft
 TITLE: Remove a user
-STATEMENT: A board owner shall be able to remove a user's access to the board.
+STATEMENT: An OWNER shall be able to remove a user's access to the board.
 COMMENT: Board: CLOUD Roles 3.
 
 [REQUIREMENT]
 UID: CUS-SHR-006
 STATUS: Draft
 TITLE: Remove everyone
-STATEMENT: A board owner shall be able to remove all users from the board at once.
+STATEMENT: An OWNER shall be able to remove all users from the board at once.
 COMMENT: Board: CLOUD Roles 5.
 
 [REQUIREMENT]
 UID: CUS-SHR-007
 STATUS: Draft
 TITLE: Leave a board
-STATEMENT: A user who is not an owner shall be able to leave a board shared with them.
+STATEMENT: A user who is not an OWNER shall be able to leave a board shared with them.
 COMMENT: Board: CLOUD Roles 6.1 (numbered 8.1 on the board).
 
 [REQUIREMENT]
 UID: CUS-SHR-008
 STATUS: Draft
 TITLE: Give temporary access
-STATEMENT: A board owner shall be able to give a GUEST access to the board for a limited time.
+STATEMENT: An OWNER shall be able to give a GUEST access to the board for a limited time.
 COMMENT: Board: not on the board. Added 2026-12-08 with the OWNER, MEMBER, GUEST roles.
 RELATIONS:
 - TYPE: Parent
@@ -323,7 +323,7 @@ RELATIONS:
 UID: CUS-SHR-010
 STATUS: Draft
 TITLE: MEMBER
-STATEMENT: An owner shall be able to give a household member, such as a family member, lasting access to the home as a MEMBER.
+STATEMENT: An OWNER shall be able to give a household member, such as a family member, lasting access to the home as a MEMBER.
 COMMENT: Board: not on the board. Added 2026-12-08; replaces CHILD.
 RELATIONS:
 - TYPE: Parent
@@ -333,7 +333,7 @@ RELATIONS:
 UID: CUS-SHR-011
 STATUS: Draft
 TITLE: GUEST
-STATEMENT: An owner shall be able to give a visitor, such as a cleaner or a babysitter, limited access to the home as a GUEST.
+STATEMENT: An OWNER shall be able to give a visitor, such as a cleaner or a babysitter, limited access to the home as a GUEST.
 COMMENT: Board: FEATURES 1.1 ("QUEST", probably GUEST). Time limit in CUS-SHR-008.
 RELATIONS:
 - TYPE: Parent
@@ -343,7 +343,7 @@ RELATIONS:
 UID: CUS-SHR-012
 STATUS: Draft
 TITLE: Choose what each person may do
-STATEMENT: An owner shall be able to choose, for each MEMBER and GUEST, whether they may control home security, control the home when away, and change devices and rooms.
+STATEMENT: An OWNER shall be able to choose, for each MEMBER and GUEST, whether they may control home security, control the home when away, and change devices and rooms.
 COMMENT: >>>
 Board: not on the board. Added 2026-12-08.
 Open: whether more permissions are needed.
@@ -576,7 +576,7 @@ TITLE: Factory reset
 STATEMENT: The user shall be able to reset the tablet to factory settings.
 COMMENT: >>>
 Board: FRONT Settings 6.2.
-Open: a reset removes all owners (SYS-SHR-003); not stated whether the cloud is told and remote users lose access.
+Open: a reset removes all OWNERs (SYS-SHR-003); not stated whether the cloud is told and remote users lose access.
 <<<
 
 [[/SECTION]]
