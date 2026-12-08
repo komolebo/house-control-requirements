@@ -170,15 +170,15 @@ Decided 2026-12-08: the last OWNER may delete; the tablet is unlinked (SYS-ACC-0
 UID: CUS-ACC-013
 STATUS: Draft
 TITLE: Choose language
-STATEMENT: The user shall be able to choose the language of the interface.
-COMMENT: Board: CLOUD Account 1.5. The languages are not listed.
+STATEMENT: The user shall be able to choose the interface language of the tablet (on the tablet) and of the web app (in their account). Emails and SMS shall use the account's language. Languages: English, Ukrainian, Russian, Polish, German, French. By default, the device or browser language is used, falling back to English.
+COMMENT: Board: CLOUD Account 1.5. Changed 2026-12-08: tablet and web app set separately; languages listed.
 
 [REQUIREMENT]
 UID: CUS-ACC-014
 STATUS: Draft
 TITLE: Choose theme
-STATEMENT: The user shall be able to choose a dark or light theme.
-COMMENT: Board: CLOUD Account 1.6.
+STATEMENT: The user shall be able to choose a light theme, a dark theme, or to follow the device setting, separately for the tablet and for the web app.
+COMMENT: Board: CLOUD Account 1.6. Changed 2026-12-08: added "follow the device setting"; tablet and web app set separately.
 
 [REQUIREMENT]
 UID: CUS-ACC-015
