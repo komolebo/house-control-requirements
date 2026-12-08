@@ -38,14 +38,14 @@ TITLE: Terms
 
 [TEXT]
 STATEMENT: >>>
-Words used across the requirements, with their meaning in this project. **TBD** marks a term that still needs a decision; the task it depends on is named in brackets. In comments, "Board:" cites the Miro board; the unit once called "board" is now the tablet, and "hub" is no longer used (the repository house-control-hub holds the bridge firmware).
+Words used across the requirements, with their meaning in this project. **TBD** marks a term that still needs a decision; the task it depends on is named in brackets. In comments, "Board:" cites the Miro board; the unit once called "board" is now the tablet, and "hub" is no longer used (the bridge firmware repository, house-control-bridge, was called house-control-hub).
 
 **System parts**
 
 - **Tablet**: the touch-screen device in the home. It runs the front end and the core, on Linux. One home has exactly one tablet. Users add a tablet to their account by its ID and are given a role on it (OWNER, MEMBER or GUEST); the tablet holds the admin PIN.
 - **Front end**: the tablet's user interface (house-control-front).
 - **Core**: the tablet's back end, which talks to the sensors and the cloud (house-control-core).
-- **Bridge**: the Bluetooth Low Energy chip that connects the tablet to the sensors over UART, using HCI (house-control-hub).
+- **Bridge**: the Bluetooth Low Energy chip that connects the tablet to the sensors over UART, using HCI (house-control-bridge).
 - **Cloud**: the servers that provide accounts, remote access and updates (house-control-cloud).
 - **Device**: anything connected to the tablet that the user can see or control: a sensor or an appliance.
 - **Sensor**: a battery-powered Bluetooth device that measures or detects something, such as motion (house-control-devices).

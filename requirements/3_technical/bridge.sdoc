@@ -1,5 +1,5 @@
 [DOCUMENT]
-TITLE: 3. Technical Requirements: hub
+TITLE: 3. Technical Requirements: bridge
 
 [GRAMMAR]
 IMPORT_FROM_FILE: requirements.sgra
@@ -8,7 +8,7 @@ IMPORT_FROM_FILE: requirements.sgra
 STATEMENT: >>>
 Bluetooth Low Energy bridge firmware (TI CC2640R2).
 
-Code repository: house-control-hub
+Code repository: house-control-bridge
 
 Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feature code is used at every level, so CUS-MOT, SYS-MOT and DEV-MOT are the customer, system and technical parts of motion detection.
 
@@ -16,14 +16,14 @@ Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feat
 <<<
 
 [[SECTION]]
-UID: HUB-PLT
+UID: BRIDGE-PLT
 TITLE: Platform and infrastructure
 
 [TEXT]
 STATEMENT: Servers, databases and connections the component runs on.
 
 [REQUIREMENT]
-UID: HUB-PLT-001
+UID: BRIDGE-PLT-001
 STATUS: Draft
 TITLE: Bluetooth chip
 STATEMENT: The bridge shall use a TI CC2640R2 Bluetooth Low Energy chip.
@@ -36,7 +36,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: HUB-PLT-002
+UID: BRIDGE-PLT-002
 STATUS: Draft
 TITLE: UART link
 STATEMENT: The bridge shall connect to the tablet over UART.
@@ -46,7 +46,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: HUB-PLT-003
+UID: BRIDGE-PLT-003
 STATUS: Draft
 TITLE: HCI
 STATEMENT: The bridge shall expose the Bluetooth controller to the tablet through HCI.
