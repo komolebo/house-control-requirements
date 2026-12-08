@@ -251,10 +251,10 @@ RELATIONS:
 UID: SYS-SHR-004
 STATUS: Draft
 TITLE: First user becomes OWNER
-STATEMENT: The first user added to a tablet shall become its OWNER.
+STATEMENT: The first user added to a tablet shall become its OWNER. A tablet may have several OWNERs; each further OWNER shall be approved on the tablet with the admin PIN (SYS-ACC-022).
 COMMENT: >>>
 Board: FEATURES 2.1 ("the very first device registered to the device"), 2.2 ("Another OWNER", unfinished).
-Open: can a tablet have several OWNERs?
+Decided 2026-12-08: several OWNERs are allowed, and an OWNER cannot add another OWNER through the cloud alone.
 <<<
 RELATIONS:
 - TYPE: Parent
