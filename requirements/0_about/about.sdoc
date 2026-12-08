@@ -66,7 +66,9 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 
 **Events**
 
-- **Notification**: a message to a user about an event at home or a change to their account or tablets.
+- **Detection**: a sensor noticed something, such as motion, a water leak or an opened door. Most detections are harmless and are not alarms (CUS-NTF-001).
+- **Alarm**: a detection the system treats as danger, such as motion while the home is armed or any water leak (CUS-ALM-003). The siren sounds, and the alarm must be acknowledged.
+- **Notification**: a message to a user about anything: an alarm, a chosen detection, or a change to their account or tablets. It needs no acknowledgment. Not to be confused with BLE GATT notifications and indications, which are technical terms of the bridge and sensors.
 - **Severity**: **TBD**. How urgent a notification is: minor or major; the siren needs a critical level. [Notifications task: critical severity]
 - **Tamper**: someone opening or interfering with a sensor, reported by the sensor's tamper switch.
 - **Calibration**: the time after a sensor starts when it measures its surroundings before it begins detecting.

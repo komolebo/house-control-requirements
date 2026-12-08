@@ -521,8 +521,11 @@ STATEMENT: Messages about events at home and changes to the user's account and t
 UID: CUS-NTF-001
 STATUS: Draft
 TITLE: Notifications about the home
-STATEMENT: The user shall be notified of events at home, such as detections and alarms.
-COMMENT: Board: implied by DJANGO Notifications. Not written on the board.
+STATEMENT: Every user of a tablet shall be notified of its alarms (CUS-ALM-003). A user shall be notified of other detections only for the sensors they choose.
+COMMENT: >>>
+Board: implied by DJANGO Notifications. Not written on the board.
+Changed 2026-12-08: a detection (a sensor noticed something) is not an alarm (the system judged it dangerous); notifying every detection would mean dozens of messages a day.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -542,16 +545,24 @@ RELATIONS:
 [REQUIREMENT]
 UID: CUS-NTF-003
 STATUS: Draft
-TITLE: Mark notifications read or unread
-STATEMENT: The user shall be able to mark a notification as read or unread.
-COMMENT: Board: DJANGO Notifications 3.
+TITLE: Notification list
+STATEMENT: The user shall see their notifications as a list, with new ones marked and counted until they are seen. The user shall be able to delete a notification or clear the list. Notifications shall be removed automatically after a set time.
+COMMENT: >>>
+Board: DJANGO Notifications 3 ("mark read or unread").
+Changed 2026-12-08: notifications become read when seen; no manual "mark unread". They are kept as the home's history rather than deleted once read.
+Open: how long notifications are kept (for example 90 days).
+<<<
 
 [REQUIREMENT]
 UID: CUS-NTF-004
 STATUS: Draft
-TITLE: Notifications by SMS
-STATEMENT: The user shall be able to get notifications as SMS.
-COMMENT: Board: DJANGO Notifications 2.
+TITLE: Choose how to be notified
+STATEMENT: Every notification shall appear in the user's notification list (CUS-NTF-003). A user with a verified phone number (CUS-ACC-004) shall be able to get alarms by SMS. It shall be on by default for OWNERs and off by default for MEMBERs and GUESTs, and each user shall be able to turn it on or off for themselves. No other notifications shall be sent by SMS, except the security alert to the old number when the phone number changes (CUS-ACC-024).
+COMMENT: >>>
+Board: DJANGO Notifications 2 ("notifications as SMS").
+Changed 2026-12-08: SMS limited to alarms, on by default only for OWNERs; each SMS costs money, and alarms are what must reach the user without internet.
+Open: push notifications on the phone, once the mobile app exists.
+<<<
 
 [[/SECTION]]
 
@@ -808,8 +819,11 @@ RELATIONS:
 UID: CUS-MOT-002
 STATUS: Draft
 TITLE: Tell me about motion
-STATEMENT: The user shall be notified when motion is detected.
-COMMENT: Board: SENSOR Base 4.2, Motion 1.6.
+STATEMENT: The user shall be able to be notified when motion is detected, if they choose so for that sensor.
+COMMENT: >>>
+Board: SENSOR Base 4.2, Motion 1.6.
+Changed 2026-12-08: optional per sensor (CUS-NTF-001). Motion while the home is armed is an alarm (CUS-ALM-003).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-001
@@ -860,7 +874,7 @@ UID: CUS-ALM
 TITLE: Alarm
 
 [TEXT]
-STATEMENT: Sound alarms on danger.
+STATEMENT: Arming the home and sounding alarms on danger.
 
 [REQUIREMENT]
 UID: CUS-ALM-001
@@ -869,11 +883,52 @@ TITLE: Siren on danger
 STATEMENT: A siren shall sound when the system detects a dangerous event.
 COMMENT: >>>
 Board: SENSOR Base 8.1 and 1.4 (buzzer): the same need twice.
-Open: which events are dangerous is not defined (SYS-NTF-001).
+Changed 2026-12-08: dangerous events are defined in CUS-ALM-003.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-ALM-002
+STATUS: Draft
+TITLE: Arm and disarm the home
+STATEMENT: The user shall be able to arm the home when everyone leaves and disarm it when they return, on the tablet or remotely. The tablet shall show whether the home is armed.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08; "arm and disarm" was used in CUS-SHR-013 but not defined.
+Who may do it: a person with the home security permission (CUS-SHR-013), or anyone at the tablet with the admin PIN (CUS-ACC-030).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-ALM-003
+STATUS: Draft
+TITLE: What causes an alarm
+STATEMENT: Motion shall cause an alarm only while the home is armed. A water leak shall cause an alarm whether the home is armed or not. A paused sensor (CUS-SNS-004) shall cause no alarm.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08.
+Open: which future sensors (for example smoke) also always cause an alarm.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-001
+- TYPE: Parent
+  VALUE: CUS-ALM-002
+
+[REQUIREMENT]
+UID: CUS-ALM-004
+STATUS: Draft
+TITLE: Time to leave and to disarm
+STATEMENT: After arming, the user shall have time to leave before motion causes an alarm. On return, the user shall have time to disarm before the siren sounds.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08.
+Open: the times (commonly 30 to 60 seconds) and whether the user can set them.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-002
 
 [[/SECTION]]
 

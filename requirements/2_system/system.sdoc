@@ -703,21 +703,11 @@ RELATIONS:
 UID: SYS-NTF-002
 STATUS: Draft
 TITLE: Read state
-STATEMENT: Each notification shall be read or unread.
+STATEMENT: Each notification shall be new or read for each user. It shall become read when the user opens the notification list.
 COMMENT: >>>
 Board: DJANGO Notifications 3.
 Open: both the tablet and the cloud keep notifications; the source of truth is not defined.
 <<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-NTF-003
-
-[REQUIREMENT]
-UID: SYS-NTF-003
-STATUS: Draft
-TITLE: Mark unread again
-STATEMENT: A read notification shall be able to become unread again.
-COMMENT: Board: DJANGO Notifications 3.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-003
@@ -746,9 +736,10 @@ RELATIONS:
 UID: SYS-NTF-006
 STATUS: Draft
 TITLE: SMS delivery
-STATEMENT: Notifications shall be sendable as SMS to the tablet's users.
+STATEMENT: The cloud shall send an alarm as SMS to every user of the tablet who turned SMS on and has a verified phone number.
 COMMENT: >>>
 Board: DJANGO Notifications 2.
+Changed 2026-12-08: alarms only (CUS-NTF-004).
 Open: no SMS provider in the architecture.
 <<<
 RELATIONS:
