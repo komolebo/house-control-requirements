@@ -73,6 +73,121 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-015
 
+[REQUIREMENT]
+UID: SYS-ACC-020
+STATUS: Draft
+TITLE: Cloud is the identity provider
+STATEMENT: The cloud shall store accounts, credentials and login sessions. The tablet shall never store passwords or login tokens of cloud users.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-001
+- TYPE: Parent
+  VALUE: CUS-ACC-031
+
+[REQUIREMENT]
+UID: SYS-ACC-021
+STATUS: Draft
+TITLE: Tablet is the root of trust
+STATEMENT: The tablet shall decide which cloud accounts have rights in its home. A cloud account shall become OWNER only after approval on the tablet with the admin PIN.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+Extends SYS-SHR-005, which asks only for a tap. The local owner and the cloud OWNER stay separate: the cloud never learns who holds the PIN.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-032
+- TYPE: Parent
+  VALUE: CUS-SHR-001
+- TYPE: Parent
+  VALUE: CUS-SHR-009
+
+[REQUIREMENT]
+UID: SYS-ACC-022
+STATUS: Draft
+TITLE: New OWNERs need the tablet
+STATEMENT: Adding a further OWNER shall require approval on the tablet with the admin PIN. Adding a MEMBER or GUEST shall need only an OWNER's approval in the cloud.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-009
+- TYPE: Parent
+  VALUE: CUS-ACC-030
+
+[REQUIREMENT]
+UID: SYS-ACC-023
+STATUS: Draft
+TITLE: The PIN stays local
+STATEMENT: The admin PIN shall be stored only on the tablet, as a hash. The cloud shall not be able to read, reset or change it.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-030
+
+[REQUIREMENT]
+UID: SYS-ACC-024
+STATUS: Draft
+TITLE: Membership copy on the tablet
+STATEMENT: The tablet shall keep a copy of the cloud users of its board: account ID, display name, avatar, role, permissions and expiry. The cloud shall push every change to the tablet.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+The copy holds no contact details, passwords or tokens.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-031
+- TYPE: Parent
+  VALUE: CUS-SHR-012
+
+[REQUIREMENT]
+UID: SYS-ACC-025
+STATUS: Draft
+TITLE: Tablet checks remote commands
+STATEMENT: The tablet shall check every remote command against its copy of the user's role and permissions, and shall not rely on the cloud alone.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-012
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: SYS-ACC-026
+STATUS: Draft
+TITLE: Removal takes effect at once
+STATEMENT: A removal or an expiry shall take effect on the tablet as soon as the tablet learns of it. A removed user shall keep no rights from an old copy.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-005
+- TYPE: Parent
+  VALUE: CUS-SHR-008
+
+[REQUIREMENT]
+UID: SYS-ACC-027
+STATUS: Draft
+TITLE: Unlink and reset
+STATEMENT: Unlinking or a factory reset shall delete the membership copy on the tablet and tell the cloud, which shall then remove all memberships of the board.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+Answers the open point in CUS-NET-004.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-033
+- TYPE: Parent
+  VALUE: CUS-NET-004
+
+[REQUIREMENT]
+UID: SYS-ACC-028
+STATUS: Draft
+TITLE: Actions at the tablet
+STATEMENT: Actions taken on the tablet itself shall be recorded as made "at the tablet".
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-029
+
 [[/SECTION]]
 
 [[SECTION]]

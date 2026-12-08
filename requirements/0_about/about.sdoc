@@ -55,8 +55,10 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 
 **Users and rights**
 
-- **User**: a person with an account in the cloud.
-- **Local owner**: **TBD**. Whoever holds the tablet's admin PIN; needs no cloud account. [Household mode: not yet in the requirements]
+- **User**: a person who uses the home, with or without a cloud account.
+- **Account**: a person's identity in the cloud, used for remote control, notifications away from home and sharing (CUS-ACC-031).
+- **Admin PIN**: the PIN set on the tablet at first setup; it protects security, devices, network, cloud linking and factory reset. Stored only on the tablet (CUS-ACC-030, SYS-ACC-023).
+- **Local owner**: whoever holds the tablet's admin PIN; needs no account. Separate from the cloud OWNER: the cloud never learns who holds the PIN (SYS-ACC-021).
 - **OWNER**: a user with full control of a board, including its users. The first user added to a board becomes its OWNER (CUS-SHR-009).
 - **MEMBER**: a lasting user of a board, such as a family member. Uses the board's devices; an OWNER allows or denies each MEMBER's permissions separately (CUS-SHR-010, SYS-SHR-014).
 - **GUEST**: a temporary user of a board, such as a visitor, a cleaner or a babysitter. Has the rights of a MEMBER with every permission off by default; access ends at a time the OWNER sets (CUS-SHR-011, SYS-SHR-015).

@@ -39,7 +39,13 @@ UID: CUS-ACC
 TITLE: Account
 
 [TEXT]
-STATEMENT: Registration, login and the user's profile.
+STATEMENT: >>>
+Registration, login and the user's profile.
+
+The tablet controls the home on its own and needs no account. Whoever holds the tablet's admin PIN is the local owner. A cloud account is optional: it identifies a person and adds what only the cloud can do, such as remote control, notifications away from home, sharing and backup.
+
+The cloud owns identities (who a person is and how they log in). The tablet owns decisions about its home (who may do what there). A cloud account gets rights in a home only after approval on the tablet. The local owner and the cloud OWNER are separate: the cloud never learns who holds the PIN.
+<<<
 
 [REQUIREMENT]
 UID: CUS-ACC-001
@@ -170,6 +176,61 @@ COMMENT: >>>
 Board: CLOUD Account 3.
 Open: one word on the board; no plans, prices or features. Not testable.
 <<<
+
+[REQUIREMENT]
+UID: CUS-ACC-029
+STATUS: Draft
+TITLE: Use the tablet without an account
+STATEMENT: The user shall be able to set up and use the tablet without creating an account.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-ACC-030
+STATUS: Draft
+TITLE: Admin PIN
+STATEMENT: The user shall set an admin PIN during first setup of the tablet. The PIN shall protect security actions, adding and removing devices, network settings, linking to the cloud and factory reset.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+Open: how a forgotten PIN is recovered (factory reset only?).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-029
+
+[REQUIREMENT]
+UID: CUS-ACC-031
+STATUS: Draft
+TITLE: Account adds remote features
+STATEMENT: A cloud account shall be needed only for remote control, notifications away from home, sharing with people outside the home, and backup.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: CUS-ACC-032
+STATUS: Draft
+TITLE: Link the home to an account
+STATEMENT: The user shall be able to link the tablet to their cloud account; the link shall be confirmed on the tablet with the admin PIN.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-001
+- TYPE: Parent
+  VALUE: CUS-SHR-001
+
+[REQUIREMENT]
+UID: CUS-ACC-033
+STATUS: Draft
+TITLE: Unlink from the cloud
+STATEMENT: The local owner shall be able to unlink the tablet from the cloud at any time with the admin PIN, which removes all cloud access to the home.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-032
 
 [[/SECTION]]
 
