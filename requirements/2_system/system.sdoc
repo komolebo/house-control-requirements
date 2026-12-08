@@ -61,6 +61,224 @@ RELATIONS:
   VALUE: CUS-ACC-007
 
 [REQUIREMENT]
+UID: SYS-ACC-003
+STATUS: Draft
+TITLE: Password rules
+STATEMENT: A password shall have at least 12 characters and shall not be on a list of common or leaked passwords.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Open: confirm the length. NIST SP 800-63B is the usual reference. No rules about mixing character types.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-001
+- TYPE: Parent
+  VALUE: CUS-ACC-018
+- TYPE: Parent
+  VALUE: CUS-ACC-006
+
+[REQUIREMENT]
+UID: SYS-ACC-004
+STATUS: Draft
+TITLE: Password storage
+STATEMENT: Passwords shall be stored only as salted hashes made with a slow password-hashing algorithm such as Argon2id or bcrypt, and shall never be written to logs.
+COMMENT: Board: not on the board. Added in the account gap review (2026-12-08).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-001
+
+[REQUIREMENT]
+UID: SYS-ACC-005
+STATUS: Draft
+TITLE: Confirm with the current password
+STATEMENT: Changing the password, email or phone shall require the user's current password.
+COMMENT: Board: not on the board. Added in the account gap review (2026-12-08).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-018
+- TYPE: Parent
+  VALUE: CUS-ACC-009
+
+[REQUIREMENT]
+UID: SYS-ACC-006
+STATUS: Draft
+TITLE: Reset link
+STATEMENT: A password reset link or code shall work only once and shall expire 1 hour after it is sent.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Open: confirm the time.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-006
+
+[REQUIREMENT]
+UID: SYS-ACC-007
+STATUS: Draft
+TITLE: Reset does not reveal accounts
+STATEMENT: A password reset request shall get the same answer whether or not an account exists for the given email or phone.
+COMMENT: Board: not on the board. Added in the account gap review (2026-12-08).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-006
+
+[REQUIREMENT]
+UID: SYS-ACC-008
+STATUS: Draft
+TITLE: Log out other devices on password change
+STATEMENT: Changing or resetting the password shall end every other login session of the user.
+COMMENT: Board: not on the board. Added in the account gap review (2026-12-08).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-018
+- TYPE: Parent
+  VALUE: CUS-ACC-006
+- TYPE: Parent
+  VALUE: CUS-ACC-020
+
+[REQUIREMENT]
+UID: SYS-ACC-009
+STATUS: Draft
+TITLE: Logout ends the session on the server
+STATEMENT: Logging out shall make the session's tokens stop working on the server, not only remove them from the device.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+The cloud uses JWT, which cannot be withdrawn by itself; see SYS-ACC-010.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-020
+
+[REQUIREMENT]
+UID: SYS-ACC-010
+STATUS: Draft
+TITLE: Short access tokens
+STATEMENT: An access token shall expire after at most 15 minutes and be renewed with a refresh token that the server can withdraw.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Open: SYS-ACC-001 (session lifetime) then applies to the refresh token. Confirm the times.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-020
+- TYPE: Parent
+  VALUE: CUS-ACC-007
+
+[REQUIREMENT]
+UID: SYS-ACC-011
+STATUS: Draft
+TITLE: Limit login attempts
+STATEMENT: After 5 failed logins to one account within 15 minutes, further logins to that account shall be refused for 15 minutes; the same limit shall apply to reset requests and verification codes.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Open: confirm the numbers; also decide on a limit per IP address.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-007
+- TYPE: Parent
+  VALUE: CUS-ACC-008
+
+[REQUIREMENT]
+UID: SYS-ACC-012
+STATUS: Draft
+TITLE: Second login step
+STATEMENT: The second login step shall use a code from an authenticator app (TOTP).
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Open: depends on CUS-ACC-023 being in scope; SMS codes need an SMS provider (CUS-ACC-004).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-023
+
+[REQUIREMENT]
+UID: SYS-ACC-013
+STATUS: Draft
+TITLE: Security emails
+STATEMENT: The cloud shall send the user an email and an in-app notification when their password, email or phone changes and when they log in on a new device. When the email changes, the email shall also go to the old address. When the phone number changes, an SMS shall go to the old number.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Changed 2026-12-08: added the in-app notification and the SMS to the old number. No other SMS: the phone is optional and SMS costs money.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-024
+
+[REQUIREMENT]
+UID: SYS-ACC-014
+STATUS: Draft
+TITLE: Confirm deletion
+STATEMENT: Deleting an account shall require the user's password, or a new Google login for Google accounts.
+COMMENT: Board: not on the board. Added in the account gap review (2026-12-08).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-012
+
+[REQUIREMENT]
+UID: SYS-ACC-015
+STATUS: Draft
+TITLE: Deletion grace period
+STATEMENT: An account shall be deleted 30 days after the user asks; logging in during that time shall offer to cancel the deletion. Until then the account shall be frozen: it can be used only to cancel the deletion, and its access to tablets is paused. A tablet is unlinked (SYS-ACC-035) only when the deletion becomes final.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Changed 2026-12-08: the account is frozen during the grace period, so a stolen password cannot unlink a household's tablet at once.
+Open: confirm the period.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-026
+
+[REQUIREMENT]
+UID: SYS-ACC-016
+STATUS: Draft
+TITLE: What deletion removes
+STATEMENT: Deleting an account shall remove the user's profile, contact details, avatar, sessions, notifications, tablet memberships and pending invites.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Decided 2026-12-08: a tablet whose only OWNER is deleted is unlinked from the cloud (SYS-ACC-035).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-012
+
+[REQUIREMENT]
+UID: SYS-ACC-017
+STATUS: Draft
+TITLE: Deleted data in backups
+STATEMENT: Personal data of a deleted account shall disappear from backups when those backups expire.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Open: the backup retention period is not defined.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-012
+
+[REQUIREMENT]
+UID: SYS-ACC-018
+STATUS: Draft
+TITLE: Data export
+STATEMENT: A request for a copy of personal data shall be made to the service operator through a contact given in the privacy policy. The service operator shall answer within 30 days, free of charge, only to the account's verified email, with a machine-readable file (JSON). The file shall contain the account's identity and contact details, profile and settings, consents, sessions and login history, tablet memberships with roles and rights, invites, notifications, and actions the user took through the cloud. It shall not contain the password hash or the two-step login secret.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Changed 2026-12-08: handled manually by the service operator instead of a download; contents listed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-027
+
+[REQUIREMENT]
+UID: SYS-ACC-019
+STATUS: Draft
+TITLE: Record consent
+STATEMENT: The cloud shall store which version of the terms and privacy policy each user accepted and when, and shall ask again when a new version is published.
+COMMENT: Board: not on the board. Added in the account gap review (2026-12-08).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-028
+
+[REQUIREMENT]
 UID: SYS-ACC-020
 STATUS: Draft
 TITLE: Cloud is the identity provider
@@ -86,8 +304,6 @@ RELATIONS:
   VALUE: CUS-ACC-032
 - TYPE: Parent
   VALUE: CUS-SHR-001
-- TYPE: Parent
-  VALUE: CUS-SHR-009
 
 [REQUIREMENT]
 UID: SYS-ACC-022
@@ -100,7 +316,7 @@ Changed 2026-12-08: invites replace join requests.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-009
+  VALUE: CUS-SHR-002
 - TYPE: Parent
   VALUE: CUS-ACC-030
 
@@ -151,7 +367,7 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SHR-005
 - TYPE: Parent
-  VALUE: CUS-SHR-008
+  VALUE: CUS-SHR-011
 
 [REQUIREMENT]
 UID: SYS-ACC-027
@@ -298,8 +514,6 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SHR-004
 - TYPE: Parent
-  VALUE: CUS-SHR-009
-- TYPE: Parent
   VALUE: CUS-SHR-010
 - TYPE: Parent
   VALUE: CUS-SHR-011
@@ -312,15 +526,11 @@ STATEMENT: An OWNER shall have full control of the tablet, including its users.
 COMMENT: Board: FEATURES 1.1.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-009
-- TYPE: Parent
   VALUE: CUS-SHR-003
 - TYPE: Parent
   VALUE: CUS-SHR-004
 - TYPE: Parent
   VALUE: CUS-SHR-005
-- TYPE: Parent
-  VALUE: CUS-SHR-006
 
 [REQUIREMENT]
 UID: SYS-SHR-003
@@ -329,7 +539,7 @@ TITLE: OWNER removal
 STATEMENT: An OWNER shall be removed from a tablet only by their own choice or by a factory reset of the tablet.
 COMMENT: >>>
 Board: FEATURES 1.1.
-Open: conflicts with SYS-SHR-011 (remove everyone).
+Decided 2026-12-08: "remove everyone" (CLOUD Roles 5) was dropped, so there is no conflict left.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -426,31 +636,6 @@ RELATIONS:
   VALUE: CUS-SHR-004
 
 [REQUIREMENT]
-UID: SYS-SHR-011
-STATUS: Draft
-TITLE: Remove everyone
-STATEMENT: An OWNER shall be able to remove all users from a tablet at once.
-COMMENT: >>>
-Board: CLOUD Roles 5 (CLEAR_USERS).
-Open: conflicts with SYS-SHR-003 if it removes other OWNERs.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-SHR-006
-
-[REQUIREMENT]
-UID: SYS-SHR-012
-STATUS: Draft
-TITLE: Everyone removed is notified
-STATEMENT: Every user removed when an OWNER removes everyone (SYS-SHR-011) shall be notified that they lost access.
-COMMENT: Board: CLOUD Roles 5.1.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-SHR-006
-- TYPE: Parent
-  VALUE: CUS-NTF-002
-
-[REQUIREMENT]
 UID: SYS-SHR-013
 STATUS: Draft
 TITLE: The only OWNER leaves
@@ -470,7 +655,8 @@ TITLE: MEMBER rights
 STATEMENT: A MEMBER shall be able to use the tablet's devices. An OWNER shall be able to allow or deny each MEMBER separately: controlling security (alarm, pausing sensors), remote access, and editing devices and rooms.
 COMMENT: >>>
 Board: not on the board. Added 2026-12-08 to replace CHILD.
-Open: the default for each permission; the full list of permissions.
+Decided 2026-12-08: a new MEMBER gets every permission allowed; an OWNER can turn each off (CUS-SHR-012).
+Open: the full list of permissions.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -488,8 +674,6 @@ Board: not on the board. Added 2026-12-08.
 Open: whether access without an end date is allowed for a GUEST.
 <<<
 RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-SHR-008
 - TYPE: Parent
   VALUE: CUS-SHR-011
 

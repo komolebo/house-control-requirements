@@ -7,17 +7,20 @@ cd "$(dirname "$0")"
 
 PORT=5111
 OPEN=0
+WATCH=1
 
 usage() {
     cat <<'EOF'
 Usage: ./server.sh [options]
 
 Start the StrictDoc web server for the requirements/ folder.
-Press Ctrl+C to stop it.
+Press Ctrl+C to stop it. Open pages reload by themselves when a
+file changes on disk (unless --no-watch is given).
 
 Options:
   -p, --port PORT   Port to listen on (default: 5111)
       --open        Open the server in the browser once it starts
+      --no-watch    Do not reload the pages when files change on disk
   -h, --help        Show this help
 
 The Python environment is taken from myenv/, .venv/ or ~/strictdoc-env/,
@@ -32,6 +35,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         -p|--port) [ $# -ge 2 ] || die "$1 needs a value"; PORT="$2"; shift 2 ;;
         --open) OPEN=1; shift ;;
+        --no-watch) WATCH=0; shift ;;
         -h|--help) usage; exit 0 ;;
         *) usage >&2; die "unknown option: $1" ;;
     esac
@@ -86,4 +90,6 @@ fi
 
 echo "Using $STRICTDOC"
 echo "Starting StrictDoc server at $URL (Ctrl+C to stop) ..."
-exec "$STRICTDOC" server . --port "$PORT"
+WATCH_ARGS=()
+if [ "$WATCH" -eq 1 ]; then WATCH_ARGS=(--watch); fi
+exec "$STRICTDOC" server . --port "$PORT" "${WATCH_ARGS[@]}"

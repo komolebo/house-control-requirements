@@ -47,12 +47,98 @@ The tablet controls the home on its own and needs no account. Whoever holds the 
 The cloud owns identities (who a person is and how they log in). The tablet owns decisions about its home (who may do what there). A cloud account gets rights in a home only after approval on the tablet. The local admin and the cloud OWNER are separate: the cloud never learns who holds the PIN.
 <<<
 
+[[SECTION]]
+TITLE: Tablet and account
+
+[TEXT]
+STATEMENT: Using the tablet with or without a cloud account.
+
+[REQUIREMENT]
+UID: CUS-ACC-029
+STATUS: Draft
+TITLE: Use the tablet without an account
+STATEMENT: The user shall be able to set up and use the tablet without creating an account.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-ACC-030
+STATUS: Draft
+TITLE: Admin PIN
+STATEMENT: The user shall set an admin PIN during first setup of the tablet. The PIN shall protect security actions, adding and removing devices, network settings, linking to the cloud and factory reset.
+COMMENT: >>>
+Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+Open: how a forgotten PIN is recovered (factory reset only?).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-029
+
+[REQUIREMENT]
+UID: CUS-ACC-031
+STATUS: Draft
+TITLE: Account adds remote features
+STATEMENT: A cloud account shall be needed only for remote control, notifications away from home, sharing with people outside the home, and backup.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: CUS-ACC-032
+STATUS: Draft
+TITLE: Link the tablet to an account
+STATEMENT: The user shall be able to link the tablet to their cloud account; the link shall be confirmed on the tablet with the admin PIN.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-001
+- TYPE: Parent
+  VALUE: CUS-SHR-001
+
+[REQUIREMENT]
+UID: CUS-ACC-033
+STATUS: Draft
+TITLE: Unlink from the cloud
+STATEMENT: The local admin shall be able to unlink the tablet from the cloud at any time with the admin PIN, which removes all cloud access to the home.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-032
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Sign up
+
+[TEXT]
+STATEMENT: Creating an account and confirming the user's contact details.
+
 [REQUIREMENT]
 UID: CUS-ACC-001
 STATUS: Draft
 TITLE: Create an account
-STATEMENT: The user shall be able to create a cloud account with an email address and a display name, either with a password or with a Google account (CUS-ACC-005).
-COMMENT: Board: CLOUD Registration 1.1 (login and name). Changed 2026-12-08: the email address is the account identifier; there is no username.
+STATEMENT: >>>
+The user shall be able to create a cloud account with an email address and a display name, either with a password or with a Google account (CUS-ACC-005).
+<<<
+COMMENT: >>>
+Board: CLOUD Registration 1.1 (login and name). Changed 2026-12-08: the email address is the account identifier; there is no username.
+<<<
+
+[REQUIREMENT]
+UID: CUS-ACC-028
+STATUS: Draft
+TITLE: Accept terms and privacy policy
+STATEMENT: The user shall accept the terms of use and the privacy policy when they create an account.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Open: the terms and the privacy policy do not exist yet.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-001
 
 [REQUIREMENT]
 UID: CUS-ACC-002
@@ -100,18 +186,13 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-001
 
-[REQUIREMENT]
-UID: CUS-ACC-006
-STATUS: Draft
-TITLE: Reset a forgotten password
-STATEMENT: A user who has forgotten their password shall be able to set a new one using their verified email address or verified phone number. A user of a Google account restores access through Google.
-COMMENT: >>>
-Board: CLOUD Registration 1.4 ("restore access by email or phone").
-Changed 2026-12-08: merged with the former CUS-ACC-019. Losing access to the email account itself is handled by support, not by this requirement.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-ACC-007
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Log in and security
+
+[TEXT]
+STATEMENT: Logging in and out, passwords, and keeping the account safe.
 
 [REQUIREMENT]
 UID: CUS-ACC-007
@@ -132,6 +213,84 @@ COMMENT: Board: CLOUD Registration 2.2. Changed 2026-12-08: email login moved to
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-002
+
+[REQUIREMENT]
+UID: CUS-ACC-020
+STATUS: Draft
+TITLE: Log out
+STATEMENT: The user shall be able to log out of the web app on the device they are using, or on all their devices at once.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Logging out everywhere is for a lost phone or a shared computer.
+Changed 2026-12-08: merged with "Log out everywhere" (CUS-ACC-021); "web app" because a cloud account never logs in on the tablet.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-007
+
+[REQUIREMENT]
+UID: CUS-ACC-006
+STATUS: Draft
+TITLE: Reset a forgotten password
+STATEMENT: A user who has forgotten their password shall be able to set a new one using their verified email address or verified phone number. A user of a Google account restores access through Google.
+COMMENT: >>>
+Board: CLOUD Registration 1.4 ("restore access by email or phone").
+Changed 2026-12-08: merged with the former CUS-ACC-019. Losing access to the email account itself is handled by support, not by this requirement.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-007
+
+[REQUIREMENT]
+UID: CUS-ACC-018
+STATUS: Draft
+TITLE: Change password
+STATEMENT: A user who logs in with a password shall be able to change it.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Changed 2026-12-08: limited to password users; Google users have no HomeNET password.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-007
+
+[REQUIREMENT]
+UID: CUS-ACC-023
+STATUS: Draft
+TITLE: Two-step login
+STATEMENT: The user shall be able to turn on a second login step in addition to the password.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Open: decide whether this is in scope for the first release.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-007
+- TYPE: Parent
+  VALUE: CUS-ACC-008
+
+[REQUIREMENT]
+UID: CUS-ACC-024
+STATUS: Draft
+TITLE: Security alerts
+STATEMENT: The user shall be told when their password, email or phone is changed, and when their account is used to log in on a new device. When the email changes, the old address shall be told too.
+COMMENT: >>>
+Board: not on the board. Added in the account gap review (2026-12-08).
+Changed 2026-12-08: the old email address is told too, so an attacker cannot hide the change.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-009
+- TYPE: Parent
+  VALUE: CUS-ACC-018
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Profile and settings
+
+[TEXT]
+STATEMENT: What the user can change about their profile and the apps.
 
 [REQUIREMENT]
 UID: CUS-ACC-009
@@ -157,16 +316,6 @@ RELATIONS:
   VALUE: CUS-ACC-009
 
 [REQUIREMENT]
-UID: CUS-ACC-012
-STATUS: Draft
-TITLE: Delete account
-STATEMENT: The user shall be able to delete their account. If they are the only OWNER of a tablet, they shall first be warned that the tablet will be disconnected from the cloud for all its other users, and told how to make someone else an OWNER instead.
-COMMENT: >>>
-Board: CLOUD Account 1.4.
-Decided 2026-12-08: the last OWNER may delete; the tablet is unlinked (SYS-ACC-035).
-<<<
-
-[REQUIREMENT]
 UID: CUS-ACC-013
 STATUS: Draft
 TITLE: Choose language
@@ -180,60 +329,47 @@ TITLE: Choose theme
 STATEMENT: The user shall be able to choose a light theme, a dark theme, or to follow the device setting, separately for the tablet and for the web app.
 COMMENT: Board: CLOUD Account 1.6. Changed 2026-12-08: added "follow the device setting"; tablet and web app set separately.
 
-[REQUIREMENT]
-UID: CUS-ACC-029
-STATUS: Draft
-TITLE: Use the tablet without an account
-STATEMENT: The user shall be able to set up and use the tablet without creating an account.
-COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: My data and deletion
+
+[TEXT]
+STATEMENT: Getting a copy of the user's data and deleting the account.
 
 [REQUIREMENT]
-UID: CUS-ACC-030
+UID: CUS-ACC-027
 STATUS: Draft
-TITLE: Admin PIN
-STATEMENT: The user shall set an admin PIN during first setup of the tablet. The PIN shall protect security actions, adding and removing devices, network settings, linking to the cloud and factory reset.
+TITLE: Get a copy of my personal data
+STATEMENT: The user shall be able to get a copy of the personal data the cloud holds about them, on request. Home history kept on the tablet is not part of it.
 COMMENT: >>>
-Board: not on the board. Agreed 2026-12-08 (account and ownership model).
-Open: how a forgotten PIN is recovered (factory reset only?).
+Board: not on the board. Added in the account gap review (2026-12-08).
+Needed for GDPR (right of access and data portability). A self-service download button is recommended by GDPR but not required.
+Changed 2026-12-08: "on request" instead of a download; home history excluded.
 <<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-ACC-029
 
 [REQUIREMENT]
-UID: CUS-ACC-031
+UID: CUS-ACC-012
 STATUS: Draft
-TITLE: Account adds remote features
-STATEMENT: A cloud account shall be needed only for remote control, notifications away from home, sharing with people outside the home, and backup.
-COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-002
+TITLE: Delete account
+STATEMENT: The user shall be able to delete their account and their personal data. If they are the only OWNER of a tablet, they shall first be warned that the tablet will be disconnected from the cloud for all its other users, and told how to make someone else an OWNER instead.
+COMMENT: >>>
+Board: CLOUD Account 1.4.
+Decided 2026-12-08: the last OWNER may delete; the tablet is unlinked (SYS-ACC-035).
+Changed 2026-12-08: merged with "My data is removed" (CUS-ACC-025).
+<<<
 
 [REQUIREMENT]
-UID: CUS-ACC-032
+UID: CUS-ACC-026
 STATUS: Draft
-TITLE: Link the home to an account
-STATEMENT: The user shall be able to link the tablet to their cloud account; the link shall be confirmed on the tablet with the admin PIN.
-COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
+TITLE: Change my mind about deletion
+STATEMENT: The user shall be able to cancel the deletion of their account for a period after asking for it.
+COMMENT: Board: not on the board. Added in the account gap review (2026-12-08).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-ACC-001
-- TYPE: Parent
-  VALUE: CUS-SHR-001
+  VALUE: CUS-ACC-012
 
-[REQUIREMENT]
-UID: CUS-ACC-033
-STATUS: Draft
-TITLE: Unlink from the cloud
-STATEMENT: The local admin shall be able to unlink the tablet from the cloud at any time with the admin PIN, which removes all cloud access to the home.
-COMMENT: Board: not on the board. Agreed 2026-12-08 (account and ownership model).
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-ACC-032
+[[/SECTION]]
 
 [[/SECTION]]
 
@@ -292,38 +428,11 @@ STATEMENT: An OWNER shall be able to remove a user's access to the tablet.
 COMMENT: Board: CLOUD Roles 3.
 
 [REQUIREMENT]
-UID: CUS-SHR-006
-STATUS: Draft
-TITLE: Remove everyone
-STATEMENT: An OWNER shall be able to remove all users from the tablet at once.
-COMMENT: Board: CLOUD Roles 5.
-
-[REQUIREMENT]
 UID: CUS-SHR-007
 STATUS: Draft
 TITLE: Leave a tablet
 STATEMENT: A user who is not an OWNER shall be able to leave a tablet shared with them.
 COMMENT: Board: CLOUD Roles 6.1 (numbered 8.1 on the board).
-
-[REQUIREMENT]
-UID: CUS-SHR-008
-STATUS: Draft
-TITLE: Give temporary access
-STATEMENT: An OWNER shall be able to give a GUEST access to the tablet for a limited time.
-COMMENT: Board: not on the board. Added 2026-12-08 with the OWNER, MEMBER, GUEST roles.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-SHR-011
-
-[REQUIREMENT]
-UID: CUS-SHR-009
-STATUS: Draft
-TITLE: OWNER
-STATEMENT: An OWNER shall be a person who controls the home and decides who else has access to it and what they may do.
-COMMENT: Board: FEATURES 1.1. Defined at customer level 2026-12-08.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-002
 
 [REQUIREMENT]
 UID: CUS-SHR-010
@@ -339,8 +448,11 @@ RELATIONS:
 UID: CUS-SHR-011
 STATUS: Draft
 TITLE: GUEST
-STATEMENT: An OWNER shall be able to give a visitor, such as a cleaner or a babysitter, limited access to the home as a GUEST.
-COMMENT: Board: FEATURES 1.1 ("QUEST", probably GUEST). Time limit in CUS-SHR-008.
+STATEMENT: An OWNER shall be able to give a visitor, such as a cleaner or a babysitter, limited access to the home as a GUEST, until a date and time the OWNER sets.
+COMMENT: >>>
+Board: FEATURES 1.1 ("QUEST", probably GUEST).
+Changed 2026-12-08: merged with "Give temporary access" (CUS-SHR-008). "OWNER" (CUS-SHR-009) was removed: it was a definition, kept in the glossary.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
@@ -349,14 +461,52 @@ RELATIONS:
 UID: CUS-SHR-012
 STATUS: Draft
 TITLE: Choose what each person may do
-STATEMENT: An OWNER shall be able to choose, for each MEMBER and GUEST, whether they may control home security, control the home when away, and change devices and rooms.
+STATEMENT: An OWNER shall be able to choose, for each MEMBER and GUEST, whether they may control home security, control the home when away, and change devices and rooms. A new MEMBER shall get all three allowed and a new GUEST none, until an OWNER changes them.
 COMMENT: >>>
 Board: not on the board. Added 2026-12-08.
+Changed 2026-12-08: defaults per role added. Permissions stay per person (not fixed per role), so a child can be a MEMBER with some permissions off.
 Open: whether more permissions are needed.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SHR-004
+
+[REQUIREMENT]
+UID: CUS-SHR-013
+STATUS: Draft
+TITLE: Permission: home security
+STATEMENT: A person with the home security permission shall be able to arm and disarm the alarm and to pause and resume sensors.
+COMMENT: >>>
+Board: not on the board. Added 2026-12-08 to define the permissions in CUS-SHR-012.
+The permissions apply to what a person does through their account. At the tablet itself, security actions are protected by the admin PIN (CUS-ACC-030).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-012
+
+[REQUIREMENT]
+UID: CUS-SHR-014
+STATUS: Draft
+TITLE: Permission: remote control
+STATEMENT: A person with the remote control permission shall be able to do from away everything they may do at home, including opening a home device's web page. Without it, they shall still get notifications but shall not be able to control the home from away.
+COMMENT: Board: not on the board. Added 2026-12-08 to define the permissions in CUS-SHR-012.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-012
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: CUS-SHR-015
+STATUS: Draft
+TITLE: Permission: edit devices and rooms
+STATEMENT: A person with the edit devices and rooms permission shall be able to rename devices, create and rename rooms, and move devices between rooms. Adding, removing and resetting devices shall stay protected by the admin PIN.
+COMMENT: Board: not on the board. Added 2026-12-08 to define the permissions in CUS-SHR-012.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-012
+- TYPE: Parent
+  VALUE: CUS-ACC-030
 
 [[/SECTION]]
 
