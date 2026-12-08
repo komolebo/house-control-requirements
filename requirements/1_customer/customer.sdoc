@@ -160,10 +160,10 @@ RELATIONS:
 UID: CUS-ACC-012
 STATUS: Draft
 TITLE: Delete account
-STATEMENT: The user shall be able to delete their account.
+STATEMENT: The user shall be able to delete their account. If they are the only OWNER of a tablet, they shall first be warned that the tablet will be disconnected from the cloud for all its other users, and told how to make someone else an OWNER instead.
 COMMENT: >>>
 Board: CLOUD Account 1.4.
-Open: undefined when the user is the only OWNER of a tablet (SYS-SHR-013).
+Decided 2026-12-08: the last OWNER may delete; the tablet is unlinked (SYS-ACC-035).
 <<<
 
 [REQUIREMENT]

@@ -274,6 +274,18 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-010
 
+[REQUIREMENT]
+UID: SYS-ACC-035
+STATUS: Draft
+TITLE: Last OWNER leaves
+STATEMENT: When the only OWNER of a tablet deletes their account or leaves the tablet, the cloud shall unlink the tablet, remove all its memberships and notify the former users. The tablet shall keep working locally, and the local admin can link it again with the admin PIN.
+COMMENT: Board: not on the board. Agreed 2026-12-08 (deleting the last OWNER).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-012
+- TYPE: Parent
+  VALUE: CUS-SHR-007
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -327,7 +339,7 @@ TITLE: OWNER removal
 STATEMENT: An OWNER shall be removed from a tablet only by their own choice or by a factory reset of the tablet.
 COMMENT: >>>
 Board: FEATURES 1.1.
-Open: conflicts with SYS-SHR-011 (remove everyone) and CUS-ACC-012 (delete account).
+Open: conflicts with SYS-SHR-011 (remove everyone).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -447,11 +459,11 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-SHR-013
 STATUS: Draft
-TITLE: The only OWNER cannot leave
-STATEMENT: The only OWNER of a tablet shall not be able to leave it; they can only remove everyone.
+TITLE: The only OWNER leaves
+STATEMENT: The only OWNER of a tablet shall be able to leave it after the same warning as in CUS-ACC-012; the tablet is then unlinked from the cloud (SYS-ACC-035).
 COMMENT: >>>
 Board: CLOUD Roles 6.2.
-Open: CUS-ACC-012 lets this user delete their account.
+Changed 2026-12-08: was "cannot leave; can only remove everyone".
 <<<
 RELATIONS:
 - TYPE: Parent
