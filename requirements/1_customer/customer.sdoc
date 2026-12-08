@@ -874,7 +874,7 @@ RELATIONS:
 UID: CUS-ALM-003
 STATUS: Draft
 TITLE: What causes an alarm
-STATEMENT: Motion, and a door or window being opened (CUS-OSN-006), shall cause an alarm only while the home is armed. A water leak, smoke or heat (CUS-OSN-007) shall cause an alarm whether the home is armed or not. A paused sensor (CUS-SNS-004) shall cause no alarm. Tampering with a sensor or switching it off with its button shall cause an alarm while the home is armed (CUS-SNS-001, CUS-SNS-005).
+STATEMENT: Motion, and a door or window being opened (CUS-OSN-006), shall cause an alarm only while the home is armed. A water leak, smoke or heat (CUS-OSN-007) shall cause an alarm whether the home is armed or not. A paused sensor (CUS-SNS-004) shall cause no alarm. Tampering with a sensor or switching it off with its button, or tampering with the tablet, shall cause an alarm while the home is armed (CUS-SNS-001, CUS-SNS-005, CUS-ALM-012).
 COMMENT: >>>
 Board: not on the board. Added 2026-12-08.
 Changed 2026-12-08: tampering and switching off added.
@@ -953,6 +953,33 @@ RELATIONS:
   VALUE: CUS-ALM-001
 - TYPE: Parent
   VALUE: CUS-ACC-029
+
+[REQUIREMENT]
+UID: CUS-ALM-012
+STATUS: Draft
+TITLE: Tampering with the tablet
+STATEMENT: Unplugging the tablet, taking it off the wall, opening it, or trying a reset without the PIN shall count as tampering with the tablet: an alarm while the home is armed, and a warning to review (CUS-NTF-008) while it is disarmed.
+COMMENT: >>>
+Added 2026-12-08: so an intruder cannot switch the alarm off at the tablet.
+Open: which of these the tablet hardware can detect.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-003
+
+[REQUIREMENT]
+UID: CUS-ALM-013
+STATUS: Draft
+TITLE: Silent tablet
+STATEMENT: If a tablet linked to the cloud stops reporting, the cloud shall tell all its users after a short time: with an alarm notification (CUS-NTF-008) while the home is armed, and with a condition notification "Tablet offline" while it is disarmed. The condition clears when the tablet reports again.
+COMMENT: >>>
+Added 2026-12-08: covers a tablet that is smashed, unplugged or reset during a break-in.
+Changed 2026-12-08: the disarmed case added, for a tablet taken while nobody is watching.
+Open: the time (proposal: 1 to 2 minutes), without false alarms during short internet outages.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-001
 
 [REQUIREMENT]
 UID: CUS-ALM-010
@@ -1216,7 +1243,7 @@ TITLE: Admin PIN
 STATEMENT: The user shall set an admin PIN during first setup of the tablet. The PIN shall protect security actions, adding and removing devices, network settings, linking to the cloud and factory reset.
 COMMENT: >>>
 Board: not on the board. Agreed 2026-12-08 (account and ownership model).
-Open: how a forgotten PIN is recovered (factory reset only?).
+Decided 2026-12-08: a forgotten PIN is recovered only by a factory reset with physical access to the tablet, which clears everything (see Factory reset).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1563,22 +1590,31 @@ COMMENT: Board: CLOUD Roles 2.
 UID: CUS-SHR-004
 STATUS: Draft
 TITLE: Change user rights
-STATEMENT: An OWNER shall be able to change what other users may do on the tablet.
-COMMENT: Board: CLOUD Roles 4.
+STATEMENT: An OWNER shall be able to change what other users may do on the tablet. Changing another OWNER's role shall need the admin PIN on the tablet, as adding an OWNER does.
+COMMENT: >>>
+Board: CLOUD Roles 4.
+Changed 2026-12-08: PIN rule for OWNERs; roles stay OWNER, MEMBER and GUEST.
+<<<
 
 [REQUIREMENT]
 UID: CUS-SHR-005
 STATUS: Draft
 TITLE: Remove a user
-STATEMENT: An OWNER shall be able to remove a user's access to the tablet.
-COMMENT: Board: CLOUD Roles 3.
+STATEMENT: An OWNER shall be able to remove a user's access to the tablet. Removing a MEMBER or GUEST shall be possible from the tablet or the web app; removing another OWNER shall need the admin PIN on the tablet, as adding an OWNER does. A removed user shall get an information notification (CUS-NTF-008).
+COMMENT: >>>
+Board: CLOUD Roles 3.
+Changed 2026-12-08: decided that an OWNER may remove another OWNER, only with the admin PIN on the tablet.
+<<<
 
 [REQUIREMENT]
 UID: CUS-SHR-007
 STATUS: Draft
 TITLE: Leave a tablet
-STATEMENT: A user who is not an OWNER shall be able to leave a tablet shared with them.
-COMMENT: Board: CLOUD Roles 6.1 (numbered 8.1 on the board).
+STATEMENT: Any user, an OWNER included, shall be able to leave a tablet. When the last OWNER leaves, the tablet is unlinked from the cloud (SYS-ACC-035).
+COMMENT: >>>
+Board: CLOUD Roles 6.1 (numbered 8.1 on the board).
+Changed 2026-12-08: OWNERs may leave too, as agreed for the last OWNER.
+<<<
 
 [REQUIREMENT]
 UID: CUS-SHR-010
@@ -1729,10 +1765,11 @@ RELATIONS:
 UID: CUS-NET-003
 STATUS: Draft
 TITLE: Use mobile network
-STATEMENT: The user shall be able to connect the tablet to the internet by mobile network.
+STATEMENT: The user shall be able to connect the tablet to the internet by mobile network. When the tablet also uses Wi-Fi or Ethernet, the mobile network shall serve as a backup: if the main connection is lost, alarms and alarm SMS shall still be sent over it (CUS-ALM-009).
 COMMENT: >>>
 Board: FRONT Settings 6.1.
 Open: needs the modem, which is BACKLOG (SYS-TAB-006).
+Changed 2026-12-08: backup role added. A mobile connection is optional but the recommended backup for alarms, because the internet line or power can be cut. Without it, Silent tablet (CUS-ALM-013) still alerts users from the cloud.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1742,11 +1779,25 @@ RELATIONS:
 UID: CUS-NET-004
 STATUS: Draft
 TITLE: Factory reset
-STATEMENT: The user shall be able to reset the tablet to factory settings.
+STATEMENT: The user shall be able to reset the tablet to factory settings. A reset shall clear the admin PIN, all users and their roles, the link to the cloud, and the home's data: paired devices, rooms, routines, history, calendar and settings, including Wi-Fi. From the settings screen, a reset shall need the admin PIN. Without the PIN, a reset shall be possible only with physical access to the tablet (for example by holding a hidden button), and it shall always clear everything. A reset without the PIN shall not be possible while the home is armed; trying it shall count as tampering with the tablet (CUS-ALM-012). All former users shall get an information notification (CUS-NTF-008) that the tablet was reset and they lost access.
 COMMENT: >>>
 Board: FRONT Settings 6.2.
-Open: a reset removes all OWNERs (SYS-SHR-003); not stated whether the cloud is told and remote users lose access.
+Changed 2026-12-08: what is cleared, who may reset, and who is told. The cloud removes all memberships (SYS-SHR-003). Sensors must be paired again after a reset.
+Open: how the physical reset works on the tablet hardware.
 <<<
+
+[REQUIREMENT]
+UID: CUS-NET-005
+STATUS: Draft
+TITLE: Anti-theft lock
+STATEMENT: If the tablet was linked to the cloud, then after a reset without the PIN it shall show "Locked" and shall not be set up at all, with or without an account, until it is unlocked. It shall be unlocked by logging in on the tablet with the account of a former OWNER, or by a former OWNER releasing it from the web app. A reset with the PIN shall not lock the tablet.
+COMMENT: >>>
+Added 2026-12-08. Later: makes a stolen tablet useless, like the activation lock on phones.
+Changed 2026-12-08: the lock blocks any setup, not only linking to a new account, since the tablet also works without an account. An owner who forgot the PIN resets, logs in with their account and sets a new PIN. Selling the tablet: reset with the PIN, or release it from the web app.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NET-004
 
 [[/SECTION]]
 

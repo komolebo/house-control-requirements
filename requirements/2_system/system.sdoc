@@ -536,10 +536,11 @@ RELATIONS:
 UID: SYS-SHR-003
 STATUS: Draft
 TITLE: OWNER removal
-STATEMENT: An OWNER shall be removed from a tablet only by their own choice or by a factory reset of the tablet.
+STATEMENT: An OWNER shall be removed from a tablet, or given another role, only by their own choice, by another OWNER after approval on the tablet with the admin PIN, or by a factory reset of the tablet. The cloud alone shall never remove an OWNER or change their role.
 COMMENT: >>>
 Board: FEATURES 1.1.
 Decided 2026-12-08: "remove everyone" (CLOUD Roles 5) was dropped, so there is no conflict left.
+Decided 2026-12-08: another OWNER may remove an OWNER, only with the admin PIN, the same check as adding one (SYS-SHR-004).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -617,7 +618,7 @@ TITLE: Removed user is notified
 STATEMENT: A user removed from a tablet shall be notified.
 COMMENT: >>>
 Board: CLOUD Roles 3.2.
-Open: can an OWNER remove another OWNER? SYS-SHR-003 says no.
+Decided 2026-12-08: an OWNER can be removed by another OWNER with the admin PIN (SYS-SHR-003); they are notified too.
 <<<
 RELATIONS:
 - TYPE: Parent
