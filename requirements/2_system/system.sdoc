@@ -14,6 +14,80 @@ Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feat
 <<<
 
 [[SECTION]]
+UID: SYS-TRM
+TITLE: Terms
+
+[TEXT]
+STATEMENT: >>>
+Words used across the requirements, with their meaning in this project. **TBD** marks a term that still needs a decision; the task it depends on is named in brackets.
+
+**System parts**
+
+- **Tablet**: the touch-screen device in the home. It runs the front end and the core, on Linux.
+- **Front end**: the tablet's user interface (house-control-front).
+- **Core**: the tablet's back end, which talks to the sensors and the cloud (house-control-core).
+- **Bridge**: the Bluetooth Low Energy chip that connects the tablet to the sensors over UART, using HCI (house-control-hub).
+- **Hub**: **TBD**. Used for both the core ("the sensor tells the hub") and the bridge (the repository house-control-hub). [Glossary task]
+- **Board** (home board): **TBD**. The home unit a user adds to their account by its ID and shares with others; probably the tablet. Not to be confused with a printed circuit board or the Miro board. [Glossary task]
+- **Cloud**: the servers that provide accounts, remote access and updates (house-control-cloud).
+- **Sensor**: a battery-powered Bluetooth device that measures or detects something, such as motion (house-control-devices).
+- **Appliance**: a device the user controls, such as a smart plug, a light or a boiler.
+- **Mobile app**: **TBD**. The phone app for remote access and video calls; no repository yet. [VoIP task]
+
+**Users and rights**
+
+- **User**: a person with an account in the cloud.
+- **Local owner**: **TBD**. Whoever holds the tablet's admin PIN; needs no cloud account. [Household mode: not yet in the requirements]
+- **OWNER**: a user with full control of a board, including its users. The first user added to a board becomes its OWNER.
+- **MEMBER**: a lasting user of a board, such as a family member. Uses the board's devices; an OWNER allows or denies each MEMBER's permissions separately (SYS-SHR-014).
+- **GUEST**: a temporary user of a board, such as a visitor, a cleaner or a babysitter. Has the rights of a MEMBER with every permission off by default; access ends at a time the OWNER sets (SYS-SHR-015).
+- **Permission**: a right an OWNER grants or denies to a MEMBER or GUEST: controlling security, remote access, and editing devices and rooms.
+- **Administrator**: a person who manages the cloud service, not a home.
+- **CLEAR_USERS**: the owner action that removes every user from a board at once.
+
+**Events**
+
+- **Notification**: a message to a user about an event at home or a change to their account or boards.
+- **Severity**: **TBD**. How urgent a notification is: minor or major; the siren needs a critical level. [Notifications task: critical severity]
+- **Tamper**: someone opening or interfering with a sensor, reported by the sensor's tamper switch.
+- **Calibration**: the time after a sensor starts when it measures its surroundings before it begins detecting.
+- **Detection state**: whether a sensor currently detects (for example, motion seen or not).
+- **Hold-off**: the time after a detection during which the sensor does not detect again.
+
+**Updates**
+
+- **OAD** (Over-the-Air Download): TI's method of updating sensor firmware over Bluetooth.
+- **Bridge version**: **TBD**. A software version that every update must pass through, so that no update skips it. Not related to the Bluetooth bridge. [Updates task: compatibility table]
+- **NRC** (Negative Response Code): an error code an update returns when it fails.
+
+**Protocols and interfaces**
+
+- **PROTO.1 to PROTO.4**: the named protocols between front end, core, cloud and bridge, defined in house-control-proto. Which link uses which is **TBD**. [Glossary task]
+- **Frontier**: the core's interface that the front end uses to read and write device values.
+
+**Abbreviations**
+
+- **ADC**: Analog-to-Digital Converter.
+- **BLE**: Bluetooth Low Energy.
+- **DC-DC**: a DC-to-DC voltage converter.
+- **GATT**: Generic Attribute Profile, how Bluetooth devices expose values (characteristics).
+- **HCI**: Host Controller Interface, the standard link between a Bluetooth host and its controller chip.
+- **HTTPS, WSS**: encrypted web and WebSocket connections.
+- **JTAG**: the debugging and programming interface of the chip.
+- **NVM**: Non-Volatile Memory, which keeps data without power.
+- **PCB**: Printed Circuit Board.
+- **PIR**: Passive Infrared, the type of motion sensor.
+- **RSSI**: Received Signal Strength Indicator, in dBm.
+- **SFTP**: SSH File Transfer Protocol.
+- **SMTP**: Simple Mail Transfer Protocol, for sending email.
+- **UART**: a serial interface between two chips.
+- **UUID**: Universally Unique Identifier; in Bluetooth, the ID of a service or characteristic.
+- **VDDR, VDDS**: supply pins of the TI CC26xx chip.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
 UID: SYS-CTL
 TITLE: Home control
 
