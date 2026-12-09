@@ -60,10 +60,11 @@ RELATIONS:
 UID: CUS-HOM-002
 STATUS: Draft
 TITLE: Quick actions
-STATEMENT: The home screen shall let the user arm and disarm the home and switch a few favourite devices, chosen by the user, with one tap.
+STATEMENT: The home screen shall let the user arm and disarm the home, and, with one tap, switch a few favourite devices and start favourite routines with a manual start (CUS-RTN-002), chosen by the user.
 COMMENT: >>>
 Added 2026-12-08.
 Arming needs the home security permission or the admin PIN (CUS-ALM-001).
+Changed 2026-12-09: routines with a manual start can be favourites too.
 Open: how many favourites fit on the screen.
 <<<
 RELATIONS:
@@ -351,7 +352,7 @@ STATEMENT: Automatic actions the tablet takes on its own: when something happens
 UID: CUS-RTN-001
 STATUS: Draft
 TITLE: Create a routine
-STATEMENT: The user shall be able to create a routine: when something happens (trigger), if a condition holds (optional), then the tablet does something (action).
+STATEMENT: The user shall be able to create a routine: when something happens (one or more triggers, any of which starts it), if conditions hold (optional, all must hold), then the tablet does something (one or more actions).
 COMMENT: >>>
 Added 2026-12-08: replaces the one-line "Routines".
 <<<
@@ -363,10 +364,11 @@ RELATIONS:
 UID: CUS-RTN-002
 STATUS: Draft
 TITLE: Triggers
-STATEMENT: A routine shall be able to start at a time or on a schedule (for example 22:00 on weekdays), on a sensor event (motion, leak, temperature above or below a value), or when the home is armed or disarmed.
+STATEMENT: A routine shall be able to start at a time or on a schedule (for example 22:00 on weekdays), on a sensor event (motion, leak, a door or window opened), when a temperature or humidity goes above or below a value, when the home is armed or disarmed, when a device changes state (a plug switched, a sensor offline, a battery low), when an alarm starts (for example to turn on the lights), or when a user starts it by hand with a button on the tablet or in the web app (for example "Leaving home" or "Movie night").
 COMMENT: >>>
 Added 2026-12-08.
-Open: whether sunrise and sunset are triggers.
+Changed 2026-12-09: device state changes, alarm start and manual start added. Presence (someone comes home) needs the mobile app: later.
+Open: whether sunrise and sunset are triggers; the tablet could calculate them offline from the city set for the weather.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -376,7 +378,7 @@ RELATIONS:
 UID: CUS-RTN-003
 STATUS: Draft
 TITLE: Conditions
-STATEMENT: A routine shall be able to run only within chosen hours, only on chosen days, or only when the home is armed or disarmed.
+STATEMENT: A routine shall be able to run only within chosen hours, only on chosen days, only when the home is armed or disarmed, or only when a device is in a chosen state, such as a door closed, a plug on or a temperature above a value.
 COMMENT: >>>
 Added 2026-12-08.
 <<<
@@ -388,9 +390,9 @@ RELATIONS:
 UID: CUS-RTN-004
 STATUS: Draft
 TITLE: Actions
-STATEMENT: A routine shall be able to switch an appliance on or off, optionally for a set time, send an information notification (CUS-NTF-001), and arm the home.
+STATEMENT: A routine shall be able to switch the smart plug or the relay on or off, optionally for a set time, send an information notification (CUS-NTF-001), arm the home (away or night), and set the heating mode (CUS-HTG-007). If the check before arming (CUS-ALM-003) finds a problem, the routine shall not arm and shall tell the users why.
 COMMENT: >>>
-Added 2026-12-08. Lights and boiler (CUS-INT) to be added as actions later.
+Added 2026-12-08. Lights (CUS-INT) to be added as actions later. Changed 2026-12-09: the boiler is controlled by Heating (CUS-HTG), routines only set its mode.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -400,7 +402,7 @@ RELATIONS:
 UID: CUS-RTN-005
 STATUS: Draft
 TITLE: Safety limits
-STATEMENT: A routine shall never disarm the home, silence an alarm or turn off a leak warning; those always need a person.
+STATEMENT: A routine shall never disarm the home, silence an alarm or turn off a leak warning; those always need a person. During a gas alarm, no routine shall switch anything (CUS-OSN-009).
 COMMENT: >>>
 Added 2026-12-08.
 <<<
@@ -428,10 +430,11 @@ RELATIONS:
 UID: CUS-RTN-007
 STATUS: Draft
 TITLE: Manage routines
-STATEMENT: The user shall be able to edit, turn on and off, and delete routines, and see when each routine last ran. Only people with the edit devices and rooms permission (CUS-OWN-012) shall be able to create or change routines.
+STATEMENT: The user shall be able to edit, turn on and off, and delete routines, and see when each routine last ran. Only people with the edit devices and rooms permission (CUS-OWN-012) shall be able to create or change routines. They shall be able to do this on the tablet and in the web app; in the web app only while the tablet is online.
 COMMENT: >>>
 Added 2026-12-08.
-Open: how many routines a home can have; whether routines can also be edited from the web app.
+Open: how many routines a home can have.
+Decided 2026-12-09: full routine editing in the web app from the first release.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -448,6 +451,127 @@ Added 2026-12-08. Nice to have, not needed in the first version.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-RTN-009
+STATUS: Draft
+TITLE: Event sequences
+STATEMENT: Later: a routine shall be able to react to events that happen one after another within a time, such as "the front door opened and then no motion for 5 minutes" (everybody left).
+COMMENT: >>>
+Added 2026-12-09. Later, not for the first release.
+"Either A or B" is covered by several triggers, and "A while B" by a trigger with a condition (CUS-RTN-001, CUS-RTN-003).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RTN-001
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: CUS-HTG
+TITLE: Heating
+
+[TEXT]
+STATEMENT: Keeping rooms at the right temperature with a thermostat run by the tablet. Heating is its own feature, not a set of routines, because it runs all the time and needs its own safety rules. Open: first release or later.
+
+[REQUIREMENT]
+UID: CUS-HTG-001
+STATUS: Draft
+TITLE: Heating zone
+STATEMENT: The user shall be able to set up heating for a zone: a room with a climate sensor (CUS-OSN-002) and the relay connected to the boiler's thermostat input. The tablet then switches the boiler to keep the zone at its target temperature.
+COMMENT: >>>
+Added 2026-12-09.
+Open: more than one zone per boiler; heating valves per room.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-OSN-002
+
+[REQUIREMENT]
+UID: CUS-HTG-002
+STATUS: Draft
+TITLE: Target temperatures and schedule
+STATEMENT: The user shall be able to set a comfort, an eco and a night temperature, and a weekly schedule of when each one applies.
+COMMENT: >>>
+Added 2026-12-09.
+Open: default values (for example 21, 18 and 19 degrees Celsius).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HTG-001
+
+[REQUIREMENT]
+UID: CUS-HTG-003
+STATUS: Draft
+TITLE: Change it now
+STATEMENT: Anyone at the tablet, and users with the remote control permission (CUS-OWN-011) in the web app, shall be able to change the target temperature for now; the change shall last until the next step of the schedule. Changing the schedule itself shall need the edit devices and rooms permission (CUS-OWN-012).
+COMMENT: >>>
+Added 2026-12-09.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HTG-001
+- TYPE: Parent
+  VALUE: CUS-OWN-011
+- TYPE: Parent
+  VALUE: CUS-OWN-012
+
+[REQUIREMENT]
+UID: CUS-HTG-004
+STATUS: Draft
+TITLE: Away saves energy
+STATEMENT: When the home is armed in away mode, the heating shall switch to eco automatically, and back to the schedule when the home is disarmed.
+COMMENT: >>>
+Added 2026-12-09.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HTG-002
+- TYPE: Parent
+  VALUE: CUS-ALM-001
+
+[REQUIREMENT]
+UID: CUS-HTG-005
+STATUS: Draft
+TITLE: Heating safety
+STATEMENT: The heating shall never let a zone fall below a frost protection temperature, even when it is turned off. It shall not switch the boiler on and off too often. If the climate sensor stops reporting, the heating shall go to a safe state and warn the user.
+COMMENT: >>>
+Added 2026-12-09.
+Open: the frost protection temperature (for example 5 degrees Celsius); what the safe state is.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HTG-001
+
+[REQUIREMENT]
+UID: CUS-HTG-006
+STATUS: Draft
+TITLE: Heating in the web app
+STATEMENT: The web app shall show each zone's temperature, target and mode, and let users with the remote control permission change the target and the mode.
+COMMENT: >>>
+Added 2026-12-09.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HTG-001
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: CUS-HTG-007
+STATUS: Draft
+TITLE: Heating and routines
+STATEMENT: A routine shall be able to set the heating mode (comfort, eco, night or schedule), but not switch the heating relay directly; the relay belongs to the heating.
+COMMENT: >>>
+Added 2026-12-09.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HTG-001
+- TYPE: Parent
+  VALUE: CUS-RTN-004
 
 [[/SECTION]]
 

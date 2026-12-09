@@ -136,12 +136,14 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-HOM-005
 STATUS: Draft
-TITLE: Favourite devices
-STATEMENT: The home screen shall show up to a set number of favourite devices, chosen per tablet and the same for everyone using it. Only switchable devices can be favourites, and one tap switches them (SYS-DVC-003). A removed device shall drop out of the favourites. Changing the favourites shall need the edit devices and rooms permission or the admin PIN.
+TITLE: Favourites
+STATEMENT: The home screen shall show up to a set number of favourites, chosen per tablet and the same for everyone using it. A favourite is either a switchable device, which one tap switches (SYS-DVC-003), or a routine with a manual start, which one tap starts (SYS-RTN-002); the routine's tile shall show that it is running and then its result (done, or failed with the reason). A removed device or deleted routine shall drop out of the favourites. Changing the favourites shall need the edit devices and rooms permission or the admin PIN.
 COMMENT: Added 2026-12-09 (first draft). Open: the number of favourites (for example 6).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-HOM-002
+- TYPE: Parent
+  VALUE: CUS-RTN-002
 
 [REQUIREMENT]
 UID: SYS-HOM-003
@@ -440,13 +442,13 @@ UID: SYS-RTN
 TITLE: Routines
 
 [TEXT]
-STATEMENT: Automations that run on the tablet.
+STATEMENT: Automations that run on the tablet, also without internet. A routine may only do what a person with the edit devices and rooms permission could do, and never anything that weakens security.
 
 [REQUIREMENT]
 UID: SYS-RTN-001
 STATUS: Draft
 TITLE: Routine engine
-STATEMENT: The tablet shall run routines made of one trigger, optional conditions and one or more actions, with no need for the cloud or an account.
+STATEMENT: The tablet shall run routines made of one or more triggers, optional conditions and one or more actions, with no need for the cloud or an account. Any one of the triggers shall start the routine; the actions shall run only if all conditions hold at that moment.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -458,8 +460,8 @@ RELATIONS:
 UID: SYS-RTN-002
 STATUS: Draft
 TITLE: Triggers
-STATEMENT: The routine engine shall support time and schedule triggers, sensor event triggers (motion, leak, temperature or humidity above or below a value) and arming mode changes.
-COMMENT: Added 2026-12-09 (first draft).
+STATEMENT: The routine engine shall support these triggers: time and schedule; sensor events (motion, leak, door or window opened or closed); values (temperature or humidity above or below a limit); arming mode changes; device state changes (smart plug or relay switched, sensor offline or back online, battery Low); the start of an alarm; and a manual start by a button on the tablet or in the web app. A value trigger shall fire once when the value crosses the limit, with a small hysteresis, not on every reading beyond it. A manual start shall be allowed to anyone at the tablet and, in the web app, to users with the remote control permission (SYS-OWN-015).
+COMMENT: Added 2026-12-09 (first draft). Open: sunrise and sunset; the tablet could calculate them offline from the city set for the weather (SYS-HOM-004).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-002
@@ -468,7 +470,7 @@ RELATIONS:
 UID: SYS-RTN-003
 STATUS: Draft
 TITLE: Conditions
-STATEMENT: The routine engine shall support conditions on time of day, day of week and arming mode.
+STATEMENT: The routine engine shall support conditions on time of day, day of week, arming mode, and the current state or value of a device: door or window open or closed, smart plug or relay on or off, temperature or humidity above or below a value, sensor online or offline.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -478,7 +480,7 @@ RELATIONS:
 UID: SYS-RTN-004
 STATUS: Draft
 TITLE: Actions
-STATEMENT: The routine engine shall support switching an appliance on or off, optionally for a set time, sending an information notification, and arming the home.
+STATEMENT: The routine engine shall support switching the smart plug or the relay on or off (appliances later), optionally for a set time, sending an information notification, arming the home in away or night mode (SYS-RTN-008), and setting a heating zone's mode (SYS-HTG-007).
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -488,7 +490,7 @@ RELATIONS:
 UID: SYS-RTN-005
 STATUS: Draft
 TITLE: Forbidden actions
-STATEMENT: The routine engine shall reject any routine that disarms, silences or acknowledges an alarm, or turns off a leak warning.
+STATEMENT: The routine engine shall reject any routine that disarms, silences or acknowledges an alarm, or turns off a leak warning, both when the routine is saved and each time it runs. While a gas alarm is active, no routine shall switch anything (SYS-OSN-009).
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -513,6 +515,151 @@ COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-008
+
+[REQUIREMENT]
+UID: SYS-RTN-008
+STATUS: Draft
+TITLE: Arming by a routine
+STATEMENT: A routine shall arm the home by the same rules as a person (SYS-ALM-003, SYS-ALM-004, SYS-ALM-005), including the exit delay. If the check before arming finds a problem, such as an open window, the routine shall not arm and shall send a warning to review that says why, because nobody is there to choose "arm anyway". The arming history shall name the routine as who armed.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RTN-004
+- TYPE: Parent
+  VALUE: CUS-ALM-003
+
+[REQUIREMENT]
+UID: SYS-RTN-009
+STATUS: Draft
+TITLE: Loops and conflicts
+STATEMENT: A routine shall run at most a set number of times per minute; beyond that, the tablet shall turn it off and tell the users who can edit routines. When two routines act on the same device at the same moment, the last action shall win and both runs shall be recorded.
+COMMENT: Added 2026-12-09 (first draft). Prevents routines that trigger each other endlessly. Open: the limit (for example 5 runs per minute).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RTN-001
+
+[REQUIREMENT]
+UID: SYS-RTN-010
+STATUS: Draft
+TITLE: Failures and removed devices
+STATEMENT: If an action fails, for example because the device is offline, the routine's last run shall show the failure and the users who can edit routines shall get an information notification. If a device used by a routine is removed, the routine shall be turned off and those users told.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RTN-007
+
+[REQUIREMENT]
+UID: SYS-RTN-011
+STATUS: Draft
+TITLE: Time and restarts
+STATEMENT: Running timers (such as "on for 30 minutes") shall survive a tablet restart. Scheduled triggers missed while the tablet was off shall be skipped, not run late. Time triggers shall use the tablet clock (SYS-SET-004) and work without internet.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RTN-002
+- TYPE: Parent
+  VALUE: CUS-RTN-006
+
+[REQUIREMENT]
+UID: SYS-RTN-012
+STATUS: Draft
+TITLE: Routines in the web app
+STATEMENT: The web app shall show the home's routines with their last run and its result, and let users with the edit devices and rooms permission create, edit, delete and turn on and off routines. Each change shall be sent to the tablet, checked there by the same rules as on the tablet (SYS-RTN-005) and confirmed back; the tablet keeps the only working copy. While the tablet is offline, routines shall be shown read-only. Routines with a manual start shall be startable from the web app (SYS-RTN-002).
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-09: full editing in the web app from the first release. Open: what happens if the same routine is edited on the tablet and in the web app at the same time (for example, the later save is refused with a message).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RTN-007
+
+[REQUIREMENT]
+UID: SYS-RTN-013
+STATUS: Draft
+TITLE: Event sequences
+STATEMENT: Later: a routine shall be able to react to a sequence of events within a time, such as a door opened and then no motion within 5 minutes.
+COMMENT: Added 2026-12-09 (first draft). Later, not for the first release.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RTN-009
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SYS-HTG
+TITLE: Heating
+
+[TEXT]
+STATEMENT: A thermostat per zone, run by the tablet as a control loop, also without internet.
+
+[REQUIREMENT]
+UID: SYS-HTG-001
+STATUS: Draft
+TITLE: Thermostat loop
+STATEMENT: For each zone the tablet shall compare the climate sensor's temperature with the current target and switch the zone's relay on below the target and off above it, with a small hysteresis. It shall work without internet and without an account.
+COMMENT: Added 2026-12-09 (first draft). Open: hysteresis (for example 0.3 degrees Celsius).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HTG-001
+
+[REQUIREMENT]
+UID: SYS-HTG-002
+STATUS: Draft
+TITLE: Boiler protection
+STATEMENT: The relay of a zone shall stay on and stay off for at least a set minimum time before it is switched again.
+COMMENT: Added 2026-12-09 (first draft). Open: minimum times (for example 5 minutes).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HTG-005
+
+[REQUIREMENT]
+UID: SYS-HTG-003
+STATUS: Draft
+TITLE: Modes and schedule
+STATEMENT: The tablet shall keep for each zone a mode (comfort, eco, night, schedule or off) and a weekly schedule of comfort, eco and night periods. When the home is armed in away mode, the target shall be eco; when it is disarmed, the zone shall return to its mode before arming.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HTG-002
+- TYPE: Parent
+  VALUE: CUS-HTG-004
+
+[REQUIREMENT]
+UID: SYS-HTG-004
+STATUS: Draft
+TITLE: Override
+STATEMENT: A change of the target made at the tablet or in the web app shall last until the next step of the schedule, then the schedule shall take over again.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HTG-003
+
+[REQUIREMENT]
+UID: SYS-HTG-005
+STATUS: Draft
+TITLE: Frost protection and failsafe
+STATEMENT: In every mode, also off, the tablet shall switch the relay on when the temperature is below the frost protection temperature. If the zone's climate sensor is offline (SYS-SNS-016), the tablet shall put the relay into a safe state and send a warning to review. After a tablet restart, the tablet shall restore each zone's mode and decide the relay state again from the current temperature.
+COMMENT: Added 2026-12-09 (first draft). Open: frost protection temperature (for example 5 degrees Celsius); safe state (off, or on for a fixed share of time); what the relay does by itself when it loses its connection to the tablet.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HTG-005
+
+[REQUIREMENT]
+UID: SYS-HTG-006
+STATUS: Draft
+TITLE: Heating in the web app
+STATEMENT: The web app shall show each zone's temperature, target and mode through the tablet, and send changes of target and mode to the tablet for users with the remote control permission (SYS-OWN-015).
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HTG-006
+
+[REQUIREMENT]
+UID: SYS-HTG-007
+STATUS: Draft
+TITLE: Relay ownership
+STATEMENT: A relay used by a heating zone shall be switched only by that zone's thermostat. Routines shall only set the zone's mode, and the relay shall not be offered as a manual switch or as a routine action. The rule of no switching during a gas alarm (SYS-OSN-009) also applies to heating.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HTG-007
 
 [[/SECTION]]
 
