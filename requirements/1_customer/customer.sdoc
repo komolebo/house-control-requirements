@@ -96,9 +96,10 @@ RELATIONS:
 UID: CUS-HOM-005
 STATUS: Draft
 TITLE: Weather
-STATEMENT: The user shall be able to turn on a weather display on the home screen. It shall be off by default.
+STATEMENT: The user shall be able to turn on a weather display on the home screen. It shall be off by default. It needs a tablet linked to a cloud account; on a tablet without one, turning it on shall say so and offer to link an account.
 COMMENT: >>>
 Changed 2026-12-08: optional extra, since it is not about the home. The former intercom panel requirement was removed: an incoming intercom call is covered by CUS-CAM-002.
+Changed 2026-12-09: the weather comes through the cloud (cheaper, the weather service key stays in the cloud), so it needs an account.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1770,7 +1771,7 @@ STATEMENT: Setting up the tablet, connecting it, its own settings, backup, and r
 UID: CUS-SET-001
 STATUS: Draft
 TITLE: First setup
-STATEMENT: When the tablet starts for the first time, it shall guide the user through: language, network connection, date and time zone, setting the admin PIN (CUS-ACC-002), optionally linking a cloud account (CUS-ACC-004) or, after logging in as an OWNER, restoring a backup of their home (CUS-SET-009), and adding the first devices (CUS-DVC-001). Every step except the admin PIN shall be possible to skip and do later. If the user skips linking a cloud account, the tablet shall say plainly what is missing without one: no alerts on phones when nobody is home, an alarm is only the siren in the house; no alert if the tablet is smashed or unplugged (CUS-ALM-011); no anti-theft lock (CUS-SET-011); no remote control; and no backup, so a forgotten admin PIN means a factory reset (CUS-SET-010) and setting everything up again, including pairing the devices.
+STATEMENT: When the tablet starts for the first time, it shall guide the user through: language, network connection, date and time zone, setting the admin PIN (CUS-ACC-002), optionally linking a cloud account (CUS-ACC-004) or, after logging in as an OWNER, restoring a backup of their home (CUS-SET-009), and adding the first devices (CUS-DVC-001). Every step except the admin PIN shall be possible to skip and do later. If the user skips linking a cloud account, the tablet shall say plainly what is missing without one: no alerts on phones when nobody is home, an alarm is only the siren in the house; no alert if the tablet is smashed or unplugged (CUS-ALM-011); no anti-theft lock (CUS-SET-011); no remote control; no weather on the home screen (CUS-HOM-005); and no backup, so a forgotten admin PIN means a factory reset (CUS-SET-010) and setting everything up again, including pairing the devices.
 COMMENT: >>>
 Added 2026-12-08: CUS-ACC-002 refers to first setup, which was not described.
 Changed 2026-12-08: warning when skipping the account; the account stays optional. Without it the tablet is a local smart home with a siren, not a full security system for an empty house.

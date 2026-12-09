@@ -107,14 +107,14 @@ UID: SYS-HOM
 TITLE: Home screen
 
 [TEXT]
-STATEMENT: What the tablet shows first.
+STATEMENT: The screen the tablet shows first and always returns to. It answers at a glance "Is my home OK?" and "What do I want to do right now?". Its home status is built only from the tablet's own data, so it works without internet, and it shows what needs attention rather than every device.
 
 [REQUIREMENT]
 UID: SYS-HOM-001
 STATUS: Draft
-TITLE: Home status data
-STATEMENT: The tablet shall show on the home screen, from its own data and without the cloud: the arming mode, any active alarm, and sensors that are low on battery, offline, tampered, paused or excluded.
-COMMENT: Added 2026-12-09 (first draft).
+TITLE: Home status
+STATEMENT: The home screen shall show, from the tablet's own data and without the cloud, the arming mode and then the open notifications (SYS-NTF-001, SYS-NTF-007) in this order: alarms, warnings to review, conditions, requests. When nothing is open, it shall show "All OK".
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-09: built from the notification kinds instead of a separate list; sensor problems (low battery, offline, tampered, paused) appear here as warnings or conditions.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-HOM-001
@@ -122,8 +122,22 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-HOM-002
 STATUS: Draft
-TITLE: Quick actions
-STATEMENT: The home screen shall have arm and disarm buttons and up to a set number of favourite switchable devices chosen per tablet.
+TITLE: Arm, disarm and panic
+STATEMENT: The home screen shall have buttons to arm (away), arm for the night and disarm, and a panic button. They shall follow the same rules as everywhere else: PIN or personal code, check before arming and exit delay (SYS-ALM-003, SYS-ALM-004, SYS-ALM-005), and the panic alarm rules (SYS-ALM-008).
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-09: night mode and panic button added; favourites moved to SYS-HOM-005.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HOM-002
+- TYPE: Parent
+  VALUE: CUS-ALM-006
+- TYPE: Parent
+  VALUE: CUS-ALM-007
+
+[REQUIREMENT]
+UID: SYS-HOM-005
+STATUS: Draft
+TITLE: Favourite devices
+STATEMENT: The home screen shall show up to a set number of favourite devices, chosen per tablet and the same for everyone using it. Only switchable devices can be favourites, and one tap switches them (SYS-DVC-003). A removed device shall drop out of the favourites. Changing the favourites shall need the edit devices and rooms permission or the admin PIN.
 COMMENT: Added 2026-12-09 (first draft). Open: the number of favourites (for example 6).
 RELATIONS:
 - TYPE: Parent
@@ -133,18 +147,38 @@ RELATIONS:
 UID: SYS-HOM-003
 STATUS: Draft
 TITLE: Latest notifications
-STATEMENT: The home screen shall show the latest notifications from the tablet's notification list and open the full list.
-COMMENT: Added 2026-12-09 (first draft).
+STATEMENT: The home screen shall show the latest notifications, newest first and including resolved ones, and open the full list. The home status (SYS-HOM-001) shows what is open now; this list shows what happened.
+COMMENT: Added 2026-12-09 (first draft). Open: how many are shown (for example 3).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-HOM-003
 
 [REQUIREMENT]
+UID: SYS-HOM-006
+STATUS: Draft
+TITLE: Status bar
+STATEMENT: On every screen the tablet shall show its active connection (Ethernet, Wi-Fi or mobile network, SYS-SET-003), whether its connection to the cloud is up, and its battery level when running on battery.
+COMMENT: Added 2026-12-09 (first draft). The cloud state comes from the tablet's own connection to the cloud, not from a separate internet check.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HOM-004
+
+[REQUIREMENT]
+UID: SYS-HOM-007
+STATUS: Draft
+TITLE: Back to the home screen
+STATEMENT: After a set time without touch, the tablet shall return to the home screen and cancel any unfinished change. During an alarm, the tablet shall show the alarm on the full screen, over any other screen, until the alarm is ended (SYS-ALM-001).
+COMMENT: Added 2026-12-09 (first draft). Open: the time (for example 2 minutes).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HOM-001
+
+[REQUIREMENT]
 UID: SYS-HOM-004
 STATUS: Draft
 TITLE: Weather
-STATEMENT: When turned on, the tablet shall fetch a weather forecast for the home's location from an online weather service and show it on the home screen. It shall be off by default and hidden without internet.
-COMMENT: Added 2026-12-09 (first draft). Open: weather service, and how the location is set.
+STATEMENT: When turned on, the tablet shall get the weather forecast through the cloud: the cloud fetches it from a weather service and passes it to the tablet, so the weather service never sees the home and its key stays in the cloud. When the user turns the weather on, the cloud shall suggest a city estimated from the tablet's internet address, and the user shall confirm or change it. The weather shall be off by default and hidden when the cloud is not reachable. On a tablet that is not linked, turning it on shall say that it needs an account and offer to link one.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-09: through the cloud, the cheaper option: the cloud fetches the forecast once per city for all tablets there, and the provider can be changed without a tablet update. The estimated city can be wrong, especially on a mobile network, so the user confirms it. Open: weather service.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-HOM-005
@@ -1893,7 +1927,7 @@ STATEMENT: First setup, connections, settings, backup and reset.
 UID: SYS-SET-001
 STATUS: Draft
 TITLE: First setup wizard
-STATEMENT: On first start, and after a reset, the tablet shall run a setup wizard: language, network, date and time zone, admin PIN, optional account link or restore, and first devices. Only the admin PIN shall be mandatory. If the account step is skipped, the tablet shall show what is missing without an account.
+STATEMENT: On first start, and after a reset, the tablet shall run a setup wizard: language, network, date and time zone, admin PIN, optional account link or restore, and first devices. Only the admin PIN shall be mandatory. If the account step is skipped, the tablet shall show what is missing without an account, as listed in CUS-SET-001.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
