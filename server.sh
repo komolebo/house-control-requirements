@@ -8,6 +8,7 @@ cd "$(dirname "$0")"
 PORT=5111
 OPEN=0
 WATCH=1
+HOST=127.0.0.1
 
 usage() {
     cat <<'EOF'
@@ -21,6 +22,9 @@ Options:
   -p, --port PORT   Port to listen on (default: 5111)
       --open        Open the server in the browser once it starts
       --no-watch    Do not reload the pages when files change on disk
+      --lan         Also accept connections from other devices on the home
+                    network (for example an iPad); prints the address to open.
+                    Anyone on that network can then view and edit.
   -h, --help        Show this help
 
 The Python environment is taken from myenv/, .venv/ or ~/strictdoc-env/,
@@ -36,6 +40,7 @@ while [ $# -gt 0 ]; do
         -p|--port) [ $# -ge 2 ] || die "$1 needs a value"; PORT="$2"; shift 2 ;;
         --open) OPEN=1; shift ;;
         --no-watch) WATCH=0; shift ;;
+        --lan) HOST=0.0.0.0; shift ;;
         -h|--help) usage; exit 0 ;;
         *) usage >&2; die "unknown option: $1" ;;
     esac
@@ -90,6 +95,23 @@ fi
 
 echo "Using $STRICTDOC"
 echo "Starting StrictDoc server at $URL (Ctrl+C to stop) ..."
+if [ "$HOST" = "0.0.0.0" ]; then
+    # Show the PC's addresses on the home network, for opening on another device.
+    if command -v ipconfig >/dev/null 2>&1; then
+        IPS="$(ipconfig | grep -i 'IPv4' | sed 's/.*: *//' | tr -d '\r')"
+    elif command -v hostname >/dev/null 2>&1; then
+        IPS="$(hostname -I 2>/dev/null || true)"
+    else
+        IPS=""
+    fi
+    echo "Network access is on: anyone on this network can view and edit."
+    if [ -n "$IPS" ]; then
+        for ip in $IPS; do echo "  On the iPad, open: http://$ip:$PORT"; done
+    else
+        echo "  On the iPad, open: http://<this PC's IP address>:$PORT"
+    fi
+    echo "  If Windows Firewall asks, allow Python on private networks only."
+fi
 WATCH_ARGS=()
 if [ "$WATCH" -eq 1 ]; then WATCH_ARGS=(--watch); fi
-exec "$STRICTDOC" server . --port "$PORT" "${WATCH_ARGS[@]}"
+exec "$STRICTDOC" server . --host "$HOST" --port "$PORT" "${WATCH_ARGS[@]}"
