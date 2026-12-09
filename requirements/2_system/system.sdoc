@@ -110,83 +110,83 @@ RELATIONS:
 [[/SECTION]]
 
 [[SECTION]]
-UID: SYS-DRM
+UID: SYS-DVC
 TITLE: Devices and rooms
 
 [TEXT]
 STATEMENT: Adding, showing and organising devices.
 
 [REQUIREMENT]
-UID: SYS-DRM-001
+UID: SYS-DVC-001
 STATUS: Draft
 TITLE: Pairing
 STATEMENT: The tablet shall pair a new device through the bridge after the admin PIN is entered on the tablet, or after an OWNER approves a request notification in the web app while the tablet is linked and online. The request shall expire after a set time. The name and room shall be set during pairing.
 COMMENT: Added 2026-12-09 (first draft). Open: request expiry (for example 10 minutes).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-DRM-001
+  VALUE: CUS-DVC-001
 
 [REQUIREMENT]
-UID: SYS-DRM-002
+UID: SYS-DVC-002
 STATUS: Draft
 TITLE: Device list data
 STATEMENT: For each sensor the tablet shall keep its type, reading, online state, battery level (Good, Low, Replace now), signal strength and last report time, and for each appliance its on or off state and online state.
 COMMENT: Added 2026-12-09 (first draft). Open: battery voltage thresholds per sensor type (SYS-SNS).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-DRM-002
+  VALUE: CUS-DVC-002
 - TYPE: Parent
-  VALUE: CUS-DRM-003
+  VALUE: CUS-DVC-003
 
 [REQUIREMENT]
-UID: SYS-DRM-003
+UID: SYS-DVC-003
 STATUS: Draft
 TITLE: Switch from the list
 STATEMENT: The tablet shall send on and off commands to an appliance from the device list and show the new state when the device confirms it.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-DRM-003
+  VALUE: CUS-DVC-003
 
 [REQUIREMENT]
-UID: SYS-DRM-004
+UID: SYS-DVC-004
 STATUS: Draft
 TITLE: Device details
 STATEMENT: The tablet shall show for each device its full state, its recent events, its charts, its settings and its help page.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-DRM-004
+  VALUE: CUS-DVC-004
 
 [REQUIREMENT]
-UID: SYS-DRM-005
+UID: SYS-DVC-005
 STATUS: Draft
 TITLE: Names
 STATEMENT: Each device shall have a name, unique on the tablet, that users can change. The name shall be used in notifications.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-DRM-005
+  VALUE: CUS-DVC-005
 
 [REQUIREMENT]
-UID: SYS-DRM-006
+UID: SYS-DVC-006
 STATUS: Draft
 TITLE: Rooms
 STATEMENT: The tablet shall store rooms, each device in at most one room. Devices without a room shall be shown as "Unassigned"; deleting a room shall move its devices there.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-DRM-006
+  VALUE: CUS-DVC-006
 
 [REQUIREMENT]
-UID: SYS-DRM-007
+UID: SYS-DVC-007
 STATUS: Draft
 TITLE: Unpairing
 STATEMENT: The tablet shall unpair a device and delete its settings after the admin PIN or OWNER approval, as for pairing. Its history shall be kept for statistics until it expires.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-DRM-007
+  VALUE: CUS-DVC-007
 
 [[/SECTION]]
 
@@ -574,26 +574,26 @@ TITLE: Tablet is the root of trust
 STATEMENT: The tablet shall decide which cloud accounts have rights in its home. A cloud account shall become OWNER only after approval on the tablet with the admin PIN.
 COMMENT: >>>
 Agreed 2026-12-08 (account and ownership model).
-Extends SYS-SHR-005, which asks only for a tap. The local admin and the cloud OWNER stay separate: the cloud never learns who holds the PIN.
+Extends SYS-OWN-005, which asks only for a tap. The local admin and the cloud OWNER stay separate: the cloud never learns who holds the PIN.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-004
 - TYPE: Parent
-  VALUE: CUS-SHR-001
+  VALUE: CUS-OWN-001
 
 [REQUIREMENT]
 UID: SYS-ACC-021
 STATUS: Draft
 TITLE: New OWNERs need the tablet
-STATEMENT: Adding a further OWNER shall require approval on the tablet with the admin PIN after they accept an invite. Adding a MEMBER or GUEST shall need only an OWNER's invite in the cloud (CUS-SHR-002).
+STATEMENT: Adding a further OWNER shall require approval on the tablet with the admin PIN after they accept an invite. Adding a MEMBER or GUEST shall need only an OWNER's invite in the cloud (CUS-OWN-002).
 COMMENT: >>>
 Agreed 2026-12-08 (account and ownership model).
 Changed 2026-12-08: invites replace join requests.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-002
+  VALUE: CUS-OWN-002
 - TYPE: Parent
   VALUE: CUS-ACC-002
 
@@ -620,7 +620,7 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-003
 - TYPE: Parent
-  VALUE: CUS-SHR-009
+  VALUE: CUS-OWN-009
 
 [REQUIREMENT]
 UID: SYS-ACC-024
@@ -630,7 +630,7 @@ STATEMENT: The tablet shall check every remote command against its copy of the u
 COMMENT: Agreed 2026-12-08 (account and ownership model).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-009
+  VALUE: CUS-OWN-009
 - TYPE: Parent
   VALUE: CUS-CTL-002
 
@@ -642,9 +642,9 @@ STATEMENT: A removal or an expiry shall take effect on the tablet as soon as the
 COMMENT: Agreed 2026-12-08 (account and ownership model).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-005
+  VALUE: CUS-OWN-005
 - TYPE: Parent
-  VALUE: CUS-SHR-008
+  VALUE: CUS-OWN-008
 
 [REQUIREMENT]
 UID: SYS-ACC-026
@@ -653,13 +653,13 @@ TITLE: Unlink and reset
 STATEMENT: Unlinking or a factory reset shall delete the membership copy on the tablet and tell the cloud, which shall then remove all memberships of the tablet.
 COMMENT: >>>
 Agreed 2026-12-08 (account and ownership model).
-Answers the open point in CUS-NET-010.
+Answers the open point in CUS-SET-010.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-005
 - TYPE: Parent
-  VALUE: CUS-NET-010
+  VALUE: CUS-SET-010
 
 [REQUIREMENT]
 UID: SYS-ACC-027
@@ -767,7 +767,7 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-024
 - TYPE: Parent
-  VALUE: CUS-SHR-006
+  VALUE: CUS-OWN-006
 
 [REQUIREMENT]
 UID: SYS-ACC-035
@@ -781,7 +781,7 @@ Open: confirm the number of tries and the waiting time.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-012
+  VALUE: CUS-SET-012
 
 [REQUIREMENT]
 UID: SYS-ACC-036
@@ -816,56 +816,56 @@ RELATIONS:
 [[/SECTION]]
 
 [[SECTION]]
-UID: SYS-SHR
+UID: SYS-OWN
 TITLE: Tablet sharing and ownership
 
 [TEXT]
 STATEMENT: Adding a tablet to an account and sharing it with other people.
 
 [REQUIREMENT]
-UID: SYS-SHR-001
+UID: SYS-OWN-001
 STATUS: Draft
 TITLE: Ownership levels
 STATEMENT: Each user of a tablet shall have one role: OWNER, MEMBER or GUEST.
 COMMENT: >>>
-Changed 2026-12-08: CHILD removed. A child is a MEMBER with security and remote access turned off (SYS-SHR-012).
+Changed 2026-12-08: CHILD removed. A child is a MEMBER with security and remote access turned off (SYS-OWN-012).
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-004
+  VALUE: CUS-OWN-004
 - TYPE: Parent
-  VALUE: CUS-SHR-007
+  VALUE: CUS-OWN-007
 - TYPE: Parent
-  VALUE: CUS-SHR-008
+  VALUE: CUS-OWN-008
 
 [REQUIREMENT]
-UID: SYS-SHR-002
+UID: SYS-OWN-002
 STATUS: Draft
 TITLE: OWNER has full control
 STATEMENT: An OWNER shall have full control of the tablet, including its users.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-003
+  VALUE: CUS-OWN-003
 - TYPE: Parent
-  VALUE: CUS-SHR-004
+  VALUE: CUS-OWN-004
 - TYPE: Parent
-  VALUE: CUS-SHR-005
+  VALUE: CUS-OWN-005
 
 [REQUIREMENT]
-UID: SYS-SHR-003
+UID: SYS-OWN-003
 STATUS: Draft
 TITLE: OWNER removal
 STATEMENT: An OWNER shall be removed from a tablet, or given another role, only by their own choice, by another OWNER after approval on the tablet with the admin PIN, or by a factory reset of the tablet. The cloud alone shall never remove an OWNER or change their role.
 COMMENT: >>>
 Decided 2026-12-08: "remove everyone" (CLOUD Roles 5) was dropped, so there is no conflict left.
-Decided 2026-12-08: another OWNER may remove an OWNER, only with the admin PIN, the same check as adding one (SYS-SHR-004).
+Decided 2026-12-08: another OWNER may remove an OWNER, only with the admin PIN, the same check as adding one (SYS-OWN-004).
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-005
+  VALUE: CUS-OWN-005
 
 [REQUIREMENT]
-UID: SYS-SHR-004
+UID: SYS-OWN-004
 STATUS: Draft
 TITLE: First user becomes OWNER
 STATEMENT: The first user added to a tablet shall become its OWNER. A tablet may have several OWNERs; each further OWNER shall be approved on the tablet with the admin PIN (SYS-ACC-021).
@@ -874,10 +874,10 @@ Decided 2026-12-08: several OWNERs are allowed, and an OWNER cannot add another 
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-001
+  VALUE: CUS-OWN-001
 
 [REQUIREMENT]
-UID: SYS-SHR-005
+UID: SYS-OWN-005
 STATUS: Draft
 TITLE: Confirm the first user on the tablet
 STATEMENT: When a user adds a tablet that has no users, the tablet shall ask for confirmation by a tap on its screen.
@@ -886,10 +886,10 @@ Open: no timeout.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-001
+  VALUE: CUS-OWN-001
 
 [REQUIREMENT]
-UID: SYS-SHR-006
+UID: SYS-OWN-006
 STATUS: Draft
 TITLE: Invite by email
 STATEMENT: An invite shall be sent by email with a link. A person without an account shall be able to create one through the link and then accept the invite. When an invite is accepted, the tablet's OWNERs shall be notified.
@@ -898,10 +898,10 @@ Changed 2026-12-08: invites replace join requests.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-002
+  VALUE: CUS-OWN-002
 
 [REQUIREMENT]
-UID: SYS-SHR-007
+UID: SYS-OWN-007
 STATUS: Draft
 TITLE: Invites expire and can be cancelled
 STATEMENT: An invite shall expire after 7 days if it is not accepted. Every OWNER shall be able to see the tablet's pending invites and cancel them.
@@ -911,44 +911,44 @@ Open: confirm 7 days.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-002
+  VALUE: CUS-OWN-002
 
 [REQUIREMENT]
-UID: SYS-SHR-008
+UID: SYS-OWN-008
 STATUS: Draft
 TITLE: Added user gets the tablet
 STATEMENT: When a user is added, the tablet shall appear in their list of connected tablets and they shall get a "DEVICE ADDED" notification.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-001
+  VALUE: CUS-OWN-001
 - TYPE: Parent
   VALUE: CUS-NTF-003
 
 [REQUIREMENT]
-UID: SYS-SHR-009
+UID: SYS-OWN-009
 STATUS: Draft
 TITLE: Removed user is notified
 STATEMENT: A user removed from a tablet shall be notified.
 COMMENT: >>>
-Decided 2026-12-08: an OWNER can be removed by another OWNER with the admin PIN (SYS-SHR-003); they are notified too.
+Decided 2026-12-08: an OWNER can be removed by another OWNER with the admin PIN (SYS-OWN-003); they are notified too.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-005
+  VALUE: CUS-OWN-005
 - TYPE: Parent
   VALUE: CUS-NTF-003
 
 [REQUIREMENT]
-UID: SYS-SHR-010
+UID: SYS-OWN-010
 STATUS: Draft
 TITLE: Who can change rights
 STATEMENT: Any OWNER shall be able to change the rights of users who are not OWNERs.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-004
+  VALUE: CUS-OWN-004
 
 [REQUIREMENT]
-UID: SYS-SHR-011
+UID: SYS-OWN-011
 STATUS: Draft
 TITLE: The only OWNER leaves
 STATEMENT: The only OWNER of a tablet shall be able to leave it after the same warning as in CUS-ACC-024; the tablet is then unlinked from the cloud (SYS-ACC-034).
@@ -957,26 +957,26 @@ Changed 2026-12-08: was "cannot leave; can only remove everyone".
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-006
+  VALUE: CUS-OWN-006
 
 [REQUIREMENT]
-UID: SYS-SHR-012
+UID: SYS-OWN-012
 STATUS: Draft
 TITLE: MEMBER rights
 STATEMENT: A MEMBER shall be able to use the tablet's devices. An OWNER shall be able to allow or deny each MEMBER separately: controlling security (alarm, pausing sensors), remote access, and editing devices and rooms.
 COMMENT: >>>
 Added 2026-12-08 to replace CHILD.
-Decided 2026-12-08: a new MEMBER gets every permission allowed; an OWNER can turn each off (CUS-SHR-009).
+Decided 2026-12-08: a new MEMBER gets every permission allowed; an OWNER can turn each off (CUS-OWN-009).
 Open: the full list of permissions.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-007
+  VALUE: CUS-OWN-007
 - TYPE: Parent
-  VALUE: CUS-SHR-009
+  VALUE: CUS-OWN-009
 
 [REQUIREMENT]
-UID: SYS-SHR-013
+UID: SYS-OWN-013
 STATUS: Draft
 TITLE: GUEST access is temporary
 STATEMENT: A GUEST shall have the rights of a MEMBER with every permission denied by default, and their access shall end at a date and time set by the OWNER.
@@ -986,47 +986,47 @@ Open: whether access without an end date is allowed for a GUEST.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-008
+  VALUE: CUS-OWN-008
 
 [REQUIREMENT]
-UID: SYS-SHR-014
+UID: SYS-OWN-014
 STATUS: Draft
 TITLE: Home security permission
 STATEMENT: The tablet and the cloud shall allow arming, disarming, pausing and resuming sensors only to users with the home security permission, or at the tablet with the admin PIN.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-010
+  VALUE: CUS-OWN-010
 
 [REQUIREMENT]
-UID: SYS-SHR-015
+UID: SYS-OWN-015
 STATUS: Draft
 TITLE: Remote control permission
 STATEMENT: The cloud shall accept control commands for a tablet from outside the home only from users with the remote control permission. Users without it shall still receive notifications.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-011
+  VALUE: CUS-OWN-011
 
 [REQUIREMENT]
-UID: SYS-SHR-016
+UID: SYS-OWN-016
 STATUS: Draft
 TITLE: Edit devices and rooms permission
 STATEMENT: The tablet shall allow renaming devices and managing rooms only to users with the edit devices and rooms permission. Adding, removing and resetting devices shall still need the admin PIN or OWNER approval.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-012
+  VALUE: CUS-OWN-012
 
 [REQUIREMENT]
-UID: SYS-SHR-017
+UID: SYS-OWN-017
 STATUS: Draft
 TITLE: Personal codes
 STATEMENT: The tablet shall store a personal code for each user who sets one, as a salted hash. A code shall allow at the tablet only what that user's permissions allow. The tablet shall record which code was used, disable a GUEST's code when access ends and a removed user's code at once.
-COMMENT: Added 2026-12-09 (first draft). Open: may be dropped (see CUS-SHR-013).
+COMMENT: Added 2026-12-09 (first draft). Open: may be dropped (see CUS-OWN-013).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SHR-013
+  VALUE: CUS-OWN-013
 
 [[/SECTION]]
 
@@ -1293,7 +1293,7 @@ RELATIONS:
 UID: SYS-SNS-009
 STATUS: Draft
 TITLE: Detection on and off
-STATEMENT: A sensor's detection shall be paused and resumed by a configuration setting from the tablet, with the limits of CUS-SNS-007: only by a person with the home security permission (CUS-SHR-010) or with the admin PIN at the tablet, and never while the home is armed. The tablet shall record who paused or resumed the sensor and when.
+STATEMENT: A sensor's detection shall be paused and resumed by a configuration setting from the tablet, with the limits of CUS-SNS-007: only by a person with the home security permission (CUS-OWN-010) or with the admin PIN at the tablet, and never while the home is armed. The tablet shall record who paused or resumed the sensor and when.
 COMMENT: >>>
 Changed 2026-12-09: who may do it, as decided in CUS-SNS-007.
 <<<
@@ -1767,14 +1767,14 @@ RELATIONS:
 [[/SECTION]]
 
 [[SECTION]]
-UID: SYS-RMT
+UID: SYS-CAM
 TITLE: Remote access and calls
 
 [TEXT]
 STATEMENT: Reaching home devices and cameras from outside the home.
 
 [REQUIREMENT]
-UID: SYS-RMT-001
+UID: SYS-CAM-001
 STATUS: Draft
 TITLE: Web access tunnel
 STATEMENT: The cloud shall forward a home device's web page to the user through a tunnel.
@@ -1786,164 +1786,164 @@ RELATIONS:
   VALUE: CUS-CTL-002
 
 [REQUIREMENT]
-UID: SYS-RMT-002
+UID: SYS-CAM-002
 STATUS: Draft
 TITLE: Media between camera and phone
 STATEMENT: The system shall transfer audio and video between a home camera and the mobile app.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-RMT-001
+  VALUE: CUS-CAM-001
 
 [REQUIREMENT]
-UID: SYS-RMT-003
+UID: SYS-CAM-003
 STATUS: Draft
 TITLE: Two-way audio
 STATEMENT: For a camera with a speaker and a microphone, the tablet and the web app shall send the user's voice to the camera while showing its live video.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-RMT-003
+  VALUE: CUS-CAM-003
 
 [REQUIREMENT]
-UID: SYS-RMT-004
+UID: SYS-CAM-004
 STATUS: Draft
 TITLE: Camera standards
 STATEMENT: The tablet shall connect to IP cameras over ONVIF and RTSP, so that cameras from different makers can be added.
 COMMENT: Added 2026-12-09 (first draft). Open: confirm ONVIF profiles (S for live video, G for recordings).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-RMT-004
+  VALUE: CUS-CAM-004
 
 [REQUIREMENT]
-UID: SYS-RMT-005
+UID: SYS-CAM-005
 STATUS: Draft
 TITLE: Camera motion events
 STATEMENT: The tablet shall receive motion events from a camera and turn them into information notifications, or into alarm events while armed if the user chose so for that camera.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-RMT-005
+  VALUE: CUS-CAM-005
 
 [REQUIREMENT]
-UID: SYS-RMT-006
+UID: SYS-CAM-006
 STATUS: Draft
 TITLE: Recording storage
 STATEMENT: The tablet shall record camera video on user request or on events and keep recordings for a set time or until storage is full, oldest first.
 COMMENT: Added 2026-12-09 (first draft). Open: where recordings are stored (tablet, camera SD card or cloud) and for how long.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-RMT-006
+  VALUE: CUS-CAM-006
 
 [[/SECTION]]
 
 [[SECTION]]
-UID: SYS-NET
+UID: SYS-SET
 TITLE: Tablet setup and settings
 
 [TEXT]
 STATEMENT: First setup, connections, settings, backup and reset.
 
 [REQUIREMENT]
-UID: SYS-NET-001
+UID: SYS-SET-001
 STATUS: Draft
 TITLE: First setup wizard
 STATEMENT: On first start, and after a reset, the tablet shall run a setup wizard: language, network, date and time zone, admin PIN, optional account link or restore, and first devices. Only the admin PIN shall be mandatory. If the account step is skipped, the tablet shall show what is missing without an account.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-001
+  VALUE: CUS-SET-001
 
 [REQUIREMENT]
-UID: SYS-NET-002
+UID: SYS-SET-002
 STATUS: Draft
 TITLE: Network interfaces
 STATEMENT: The tablet shall support Ethernet and Wi-Fi, and a mobile modem where fitted.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-002
+  VALUE: CUS-SET-002
 - TYPE: Parent
-  VALUE: CUS-NET-003
+  VALUE: CUS-SET-003
 
 [REQUIREMENT]
-UID: SYS-NET-003
+UID: SYS-SET-003
 STATUS: Draft
 TITLE: Connection failover
 STATEMENT: The tablet shall use Ethernet, then Wi-Fi, then the mobile network, and switch automatically when the current one loses the internet. Changing network settings shall need the admin PIN.
 COMMENT: Added 2026-12-09 (first draft). Open: how loss of internet is detected.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-005
+  VALUE: CUS-SET-005
 
 [REQUIREMENT]
-UID: SYS-NET-004
+UID: SYS-SET-004
 STATUS: Draft
 TITLE: Time
 STATEMENT: The tablet shall set its clock by NTP when online, store the time zone chosen by the user, and accept a manual date and time when offline. Stored times shall be in UTC.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-006
+  VALUE: CUS-SET-006
 
 [REQUIREMENT]
-UID: SYS-NET-005
+UID: SYS-SET-005
 STATUS: Draft
 TITLE: Display and sound settings
 STATEMENT: The tablet shall store brightness, screen dimming and off times, night dimming and volume. Alarm sounds shall ignore the volume setting and play at full volume.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-007
+  VALUE: CUS-SET-007
 
 [REQUIREMENT]
-UID: SYS-NET-006
+UID: SYS-SET-006
 STATUS: Draft
 TITLE: About this tablet
 STATEMENT: The tablet shall show its ID, the versions of the tablet software, the bridge and each sensor, its current connection and the end of its security support.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-008
+  VALUE: CUS-SET-008
 
 [REQUIREMENT]
-UID: SYS-NET-007
+UID: SYS-SET-007
 STATUS: Draft
 TITLE: Automatic backup
 STATEMENT: A linked tablet shall send an encrypted backup of its devices, rooms, routines, settings and calendar to the cloud at least daily and after changes. The admin PIN and personal codes shall never be included. An empty or newly set-up tablet shall not overwrite an existing backup.
 COMMENT: Added 2026-12-09 (first draft). Open: how many backups the cloud keeps (for example 7 days).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-009
+  VALUE: CUS-SET-009
 
 [REQUIREMENT]
-UID: SYS-NET-008
+UID: SYS-SET-008
 STATUS: Draft
 TITLE: Restore
 STATEMENT: During first setup an OWNER shall be able to log in, pick a backup of their home and restore it. The cloud shall then move the home's memberships to the new tablet and unlink the old one. The tablet shall list the devices that must be paired again, with names and rooms filled in, and ask for a new admin PIN.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-009
+  VALUE: CUS-SET-009
 
 [REQUIREMENT]
-UID: SYS-NET-009
+UID: SYS-SET-009
 STATUS: Draft
 TITLE: Factory reset
 STATEMENT: The tablet shall offer a reset with the admin PIN in settings and a physical reset without it. Both shall erase all data, the admin PIN and the cloud link. A reset without the PIN shall first raise tablet tampering, tell all sirens to stop and report the reset to the cloud; the cloud shall then remove all memberships and notify former users.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-010
+  VALUE: CUS-SET-010
 
 [REQUIREMENT]
-UID: SYS-NET-010
+UID: SYS-SET-010
 STATUS: Draft
 TITLE: Anti-theft lock
 STATEMENT: When a linked tablet is reset without the PIN, the cloud shall mark its ID as locked. A locked tablet shall be refused linking, backup, restore and remote access until a former OWNER logs in on it, releases it in the web app, or the recovery code is entered.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-011
+  VALUE: CUS-SET-011
 
 [[/SECTION]]
 
@@ -2153,7 +2153,7 @@ TITLE: Microphone
 STATEMENT: The tablet shall have a working microphone.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-RMT-002
+  VALUE: CUS-CAM-002
 
 [REQUIREMENT]
 UID: SYS-TAB-003
@@ -2162,7 +2162,7 @@ TITLE: Speaker
 STATEMENT: The tablet shall have a working speaker.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-RMT-002
+  VALUE: CUS-CAM-002
 
 [REQUIREMENT]
 UID: SYS-TAB-004
@@ -2171,9 +2171,9 @@ TITLE: Camera stream
 STATEMENT: The tablet shall stream video from a camera.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-RMT-001
+  VALUE: CUS-CAM-001
 - TYPE: Parent
-  VALUE: CUS-RMT-002
+  VALUE: CUS-CAM-002
 
 [REQUIREMENT]
 UID: SYS-TAB-005
@@ -2191,7 +2191,7 @@ TITLE: Mobile modem
 STATEMENT: The tablet shall connect to the internet with a mobile modem.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-004
+  VALUE: CUS-SET-004
 
 [REQUIREMENT]
 UID: SYS-TAB-007
@@ -2200,6 +2200,6 @@ TITLE: Intercom
 STATEMENT: The tablet shall work as an intercom.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-RMT-002
+  VALUE: CUS-CAM-002
 
 [[/SECTION]]
