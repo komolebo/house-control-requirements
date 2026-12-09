@@ -38,6 +38,284 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
 
+[REQUIREMENT]
+UID: SYS-CTL-003
+STATUS: Draft
+TITLE: Built-in help
+STATEMENT: The tablet shall store its help pages locally, in every product language, so that they work without internet. The help shall cover at least first setup, recovering access, updates including the USB stick, and each device type (pairing, mounting, reset, battery). Each screen shall have a link to its own help page.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-003
+
+[REQUIREMENT]
+UID: SYS-CTL-004
+STATUS: Draft
+TITLE: Online user guide
+STATEMENT: The service operator shall publish a user guide on the web with the same content as the tablet help, in every product language, and keep it in step with the released software versions.
+COMMENT: Added 2026-12-09 (first draft). Open: where it is hosted; whether the web app links to it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-003
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SYS-HOM
+TITLE: Home screen
+
+[TEXT]
+STATEMENT: What the tablet shows first.
+
+[REQUIREMENT]
+UID: SYS-HOM-001
+STATUS: Draft
+TITLE: Home status data
+STATEMENT: The tablet shall show on the home screen, from its own data and without the cloud: the arming mode, any active alarm, and sensors that are low on battery, offline, tampered, paused or excluded.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HOM-001
+
+[REQUIREMENT]
+UID: SYS-HOM-002
+STATUS: Draft
+TITLE: Quick actions
+STATEMENT: The home screen shall have arm and disarm buttons and up to a set number of favourite switchable devices chosen per tablet.
+COMMENT: Added 2026-12-09 (first draft). Open: the number of favourites (for example 6).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HOM-002
+
+[REQUIREMENT]
+UID: SYS-HOM-003
+STATUS: Draft
+TITLE: Latest notifications
+STATEMENT: The home screen shall show the latest notifications from the tablet's notification list and open the full list.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HOM-003
+
+[REQUIREMENT]
+UID: SYS-HOM-004
+STATUS: Draft
+TITLE: Weather
+STATEMENT: When turned on, the tablet shall fetch a weather forecast for the home's location from an online weather service and show it on the home screen. It shall be off by default and hidden without internet.
+COMMENT: Added 2026-12-09 (first draft). Open: weather service, and how the location is set.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-HOM-005
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SYS-DRM
+TITLE: Devices and rooms
+
+[TEXT]
+STATEMENT: Adding, showing and organising devices.
+
+[REQUIREMENT]
+UID: SYS-DRM-001
+STATUS: Draft
+TITLE: Pairing
+STATEMENT: The tablet shall pair a new device through the bridge after the admin PIN is entered on the tablet, or after an OWNER approves a request notification in the web app while the tablet is linked and online. The request shall expire after a set time. The name and room shall be set during pairing.
+COMMENT: Added 2026-12-09 (first draft). Open: request expiry (for example 10 minutes).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DRM-001
+
+[REQUIREMENT]
+UID: SYS-DRM-002
+STATUS: Draft
+TITLE: Device list data
+STATEMENT: For each sensor the tablet shall keep its type, reading, online state, battery level (Good, Low, Replace now), signal strength and last report time, and for each appliance its on or off state and online state.
+COMMENT: Added 2026-12-09 (first draft). Open: battery voltage thresholds per sensor type (SYS-SNS).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DRM-002
+- TYPE: Parent
+  VALUE: CUS-DRM-003
+
+[REQUIREMENT]
+UID: SYS-DRM-003
+STATUS: Draft
+TITLE: Switch from the list
+STATEMENT: The tablet shall send on and off commands to an appliance from the device list and show the new state when the device confirms it.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DRM-003
+
+[REQUIREMENT]
+UID: SYS-DRM-004
+STATUS: Draft
+TITLE: Device details
+STATEMENT: The tablet shall show for each device its full state, its recent events, its charts, its settings and its help page.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DRM-004
+
+[REQUIREMENT]
+UID: SYS-DRM-005
+STATUS: Draft
+TITLE: Names
+STATEMENT: Each device shall have a name, unique on the tablet, that users can change. The name shall be used in notifications.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DRM-005
+
+[REQUIREMENT]
+UID: SYS-DRM-006
+STATUS: Draft
+TITLE: Rooms
+STATEMENT: The tablet shall store rooms, each device in at most one room. Devices without a room shall be shown as "Unassigned"; deleting a room shall move its devices there.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DRM-006
+
+[REQUIREMENT]
+UID: SYS-DRM-007
+STATUS: Draft
+TITLE: Unpairing
+STATEMENT: The tablet shall unpair a device and delete its settings after the admin PIN or OWNER approval, as for pairing. Its history shall be kept for statistics until it expires.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DRM-007
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SYS-STA
+TITLE: Statistics
+
+[TEXT]
+STATEMENT: History and charts.
+
+[REQUIREMENT]
+UID: SYS-STA-001
+STATUS: Draft
+TITLE: History store
+STATEMENT: The tablet shall store a time series of sensor readings, appliance states, arming changes, alarms, battery levels and offline periods, and build charts by room or device for the last day, week and month.
+COMMENT: Added 2026-12-09 (first draft). Open: sampling rate per reading; flash wear (CORE-PLT-001).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-STA-001
+- TYPE: Parent
+  VALUE: CUS-STA-002
+- TYPE: Parent
+  VALUE: CUS-STA-003
+- TYPE: Parent
+  VALUE: CUS-STA-005
+- TYPE: Parent
+  VALUE: CUS-STA-006
+
+[REQUIREMENT]
+UID: SYS-STA-002
+STATUS: Draft
+TITLE: Appliance usage
+STATEMENT: The tablet shall count the on time of each appliance on a smart plug per day and, if the plug reports power, its energy use.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-STA-004
+
+[REQUIREMENT]
+UID: SYS-STA-003
+STATUS: Draft
+TITLE: Retention
+STATEMENT: The tablet shall delete history older than the retention period automatically.
+COMMENT: Added 2026-12-09 (first draft). Open: retention period (90 days proposed).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-STA-007
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SYS-RTN
+TITLE: Routines
+
+[TEXT]
+STATEMENT: Automations that run on the tablet.
+
+[REQUIREMENT]
+UID: SYS-RTN-001
+STATUS: Draft
+TITLE: Routine engine
+STATEMENT: The tablet shall run routines made of one trigger, optional conditions and one or more actions, with no need for the cloud or an account.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RTN-001
+- TYPE: Parent
+  VALUE: CUS-RTN-006
+
+[REQUIREMENT]
+UID: SYS-RTN-002
+STATUS: Draft
+TITLE: Triggers
+STATEMENT: The routine engine shall support time and schedule triggers, sensor event triggers (motion, leak, temperature or humidity above or below a value) and arming mode changes.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RTN-002
+
+[REQUIREMENT]
+UID: SYS-RTN-003
+STATUS: Draft
+TITLE: Conditions
+STATEMENT: The routine engine shall support conditions on time of day, day of week and arming mode.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RTN-003
+
+[REQUIREMENT]
+UID: SYS-RTN-004
+STATUS: Draft
+TITLE: Actions
+STATEMENT: The routine engine shall support switching an appliance on or off, optionally for a set time, sending an information notification, and arming the home.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RTN-004
+
+[REQUIREMENT]
+UID: SYS-RTN-005
+STATUS: Draft
+TITLE: Forbidden actions
+STATEMENT: The routine engine shall reject any routine that disarms, silences or acknowledges an alarm, or turns off a leak warning.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RTN-005
+
+[REQUIREMENT]
+UID: SYS-RTN-006
+STATUS: Draft
+TITLE: Routine management
+STATEMENT: The tablet shall store routines with an enabled flag and their last run time, and allow creating and changing them only to users with the edit devices and rooms permission.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RTN-007
+
+[REQUIREMENT]
+UID: SYS-RTN-007
+STATUS: Draft
+TITLE: Templates
+STATEMENT: The tablet shall ship with a few routine templates, such as turning off a plug on a leak and arming every night.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RTN-008
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -505,6 +783,36 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NET-012
 
+[REQUIREMENT]
+UID: SYS-ACC-036
+STATUS: Draft
+TITLE: Google sign-in
+STATEMENT: The cloud shall support sign-up and login with Google (OAuth 2.0 / OpenID Connect). A Google login whose verified email matches an existing account shall be linked to that account. A Google user shall be able to set a password later.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-011
+
+[REQUIREMENT]
+UID: SYS-ACC-037
+STATUS: Draft
+TITLE: Interface languages
+STATEMENT: The tablet and the web app shall support English, Ukrainian, Russian, Polish, German and French. Each shall default to the device or browser language, falling back to English. The cloud shall send emails and SMS in the account language.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-021
+
+[REQUIREMENT]
+UID: SYS-ACC-038
+STATUS: Draft
+TITLE: Themes
+STATEMENT: The tablet and the web app shall each offer light, dark and follow-the-device themes, stored separately.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-022
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -680,6 +988,46 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SHR-008
 
+[REQUIREMENT]
+UID: SYS-SHR-014
+STATUS: Draft
+TITLE: Home security permission
+STATEMENT: The tablet and the cloud shall allow arming, disarming, pausing and resuming sensors only to users with the home security permission, or at the tablet with the admin PIN.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-010
+
+[REQUIREMENT]
+UID: SYS-SHR-015
+STATUS: Draft
+TITLE: Remote control permission
+STATEMENT: The cloud shall accept control commands for a tablet from outside the home only from users with the remote control permission. Users without it shall still receive notifications.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-011
+
+[REQUIREMENT]
+UID: SYS-SHR-016
+STATUS: Draft
+TITLE: Edit devices and rooms permission
+STATEMENT: The tablet shall allow renaming devices and managing rooms only to users with the edit devices and rooms permission. Adding, removing and resetting devices shall still need the admin PIN or OWNER approval.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-012
+
+[REQUIREMENT]
+UID: SYS-SHR-017
+STATUS: Draft
+TITLE: Personal codes
+STATEMENT: The tablet shall store a personal code for each user who sets one, as a salted hash. A code shall allow at the tablet only what that user's permissions allow. The tablet shall record which code was used, disable a GUEST's code when access ends and a removed user's code at once.
+COMMENT: Added 2026-12-09 (first draft). Open: may be dropped (see CUS-SHR-013).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SHR-013
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -692,12 +1040,14 @@ STATEMENT: Messages about events at home and changes to the user's account and t
 [REQUIREMENT]
 UID: SYS-NTF-001
 STATUS: Draft
-TITLE: Severity
-STATEMENT: Each notification shall have a severity: minor or major.
+TITLE: Notification kind
+STATEMENT: Each notification shall have one of the five kinds of CUS-NTF-001: alarm, warning to review, condition, request or information. The kind decides how it is shown, whether it must be acknowledged and whether it clears by itself.
 COMMENT: >>>
-Open: the siren (CUS-ALM-005) needs a critical level.
+Changed 2026-12-09: the kinds replace the minor/major severity. Alarm is the critical level the siren needs (SYS-ALM-001).
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-001
 - TYPE: Parent
   VALUE: CUS-NTF-002
 
@@ -745,6 +1095,101 @@ Open: no SMS provider in the architecture.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-005
+
+[REQUIREMENT]
+UID: SYS-NTF-006
+STATUS: Draft
+TITLE: Notification actions
+STATEMENT: The cloud and the tablet shall attach actions to a notification and offer each action only to users whose permissions allow it. An action that weakens security shall ask for confirmation. When a user takes an action, the result and who took it shall be shown to every receiver of the notification.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-006
+
+[REQUIREMENT]
+UID: SYS-NTF-007
+STATUS: Draft
+TITLE: Resolving notifications
+STATEMENT: A condition or request shall be marked resolved when its reason is gone (another user acted, the cause fixed itself or it expired), with who or what resolved it. Resolved notifications shall be removed from phone lock screens. Alarms and warnings to review shall be resolved only by acknowledgement.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-007
+
+[REQUIREMENT]
+UID: SYS-NTF-008
+STATUS: Draft
+TITLE: Grouping
+STATEMENT: Repeats of the same information or alarm notification from the same device shall be grouped into one entry with a count and the latest time, until the user has seen it. Only the first of a group shall alert by phone or SMS, except alarms, which shall alert every time.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-008
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SYS-RMD
+TITLE: Reminders
+
+[TEXT]
+STATEMENT: Home calendar and maintenance reminders.
+
+[REQUIREMENT]
+UID: SYS-RMD-001
+STATUS: Draft
+TITLE: Calendar store
+STATEMENT: The tablet shall store calendar events and maintenance items, each with an optional repeat rule (by time, or later by use), a reminder time and its audience: the whole home or chosen users.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RMD-001
+- TYPE: Parent
+  VALUE: CUS-RMD-002
+- TYPE: Parent
+  VALUE: CUS-RMD-003
+
+[REQUIREMENT]
+UID: SYS-RMD-002
+STATUS: Draft
+TITLE: Reminder notifications
+STATEMENT: At the reminder time the tablet shall send a condition notification to the audience, except users who turned that reminder off. "Done" shall restart a maintenance interval and "Snooze" postpone it; either shall resolve the notification.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RMD-003
+- TYPE: Parent
+  VALUE: CUS-RMD-004
+
+[REQUIREMENT]
+UID: SYS-RMD-003
+STATUS: Draft
+TITLE: Maintenance templates
+STATEMENT: The tablet shall ship with maintenance item templates such as an air conditioner filter every 3 months, a yearly boiler service, a monthly smoke sensor test and a water filter change.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RMD-002
+
+[REQUIREMENT]
+UID: SYS-RMD-004
+STATUS: Draft
+TITLE: Online calendar sync
+STATEMENT: The cloud shall import events from a connected online calendar, such as Google Calendar, into the home calendar.
+COMMENT: Added 2026-12-09 (first draft). Later: not for the first version.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RMD-005
+
+[REQUIREMENT]
+UID: SYS-RMD-005
+STATUS: Draft
+TITLE: Use-based repeat
+STATEMENT: A maintenance item shall be able to repeat after a counted number of uses of an appliance on a smart plug.
+COMMENT: Added 2026-12-09 (first draft). Later: not for the first version. Open: how a "use" is detected from power data.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RMD-006
 
 [[/SECTION]]
 
@@ -848,9 +1293,9 @@ RELATIONS:
 UID: SYS-SNS-009
 STATUS: Draft
 TITLE: Detection on and off
-STATEMENT: A sensor's detection shall be turned on and off by a configuration setting.
+STATEMENT: A sensor's detection shall be paused and resumed by a configuration setting from the tablet, with the limits of CUS-SNS-007: only by a person with the home security permission (CUS-SHR-010) or with the admin PIN at the tablet, and never while the home is armed. The tablet shall record who paused or resumed the sensor and when.
 COMMENT: >>>
-Open: who may do it, and OWNERs are not alerted.
+Changed 2026-12-09: who may do it, as decided in CUS-SNS-007.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -881,9 +1326,9 @@ RELATIONS:
 UID: SYS-SNS-012
 STATUS: Draft
 TITLE: Switch off with the button
-STATEMENT: Holding a sensor's power button for 3 seconds shall switch the sensor off.
+STATEMENT: Holding a sensor's power button for 3 seconds shall switch the sensor off. A paired sensor shall first report the switch-off to the tablet, which shall treat it as tampering (CUS-SNS-001, CUS-SNS-008): a warning to review while the home is disarmed and an alarm while it is armed.
 COMMENT: >>>
-Open: an intruder can switch off a security sensor; report it to the tablet first, like tamper.
+Changed 2026-12-09: switch-off reported as tampering, so an intruder cannot silently switch off a security sensor.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -919,6 +1364,36 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SNS-002
 
+[REQUIREMENT]
+UID: SYS-SNS-016
+STATUS: Draft
+TITLE: Missing sensor
+STATEMENT: The tablet shall expect a report from every paired sensor at least once per check-in interval. If a sensor misses its check-ins for a set time, the tablet shall mark it offline and send a condition notification; the condition clears when the sensor reports again.
+COMMENT: Added 2026-12-09 (first draft). Open: check-in interval and offline time per sensor type; jamming detection on the bridge.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SNS-003
+
+[REQUIREMENT]
+UID: SYS-SNS-017
+STATUS: Draft
+TITLE: Battery guide content
+STATEMENT: The tablet shall store a battery replacement guide for each sensor type: battery type, how to open the case, and a final check that waits for the sensor to report a new battery. The guide shall work without internet.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SNS-004
+
+[REQUIREMENT]
+UID: SYS-SNS-018
+STATUS: Draft
+TITLE: Maintenance mode
+STATEMENT: Starting the battery guide shall put the sensor into maintenance mode on the tablet: tamper reports from that sensor cause no warning or alarm. Maintenance mode shall end when the sensor reports a new battery or after a time limit, and shall need the home security permission or the admin PIN. The tablet shall record who started it.
+COMMENT: Added 2026-12-09 (first draft). Open: time limit (for example 15 minutes).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SNS-005
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -939,6 +1414,165 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-002
 
+[REQUIREMENT]
+UID: SYS-MOT-002
+STATUS: Draft
+TITLE: Coverage data
+STATEMENT: The tablet shall store the range and angle of each supported motion sensor model and show them in the sensor details and help.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-003
+
+[REQUIREMENT]
+UID: SYS-MOT-003
+STATUS: Draft
+TITLE: Sensitivity setting
+STATEMENT: The tablet shall send a sensitivity setting (Low, Normal, High) to a motion sensor, and the sensor shall apply it to its detection threshold.
+COMMENT: Added 2026-12-09 (first draft). Open: the threshold values per level (DEV-MOT).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-004
+
+[REQUIREMENT]
+UID: SYS-MOT-004
+STATUS: Draft
+TITLE: Pet immunity setting
+STATEMENT: The tablet shall send a pet immunity setting to a motion sensor that supports it, and the sensor shall ignore movement of animals up to the set weight.
+COMMENT: Added 2026-12-09 (first draft). Open: which sensor models support it, and the weight steps.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-005
+
+[REQUIREMENT]
+UID: SYS-MOT-005
+STATUS: Draft
+TITLE: Motion state timeout
+STATEMENT: The tablet shall show a motion sensor as "Motion" when it reports a detection, and as "No motion" after a set time without a new detection.
+COMMENT: Added 2026-12-09 (first draft). Open: the timeout (for example 30 seconds).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-006
+
+[REQUIREMENT]
+UID: SYS-MOT-006
+STATUS: Draft
+TITLE: Warm-up report
+STATEMENT: A motion sensor shall report "warming up" after power-on or a new battery, and "ready" when it can detect. The tablet shall show the state and shall not use the sensor for arming checks while it warms up.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-007
+
+[REQUIREMENT]
+UID: SYS-MOT-007
+STATUS: Draft
+TITLE: Walk test
+STATEMENT: During a walk test the tablet shall tell the motion sensor to report every detection at once, without its hold-off time, and to blink its LED on each detection. The tablet shall show each detection live and end the test after a time limit or when the user stops it.
+COMMENT: Added 2026-12-09 (first draft). Open: time limit (for example 3 minutes).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-008
+
+[REQUIREMENT]
+UID: SYS-MOT-008
+STATUS: Draft
+TITLE: Placement help
+STATEMENT: The motion sensor help shall include mounting height, angle and things to avoid: heaters, air conditioners and windows in direct sun.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-009
+
+[REQUIREMENT]
+UID: SYS-MOT-009
+STATUS: Draft
+TITLE: No-activity check
+STATEMENT: The tablet shall send a condition notification when a chosen motion sensor reports no detection for a chosen time, and clear it at the next detection.
+COMMENT: Added 2026-12-09 (first draft). Later: not for the first version.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-010
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SYS-OSN
+TITLE: Other sensors
+
+[TEXT]
+STATEMENT: Smart plug, climate, leak, door and window, smoke and heat.
+
+[REQUIREMENT]
+UID: SYS-OSN-001
+STATUS: Draft
+TITLE: Smart plug control
+STATEMENT: The tablet shall switch a smart plug on and off through the bridge and read back its state.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OSN-001
+
+[REQUIREMENT]
+UID: SYS-OSN-002
+STATUS: Draft
+TITLE: Climate readings
+STATEMENT: A climate sensor shall report temperature and humidity at a set interval and when a value changes by more than a set step. The tablet shall store values in degrees Celsius and show them in Celsius or Fahrenheit.
+COMMENT: Added 2026-12-09 (first draft). Open: report interval and step.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OSN-002
+
+[REQUIREMENT]
+UID: SYS-OSN-003
+STATUS: Draft
+TITLE: Climate limits
+STATEMENT: The tablet shall compare each climate reading with the room's limits, send a condition notification when a limit is crossed and clear it when the value is back within the limit, with a small hysteresis.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OSN-003
+
+[REQUIREMENT]
+UID: SYS-OSN-004
+STATUS: Draft
+TITLE: Leak sensor
+STATEMENT: A leak sensor shall report a leak at once and sound its own buzzer until it is dry. The tablet shall treat a leak as an alarm in every mode and show the sensor as "Dry" again when it reports dry.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OSN-004
+
+[REQUIREMENT]
+UID: SYS-OSN-005
+STATUS: Draft
+TITLE: Water shut-off
+STATEMENT: When a leak alarm starts, the tablet shall close a paired shut-off valve.
+COMMENT: Added 2026-12-09 (first draft). Later: not for the first version.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OSN-005
+
+[REQUIREMENT]
+UID: SYS-OSN-006
+STATUS: Draft
+TITLE: Door and window contact
+STATEMENT: A contact sensor shall report open and closed at once. The tablet shall show the state and treat opening as an entry event while armed or in night mode.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OSN-006
+
+[REQUIREMENT]
+UID: SYS-OSN-007
+STATUS: Draft
+TITLE: Smoke and heat
+STATEMENT: A smoke and heat sensor shall sound its own siren and report at once. The tablet shall treat it as an alarm in every mode.
+COMMENT: Added 2026-12-09 (first draft). Open: certified third-party detector or own sensor.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OSN-007
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -952,7 +1586,10 @@ STATEMENT: Sound alarms on danger.
 UID: SYS-ALM-001
 STATUS: Draft
 TITLE: Siren
-STATEMENT: The system shall sound a siren on a high-priority danger.
+STATEMENT: The system shall sound the siren for every notification of the kind alarm (SYS-NTF-001), and for no other kind.
+COMMENT: >>>
+Changed 2026-12-09: "high-priority danger" replaced by the alarm kind.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-005
@@ -961,10 +1598,139 @@ RELATIONS:
 UID: SYS-ALM-002
 STATUS: Draft
 TITLE: Buzzer on notification
-STATEMENT: A sensor shall sound its buzzer on a notification when this option is on.
+STATEMENT: A sensor that has a buzzer shall sound it on a notification when this option is on.
+COMMENT: >>>
+Changed 2026-12-09: kept apart from the siren. The siren is the home's alarm sound (SYS-ALM-001); the buzzer is an optional local signal on the sensor itself.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-005
+
+[REQUIREMENT]
+UID: SYS-ALM-003
+STATUS: Draft
+TITLE: Arming modes
+STATEMENT: The tablet shall keep the home in one of three modes: disarmed, armed (away) or night. Arming and disarming shall be possible on the tablet with the admin PIN or a personal code, and from the web app by a user with the home security and remote control permissions. Every change shall be recorded with who made it and how.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-001
+- TYPE: Parent
+  VALUE: CUS-ALM-006
+
+[REQUIREMENT]
+UID: SYS-ALM-004
+STATUS: Draft
+TITLE: Exit and entry delay
+STATEMENT: After arming, the tablet shall start an exit delay during which detections cause no alarm. When a sensor on an entry path detects while armed, the tablet shall start an entry delay and sound the alarm only if the home is not disarmed before it ends. Both delays shall be set by the local admin.
+COMMENT: Added 2026-12-09 (first draft). Open: default delays (for example 30 s exit, 30 s entry) and which sensors are entry paths.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-002
+
+[REQUIREMENT]
+UID: SYS-ALM-005
+STATUS: Draft
+TITLE: Check before arming
+STATEMENT: Before arming, the tablet shall list sensors that are tampered, offline, switched off, paused or warming up. With "arm anyway" those sensors shall be excluded from this arming only, and the exclusion recorded. An excluded sensor that returns to normal and then changes again shall be handled as a new event. When a routine arms the home, it shall arm anyway and send a condition notification listing the excluded sensors.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-003
+
+[REQUIREMENT]
+UID: SYS-ALM-006
+STATUS: Draft
+TITLE: Alarm rules
+STATEMENT: The tablet shall decide whether an event starts an alarm from the event type and the mode: motion only when armed; door or window when armed or in night mode; leak, smoke and heat always; sensor tamper, sensor switch-off and tablet tamper when armed or in night mode; a paused or excluded sensor never. The rules shall run on the tablet only.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-004
+- TYPE: Parent
+  VALUE: CUS-ALM-006
+
+[REQUIREMENT]
+UID: SYS-ALM-007
+STATUS: Draft
+TITLE: Alarm state
+STATEMENT: An alarm shall stay active until someone acknowledges it or disarms. Silencing shall stop the siren but keep the alarm active. Both shall need the home security permission or the admin PIN, and be recorded.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-005
+
+[REQUIREMENT]
+UID: SYS-ALM-008
+STATUS: Draft
+TITLE: Panic alarm
+STATEMENT: The tablet shall show a panic button that starts an alarm at once, in any mode, without a PIN. The alarm shall be recorded as a panic alarm.
+COMMENT: Added 2026-12-09 (first draft). Open: protection against pressing it by accident (for example hold for 2 seconds).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-007
+
+[REQUIREMENT]
+UID: SYS-ALM-009
+STATUS: Draft
+TITLE: Wrong PIN alarm
+STATEMENT: After a set number of wrong PIN or personal code entries during the entry delay, the tablet shall start the alarm at once.
+COMMENT: Added 2026-12-09 (first draft). Open: the number (for example 3).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-008
+
+[REQUIREMENT]
+UID: SYS-ALM-010
+STATUS: Draft
+TITLE: Local alarm path
+STATEMENT: Detection, alarm rules and the siren shall run on the tablet, the bridge and the sensors only, with no need for the cloud. The tablet shall keep working on its own battery during a power cut. If the internet is down and the tablet has a mobile connection, it shall send alarm notifications to the cloud over it.
+COMMENT: Added 2026-12-09 (first draft). Open: tablet battery time (SYS-TAB-005).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-009
+
+[REQUIREMENT]
+UID: SYS-ALM-011
+STATUS: Draft
+TITLE: Tablet tamper detection
+STATEMENT: The tablet shall detect power loss, removal from the wall, opening of its case and a reset attempt without the PIN, and treat each as tablet tampering: an alarm when armed or in night mode, a warning to review when disarmed. It shall report the event to the cloud before acting on a reset.
+COMMENT: Added 2026-12-09 (first draft). Open: which sensors the tablet hardware has for this.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-010
+
+[REQUIREMENT]
+UID: SYS-ALM-012
+STATUS: Draft
+TITLE: Tablet heartbeat
+STATEMENT: A linked tablet shall send a heartbeat to the cloud at a fixed interval, including its arming mode. If heartbeats stop for a set time, the cloud shall send an alarm notification to all users when the last known mode was armed or night, and a condition notification "Tablet offline" when it was disarmed. A planned update restart shall be announced first and shall not trigger this.
+COMMENT: Added 2026-12-09 (first draft). Open: heartbeat interval and timeout (for example 60 s and 3 minutes).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-011
+- TYPE: Parent
+  VALUE: CUS-UPD-003
+
+[REQUIREMENT]
+UID: SYS-ALM-013
+STATUS: Draft
+TITLE: Duress PIN
+STATEMENT: The tablet shall accept a duress PIN that disarms as usual and, without any visible sign, sends an alarm notification to the other users through the cloud.
+COMMENT: Added 2026-12-09 (first draft). Later: not for the first version.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-012
+
+[REQUIREMENT]
+UID: SYS-ALM-014
+STATUS: Draft
+TITLE: Emergency contacts
+STATEMENT: The cloud shall call or message the emergency contacts of a tablet when an alarm starts, including people without an account.
+COMMENT: Added 2026-12-09 (first draft). Later: not for the first version. Open: calls or SMS, and cost.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-013
 
 [[/SECTION]]
 
@@ -987,6 +1753,16 @@ RELATIONS:
   VALUE: CUS-INT-002
 - TYPE: Parent
   VALUE: CUS-INT-003
+
+[REQUIREMENT]
+UID: SYS-INT-002
+STATUS: Draft
+TITLE: Real or assumed state
+STATEMENT: For each third-party device the tablet shall store whether its state is reported by the device or assumed from the last command, and the interfaces shall show which.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-INT-004
 
 [[/SECTION]]
 
@@ -1017,6 +1793,157 @@ STATEMENT: The system shall transfer audio and video between a home camera and t
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RMT-001
+
+[REQUIREMENT]
+UID: SYS-RMT-003
+STATUS: Draft
+TITLE: Two-way audio
+STATEMENT: For a camera with a speaker and a microphone, the tablet and the web app shall send the user's voice to the camera while showing its live video.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RMT-003
+
+[REQUIREMENT]
+UID: SYS-RMT-004
+STATUS: Draft
+TITLE: Camera standards
+STATEMENT: The tablet shall connect to IP cameras over ONVIF and RTSP, so that cameras from different makers can be added.
+COMMENT: Added 2026-12-09 (first draft). Open: confirm ONVIF profiles (S for live video, G for recordings).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RMT-004
+
+[REQUIREMENT]
+UID: SYS-RMT-005
+STATUS: Draft
+TITLE: Camera motion events
+STATEMENT: The tablet shall receive motion events from a camera and turn them into information notifications, or into alarm events while armed if the user chose so for that camera.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RMT-005
+
+[REQUIREMENT]
+UID: SYS-RMT-006
+STATUS: Draft
+TITLE: Recording storage
+STATEMENT: The tablet shall record camera video on user request or on events and keep recordings for a set time or until storage is full, oldest first.
+COMMENT: Added 2026-12-09 (first draft). Open: where recordings are stored (tablet, camera SD card or cloud) and for how long.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RMT-006
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SYS-NET
+TITLE: Tablet setup and settings
+
+[TEXT]
+STATEMENT: First setup, connections, settings, backup and reset.
+
+[REQUIREMENT]
+UID: SYS-NET-001
+STATUS: Draft
+TITLE: First setup wizard
+STATEMENT: On first start, and after a reset, the tablet shall run a setup wizard: language, network, date and time zone, admin PIN, optional account link or restore, and first devices. Only the admin PIN shall be mandatory. If the account step is skipped, the tablet shall show what is missing without an account.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NET-001
+
+[REQUIREMENT]
+UID: SYS-NET-002
+STATUS: Draft
+TITLE: Network interfaces
+STATEMENT: The tablet shall support Ethernet and Wi-Fi, and a mobile modem where fitted.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NET-002
+- TYPE: Parent
+  VALUE: CUS-NET-003
+
+[REQUIREMENT]
+UID: SYS-NET-003
+STATUS: Draft
+TITLE: Connection failover
+STATEMENT: The tablet shall use Ethernet, then Wi-Fi, then the mobile network, and switch automatically when the current one loses the internet. Changing network settings shall need the admin PIN.
+COMMENT: Added 2026-12-09 (first draft). Open: how loss of internet is detected.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NET-005
+
+[REQUIREMENT]
+UID: SYS-NET-004
+STATUS: Draft
+TITLE: Time
+STATEMENT: The tablet shall set its clock by NTP when online, store the time zone chosen by the user, and accept a manual date and time when offline. Stored times shall be in UTC.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NET-006
+
+[REQUIREMENT]
+UID: SYS-NET-005
+STATUS: Draft
+TITLE: Display and sound settings
+STATEMENT: The tablet shall store brightness, screen dimming and off times, night dimming and volume. Alarm sounds shall ignore the volume setting and play at full volume.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NET-007
+
+[REQUIREMENT]
+UID: SYS-NET-006
+STATUS: Draft
+TITLE: About this tablet
+STATEMENT: The tablet shall show its ID, the versions of the tablet software, the bridge and each sensor, its current connection and the end of its security support.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NET-008
+
+[REQUIREMENT]
+UID: SYS-NET-007
+STATUS: Draft
+TITLE: Automatic backup
+STATEMENT: A linked tablet shall send an encrypted backup of its devices, rooms, routines, settings and calendar to the cloud at least daily and after changes. The admin PIN and personal codes shall never be included. An empty or newly set-up tablet shall not overwrite an existing backup.
+COMMENT: Added 2026-12-09 (first draft). Open: how many backups the cloud keeps (for example 7 days).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NET-009
+
+[REQUIREMENT]
+UID: SYS-NET-008
+STATUS: Draft
+TITLE: Restore
+STATEMENT: During first setup an OWNER shall be able to log in, pick a backup of their home and restore it. The cloud shall then move the home's memberships to the new tablet and unlink the old one. The tablet shall list the devices that must be paired again, with names and rooms filled in, and ask for a new admin PIN.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NET-009
+
+[REQUIREMENT]
+UID: SYS-NET-009
+STATUS: Draft
+TITLE: Factory reset
+STATEMENT: The tablet shall offer a reset with the admin PIN in settings and a physical reset without it. Both shall erase all data, the admin PIN and the cloud link. A reset without the PIN shall first raise tablet tampering, tell all sirens to stop and report the reset to the cloud; the cloud shall then remove all memberships and notify former users.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NET-010
+
+[REQUIREMENT]
+UID: SYS-NET-010
+STATUS: Draft
+TITLE: Anti-theft lock
+STATEMENT: When a linked tablet is reset without the PIN, the cloud shall mark its ID as locked. A locked tablet shall be refused linking, backup, restore and remote access until a former OWNER logs in on it, releases it in the web app, or the recovery code is entered.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NET-011
 
 [[/SECTION]]
 
@@ -1092,6 +2019,86 @@ RELATIONS:
   VALUE: CUS-UPD-001
 - TYPE: Parent
   VALUE: CUS-UPD-005
+
+[REQUIREMENT]
+UID: SYS-UPD-007
+STATUS: Draft
+TITLE: Update window
+STATEMENT: The tablet shall check for updates daily and install them for the tablet, the bridge and the sensors in a nightly time window, unless "ask me first" is chosen by the local admin or an OWNER. The web app shall be updated by the service operator with no user action.
+COMMENT: Added 2026-12-09 (first draft). Open: default window (for example 02:00 to 05:00).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-002
+
+[REQUIREMENT]
+UID: SYS-UPD-008
+STATUS: Draft
+TITLE: No update during an alarm
+STATEMENT: The tablet shall not start an update during an alarm, shall restore its arming mode after the restart, and shall announce a planned restart to the cloud first.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-003
+
+[REQUIREMENT]
+UID: SYS-UPD-009
+STATUS: Draft
+TITLE: Rollback
+STATEMENT: The tablet shall keep the previous software version and boot back into it if the new version fails to start or fails its self-check. It shall then send a condition notification "Update failed", which clears after a later successful update.
+COMMENT: Added 2026-12-09 (first draft). Open: A/B partitions or another method (TAB).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-004
+
+[REQUIREMENT]
+UID: SYS-UPD-010
+STATUS: Draft
+TITLE: Security updates
+STATEMENT: The update server shall mark security updates. With "ask me first", a security update shall be installed in the first time window after a set number of days.
+COMMENT: Added 2026-12-09 (first draft). Open: the number of days.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-006
+
+[REQUIREMENT]
+UID: SYS-UPD-011
+STATUS: Draft
+TITLE: Updates without an account
+STATEMENT: The tablet shall fetch updates from the update server whether or not it is linked or locked. If it cannot reach the server for a set time, or knows of a newer version it cannot get, it shall show that it is out of date.
+COMMENT: Added 2026-12-09 (first draft). Open: the time (for example 30 days).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-007
+
+[REQUIREMENT]
+UID: SYS-UPD-012
+STATUS: Draft
+TITLE: Release notes
+STATEMENT: Each release shall have short release notes in every product language. After an update, the tablet shall send them as an information notification and show the versions of the tablet, bridge and sensors in About this tablet.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-008
+
+[REQUIREMENT]
+UID: SYS-UPD-013
+STATUS: Draft
+TITLE: Support period
+STATEMENT: The tablet shall store the end date of its security support and show it in About this tablet. It shall send an information notification a set time before the date.
+COMMENT: Added 2026-12-09 (first draft). Open: the support period and the notice time.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-009
+
+[REQUIREMENT]
+UID: SYS-UPD-014
+STATUS: Draft
+TITLE: Offline update file
+STATEMENT: The tablet shall accept an update file from a USB stick, with the admin PIN, only if the file is signed by the service operator.
+COMMENT: Added 2026-12-09 (first draft). Later: not for the first version.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-010
 
 [[/SECTION]]
 
