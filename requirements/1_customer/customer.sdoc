@@ -33,18 +33,6 @@ COMMENT: >>>
 Changed 2026-12-08: device web pages added (was a separate requirement in Cameras and intercom, removed). Who may do it: CUS-OWN-011.
 <<<
 
-[REQUIREMENT]
-UID: CUS-CTL-003
-STATUS: Draft
-TITLE: Help and user guide
-STATEMENT: There shall be a user guide on the web and built-in help on the tablet; the help on the tablet shall work without internet. Both shall be available in every language of the product and shall cover at least: first setup (CUS-SET-001), recovering access when the PIN, password or recovery code is lost (CUS-SET-010, CUS-SET-011, CUS-SET-012), updates, including updating from a USB stick (CUS-UPD-010), and the help for each device type (CUS-DVC-004). The tablet shall link to the matching help page from the screens it describes.
-COMMENT: >>>
-Added 2026-12-08: no requirement asked for a user guide; how-to steps belong there, the requirements only say what must exist. Languages: see the language requirement in the Account section.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-
 [[/SECTION]]
 
 [[SECTION]]
@@ -1872,6 +1860,19 @@ RELATIONS:
   VALUE: CUS-CTL-001
 
 [REQUIREMENT]
+UID: CUS-SET-013
+STATUS: Draft
+TITLE: Help and user guide
+STATEMENT: There shall be a user guide on the web and built-in help on the tablet; the help on the tablet shall work without internet. Both shall be available in every language of the product and shall cover at least: first setup (CUS-SET-001), recovering access when the PIN, password or recovery code is lost (CUS-SET-010, CUS-SET-011, CUS-SET-012), updates, including updating from a USB stick (CUS-UPD-010), and the help for each device type (CUS-DVC-004). The tablet shall link to the matching help page from the screens it describes.
+COMMENT: >>>
+Added 2026-12-08: no requirement asked for a user guide; how-to steps belong there, the requirements only say what must exist. Languages: see the language requirement in the Account section.
+Moved 2026-12-09 from Home control to Tablet setup and settings.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
 UID: CUS-SET-009
 STATUS: Draft
 TITLE: Backup and restore
@@ -2107,7 +2108,7 @@ RELATIONS:
 UID: CUS-UPD-010
 STATUS: Draft
 TITLE: Update from a USB stick
-STATEMENT: Later: the local admin shall be able to update a tablet that never goes online from a USB stick, with the admin PIN. The steps shall be described in the user guide (CUS-CTL-003).
+STATEMENT: Later: the local admin shall be able to update a tablet that never goes online from a USB stick, with the admin PIN. The steps shall be described in the user guide (CUS-SET-013).
 COMMENT: >>>
 Added 2026-12-08 (updates concept). Later, not for the first version.
 Open: how the update file is checked to be genuine.
