@@ -357,14 +357,30 @@ UID: SYS-STA
 TITLE: Statistics
 
 [TEXT]
-STATEMENT: History and charts.
+STATEMENT: History and charts. The history lives only on the tablet; the web app asks the tablet for charts and the cloud stores no history.
 
 [REQUIREMENT]
 UID: SYS-STA-001
 STATUS: Draft
 TITLE: History store
-STATEMENT: The tablet shall store a time series of sensor readings, appliance states, arming changes, alarms, battery levels and offline periods, and build charts by room or device for the last day, week and month.
-COMMENT: Added 2026-12-09 (first draft). Open: sampling rate per reading; flash wear (CORE-PLT-001).
+STATEMENT: The tablet shall record, with the time in UTC: sensor readings, smart plug and relay states, arming changes, alarms, battery levels and offline periods. It shall keep the raw records for a short period and after that only hourly averages or counts, until the retention period ends (SYS-STA-003).
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-09: raw and aggregated data, to limit flash wear and size. Open: raw period (for example 7 days); sampling rate per reading; flash wear (CORE-PLT-001).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-STA-002
+- TYPE: Parent
+  VALUE: CUS-STA-003
+- TYPE: Parent
+  VALUE: CUS-STA-005
+- TYPE: Parent
+  VALUE: CUS-STA-006
+
+[REQUIREMENT]
+UID: SYS-STA-004
+STATUS: Draft
+TITLE: Charts
+STATEMENT: The tablet shall build charts by room or by device for the last day, week and month: from the raw records for the last day and from the hourly data for longer periods, with times shown in local time. The same charts shall appear on the Statistics page and in the device details (SYS-DVC-004). A removed device shall appear as "(removed)" until its history expires.
+COMMENT: Added 2026-12-09 (first draft). Local time is applied only when showing, so daylight-saving days do not break daily charts.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-STA-001
@@ -376,6 +392,26 @@ RELATIONS:
   VALUE: CUS-STA-005
 - TYPE: Parent
   VALUE: CUS-STA-006
+
+[REQUIREMENT]
+UID: SYS-STA-005
+STATUS: Draft
+TITLE: Statistics in the web app
+STATEMENT: The web app shall show the same charts by asking the tablet for them on demand through its cloud connection (SYS-CTL-002). The cloud shall pass the charts through without storing the history. When the tablet is offline, the web app shall say that statistics are not available.
+COMMENT: Added 2026-12-09 (first draft). Keeps the history on the tablet only, so the personal data copy (CUS-ACC-023) is not affected.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-STA-001
+
+[REQUIREMENT]
+UID: SYS-STA-006
+STATUS: Draft
+TITLE: Who can see statistics
+STATEMENT: In the web app, OWNERs and MEMBERs shall see statistics and GUESTs shall not. Motion activity and security history shall also need the home security permission (SYS-OWN-014). On the tablet, statistics are visible to anyone at the tablet, like the rest of its screens.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-STA-008
 
 [REQUIREMENT]
 UID: SYS-STA-002
@@ -2101,7 +2137,7 @@ RELATIONS:
 UID: SYS-SET-007
 STATUS: Draft
 TITLE: Automatic backup
-STATEMENT: A linked tablet shall send an encrypted backup of its devices, rooms, routines, settings and calendar to the cloud at least daily and after changes. The admin PIN and personal codes shall never be included. An empty or newly set-up tablet shall not overwrite an existing backup.
+STATEMENT: A linked tablet shall send an encrypted backup of its devices, rooms, routines, settings and calendar to the cloud at least daily and after changes. The admin PIN and personal codes shall never be included, and neither shall the history for statistics. An empty or newly set-up tablet shall not overwrite an existing backup.
 COMMENT: Added 2026-12-09 (first draft). Open: how many backups the cloud keeps (for example 7 days).
 RELATIONS:
 - TYPE: Parent

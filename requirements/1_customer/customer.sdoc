@@ -241,10 +241,10 @@ STATEMENT: What has been happening in the home over time: charts built from the 
 UID: CUS-STA-001
 STATUS: Draft
 TITLE: Where statistics are shown
-STATEMENT: The tablet shall have a Statistics page of its own, where the user can choose a room or a device and a period: last day, week or month. Each device's details (CUS-DVC-004) shall show the same charts for that device.
+STATEMENT: The tablet shall have a Statistics page of its own, where the user can choose a room or a device and a period: last day, week or month. Each device's details (CUS-DVC-004) shall show the same charts for that device. The web app shall show the same statistics while the tablet is online; the history stays on the tablet.
 COMMENT: >>>
 Added 2026-12-08: replaces the one-word "Statistics".
-Open: whether statistics are also shown in the web app. That needs the history sent to the cloud, which also affects the personal data copy (CUS-ACC-023).
+Decided 2026-12-09: statistics are also shown in the web app, but the history is not sent to the cloud: the web app asks the tablet for the charts when needed. So the personal data copy (CUS-ACC-023) is not affected, and statistics are not available in the web app while the tablet is offline.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -323,6 +323,20 @@ Open: the period (proposal: 90 days); whether it matches how long notifications 
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
+
+[REQUIREMENT]
+UID: CUS-STA-008
+STATUS: Draft
+TITLE: Who can see statistics
+STATEMENT: In the web app, OWNERs and MEMBERs shall be able to see statistics and GUESTs shall not. Motion activity and security history shall also need the home security permission (CUS-OWN-010), because they show when people are at home.
+COMMENT: >>>
+Added 2026-12-09.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-STA-001
+- TYPE: Parent
+  VALUE: CUS-OWN-010
 
 [[/SECTION]]
 
@@ -1944,7 +1958,8 @@ Without an account there is no backup.
 COMMENT: >>>
 Added 2026-12-08: CUS-ACC-003 names backup, which was not described.
 Changed 2026-12-08: restore flow added (no separate restore button; it is part of first setup). The tablet is the working copy; the cloud only keeps a backup copy.
-Open: whether sensors must be paired again after a restore (depends on the Bluetooth keys); how many backups are kept and for how long; whether history is included.
+Open: whether sensors must be paired again after a restore (depends on the Bluetooth keys); how many backups are kept and for how long.
+Decided 2026-12-09: the history for statistics is not included in the backup, to keep it small.
 <<<
 RELATIONS:
 - TYPE: Parent
