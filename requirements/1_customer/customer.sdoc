@@ -112,17 +112,17 @@ UID: CUS-DVC
 TITLE: Devices and rooms
 
 [TEXT]
-STATEMENT: Finding, adding and showing sensors and appliances.
+STATEMENT: Finding, adding and showing sensors and appliances. Sensors are the devices made for this system: motion sensor, door and window sensor, leak sensor, climate sensor (one sensor for temperature and humidity, with a heat alarm), smoke sensor, gas sensor, smart plug and relay. Appliances are third-party devices, added in a later release (CUS-DVC-009). See the glossary.
 
 [REQUIREMENT]
 UID: CUS-DVC-001
 STATUS: Draft
-TITLE: Add a device
-STATEMENT: The user shall be able to add a new sensor or appliance to the tablet and give it a name and a room while adding it. Adding shall be allowed either by entering the admin PIN on the tablet or, when the tablet is linked to an account and online, by an OWNER approving a request notification (CUS-NTF-001) from the web app. The request shall expire if no OWNER approves it in time.
+TITLE: Add a sensor
+STATEMENT: The user shall be able to add a new sensor (a device made for this system, including the smart plug and the relay) to the tablet and give it a name and a room while adding it. Adding shall be allowed either by entering the admin PIN on the tablet or, when the tablet is linked to an account and online, by an OWNER approving a request notification (CUS-NTF-001) from the web app. The request shall stay open until an OWNER approves or rejects it or the user at the tablet cancels it. After approval, the search for the device shall start only when the user at the tablet starts it. No device shall be added while the home is armed.
 COMMENT: >>>
 Added 2026-12-08.
 Changed 2026-12-08: OWNER approval from the web app added as an alternative to the PIN; the PIN always works, also offline and without an account. Pairing itself always happens next to the tablet.
-Open: how long the approval request is valid (proposal: 2 minutes); phone push (see CUS-NTF-005).
+Changed 2026-12-09: the request no longer expires, because the device may be set up much later; only the search at the tablet is short, so an approval alone never opens the home to new devices. Open: phone push (see CUS-NTF-005).
 Open: how the device is put into pairing mode (button, QR code) and how long the tablet searches.
 <<<
 RELATIONS:
@@ -130,6 +130,29 @@ RELATIONS:
   VALUE: CUS-CTL-001
 - TYPE: Parent
   VALUE: CUS-ACC-002
+
+[REQUIREMENT]
+UID: CUS-DVC-008
+STATUS: Draft
+TITLE: New device nearby
+STATEMENT: When a sensor in pairing mode is close to the tablet, the tablet shall show a hint, such as "New motion sensor found nearby. Add it?". Tapping the hint shall start adding that device, with the same rules as CUS-DVC-001 (admin PIN or OWNER approval). The user shall be able to answer "Not mine" to hide the hint. OWNERs shall also see the hint in the web app's notification list, without a phone alert, so they know a sensor is being set up at home. Nothing shall ever be added without the user. No hints shall be shown while the home is armed.
+COMMENT: >>>
+Added 2026-12-09: wanted in the first release.
+Only devices close to the tablet are shown, so a neighbour setting up a sensor does not appear.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DVC-001
+
+[REQUIREMENT]
+UID: CUS-DVC-009
+STATUS: Draft
+TITLE: Add an appliance
+STATEMENT: Later: the user shall be able to add an appliance, a third-party device such as a boiler, a washing machine or an air conditioner, to the tablet. How it is added depends on the kind of appliance (CUS-INT).
+COMMENT: Added 2026-12-09: split from adding a sensor, because appliances are added in very different ways. Later, not for the first release.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
 
 [REQUIREMENT]
 UID: CUS-DVC-002
@@ -192,11 +215,12 @@ RELATIONS:
 UID: CUS-DVC-007
 STATUS: Draft
 TITLE: Remove a device
-STATEMENT: The user shall be able to remove a sensor or appliance from the tablet. Removing shall be allowed in the same ways as adding (CUS-DVC-001): the admin PIN on the tablet, or an OWNER approving the request from the web app. The device's settings shall be removed with it.
+STATEMENT: The user shall be able to remove a sensor or appliance from the tablet. Removing shall be allowed at the tablet in the same ways as adding (CUS-DVC-001): with the admin PIN, or with an OWNER approving the request from the web app. An OWNER shall also be able to remove a device directly from the web app, without anyone at the tablet. The device's settings shall be removed with it.
 COMMENT: >>>
 Added 2026-12-08.
 Changed 2026-12-08: OWNER approval from the web app added as an alternative to the PIN.
-Open: whether the device's event history is kept after removal.
+Decided 2026-12-09: the device's event history is kept after removal until it expires (Statistics retention, CUS-STA).
+Changed 2026-12-09: direct removal by an OWNER from the web app added, for example for a broken or stolen sensor.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -418,7 +442,7 @@ UID: CUS-INT
 TITLE: Third-party devices
 
 [TEXT]
-STATEMENT: Devices from other makers controlled through the tablet. They come in three kinds: devices that use a common standard, devices with only their maker's own app, and appliances with no interface at all. This is a later phase: the first version covers the system's own sensors and the smart plug.
+STATEMENT: Devices from other makers controlled through the tablet. They come in three kinds: devices that use a common standard, devices with only their maker's own app, and appliances with no interface at all. This is a later phase: the first version covers only sensors (including the smart plug and the relay); adding appliances: CUS-DVC-009. Third-party devices are added in very different ways, so adding them is specified per kind later.
 
 [REQUIREMENT]
 UID: CUS-INT-001
@@ -451,7 +475,7 @@ RELATIONS:
 UID: CUS-INT-003
 STATUS: Draft
 TITLE: Appliances with no interface
-STATEMENT: The user shall be able to control an appliance that has no interface from outside: switch it on and off with a smart plug (CUS-OSN-001), send it remote-control commands with an infrared transmitter (such as an air conditioner or a TV), or switch it through a relay (such as a boiler's on/off thermostat input).
+STATEMENT: The user shall be able to control an appliance that has no interface from outside: switch it on and off with a smart plug (CUS-OSN-001), send it remote-control commands with a third-party infrared (IR) transmitter, an appliance that imitates a remote control (such as for an air conditioner or a TV), or switch it through the system's own relay (such as a boiler's on/off thermostat input).
 COMMENT: >>>
 Added 2026-12-08. A smart plug that measures power can also tell whether the appliance is running.
 Boiler and air conditioner (a separate requirement until 2026-12-08) are the main use, through a standard (CUS-INT-001) or here.
@@ -796,11 +820,44 @@ RELATIONS:
 [REQUIREMENT]
 UID: CUS-OSN-007
 STATUS: Draft
-TITLE: Smoke and heat
-STATEMENT: The system shall detect smoke and high heat. Smoke or heat shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself.
+TITLE: Smoke
+STATEMENT: The system shall detect smoke. Smoke shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself. High heat is detected by the climate sensor (CUS-OSN-008) and gas by the gas sensor (CUS-OSN-009).
 COMMENT: >>>
 Added 2026-12-08: answers the open question in CUS-ALM-004.
-Open: whether it must meet a fire alarm standard. Ideas for later: carbon monoxide, glass break.
+Open: whether it must meet a fire alarm standard. Idea for later: glass break.
+Changed 2026-12-09: heat moved to the climate sensor, gas got its own sensor.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-ALM-004
+
+[REQUIREMENT]
+UID: CUS-OSN-008
+STATUS: Draft
+TITLE: Heat alarm
+STATEMENT: The climate sensor shall also raise an alarm when the temperature is dangerously high or rises very fast, as a sign of fire, whether the home is armed or not. The help shall say to mount it high on the wall in kitchens and boiler rooms, and that it does not replace a certified heat detector.
+COMMENT: >>>
+Added 2026-12-09: the heat sensor merged into the climate sensor. Unlike the climate limits (CUS-OSN-003), which only send a condition, this is an alarm.
+Open: the limits (for example 57 degrees Celsius, or a rise of 8 degrees within a minute).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OSN-002
+- TYPE: Parent
+  VALUE: CUS-ALM-004
+
+[REQUIREMENT]
+UID: CUS-OSN-009
+STATUS: Draft
+TITLE: Gas sensor
+STATEMENT: The system shall detect leaking flammable gas, such as natural gas or propane, with a gas sensor separate from the smoke sensor. A gas leak shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself. The alarm shall tell people what to do: do not switch lights or appliances, open the windows, leave the home and call the gas emergency service.
+COMMENT: >>>
+Added 2026-12-09: smoke and gas sensors detect different things, so they stay separate devices.
+A gas sensor needs mains power, because its sensing element uses too much power for a battery.
+The help shall say where to mount it: near the ceiling for natural gas, near the floor for propane.
+Open: whether it also detects carbon monoxide, or a separate sensor does. Later: automatic gas shut-off valve.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -860,7 +917,7 @@ RELATIONS:
 UID: CUS-ALM-004
 STATUS: Draft
 TITLE: What causes an alarm
-STATEMENT: Motion, and a door or window being opened (CUS-OSN-006), shall cause an alarm only while the home is armed. A water leak, smoke or heat (CUS-OSN-007) shall cause an alarm whether the home is armed or not. A paused sensor (CUS-SNS-007) shall cause no alarm. Tampering with a sensor or switching it off with its button, or tampering with the tablet, shall cause an alarm while the home is armed (CUS-SNS-001, CUS-SNS-008, CUS-ALM-010).
+STATEMENT: Motion, and a door or window being opened (CUS-OSN-006), shall cause an alarm only while the home is armed. A water leak, smoke (CUS-OSN-007), high heat (CUS-OSN-008) or gas (CUS-OSN-009) shall cause an alarm whether the home is armed or not. A paused sensor (CUS-SNS-007) shall cause no alarm. Tampering with a sensor or switching it off with its button, or tampering with the tablet, shall cause an alarm while the home is armed (CUS-SNS-001, CUS-SNS-008, CUS-ALM-010).
 COMMENT: >>>
 Added 2026-12-08.
 Changed 2026-12-08: tampering and switching off added.

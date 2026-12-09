@@ -190,23 +190,91 @@ UID: SYS-DVC
 TITLE: Devices and rooms
 
 [TEXT]
-STATEMENT: Adding, showing and organising devices.
+STATEMENT: Adding, showing, organising and removing devices. The sensors are the devices made for this system: motion sensor, door and window sensor, leak sensor, climate sensor (one sensor for temperature and humidity, with a heat alarm), smoke sensor, gas sensor, smart plug and relay; appliances are third-party devices (later). The tablet owns the device register: each device's identity, keys, name, room and state. The bridge only does the radio work; the cloud and the web app see a copy. Adding and removing a device are the security-critical moments, because a wrongly paired device is a way into the home.
 
 [REQUIREMENT]
 UID: SYS-DVC-001
 STATUS: Draft
-TITLE: Pairing
-STATEMENT: The tablet shall pair a new device through the bridge after the admin PIN is entered on the tablet, or after an OWNER approves a request notification in the web app while the tablet is linked and online. The request shall expire after a set time. The name and room shall be set during pairing.
-COMMENT: Added 2026-12-09 (first draft). Open: request expiry (for example 10 minutes).
+TITLE: Add a sensor
+STATEMENT: The tablet shall pair a new sensor through the bridge after the admin PIN is entered on the tablet, or after an OWNER approves a request notification in the web app while the tablet is linked and online. The request shall stay open, without expiry, until an OWNER approves or rejects it, the person at the tablet cancels it, or the device is paired with the PIN meanwhile; then it shall be resolved (SYS-NTF-007). Only one request shall be open per tablet. An approval shall not start the search by itself. No device shall be paired while the home is armed (away or night). The name and room shall be set during pairing. The pairing itself follows SYS-DVC-008, with step-by-step help on the tablet.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-09: the request no longer expires; the short time limit is on the radio search instead (SYS-DVC-008).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-DVC-001
 
 [REQUIREMENT]
+UID: SYS-DVC-008
+STATUS: Draft
+TITLE: Pairing window and identity
+STATEMENT: To pair, the tablet shall show the general steps from the built-in help (SYS-SET-011) for putting a sensor into pairing mode (for example with its power button, CUS-SNS-008). The search shall start only when the user starts it at the tablet, never by itself after a remote approval, and shall last a set time. The tablet shall search through the bridge and recognise each device found automatically, from the model and type it sends in its advertisement. It shall show the devices found with their type and model, accept only supported models, and then show the help for that type (for example mounting). For each paired device the tablet shall record its unique ID, model and firmware version.
+COMMENT: Added 2026-12-09 (first draft). The short search keeps the home's radio closed to unknown devices unless someone is at the tablet. A sensor in pairing mode keeps advertising until it is paired, but stops after a while to save its battery (for example 10 minutes; to be added in the sensor section); one press of its button starts it again. Open: search time (for example 60 seconds); how pairing mode is entered on appliances; whether a code on the device label or a QR code is used.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DVC-001
+- TYPE: Parent
+  VALUE: CUS-SNS-008
+
+[REQUIREMENT]
+UID: SYS-DVC-013
+STATUS: Draft
+TITLE: New device nearby hint
+STATEMENT: While not searching, the bridge shall report to the tablet any supported device that advertises in pairing mode with a signal above a set threshold. The tablet shall show an information notification, one per device, removed when the device stops advertising. When the tablet is linked, the same notification shall also appear quietly in the web app's notification list for OWNERs only: without a push to phones and without an Add action, since adding needs someone at the tablet. Tapping it shall open adding with that device already selected; the admin PIN or OWNER approval (SYS-DVC-001) and the usual pairing (SYS-DVC-008, SYS-DVC-009) still apply. "Not mine" shall hide the hint for that device for a set time. No hints shall be shown while the home is armed.
+COMMENT: Added 2026-12-09 (first draft). Only our own models count, recognised by a pairing-mode mark in their advertisement, so other BLE devices never trigger it. Open: the signal threshold; how long "Not mine" hides the hint (for example 24 hours).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DVC-008
+
+[REQUIREMENT]
+UID: SYS-DVC-009
+STATUS: Draft
+TITLE: Secure pairing
+STATEMENT: During pairing the tablet and the device shall exchange keys, so that afterwards the tablet accepts reports and the device accepts commands only from each other, and the radio traffic between them is encrypted. Reports from devices that are not paired shall be ignored.
+COMMENT: Added 2026-12-09 (first draft). Open: pairing method (for example BLE LE Secure Connections with a code from the device label).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DVC-001
+
+[REQUIREMENT]
+UID: SYS-DVC-010
+STATUS: Draft
+TITLE: Pairing failure
+STATEMENT: If pairing fails or times out, the tablet shall say why in plain words (device not found, unsupported model, too many devices, signal too weak) and suggest the next step. A device that was only partly paired shall not be kept.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DVC-001
+
+[REQUIREMENT]
+UID: SYS-DVC-011
+STATUS: Draft
+TITLE: Device limit
+STATEMENT: The tablet shall support up to a set number of devices and refuse to pair more, with a clear message.
+COMMENT: Added 2026-12-09 (first draft). Open: the number; it depends on how many devices the bridge can serve at once over BLE.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DVC-001
+
+[REQUIREMENT]
+UID: SYS-DVC-014
+STATUS: Draft
+TITLE: Add an appliance
+STATEMENT: Later: adding an appliance shall follow a procedure per kind (common standard, maker's app, infrared), to be specified. The sensor pairing (SYS-DVC-001, SYS-DVC-008) does not apply to appliances.
+COMMENT: Added 2026-12-09 (first draft): split from adding a sensor.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DVC-009
+- TYPE: Parent
+  VALUE: CUS-INT-001
+- TYPE: Parent
+  VALUE: CUS-INT-002
+- TYPE: Parent
+  VALUE: CUS-INT-003
+
+[REQUIREMENT]
 UID: SYS-DVC-002
 STATUS: Draft
 TITLE: Device list data
-STATEMENT: For each sensor the tablet shall keep its type, reading, online state, battery level (Good, Low, Replace now), signal strength and last report time, and for each appliance its on or off state and online state.
+STATEMENT: For each sensor the tablet shall keep its type, online state, signal strength and last report time, and depending on the type: its reading (measuring sensors), its on or off state (smart plug and relay) and its battery level (Good, Low, Replace now) for battery-powered sensors. A sensor is offline when it misses its check-ins (SYS-SNS-016). Later, for each appliance, the tablet shall keep its state and online state as far as its interface allows (SYS-INT-002). Signal strength shall be shown as a simple level (1 to 4 bars), not a number.
 COMMENT: Added 2026-12-09 (first draft). Open: battery voltage thresholds per sensor type (SYS-SNS).
 RELATIONS:
 - TYPE: Parent
@@ -218,8 +286,8 @@ RELATIONS:
 UID: SYS-DVC-003
 STATUS: Draft
 TITLE: Switch and confirm
-STATEMENT: The tablet shall send on and off commands to an appliance from the device list, and the web app shall send them through the cloud and the tablet. After a command, the tablet and the web app shall show the device as "switching" until the device confirms the new state. If no confirmation arrives within a timeout, they shall show that the command failed and show the device's real state again.
-COMMENT: Added 2026-12-09 (first draft). Open: the timeout (for example 5 seconds).
+STATEMENT: The tablet shall send on and off commands to a switching device (the smart plug or the relay; later also appliances) from the device list, and the web app shall send them through the cloud and the tablet. After a command, the tablet and the web app shall show the device as "switching" until the device confirms the new state. If no confirmation arrives within a timeout, they shall show that the command failed and show the device's real state again.
+COMMENT: Added 2026-12-09 (first draft). An appliance with only an assumed state, such as one controlled by infrared, cannot confirm; see SYS-INT-002. Open: the timeout (for example 5 seconds).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-DVC-003
@@ -232,7 +300,7 @@ RELATIONS:
 UID: SYS-DVC-004
 STATUS: Draft
 TITLE: Device details
-STATEMENT: The tablet shall show for each device its full state, its recent events, its charts, its settings and its help page.
+STATEMENT: The tablet shall show for each device its full state, its recent events, its charts, its settings and its help page from the built-in help (SYS-SET-011).
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -259,11 +327,25 @@ RELATIONS:
   VALUE: CUS-DVC-006
 
 [REQUIREMENT]
+UID: SYS-DVC-012
+STATUS: Draft
+TITLE: Changes to devices and rooms
+STATEMENT: Renaming devices, editing rooms, moving devices between rooms and changing favourites shall need the edit devices and rooms permission (SYS-OWN-016) or the admin PIN. Each change shall be recorded with who made it and passed to the web app through the cloud.
+COMMENT: Added 2026-12-09 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DVC-005
+- TYPE: Parent
+  VALUE: CUS-DVC-006
+- TYPE: Parent
+  VALUE: CUS-OWN-012
+
+[REQUIREMENT]
 UID: SYS-DVC-007
 STATUS: Draft
 TITLE: Unpairing
-STATEMENT: The tablet shall unpair a device and delete its settings after the admin PIN or OWNER approval, as for pairing. Its history shall be kept for statistics until it expires.
-COMMENT: Added 2026-12-09 (first draft).
+STATEMENT: Removing a device shall always be started by a person, never by the tablet itself: either by a user at the tablet, authorised by the admin PIN or by an OWNER approving the request in the web app (as for pairing, SYS-DVC-001), or directly by an OWNER in the web app while the tablet is linked and online. The tablet shall then unpair the device, delete its settings and tell the device to forget its keys. If the device cannot be reached, the tablet shall remove it anyway and delete its keys, so that it cannot come back without being paired again. Its history shall be kept for statistics until it expires.
+COMMENT: Added 2026-12-09 (first draft). Unlike pairing, removing needs nobody at the tablet, so an OWNER can remove a broken or stolen sensor from away.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-DVC-007
@@ -738,7 +820,7 @@ UID: SYS-OSN
 TITLE: Other sensors
 
 [TEXT]
-STATEMENT: Smart plug, climate, leak, door and window, smoke and heat.
+STATEMENT: Smart plug, climate (with heat alarm), leak, door and window, smoke, gas.
 
 [REQUIREMENT]
 UID: SYS-OSN-001
@@ -803,12 +885,32 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-OSN-007
 STATUS: Draft
-TITLE: Smoke and heat
-STATEMENT: A smoke and heat sensor shall sound its own siren and report at once. The tablet shall treat it as an alarm in every mode.
+TITLE: Smoke
+STATEMENT: A smoke sensor shall sound its own siren and report at once. The tablet shall treat it as an alarm in every mode.
 COMMENT: Added 2026-12-09 (first draft). Open: certified third-party detector or own sensor.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-007
+
+[REQUIREMENT]
+UID: SYS-OSN-008
+STATUS: Draft
+TITLE: Heat alarm
+STATEMENT: A climate sensor shall check the temperature itself every few seconds and report at once, without waiting for its regular report, when the temperature passes a fixed limit or rises faster than a set rate. The tablet shall treat this as an alarm in every mode.
+COMMENT: Added 2026-12-09 (first draft). Checking locally costs little battery; only the report uses the radio. Open: limit and rate (for example 57 degrees Celsius, 8 degrees per minute); check interval.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OSN-008
+
+[REQUIREMENT]
+UID: SYS-OSN-009
+STATUS: Draft
+TITLE: Gas sensor
+STATEMENT: A gas sensor shall run on mains power, report a gas leak at once and sound its own siren. The tablet shall treat it as an alarm in every mode and show what to do. While a gas alarm is active, the tablet shall not switch any smart plug or relay, including from routines and the web app, because switching can make a spark.
+COMMENT: Added 2026-12-09 (first draft). Open: battery backup in the sensor for power cuts; carbon monoxide.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OSN-009
 
 [[/SECTION]]
 
@@ -879,7 +981,7 @@ RELATIONS:
 UID: SYS-ALM-006
 STATUS: Draft
 TITLE: Alarm rules
-STATEMENT: The tablet shall decide whether an event starts an alarm from the event type and the mode: motion only when armed; door or window when armed or in night mode; leak, smoke and heat always; sensor tamper, sensor switch-off and tablet tamper when armed or in night mode; a paused or excluded sensor never. The rules shall run on the tablet only.
+STATEMENT: The tablet shall decide whether an event starts an alarm from the event type and the mode: motion only when armed; door or window when armed or in night mode; leak, smoke, high heat and gas always; sensor tamper, sensor switch-off and tablet tamper when armed or in night mode; a paused or excluded sensor never. The rules shall run on the tablet only.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent

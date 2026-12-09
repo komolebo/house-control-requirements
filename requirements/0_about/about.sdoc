@@ -47,9 +47,9 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **Core**: the tablet's back end, which talks to the sensors and the cloud (house-control-core).
 - **Bridge**: the Bluetooth Low Energy chip that connects the tablet to the sensors over UART, using HCI (house-control-bridge).
 - **Cloud**: the servers that provide accounts, remote access and updates (house-control-cloud).
-- **Device**: anything connected to the tablet that the user can see or control: a sensor or an appliance.
-- **Sensor**: a battery-powered Bluetooth device that measures or detects something, such as motion (house-control-devices).
-- **Appliance**: a device the user controls, such as a smart plug, a light or a boiler.
+- **Device**: anything connected to the tablet that the user can see or control: a sensor (made for this system) or an appliance (made by another maker).
+- **Sensor**: a device made for this system that talks to the tablet over Bluetooth Low Energy (house-control-devices). The sensors are: motion sensor, door and window sensor, leak sensor, climate sensor (one sensor for temperature and humidity, with a heat alarm), smoke sensor, gas sensor, smart plug and relay. Most of them measure or detect something; the smart plug and the relay are sensors too, although they switch things. A camera is not a sensor (CUS-CAM). All sensors are added the same way (CUS-DVC-001).
+- **Appliance**: a third-party device: made by another maker, not developed for this system, and only controlled by it, such as a boiler, a washing machine or an air conditioner. The tablet reaches it through a common standard, its maker's app, an infrared transmitter or the relay (CUS-INT). Its hardware and firmware are outside this system, so its behaviour can be relied on only as far as its interface allows. Adding appliances comes in a later release (CUS-DVC-009).
 - **Mobile app**: **TBD**. The phone app for remote access and video calls; no repository yet. [VoIP task]
 
 **Users and rights**
