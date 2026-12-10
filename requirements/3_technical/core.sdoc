@@ -16,14 +16,14 @@ Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feat
 <<<
 
 [[SECTION]]
-UID: CORE-DRM
+UID: CORE-DVC
 TITLE: Devices and rooms
 
 [TEXT]
 STATEMENT: Finding, adding and showing sensors and appliances.
 
 [REQUIREMENT]
-UID: CORE-DRM-001
+UID: CORE-DVC-001
 STATUS: Draft
 TITLE: Device records
 STATEMENT: The core shall create, read, update and delete device records.
@@ -32,7 +32,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: CORE-DRM-002
+UID: CORE-DVC-002
 STATUS: Draft
 TITLE: Scan on request
 STATEMENT: The core shall scan for Bluetooth devices when the user asks.
@@ -41,7 +41,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: CORE-DRM-003
+UID: CORE-DVC-003
 STATUS: Draft
 TITLE: Periodic scan
 STATEMENT: The core shall scan for Bluetooth devices periodically.
@@ -53,7 +53,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: CORE-DRM-004
+UID: CORE-DVC-004
 STATUS: Draft
 TITLE: Approve new devices
 STATEMENT: The core shall add a new device only after the user approves it in the front end.
@@ -62,7 +62,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: CORE-DRM-005
+UID: CORE-DVC-005
 STATUS: Draft
 TITLE: Detect disconnection
 STATEMENT: The core shall detect when a device disconnects.
@@ -74,7 +74,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: CORE-DRM-006
+UID: CORE-DVC-006
 STATUS: Draft
 TITLE: Report disconnection
 STATEMENT: The core shall tell the front end when a device disconnects.
@@ -83,7 +83,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: CORE-DRM-007
+UID: CORE-DVC-007
 STATUS: Draft
 TITLE: Force disconnect
 STATEMENT: The core shall be able to disconnect a device.
@@ -92,7 +92,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: CORE-DRM-008
+UID: CORE-DVC-008
 STATUS: Draft
 TITLE: Service UUIDs per device type
 STATEMENT: The core shall know the Bluetooth service UUIDs of each device type.
@@ -101,7 +101,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: CORE-DRM-009
+UID: CORE-DVC-009
 STATUS: Draft
 TITLE: Enable notifications
 STATEMENT: During discovery, the core shall enable the device's notifications and indications.
@@ -110,7 +110,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: CORE-DRM-010
+UID: CORE-DVC-010
 STATUS: Draft
 TITLE: Read defaults
 STATEMENT: During discovery, the core shall read the device's default values.
@@ -119,7 +119,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: CORE-DRM-011
+UID: CORE-DVC-011
 STATUS: Draft
 TITLE: Read and write characteristics
 STATEMENT: The core shall read and write device characteristics using the sensors' UUID table.
@@ -128,7 +128,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: CORE-DRM-012
+UID: CORE-DVC-012
 STATUS: Draft
 TITLE: Handle notifications
 STATEMENT: The core shall handle incoming notifications and indications.
@@ -137,7 +137,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: CORE-DRM-013
+UID: CORE-DVC-013
 STATUS: Draft
 TITLE: Get value by name
 STATEMENT: The core shall let the front end read a device value by its configuration name.
@@ -146,7 +146,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: CORE-DRM-014
+UID: CORE-DVC-014
 STATUS: Draft
 TITLE: Set value by name
 STATEMENT: The core shall let the front end write a device value by its configuration name.
@@ -155,7 +155,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: CORE-DRM-015
+UID: CORE-DVC-015
 STATUS: Draft
 TITLE: Forward notifications
 STATEMENT: The core shall forward device notifications and indications to the front end.
@@ -164,7 +164,7 @@ RELATIONS:
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
-UID: CORE-DRM-016
+UID: CORE-DVC-016
 STATUS: Draft
 TITLE: Add and remove devices
 STATEMENT: The core shall let the front end add and remove devices.

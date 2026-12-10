@@ -25,74 +25,74 @@ STATEMENT: The screen the tablet shows first. Front-end requirements for the new
 [[/SECTION]]
 
 [[SECTION]]
-UID: FRONT-DRM
+UID: FRONT-DVC
 TITLE: Devices and rooms
 
 [TEXT]
 STATEMENT: Finding, adding and showing sensors and appliances.
 
 [REQUIREMENT]
-UID: FRONT-DRM-001
+UID: FRONT-DVC-001
 STATUS: Draft
 TITLE: Sensors page
 STATEMENT: The front end shall have a page listing all sensors.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-DRM-002
+  VALUE: CUS-DVC-002
 
 [REQUIREMENT]
-UID: FRONT-DRM-002
+UID: FRONT-DVC-002
 STATUS: Draft
 TITLE: Appliance cards
 STATEMENT: Each appliance shall have a card showing whether it is connected, its functions, signal strength (RSSI), name and protocol.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-DRM-003
+  VALUE: CUS-DVC-003
 
 [[/SECTION]]
 
 [[SECTION]]
-UID: FRONT-NET
+UID: FRONT-SET
 TITLE: Network and settings
 
 [TEXT]
 STATEMENT: Tablet connection settings and factory reset.
 
 [REQUIREMENT]
-UID: FRONT-NET-001
+UID: FRONT-SET-001
 STATUS: Draft
 TITLE: Ethernet settings
 STATEMENT: The settings shall let the user set up the Ethernet interface.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-002
+  VALUE: CUS-SET-002
 
 [REQUIREMENT]
-UID: FRONT-NET-002
+UID: FRONT-SET-002
 STATUS: Draft
 TITLE: Wi-Fi settings
 STATEMENT: The settings shall let the user set up the Wi-Fi interface.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-003
+  VALUE: CUS-SET-003
 
 [REQUIREMENT]
-UID: FRONT-NET-003
+UID: FRONT-SET-003
 STATUS: Draft
 TITLE: Mobile network settings
 STATEMENT: The settings shall let the user set up the mobile network.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-004
+  VALUE: CUS-SET-004
 
 [REQUIREMENT]
-UID: FRONT-NET-004
+UID: FRONT-SET-004
 STATUS: Draft
 TITLE: Factory reset
 STATEMENT: The settings shall offer a factory reset.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-NET-010
+  VALUE: CUS-SET-010
 
 [[/SECTION]]
 

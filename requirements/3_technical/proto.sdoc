@@ -16,14 +16,14 @@ Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feat
 <<<
 
 [[SECTION]]
-UID: PROTO-DRM
+UID: PROTO-DVC
 TITLE: Devices and rooms
 
 [TEXT]
 STATEMENT: Finding, adding and showing sensors and appliances.
 
 [REQUIREMENT]
-UID: PROTO-DRM-001
+UID: PROTO-DVC-001
 STATUS: Draft
 TITLE: Sensor UUID table
 STATEMENT: The Bluetooth service and characteristic UUIDs of each device type shall be defined in this repository.
