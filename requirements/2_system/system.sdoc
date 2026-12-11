@@ -2460,18 +2460,22 @@ STATEMENT: Managing the cloud service.
 [REQUIREMENT]
 UID: SYS-ADM-001
 STATUS: Draft
-TITLE: Policies
-STATEMENT: The service operator shall be able to manage the service's policies.
-COMMENT: >>>
-Open: "control on all data" conflicts with privacy; define what the service operator can see.
-<<<
+TITLE: Admin console
+STATEMENT: The service operator shall have an admin console with a fixed list of actions: find an account by email, see a tablet's link state and software versions, release a locked tablet after proof of ownership (CUS-SET-012), handle data copy and account deletion requests, and block an abusive account. It shall not allow editing customer data or logging in as a user.
+COMMENT: Changed 2026-12-11: was "Policies" (manage the service's policies), replaced by a fixed list of actions; the open point on "control on all data" is resolved by SYS-ADM-005.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ADM-001
 
 [REQUIREMENT]
 UID: SYS-ADM-002
 STATUS: Draft
-TITLE: User statistics
-STATEMENT: TBD.
-COMMENT: Which statistics is not stated.
+TITLE: Service statistics
+STATEMENT: The admin console shall show totals only, never per home: active tablets, software versions in use, update failure rate and sign-ups.
+COMMENT: Changed 2026-12-11: was "User statistics" (TBD). Totals are what is needed to plan updates (SYS-UPD-002, SYS-UPD-013).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ADM-001
 
 [REQUIREMENT]
 UID: SYS-ADM-003
@@ -2482,6 +2486,36 @@ COMMENT: Added 2026-12-09 (first draft). Moved 2026-12-09 from Home control. Ope
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-013
+
+[REQUIREMENT]
+UID: SYS-ADM-004
+STATUS: Draft
+TITLE: Test environment
+STATEMENT: The cloud shall have a separate test environment with its own database, test tablets and test users. A tool to create and edit test data shall exist only there and shall never reach production data.
+COMMENT: Added 2026-12-11.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ADM-001
+
+[REQUIREMENT]
+UID: SYS-ADM-005
+STATUS: Draft
+TITLE: Operator privacy
+STATEMENT: The service operator shall not be able to see a home's data: devices, history, personal codes or camera images. The admin console shall show only what the listed actions need (SYS-ADM-001).
+COMMENT: Added 2026-12-11. The cloud does not store most home data anyway (history stays on the tablet, codes only as hashes on the tablet).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ADM-001
+
+[REQUIREMENT]
+UID: SYS-ADM-006
+STATUS: Draft
+TITLE: Operator login and audit log
+STATEMENT: Logging in to the admin console shall need two-factor authentication. Every admin action shall be logged with who did it, when, and on which account or tablet.
+COMMENT: Added 2026-12-11.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ADM-001
 
 [[/SECTION]]
 

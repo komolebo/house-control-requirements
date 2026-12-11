@@ -2270,3 +2270,22 @@ RELATIONS:
   VALUE: CUS-UPD-001
 
 [[/SECTION]]
+
+[[SECTION]]
+UID: CUS-ADM
+TITLE: Service operation
+
+[TEXT]
+STATEMENT: How the service operator runs the cloud and helps users.
+
+[REQUIREMENT]
+UID: CUS-ADM-001
+STATUS: Draft
+TITLE: Help without seeing my home
+STATEMENT: The service operator shall be able to help users, for example with a locked tablet, a data copy or account deletion, without seeing the home's data: devices, history, personal codes or camera images.
+COMMENT: Added 2026-12-11.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-023
+
+[[/SECTION]]
