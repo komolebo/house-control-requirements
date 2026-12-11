@@ -1095,8 +1095,8 @@ RELATIONS:
 UID: SYS-ALM-003
 STATUS: Draft
 TITLE: Arming modes
-STATEMENT: The tablet shall keep the home in one of three modes: disarmed, armed (away) or night. Arming and disarming shall be possible on the tablet with the admin PIN or a personal code, and from the web app by a user with the home security and remote control permissions. Every change shall be recorded with who made it and how.
-COMMENT: Added 2026-12-09 (first draft).
+STATEMENT: The tablet shall keep the home in one of three modes: disarmed, armed (away) or night. Arming and disarming shall be possible on the tablet with the admin PIN or a personal code, and from the web app by a user with the home security and remote control permissions. Arming from the web app shall need no extra step. Disarming and silencing from the web app shall need a quick confirmation: the user's personal code or the device's biometric unlock (such as a fingerprint or face, through a passkey). Every change shall be recorded with who made it and how.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: quick confirmation for remote disarming and silencing, so a logged-in phone in the wrong hands cannot disarm with one tap. Open: personal codes (CUS-OWN-013) may be dropped; then biometric unlock or the account password.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-001
@@ -1232,7 +1232,7 @@ STATUS: Draft
 TITLE: Notification kind
 STATEMENT: Each notification shall have one of the five kinds of CUS-NTF-001: alarm, warning to review, condition, request or information. The kind decides how it is shown, whether it must be acknowledged and whether it clears by itself.
 COMMENT: >>>
-Changed 2026-12-09: the kinds replace the minor/major severity. Alarm is the critical level the siren needs (SYS-ALM-001).
+Changed 2026-12-09: the kinds replace the earlier minor and major levels. Alarm is the critical level the siren needs (SYS-ALM-001).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1393,9 +1393,10 @@ STATEMENT: Registration, login and the user's profile.
 UID: SYS-ACC-001
 STATUS: Draft
 TITLE: Login session lifetime
-STATEMENT: A login session shall expire after a time set by the service operator.
+STATEMENT: A login session shall expire after a time without use set by the service operator, by default 30 days; each use shall extend it, up to a maximum set by the service operator, by default 90 days after the login. The session lifetime applies to the refresh token (SYS-ACC-009).
 COMMENT: >>>
 Open: it was proposed as a user setting; it should be a service operator policy.
+Changed 2026-12-11: default times added (30 days without use, at most 90 days).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1494,10 +1495,10 @@ RELATIONS:
 UID: SYS-ACC-009
 STATUS: Draft
 TITLE: Short access tokens
-STATEMENT: An access token shall expire after at most 15 minutes and be renewed with a refresh token that the server can withdraw.
+STATEMENT: An access token shall expire after at most 15 minutes and be renewed with a refresh token that the server can withdraw. Renewal shall happen in the background, without the user noticing; the user logs in again only when the login session ends (SYS-ACC-001).
 COMMENT: >>>
 Added in the account gap review (2026-12-08).
-Open: SYS-ACC-001 (session lifetime) then applies to the refresh token. Confirm the times.
+Changed 2026-12-11: background renewal; session times set in SYS-ACC-001.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1509,10 +1510,11 @@ RELATIONS:
 UID: SYS-ACC-010
 STATUS: Draft
 TITLE: Limit login attempts
-STATEMENT: After 5 failed logins to one account within 15 minutes, further logins to that account shall be refused for 15 minutes; the same limit shall apply to reset requests and verification codes.
+STATEMENT: The first 10 failed logins to an account shall be allowed without delay. After that, each further attempt shall be delayed, with the delay growing up to at most 15 minutes; the account shall never be locked completely. Failed logins from a device that the user logged in from before shall count separately from other devices, so that an attacker cannot lock the user out. Resetting the password shall always stay possible. The same limits shall apply to reset requests and verification codes.
 COMMENT: >>>
 Added in the account gap review (2026-12-08).
-Open: confirm the numbers; also decide on a limit per IP address.
+Changed 2026-12-11: growing delays instead of a 15-minute lockout after 5 failures, so an owner in a hurry is not locked out and an attacker cannot lock the owner out on purpose (NIST SP 800-63B allows up to 100 failures).
+Open: the delay steps; also decide on a limit per IP address.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1785,10 +1787,10 @@ RELATIONS:
 UID: SYS-ACC-031
 STATUS: Draft
 TITLE: Verification link
-STATEMENT: An email verification link shall work only once, shall expire 24 hours after it is sent, and the user shall be able to have it sent again.
+STATEMENT: An email verification link shall work only once, shall expire 24 hours after it is sent, and the user shall be able to have it sent again. Sending a new link shall cancel the older ones.
 COMMENT: >>>
 Agreed 2026-12-08 (email verification).
-Open: confirm the time.
+Changed 2026-12-11: 24 hours confirmed (the link only proves the email address; the reset link stays at 1 hour); a new link cancels older ones.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1825,8 +1827,8 @@ RELATIONS:
 UID: SYS-ACC-034
 STATUS: Draft
 TITLE: Last OWNER leaves
-STATEMENT: When the only OWNER of a tablet deletes their account or leaves the tablet, the cloud shall unlink the tablet, remove all its memberships and notify the former users. The tablet shall keep working locally, and the local admin can link it again with the admin PIN.
-COMMENT: Agreed 2026-12-08 (deleting the last OWNER).
+STATEMENT: When the only OWNER of a tablet deletes their account or leaves the tablet, the cloud shall unlink the tablet, remove all its memberships and notify the former users. The tablet shall keep working locally, and the local admin can link it again with the admin PIN. Before the last OWNER leaves a tablet or asks to delete their account, the web app shall warn them and list the consequences: every MEMBER and GUEST loses access, nobody can control the home remotely or get notifications from it, and cloud backups of the tablet stop; the tablet keeps working at home and can be linked again. It shall suggest making another person OWNER first, and ask for confirmation.
+COMMENT: Agreed 2026-12-08 (deleting the last OWNER). Changed 2026-12-11: warning before the step; for account deletion it is shown before the 30-day grace period starts (SYS-ACC-014).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-024
@@ -1837,9 +1839,10 @@ RELATIONS:
 UID: SYS-ACC-035
 STATUS: Draft
 TITLE: Recovery code format and checks
-STATEMENT: A recovery code shall have 16 characters from the Crockford Base32 set (digits and letters without I, L, O and U), shown in four groups of four, such as K7QD-3MXR-9FHT-2WPA. When it is typed, letter case and dashes shall be ignored. The cloud shall store only a slow hash of the code (such as Argon2id), never the code itself. After 5 wrong codes for a tablet, the cloud shall refuse further tries for one hour and shall tell the OWNERs about the failed attempts. A code shall stop working once it is used or replaced; a new code is created when the tablet is linked again.
+STATEMENT: A recovery code shall have 16 characters from the Crockford Base32 set (digits and letters without I, L, O and U), shown in four groups of four, such as K7QD-3MXR-9FHT-2WPA. When it is typed, letter case and dashes shall be ignored. The cloud shall store only a slow hash of the code (such as Argon2id), never the code itself. After 5 wrong codes for a tablet, the cloud shall refuse further tries for one hour and shall tell the OWNERs about the failed attempts. A code shall stop working once it is used or replaced; a new code is created when the tablet is linked again. The cloud shall generate the code with a cryptographically secure random number generator, each of the 16 characters chosen independently (80 bits of randomness), and shall show it only over the encrypted connection.
 COMMENT: >>>
 Agreed 2026-12-08 (recovery code).
+Changed 2026-12-11: how the code is generated.
 16 characters of 5 bits give 80 bits, enough even if the stored hashes leak. Characters that look alike are left out so the code can be copied from paper.
 Open: confirm the number of tries and the waiting time.
 <<<
@@ -1861,8 +1864,8 @@ RELATIONS:
 UID: SYS-ACC-037
 STATUS: Draft
 TITLE: Interface languages
-STATEMENT: The tablet and the web app shall support English, Ukrainian, Russian, Polish, German and French. Each shall default to the device or browser language, falling back to English. The cloud shall send emails and SMS in the account language.
-COMMENT: Added 2026-12-09 (first draft).
+STATEMENT: The tablet and the web app shall support English, Ukrainian, Russian, Polish, German and French. Each shall default to the device or browser language, falling back to Ukrainian. The cloud shall send emails and SMS in the account language.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: fallback language Ukrainian instead of English.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-021
@@ -2086,8 +2089,8 @@ RELATIONS:
 UID: SYS-OWN-017
 STATUS: Draft
 TITLE: Personal codes
-STATEMENT: The tablet shall store a personal code for each user who sets one, as a salted hash. A code shall allow at the tablet only what that user's permissions allow. The tablet shall record which code was used, disable a GUEST's code when access ends and a removed user's code at once.
-COMMENT: Added 2026-12-09 (first draft). Open: may be dropped (see CUS-OWN-013).
+STATEMENT: The tablet shall store a personal code for each user who sets one, as a salted hash. A code shall allow at the tablet only what that user's permissions allow. The tablet shall record which code was used, disable a GUEST's code when access ends and a removed user's code at once. A user shall normally set their code in the web app, in their settings for that home; the cloud shall pass it to the tablet over the encrypted connection without storing it. Setting a code in the web app shall work only while the tablet is online; otherwise the web app shall say so and save nothing. The local admin shall also be able to set or change a personal code for any user at the tablet, with the admin PIN, including household members without a cloud account; the user types their own code, so the local admin does not see it. At the tablet, the user shall first choose their name, then enter their code; two users may have the same code.
+COMMENT: Added 2026-12-09 (first draft). Open: may be dropped (see CUS-OWN-013); code length (for example 4 to 6 digits). Changed 2026-12-11: where codes are set; online only from the web app; choose name first, so duplicate codes reveal nothing.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-013
