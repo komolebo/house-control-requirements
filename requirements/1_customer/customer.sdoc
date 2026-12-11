@@ -113,7 +113,7 @@ UID: CUS-DVC
 TITLE: Devices and rooms
 
 [TEXT]
-STATEMENT: Finding, adding and showing sensors and appliances. Sensors are the devices made for this system: motion sensor, door and window sensor, leak sensor, climate sensor (one sensor for temperature and humidity, with a heat alarm), smoke sensor, gas sensor, smart plug and relay. Appliances are third-party devices, added in a later release (CUS-DVC-009). See the glossary.
+STATEMENT: Finding, adding and showing sensors and appliances. Sensors are the devices made for this system: motion sensor, contact sensor (for doors and windows), leak sensor, climate sensor (one sensor for temperature and humidity, with a heat alarm), smoke sensor, gas sensor, valve (water shut-off), smart plug and relay. Appliances are third-party devices, added in a later release (CUS-DVC-009). See the glossary.
 
 [REQUIREMENT]
 UID: CUS-DVC-001
@@ -783,6 +783,18 @@ RELATIONS:
   VALUE: CUS-CTL-001
 
 [REQUIREMENT]
+UID: CUS-OSN-011
+STATUS: Draft
+TITLE: Relay
+STATEMENT: The user shall be able to switch wired equipment without a plug, such as ceiling lights or a gate motor, on and off with a relay built into the wiring, and see whether it is on or off. A relay can also close a dry contact to signal a device, such as a boiler's control input. A relay is installed by an electrician; the help (CUS-DVC-004) shall say so.
+COMMENT: >>>
+Added 2026-12-11 (first draft). See the glossary for the difference from the smart plug.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
 UID: CUS-OSN-002
 STATUS: Draft
 TITLE: Climate sensor
@@ -814,21 +826,34 @@ RELATIONS:
 UID: CUS-OSN-004
 STATUS: Draft
 TITLE: Leak sensor
-STATEMENT: The system shall detect water leaks and tell the user. A leak is always an alarm (CUS-ALM-004). The leak sensor shall also beep by itself, so a leak is heard even if the tablet is off or out of range, and the tablet shall show the sensor as "Dry" again once the water is gone. The device help (CUS-DVC-004) shall suggest where to place leak sensors: under the washing machine, dishwasher, boiler and sinks.
+STATEMENT: The system shall detect water leaks and tell the user. A leak is always an alarm (CUS-ALM-004). The leak sensor shall also beep by itself, so a leak is heard even if the tablet is off or out of range, and the tablet shall show the sensor as "Dry" again once the water is gone. The device help (CUS-DVC-004) shall suggest where to place leak sensors: under the washing machine, dishwasher, boiler and sinks, and explain how to clean and check a leak sensor after a leak.
 COMMENT: >>>
 Changed 2026-12-08: own beeper, "Dry" state and placement tips added.
+Changed 2026-12-11: clean-up after a leak added to the help; the steps belong in the user guide.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-002
 
 [REQUIREMENT]
+UID: CUS-OSN-010
+STATUS: Draft
+TITLE: Valve
+STATEMENT: The system shall support a motorised valve on the main water pipe that can shut off the water for the whole home. The user shall be able to open and close it on the tablet and remotely, and see whether it is open or closed. The tablet shall warn the user if the valve gets stuck or cannot reach the tablet.
+COMMENT: >>>
+Added 2026-12-11 (first draft). The valve is a sensor (made for this system), for the first release. Water only; a gas valve is not planned.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
 UID: CUS-OSN-005
 STATUS: Draft
 TITLE: Automatic water shut-off
-STATEMENT: When a leak is detected, the system shall be able to close the main water valve automatically, if a shut-off valve is installed.
+STATEMENT: When a leak is detected, the system shall close the valve (CUS-OSN-010) automatically, if one is installed.
 COMMENT: >>>
-Added 2026-12-08. Later: needs a valve actuator (see CUS-INT-003 for relays).
+Added 2026-12-08. Changed 2026-12-11: now for the first release, with the valve as a sensor.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -837,10 +862,11 @@ RELATIONS:
 [REQUIREMENT]
 UID: CUS-OSN-006
 STATUS: Draft
-TITLE: Door and window contact
-STATEMENT: The system shall detect when a door or window is opened or closed and show it as "Open" or "Closed". Opening a door or window while the home is armed shall cause an alarm after the entry delay (CUS-ALM-002). Open doors and windows shall be listed by the check before arming (CUS-ALM-003).
+TITLE: Contact
+STATEMENT: The system shall detect with a contact sensor when a door or window is opened or closed and show it as "Open" or "Closed". When adding a contact sensor, the user shall choose whether it is on a door or a window, and the tablet shall show a matching icon. Opening a door or window while the home is armed shall cause an alarm after the entry delay (CUS-ALM-002). Open doors and windows shall be listed by the check before arming (CUS-ALM-003).
 COMMENT: >>>
 Added 2026-12-08: the most common security sensor; the glossary already speaks of an opened door.
+Changed 2026-12-11: renamed to Contact; door or window chosen when adding.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -852,11 +878,12 @@ RELATIONS:
 UID: CUS-OSN-007
 STATUS: Draft
 TITLE: Smoke
-STATEMENT: The system shall detect smoke. Smoke shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself. High heat is detected by the climate sensor (CUS-OSN-008) and gas by the gas sensor (CUS-OSN-009).
+STATEMENT: The system shall detect smoke. Smoke shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself. High heat is detected by the climate sensor (CUS-OSN-008) and gas by the gas sensor (CUS-OSN-009). The device help (CUS-DVC-004) shall explain where to mount smoke sensors and where not to, and how to test them. When a smoke sensor is added, the user shall get a monthly test reminder and a reminder to replace the sensor after 10 years (CUS-RMD-002).
 COMMENT: >>>
 Added 2026-12-08: answers the open question in CUS-ALM-004.
 Open: whether it must meet a fire alarm standard. Idea for later: glass break.
 Changed 2026-12-09: heat moved to the climate sensor, gas got its own sensor.
+Changed 2026-12-11: mounting help and test and replacement reminders added; the mounting rules (EN 14676) belong in the user guide.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -886,7 +913,8 @@ TITLE: Gas sensor
 STATEMENT: The system shall detect leaking flammable gas, such as natural gas or propane, with a gas sensor separate from the smoke sensor. A gas leak shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself. The alarm shall tell people what to do: do not switch lights or appliances, open the windows, leave the home and call the gas emergency service.
 COMMENT: >>>
 Added 2026-12-09: smoke and gas sensors detect different things, so they stay separate devices.
-A gas sensor needs mains power, because its sensing element uses too much power for a battery.
+A classic gas sensor needs mains power, because its heated sensing element uses too much power for a battery.
+Changed 2026-12-11: new low-power gas sensors can run on a battery for years; battery or mains is open (SYS-OSN-009).
 The help shall say where to mount it: near the ceiling for natural gas, near the floor for propane.
 Open: whether it also detects carbon monoxide, or a separate sensor does. Later: automatic gas shut-off valve.
 <<<
