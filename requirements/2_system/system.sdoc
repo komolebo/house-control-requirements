@@ -2300,10 +2300,8 @@ STATEMENT: Software updates for every part of the system.
 UID: SYS-UPD-001
 STATUS: Draft
 TITLE: Update one part at a time
-STATEMENT: Updating one part of the system shall not require updating every part.
-COMMENT: >>>
-Open: in tension with SYS-UPD-002 and 003; needs a compatibility table.
-<<<
+STATEMENT: An update of one part shall not require updating the other parts, as long as the versions stay compatible (SYS-UPD-002). When an update would break compatibility, the other parts shall first be brought to a compatible version, in the required order and without skipping a mandatory version (SYS-UPD-003).
+COMMENT: Changed 2026-12-11. Example: a leak sensor fix goes only to the leak sensors; if it needs a newer core, the tablet is updated first.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001
@@ -2312,7 +2310,8 @@ RELATIONS:
 UID: SYS-UPD-002
 STATUS: Draft
 TITLE: Compatible versions
-STATEMENT: Parts that talk to each other shall run versions that are compatible with each other.
+STATEMENT: Parts that talk to each other shall run versions that are compatible with each other. Each part shall report its own version and the version of each named protocol (PROTO.1 to PROTO.5) it speaks. Two parts shall count as compatible when they share a protocol version on the link between them. Each part shall support the current and the previous version of each protocol it speaks. The cloud shall support every tablet version still within its support period (SYS-UPD-013). The update server and the tablet shall check this before offering or installing an update, and shall never install a version that would leave a link without a shared protocol version.
+COMMENT: Changed 2026-12-11: compatibility based on protocol versions instead of a table of every part against every other part. Example: core moves to PROTO.5 v3 while the sensors still speak v2; they keep working and catch up one by one.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001
@@ -2321,10 +2320,8 @@ RELATIONS:
 UID: SYS-UPD-003
 STATUS: Draft
 TITLE: Mandatory versions
-STATEMENT: An update shall not skip a mandatory version.
-COMMENT: >>>
-Open: which versions are mandatory, and where the list lives, is not defined.
-<<<
+STATEMENT: An update shall not skip a mandatory version. A version shall be mandatory when it changes stored data, such as the tablet database or a sensor's settings memory, or when it drops support for a protocol version. The list of mandatory versions shall be part of the signed release information on the update server. An offline update file (SYS-UPD-014) shall include every mandatory version in between.
+COMMENT: Changed 2026-12-11: which versions are mandatory and where the list lives (was open).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001
@@ -2332,8 +2329,9 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-UPD-004
 STATUS: Draft
-TITLE: Updates for hardware samples
-STATEMENT: TBD.
+TITLE: Firmware matches hardware variant
+STATEMENT: Each tablet, bridge and sensor shall report its hardware variant, and an update shall install only firmware built for that variant.
+COMMENT: Changed 2026-12-11: was "Updates for hardware samples" (TBD). Example: leak sensors with board rev A and rev B need different firmware; firmware for rev B is never installed on rev A. Prototypes are flashed by hand, so samples need no rule here.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001
@@ -2352,10 +2350,8 @@ RELATIONS:
 UID: SYS-UPD-006
 STATUS: Draft
 TITLE: Retry failed sensor updates
-STATEMENT: A failed sensor update shall be retried.
-COMMENT: >>>
-Open: no maximum number of retries.
-<<<
+STATEMENT: A sensor shall keep running its current firmware until the new image has been received completely and checked (checksum and signature); a failed or interrupted update shall never leave a sensor without working firmware. A failed sensor update shall be retried up to 3 times: at once, then in the next update windows (SYS-UPD-007), and only while the sensor's battery is Good and its signal is good enough. After the last failed attempt, the tablet shall stop trying, keep the sensor on its current version and show a condition notification "Sensor update failed" for that sensor with a "Try again" action; it shall clear after a successful update. If the update method allows it, a broken-off transfer shall continue where it stopped instead of starting over.
+COMMENT: Changed 2026-12-11: retry limit, safe fallback and failure notification added (was open: no maximum number of retries). Standard TI OAD restarts a transfer from the beginning; resuming needs support in the sensor firmware.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001
@@ -2366,8 +2362,8 @@ RELATIONS:
 UID: SYS-UPD-007
 STATUS: Draft
 TITLE: Update window
-STATEMENT: The tablet shall check for updates daily and install them for the tablet, the bridge and the sensors in a nightly time window, unless "ask me first" is chosen by the local admin or an OWNER. The web app shall be updated by the service operator with no user action.
-COMMENT: Added 2026-12-09 (first draft). Open: default window (for example 02:00 to 05:00).
+STATEMENT: The tablet shall check for updates daily and install them for the tablet, the bridge and the sensors in a nightly time window (by default 02:00 to 05:00 tablet time), unless "ask me first" is chosen by the local admin or an OWNER. With "ask me first", the tablet shall show an "Update available" information notification as soon as an update is found, with the actions "Install now" and "Tonight", and install nothing until one is chosen; security updates still install automatically (SYS-UPD-010). The web app shall be updated by the service operator with no user action.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: default window set; "ask me first" behaviour added.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-002
@@ -2376,8 +2372,8 @@ RELATIONS:
 UID: SYS-UPD-008
 STATUS: Draft
 TITLE: No update during an alarm
-STATEMENT: The tablet shall not start an update during an alarm, shall restore its arming mode after the restart, and shall announce a planned restart to the cloud first.
-COMMENT: Added 2026-12-09 (first draft).
+STATEMENT: The tablet shall not start an update during an alarm, shall restore its arming mode after the restart, and shall announce a planned restart to the cloud first. While the home is armed, an update restart of the tablet shall take at most 60 seconds. Sensors shall resend any detection the tablet has not acknowledged, so that a detection during the restart is handled as soon as the tablet is back.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: updates are allowed while armed; restart time limit and resending of detections added.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-003
@@ -2396,8 +2392,8 @@ RELATIONS:
 UID: SYS-UPD-010
 STATUS: Draft
 TITLE: Security updates
-STATEMENT: The update server shall mark security updates. With "ask me first", a security update shall be installed in the first time window after a set number of days.
-COMMENT: Added 2026-12-09 (first draft). Open: the number of days.
+STATEMENT: The update server shall mark security updates. With "ask me first", a security update shall be offered like any other update; if it is not installed within 7 days, it shall be installed in the next night window. Its notification shall say "will be installed automatically on <date>". Without "ask me first", it shall be installed in the next night window like any other update.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: 7 days set (was open), notification text added.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-006
@@ -2426,8 +2422,8 @@ RELATIONS:
 UID: SYS-UPD-013
 STATUS: Draft
 TITLE: Support period
-STATEMENT: The tablet shall store the end date of its security support and show it in About this tablet. It shall send an information notification a set time before the date.
-COMMENT: Added 2026-12-09 (first draft). Open: the support period and the notice time.
+STATEMENT: The tablet shall store the end date of its security support and show it in About this tablet. It shall send an information notification 6 months before the date. Security support shall last at least 5 years after the end of sales of the tablet model.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: period and notice set. 5 years follows the EU Cyber Resilience Act minimum.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-009
@@ -2441,6 +2437,16 @@ COMMENT: Added 2026-12-09 (first draft). Later: not for the first version.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-010
+
+[REQUIREMENT]
+UID: SYS-UPD-015
+STATUS: Draft
+TITLE: Vulnerability handling
+STATEMENT: The service operator shall publish a security contact for reporting vulnerabilities, watch the software used in every part for known vulnerabilities, and release fixes as security updates (SYS-UPD-010) for all versions still in support (SYS-UPD-013).
+COMMENT: Added 2026-12-11. Process requirement, mostly for later in the project.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-006
 
 [[/SECTION]]
 
