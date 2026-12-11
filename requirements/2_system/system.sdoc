@@ -460,8 +460,8 @@ RELATIONS:
 UID: SYS-RTN-002
 STATUS: Draft
 TITLE: Triggers
-STATEMENT: The routine engine shall support these triggers: time and schedule; sensor events (motion, leak, door or window opened or closed); values (temperature or humidity above or below a limit); arming mode changes; device state changes (smart plug or relay switched, sensor offline or back online, battery Low); the start of an alarm; and a manual start by a button on the tablet or in the web app. A value trigger shall fire once when the value crosses the limit, with a small hysteresis, not on every reading beyond it. A manual start shall be allowed to anyone at the tablet and, in the web app, to users with the remote control permission (SYS-OWN-015).
-COMMENT: Added 2026-12-09 (first draft). Open: sunrise and sunset; the tablet could calculate them offline from the city set for the weather (SYS-HOM-004).
+STATEMENT: The routine engine shall support these triggers: time and schedule; sensor events (motion, leak, door or window opened or closed); camera motion events (SYS-CAM-005); values (temperature or humidity above or below a limit); arming mode changes; device state changes (smart plug or relay switched, sensor offline or back online, battery Low); the start of an alarm; and a manual start by a button on the tablet or in the web app. A value trigger shall fire once when the value crosses the limit, with a small hysteresis, not on every reading beyond it. A manual start shall be allowed to anyone at the tablet and, in the web app, to users with the remote control permission (SYS-OWN-015).
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: camera motion events added. Open: sunrise and sunset; the tablet could calculate them offline from the city set for the weather (SYS-HOM-004).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-002
@@ -480,8 +480,8 @@ RELATIONS:
 UID: SYS-RTN-004
 STATUS: Draft
 TITLE: Actions
-STATEMENT: The routine engine shall support switching the smart plug or the relay on or off (appliances later), optionally for a set time, sending an information notification and arming the home in away or night mode (SYS-RTN-008).
-COMMENT: Added 2026-12-09 (first draft).
+STATEMENT: The routine engine shall support switching the smart plug or the relay on or off (appliances later), optionally for a set time, sending an information notification, recording a chosen camera for a set time (SYS-CAM-006) and arming the home in away or night mode (SYS-RTN-008).
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: camera recording added. If the camera is offline, the action fails as in SYS-RTN-010.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-004
@@ -2108,10 +2108,10 @@ STATEMENT: Reaching home devices and cameras from outside the home.
 [REQUIREMENT]
 UID: SYS-CAM-001
 STATUS: Draft
-TITLE: Web access tunnel
-STATEMENT: The cloud shall forward a home device's web page to the user through a tunnel.
+TITLE: Remote control messages
+STATEMENT: Remote control shall use the same messages as the tablet's own interface (PROTO.1), carried between the cloud and the tablet over the tablet's outgoing encrypted connection (PROTO.2). The tablet shall check each message against the sender's permissions. Messages that need the admin PIN shall not be accepted remotely.
 COMMENT: >>>
-Open: the riskiest feature; needs authentication and an allow-list.
+Changed 2026-12-11: was "Web access tunnel" (forwarding a home device's web page through the cloud). Replaced by messages: one protocol for local and remote clients, checked per message type, and no web pages of home devices exposed to the internet. The tablet connects out, so no port is opened in the home router.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2160,8 +2160,8 @@ RELATIONS:
 UID: SYS-CAM-006
 STATUS: Draft
 TITLE: Recording storage
-STATEMENT: The tablet shall record camera video on user request or on events and keep recordings for a set time or until storage is full, oldest first.
-COMMENT: Added 2026-12-09 (first draft). Open: where recordings are stored (tablet, camera SD card or cloud) and for how long.
+STATEMENT: The tablet shall record camera video on user request, on events or when a routine asks for it (SYS-RTN-004), and keep recordings for a set time or until storage is full, oldest first.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: recording by a routine added. Open: where recordings are stored (tablet, camera SD card or cloud) and for how long.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-006

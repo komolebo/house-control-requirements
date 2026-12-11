@@ -364,10 +364,11 @@ RELATIONS:
 UID: CUS-RTN-002
 STATUS: Draft
 TITLE: Triggers
-STATEMENT: A routine shall be able to start at a time or on a schedule (for example 22:00 on weekdays), on a sensor event (motion, leak, a door or window opened), when a temperature or humidity goes above or below a value, when the home is armed or disarmed, when a device changes state (a plug switched, a sensor offline, a battery low), when an alarm starts (for example to turn on the lights), or when a user starts it by hand with a button on the tablet or in the web app (for example "Leaving home" or "Movie night").
+STATEMENT: A routine shall be able to start at a time or on a schedule (for example 22:00 on weekdays), on a sensor event (motion, leak, a door or window opened), on motion seen by a camera (CUS-CAM-005), when a temperature or humidity goes above or below a value, when the home is armed or disarmed, when a device changes state (a plug switched, a sensor offline, a battery low), when an alarm starts (for example to turn on the lights), or when a user starts it by hand with a button on the tablet or in the web app (for example "Leaving home" or "Movie night").
 COMMENT: >>>
 Added 2026-12-08.
 Changed 2026-12-09: device state changes, alarm start and manual start added. Presence (someone comes home) needs the mobile app: later.
+Changed 2026-12-11: camera motion added as a trigger (first release).
 Open: whether sunrise and sunset are triggers; the tablet could calculate them offline from the city set for the weather.
 <<<
 RELATIONS:
@@ -390,9 +391,9 @@ RELATIONS:
 UID: CUS-RTN-004
 STATUS: Draft
 TITLE: Actions
-STATEMENT: A routine shall be able to switch the smart plug or the relay on or off, optionally for a set time, send an information notification (CUS-NTF-001) and arm the home (away or night). If the check before arming (CUS-ALM-003) finds a problem, the routine shall not arm and shall tell the users why.
+STATEMENT: A routine shall be able to switch the smart plug or the relay on or off, optionally for a set time, send an information notification (CUS-NTF-001), record a camera for a set time (CUS-CAM-006) and arm the home (away or night). If the check before arming (CUS-ALM-003) finds a problem, the routine shall not arm and shall tell the users why.
 COMMENT: >>>
-Added 2026-12-08. Lights (CUS-INT) to be added as actions later. Changed 2026-12-11: the boiler will be controlled by a future Heating feature (backlog issue #49), not directly by routines.
+Added 2026-12-08. Lights (CUS-INT) to be added as actions later. Changed 2026-12-11: the boiler will be controlled by a future Heating feature (backlog issue #49), not directly by routines. Changed 2026-12-11: camera recording added as an action (first release), for example "when the door opens at night, record the hallway camera for 30 seconds".
 <<<
 RELATIONS:
 - TYPE: Parent
