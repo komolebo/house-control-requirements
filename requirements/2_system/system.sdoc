@@ -824,16 +824,37 @@ UID: SYS-MOT
 TITLE: Motion detection
 
 [TEXT]
-STATEMENT: The motion sensor.
+STATEMENT: How the motion sensor reports movement, and how it is set up and tested.
 
 [REQUIREMENT]
 UID: SYS-MOT-001
 STATUS: Draft
 TITLE: Detection report
-STATEMENT: The motion sensor shall tell the tablet when its detection state changes.
+STATEMENT: The motion sensor shall report each detection to the tablet at once, subject to the hold-off time (SYS-MOT-010). The tablet works out "No motion" itself (SYS-MOT-005).
+COMMENT: Changed 2026-12-11: the sensor reports detections only, not every state change.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
+- TYPE: Parent
+  VALUE: CUS-MOT-002
+
+[REQUIREMENT]
+UID: SYS-MOT-010
+STATUS: Draft
+TITLE: Hold-off time
+STATEMENT: After reporting a detection, the motion sensor shall not report again until a set hold-off time has passed, to save battery. A walk test (SYS-MOT-007) turns the hold-off off.
+COMMENT: Added 2026-12-11 (first draft). Open: the hold-off time (for example 2 minutes).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-MOT-001
+
+[REQUIREMENT]
+UID: SYS-MOT-011
+STATUS: Draft
+TITLE: Motion notification limit
+STATEMENT: The tablet shall send at most one motion information notification (CUS-MOT-002) per sensor within a set time. This limit shall not apply to alarms: a detection while armed is always handled at once.
+COMMENT: Added 2026-12-11 (first draft). Open: the time (for example 10 minutes).
+RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-002
 
