@@ -48,7 +48,9 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **Bridge**: the Bluetooth Low Energy chip that connects the tablet to the sensors over UART, using HCI (house-control-bridge).
 - **Cloud**: the servers that provide accounts, remote access and updates (house-control-cloud).
 - **Device**: anything connected to the tablet that the user can see or control: a sensor (made for this system) or an appliance (made by another maker).
-- **Sensor**: a device made for this system that talks to the tablet over Bluetooth Low Energy (house-control-devices). The sensors are: motion sensor, door and window sensor, leak sensor, climate sensor (one sensor for temperature and humidity, with a heat alarm), smoke sensor, gas sensor, smart plug and relay. Most of them measure or detect something; the smart plug and the relay are sensors too, although they switch things. A camera is not a sensor (CUS-CAM). All sensors are added the same way (CUS-DVC-001).
+- **Sensor**: a device made for this system that talks to the tablet over Bluetooth Low Energy (house-control-devices). The sensors are: motion sensor, contact sensor (for doors and windows), leak sensor, climate sensor (one sensor for temperature and humidity, with a heat alarm), smoke sensor, gas sensor, valve (water shut-off), smart plug and relay. Most of them measure or detect something; the valve, the smart plug and the relay are sensors too, although they switch things. A camera is not a sensor (CUS-CAM). All sensors are added the same way (CUS-DVC-001).
+- **Smart plug**: a sensor in its own case that plugs into a wall socket and switches the appliance plugged into it, by cutting its power. Anyone can install it, without tools.
+- **Relay**: a sensor module without a case of its own, built into the wiring by an installer, for example behind a wall switch, in the electrical panel or on a boiler's control input. It switches things that have no plug, such as ceiling lights or a gate motor, or closes a dry contact to signal a device.
 - **Appliance**: a third-party device: made by another maker, not developed for this system, and only controlled by it, such as a boiler, a washing machine or an air conditioner. The tablet reaches it through a common standard, its maker's app, an infrared transmitter or the relay (CUS-INT). Its hardware and firmware are outside this system, so its behaviour can be relied on only as far as its interface allows. Adding appliances comes in a later release (CUS-DVC-009).
 - **Mobile app**: **TBD**. The phone app for remote access and video calls; no repository yet. [VoIP task]
 
@@ -58,6 +60,11 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **Account**: a person's identity in the cloud, used for remote control, notifications away from home and sharing (CUS-ACC-003).
 - **Admin PIN**: the PIN set on the tablet at first setup; it protects security, devices, network, cloud linking and factory reset. Stored only on the tablet (CUS-ACC-002, SYS-ACC-022).
 - **Local admin**: whoever holds the tablet's admin PIN; needs no account. Separate from the cloud OWNER: the cloud never learns who holds the PIN (SYS-ACC-020).
+- **Personal code**: a short code of one user for the tablet's keypad. It allows only what that user's permissions allow, and the history shows who used it. Stored only on the tablet (CUS-OWN-013, SYS-OWN-017).
+- **Linked**: a tablet tied to a cloud account (its OWNERs). It stays linked while offline. Without a link the tablet still works at home, but has no remote access, notifications or backup. See also Locked and Unlinked.
+- **Locked**: the state between Linked and Unlinked: a linked tablet that was factory reset without the admin PIN. The cloud keeps its link and its users' memberships, but suspends them, and refuses to link it to a new account, back it up, restore it or reach it. A former OWNER logging in on it, the recovery code or the service operator makes it Linked again; a former OWNER releasing it in the web app makes it Unlinked (CUS-SET-011). It protects against stolen tablets.
+- **Unlinked**: a tablet not tied to any cloud account. The cloud keeps no users for it, and anyone can link it. A tablet is unlinked when new, after a factory reset with the admin PIN, when its last OWNER leaves, or when a locked tablet is released.
+- **Recovery code**: a 16-character code shown once to the OWNER when the tablet is first linked, to release a locked tablet when no OWNER can log in (CUS-SET-012, SYS-ACC-035).
 - **OWNER**: a user with full control of a tablet, including its users. The first user added to a tablet becomes its OWNER (SYS-OWN-002, SYS-OWN-004).
 - **MEMBER**: a lasting user of a tablet, such as a family member. Uses the tablet's devices; an OWNER allows or denies each MEMBER's permissions separately (CUS-OWN-007, SYS-OWN-012).
 - **GUEST**: a temporary user of a tablet, such as a visitor, a cleaner or a babysitter. Has the rights of a MEMBER with every permission off by default; access ends at a time the OWNER sets (CUS-OWN-008, SYS-OWN-013).
@@ -73,7 +80,6 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **Notification**: a message to a user about anything: an alarm, a chosen detection, or a change to their account or tablets. It needs no acknowledgment. Not to be confused with BLE GATT notifications and indications, which are technical terms of the bridge and sensors.
 - **Notification kinds**: alarm, warning to review, condition, request and information. They differ in how they end: an alarm and a warning to review end only when acknowledged; a condition clears itself when the reason is gone; a request ends when someone decides or it expires; information needs nothing and stays as history (CUS-NTF-001).
 - **Notification action**: a button in a notification that performs an action directly, such as "Approve" or "Disarm", without opening the app first. Offered only to users with the needed permission (CUS-NTF-006).
-- **Severity**: no longer used; replaced by the notification kinds (CUS-NTF-001, SYS-NTF-001). Only an alarm sounds the siren.
 - **Tamper**: someone opening or interfering with a sensor, reported by the sensor's tamper switch.
 - **Calibration**: the time after a sensor starts when it measures its surroundings before it begins detecting.
 - **Detection state**: whether a sensor currently detects (for example, motion seen or not).
@@ -82,11 +88,15 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 **Updates**
 
 - **OAD** (Over-the-Air Download): TI's method of updating sensor firmware over Bluetooth.
-- **Mandatory version**: a software version that every update must pass through, so that no update skips it (SYS-UPD-003). Which versions are mandatory is **TBD**. [Updates task: compatibility table]
+- **Mandatory version**: a software version that every update must pass through, so that no update skips it (SYS-UPD-003). A version is mandatory when it changes stored data or drops an old protocol version.
+- **Hardware variant**: the build of a device's board, shared by all devices built the same way, for example "leak sensor, board rev B". It decides which firmware fits (SYS-UPD-004). Not the serial number.
+- **Serial number**: a number unique to each single device, for example leak sensor 00451. It identifies the device, for pairing, the anti-theft lock and support.
+- **Identity key**: a secret key inside each tablet's chip that proves to the cloud which tablet it is. Nobody can read it, and a factory reset does not erase it (SYS-TAB-013).
+- **Secure boot**: the tablet starts only software signed with the maker's key (SYS-TAB-016).
 
 **Protocols and interfaces**
 
-- **PROTO.1 to PROTO.4**: the named protocols between front end, core, cloud and bridge, defined in house-control-proto. Which link uses which is **TBD**. [Glossary task]
+- **PROTO.1 to PROTO.5**: the named protocols between the parts of the system, defined in house-control-proto. PROTO.1: tablet front end to core (local WebSocket); remote control from the web app uses the same messages. PROTO.2: core to cloud, over the tablet's outgoing encrypted connection; carries PROTO.1 messages, membership updates, notifications, backups and updates. PROTO.3: web app to cloud backend. PROTO.4: core to bridge, over UART using HCI. PROTO.5: bridge to sensors, over BLE (GATT): values, settings and firmware updates.
 
 **Abbreviations**
 

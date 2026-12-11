@@ -62,7 +62,16 @@ STATEMENT: Servers, databases and connections the component runs on.
 UID: PROTO-PLT-001
 STATUS: Draft
 TITLE: Protocol list
-STATEMENT: Each link between the front end, the core, the cloud and the bridge shall use a named protocol, PROTO.1 to PROTO.4, defined in this repository.
+STATEMENT: >>>
+Each link between the parts of the system shall use a named protocol, PROTO.1 to PROTO.5, defined in this repository:
+
+- PROTO.1: tablet front end to core, over a local WebSocket. Remote control from the web app uses the same messages.
+- PROTO.2: core to cloud backend, over the tablet's outgoing encrypted connection. It carries PROTO.1 messages, membership updates, notifications, backups and updates.
+- PROTO.3: web app to cloud backend.
+- PROTO.4: core to bridge, over UART using HCI.
+- PROTO.5: bridge to sensors, over BLE (GATT): sensor values, settings and firmware updates.
+<<<
+COMMENT: Changed 2026-12-11: link for each protocol written out; PROTO.5 added for the BLE link between bridge and sensors.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001

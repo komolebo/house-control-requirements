@@ -113,7 +113,7 @@ UID: CUS-DVC
 TITLE: Devices and rooms
 
 [TEXT]
-STATEMENT: Finding, adding and showing sensors and appliances. Sensors are the devices made for this system: motion sensor, door and window sensor, leak sensor, climate sensor (one sensor for temperature and humidity, with a heat alarm), smoke sensor, gas sensor, smart plug and relay. Appliances are third-party devices, added in a later release (CUS-DVC-009). See the glossary.
+STATEMENT: Finding, adding and showing sensors and appliances. Sensors are the devices made for this system: motion sensor, contact sensor (for doors and windows), leak sensor, climate sensor (one sensor for temperature and humidity, with a heat alarm), smoke sensor, gas sensor, valve (water shut-off), smart plug and relay. Appliances are third-party devices, added in a later release (CUS-DVC-009). See the glossary.
 
 [REQUIREMENT]
 UID: CUS-DVC-001
@@ -364,10 +364,11 @@ RELATIONS:
 UID: CUS-RTN-002
 STATUS: Draft
 TITLE: Triggers
-STATEMENT: A routine shall be able to start at a time or on a schedule (for example 22:00 on weekdays), on a sensor event (motion, leak, a door or window opened), when a temperature or humidity goes above or below a value, when the home is armed or disarmed, when a device changes state (a plug switched, a sensor offline, a battery low), when an alarm starts (for example to turn on the lights), or when a user starts it by hand with a button on the tablet or in the web app (for example "Leaving home" or "Movie night").
+STATEMENT: A routine shall be able to start at a time or on a schedule (for example 22:00 on weekdays), on a sensor event (motion, leak, a door or window opened), on motion seen by a camera (CUS-CAM-005), when a temperature or humidity goes above or below a value, when the home is armed or disarmed, when a device changes state (a plug switched, a sensor offline, a battery low), when an alarm starts (for example to turn on the lights), or when a user starts it by hand with a button on the tablet or in the web app (for example "Leaving home" or "Movie night").
 COMMENT: >>>
 Added 2026-12-08.
 Changed 2026-12-09: device state changes, alarm start and manual start added. Presence (someone comes home) needs the mobile app: later.
+Changed 2026-12-11: camera motion added as a trigger (first release).
 Open: whether sunrise and sunset are triggers; the tablet could calculate them offline from the city set for the weather.
 <<<
 RELATIONS:
@@ -390,9 +391,9 @@ RELATIONS:
 UID: CUS-RTN-004
 STATUS: Draft
 TITLE: Actions
-STATEMENT: A routine shall be able to switch the smart plug or the relay on or off, optionally for a set time, send an information notification (CUS-NTF-001), arm the home (away or night), and set the heating mode (CUS-HTG-007). If the check before arming (CUS-ALM-003) finds a problem, the routine shall not arm and shall tell the users why.
+STATEMENT: A routine shall be able to switch the smart plug or the relay on or off, optionally for a set time, send an information notification (CUS-NTF-001), record a camera for a set time (CUS-CAM-006) and arm the home (away or night). If the check before arming (CUS-ALM-003) finds a problem, the routine shall not arm and shall tell the users why.
 COMMENT: >>>
-Added 2026-12-08. Lights (CUS-INT) to be added as actions later. Changed 2026-12-09: the boiler is controlled by Heating (CUS-HTG), routines only set its mode.
+Added 2026-12-08. Lights (CUS-INT) to be added as actions later. Changed 2026-12-11: the boiler will be controlled by a future Heating feature (backlog issue #49), not directly by routines. Changed 2026-12-11: camera recording added as an action (first release), for example "when the door opens at night, record the hallway camera for 30 seconds".
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -468,114 +469,6 @@ RELATIONS:
 [[/SECTION]]
 
 [[SECTION]]
-UID: CUS-HTG
-TITLE: Heating
-
-[TEXT]
-STATEMENT: Keeping rooms at the right temperature with a thermostat run by the tablet. Heating is its own feature, not a set of routines, because it runs all the time and needs its own safety rules. Open: first release or later.
-
-[REQUIREMENT]
-UID: CUS-HTG-001
-STATUS: Draft
-TITLE: Heating zone
-STATEMENT: The user shall be able to set up heating for a zone: a room with a climate sensor (CUS-OSN-002) and the relay connected to the boiler's thermostat input. The tablet then switches the boiler to keep the zone at its target temperature.
-COMMENT: >>>
-Added 2026-12-09.
-Open: more than one zone per boiler; heating valves per room.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-CTL-001
-- TYPE: Parent
-  VALUE: CUS-OSN-002
-
-[REQUIREMENT]
-UID: CUS-HTG-002
-STATUS: Draft
-TITLE: Target temperatures and schedule
-STATEMENT: The user shall be able to set a comfort, an eco and a night temperature, and a weekly schedule of when each one applies.
-COMMENT: >>>
-Added 2026-12-09.
-Open: default values (for example 21, 18 and 19 degrees Celsius).
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HTG-001
-
-[REQUIREMENT]
-UID: CUS-HTG-003
-STATUS: Draft
-TITLE: Change it now
-STATEMENT: Anyone at the tablet, and users with the remote control permission (CUS-OWN-011) in the web app, shall be able to change the target temperature for now; the change shall last until the next step of the schedule. Changing the schedule itself shall need the edit devices and rooms permission (CUS-OWN-012).
-COMMENT: >>>
-Added 2026-12-09.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HTG-001
-- TYPE: Parent
-  VALUE: CUS-OWN-011
-- TYPE: Parent
-  VALUE: CUS-OWN-012
-
-[REQUIREMENT]
-UID: CUS-HTG-004
-STATUS: Draft
-TITLE: Away saves energy
-STATEMENT: When the home is armed in away mode, the heating shall switch to eco automatically, and back to the schedule when the home is disarmed.
-COMMENT: >>>
-Added 2026-12-09.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HTG-002
-- TYPE: Parent
-  VALUE: CUS-ALM-001
-
-[REQUIREMENT]
-UID: CUS-HTG-005
-STATUS: Draft
-TITLE: Heating safety
-STATEMENT: The heating shall never let a zone fall below a frost protection temperature, even when it is turned off. It shall not switch the boiler on and off too often. If the climate sensor stops reporting, the heating shall go to a safe state and warn the user.
-COMMENT: >>>
-Added 2026-12-09.
-Open: the frost protection temperature (for example 5 degrees Celsius); what the safe state is.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HTG-001
-
-[REQUIREMENT]
-UID: CUS-HTG-006
-STATUS: Draft
-TITLE: Heating in the web app
-STATEMENT: The web app shall show each zone's temperature, target and mode, and let users with the remote control permission change the target and the mode.
-COMMENT: >>>
-Added 2026-12-09.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HTG-001
-- TYPE: Parent
-  VALUE: CUS-CTL-002
-
-[REQUIREMENT]
-UID: CUS-HTG-007
-STATUS: Draft
-TITLE: Heating and routines
-STATEMENT: A routine shall be able to set the heating mode (comfort, eco, night or schedule), but not switch the heating relay directly; the relay belongs to the heating.
-COMMENT: >>>
-Added 2026-12-09.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HTG-001
-- TYPE: Parent
-  VALUE: CUS-RTN-004
-
-[[/SECTION]]
-
-[[SECTION]]
 UID: CUS-INT
 TITLE: Third-party devices
 
@@ -642,7 +535,7 @@ UID: CUS-SNS
 TITLE: Sensor basics
 
 [TEXT]
-STATEMENT: Behaviour shared by every sensor, in three groups: warnings (tamper, low battery, stops reporting), battery maintenance (replacement guide, maintenance mode), and per-sensor controls (LED, pause, power button).
+STATEMENT: Behaviour shared by every sensor, in three groups: warnings (tamper, low battery, stops reporting), battery maintenance (replacement guide, maintenance mode), and per-sensor controls (LED, pause, button).
 
 [REQUIREMENT]
 UID: CUS-SNS-001
@@ -700,7 +593,7 @@ RELATIONS:
 UID: CUS-SNS-005
 STATUS: Draft
 TITLE: Maintenance mode
-STATEMENT: Starting the battery replacement guide shall put that sensor into maintenance mode: opening its case causes no tamper warning or alarm for a short time. Maintenance mode shall end by itself when the sensor reports a new battery or when the time runs out. Only people with the home security permission (CUS-OWN-010) shall be able to start it.
+STATEMENT: Starting the battery replacement guide shall put that sensor into maintenance mode: opening its case or taking out its battery causes no warning or alarm for a short time, and the sensor is shown as "In maintenance". Maintenance mode shall end by itself when the sensor reports a new battery or when the time runs out. Only people with the home security permission (CUS-OWN-010) shall be able to start it.
 COMMENT: >>>
 Added 2026-12-08: otherwise every battery change would be reported as tampering.
 Open: how long (proposal: 10 minutes); whether it is also used for other maintenance.
@@ -725,7 +618,7 @@ STATUS: Draft
 TITLE: Pause a sensor
 STATEMENT: The user shall be able to pause a sensor's detection, either until it is resumed or for a chosen time after which it resumes by itself. Only people with the home security permission (CUS-OWN-010), or anyone at the tablet with the admin PIN (CUS-ACC-002), shall be able to pause and resume sensors. A sensor shall not be paused while the home is armed. A leak sensor shall only be paused for a limited time. If a sensor stays paused for 24 hours, the user shall get a condition notification (CUS-NTF-001). A paused sensor causes no alarm (CUS-ALM-004) and is shown on the home screen (CUS-HOM-001).
 COMMENT: >>>
-Changed 2026-12-08: timed pause, permission and effects added; admin PIN as for arming (CUS-ALM-001); no pausing while armed; limited pause for leak sensors, since a leak causes an alarm even when disarmed; reminder after 24 hours. Pause is the way to stop a working sensor from detecting; the power button (CUS-SNS-008) is not.
+Changed 2026-12-08: timed pause, permission and effects added; admin PIN as for arming (CUS-ALM-001); no pausing while armed; limited pause for leak sensors, since a leak causes an alarm even when disarmed; reminder after 24 hours. Pause is the way to stop a working sensor from detecting; the sensor's button (CUS-SNS-008) is not.
 Main uses: a faulty sensor giving false alarms; a pet in a room.
 Open: the longest pause for a leak sensor (proposal: 1 hour).
 <<<
@@ -733,10 +626,12 @@ Open: the longest pause for a leak sensor (proposal: 1 hour).
 [REQUIREMENT]
 UID: CUS-SNS-008
 STATUS: Draft
-TITLE: Power button for storage and pairing
-STATEMENT: The user shall be able to switch a sensor off with its button for storage or shipping, to save the battery, and on again before pairing it. Switching off a sensor that is paired and in use shall always be treated as tampering (CUS-SNS-001): a warning while the home is disarmed and an alarm while it is armed.
+TITLE: Button for pairing and reset
+STATEMENT: Each sensor shall be delivered with a battery pull-tab, so that it stays off until the user pulls the tab when setting it up. Each sensor shall have one button, reachable only with the case open: a short press starts pairing mode, and a long press resets the sensor to its factory settings, so that it forgets its keys and settings. There shall be no off switch. To take a sensor out of use, the user pauses it (CUS-SNS-007), changes its battery through the battery guide (CUS-SNS-004), or removes it on the tablet (CUS-DVC-007) and then takes out the battery. Resetting a sensor that is paired and in use shall be treated as tampering (CUS-SNS-001). Smoke and gas sensors also have a second button on the outside, to test them and to mute them (CUS-OSN-007, CUS-OSN-009).
 COMMENT: >>>
 Changed 2026-12-08: otherwise anyone at the sensor could bypass pause (CUS-SNS-007) and its permission; to stop a working sensor from detecting, pause it.
+Changed 2026-12-11: the power off function removed; a security sensor with an off switch is an easy target and a source of false alarms. Storage and shipping use a battery pull-tab instead. Power off may stay as a debug function in development firmware only.
+Changed 2026-12-11: outside hush and test button on smoke and gas sensors.
 <<<
 
 [[/SECTION]]
@@ -890,6 +785,18 @@ RELATIONS:
   VALUE: CUS-CTL-001
 
 [REQUIREMENT]
+UID: CUS-OSN-011
+STATUS: Draft
+TITLE: Relay
+STATEMENT: The user shall be able to switch wired equipment without a plug, such as ceiling lights or a gate motor, on and off with a relay built into the wiring, and see whether it is on or off. A relay can also close a dry contact to signal a device, such as a boiler's control input. A relay is installed by an electrician; the help (CUS-DVC-004) shall say so.
+COMMENT: >>>
+Added 2026-12-11 (first draft). See the glossary for the difference from the smart plug.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
 UID: CUS-OSN-002
 STATUS: Draft
 TITLE: Climate sensor
@@ -921,21 +828,34 @@ RELATIONS:
 UID: CUS-OSN-004
 STATUS: Draft
 TITLE: Leak sensor
-STATEMENT: The system shall detect water leaks and tell the user. A leak is always an alarm (CUS-ALM-004). The leak sensor shall also beep by itself, so a leak is heard even if the tablet is off or out of range, and the tablet shall show the sensor as "Dry" again once the water is gone. The device help (CUS-DVC-004) shall suggest where to place leak sensors: under the washing machine, dishwasher, boiler and sinks.
+STATEMENT: The system shall detect water leaks and tell the user. A leak is always an alarm (CUS-ALM-004). The leak sensor shall also beep by itself, so a leak is heard even if the tablet is off or out of range, and the tablet shall show the sensor as "Dry" again once the water is gone. The device help (CUS-DVC-004) shall suggest where to place leak sensors: under the washing machine, dishwasher, boiler and sinks, and explain how to clean and check a leak sensor after a leak.
 COMMENT: >>>
 Changed 2026-12-08: own beeper, "Dry" state and placement tips added.
+Changed 2026-12-11: clean-up after a leak added to the help; the steps belong in the user guide.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-002
 
 [REQUIREMENT]
+UID: CUS-OSN-010
+STATUS: Draft
+TITLE: Valve
+STATEMENT: The system shall support a motorised valve on the main water pipe that can shut off the water for the whole home. The user shall be able to open and close it on the tablet and remotely, and see whether it is open or closed. The tablet shall warn the user if the valve gets stuck or cannot reach the tablet.
+COMMENT: >>>
+Added 2026-12-11 (first draft). The valve is a sensor (made for this system), for the first release. Water only; a gas valve is not planned.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+
+[REQUIREMENT]
 UID: CUS-OSN-005
 STATUS: Draft
 TITLE: Automatic water shut-off
-STATEMENT: When a leak is detected, the system shall be able to close the main water valve automatically, if a shut-off valve is installed.
+STATEMENT: When a leak is detected, the system shall close the valve (CUS-OSN-010) automatically, if one is installed.
 COMMENT: >>>
-Added 2026-12-08. Later: needs a valve actuator (see CUS-INT-003 for relays).
+Added 2026-12-08. Changed 2026-12-11: now for the first release, with the valve as a sensor.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -944,10 +864,11 @@ RELATIONS:
 [REQUIREMENT]
 UID: CUS-OSN-006
 STATUS: Draft
-TITLE: Door and window contact
-STATEMENT: The system shall detect when a door or window is opened or closed and show it as "Open" or "Closed". Opening a door or window while the home is armed shall cause an alarm after the entry delay (CUS-ALM-002). Open doors and windows shall be listed by the check before arming (CUS-ALM-003).
+TITLE: Contact
+STATEMENT: The system shall detect with a contact sensor when a door or window is opened or closed and show it as "Open" or "Closed". When adding a contact sensor, the user shall choose whether it is on a door or a window, and the tablet shall show a matching icon. Opening a door or window while the home is armed shall cause an alarm after the entry delay (CUS-ALM-002). Open doors and windows shall be listed by the check before arming (CUS-ALM-003).
 COMMENT: >>>
 Added 2026-12-08: the most common security sensor; the glossary already speaks of an opened door.
+Changed 2026-12-11: renamed to Contact; door or window chosen when adding.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -959,11 +880,12 @@ RELATIONS:
 UID: CUS-OSN-007
 STATUS: Draft
 TITLE: Smoke
-STATEMENT: The system shall detect smoke. Smoke shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself. High heat is detected by the climate sensor (CUS-OSN-008) and gas by the gas sensor (CUS-OSN-009).
+STATEMENT: The system shall detect smoke. Smoke shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself. A button on the sensor shall mute it for a few minutes; it sounds again if smoke is still there. High heat is detected by the climate sensor (CUS-OSN-008) and gas by the gas sensor (CUS-OSN-009). The device help (CUS-DVC-004) shall explain where to mount smoke sensors and where not to, and how to test them. When a smoke sensor is added, the user shall get a monthly test reminder and a reminder to replace the sensor after 10 years (CUS-RMD-002).
 COMMENT: >>>
 Added 2026-12-08: answers the open question in CUS-ALM-004.
 Open: whether it must meet a fire alarm standard. Idea for later: glass break.
 Changed 2026-12-09: heat moved to the climate sensor, gas got its own sensor.
+Changed 2026-12-11: mounting help and test and replacement reminders added; the mounting rules (EN 14676) belong in the user guide.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -990,10 +912,11 @@ RELATIONS:
 UID: CUS-OSN-009
 STATUS: Draft
 TITLE: Gas sensor
-STATEMENT: The system shall detect leaking flammable gas, such as natural gas or propane, with a gas sensor separate from the smoke sensor. A gas leak shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself. The alarm shall tell people what to do: do not switch lights or appliances, open the windows, leave the home and call the gas emergency service.
+STATEMENT: The system shall detect leaking flammable gas, such as natural gas or propane, with a gas sensor separate from the smoke sensor. A gas leak shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself. A button on the sensor shall mute it for a few minutes; it sounds again if gas is still there. The alarm shall tell people what to do: do not switch lights or appliances, open the windows, leave the home and call the gas emergency service.
 COMMENT: >>>
 Added 2026-12-09: smoke and gas sensors detect different things, so they stay separate devices.
-A gas sensor needs mains power, because its sensing element uses too much power for a battery.
+A classic gas sensor needs mains power, because its heated sensing element uses too much power for a battery.
+Changed 2026-12-11: new low-power gas sensors can run on a battery for years; battery or mains is open (SYS-OSN-009).
 The help shall say where to mount it: near the ceiling for natural gas, near the floor for propane.
 Open: whether it also detects carbon monoxide, or a separate sensor does. Later: automatic gas shut-off valve.
 <<<
@@ -1042,7 +965,7 @@ RELATIONS:
 UID: CUS-ALM-003
 STATUS: Draft
 TITLE: Check before arming
-STATEMENT: When the user arms the home, the tablet shall first list any sensors that are tampered, offline, switched off or paused. The user shall then either fix them and arm, or arm anyway; with "arm anyway" the listed sensors are left out of this arming, and the home screen shows that the home is armed with sensors left out. A left-out sensor that comes back to normal and then changes again while the home is armed shall be treated as a new event (CUS-ALM-004). When a routine arms the home (CUS-RTN-004), it shall arm anyway and send a condition notification (CUS-NTF-001) listing the sensors left out.
+STATEMENT: When the user arms the home, the tablet shall first list any sensors that are tampered, offline or paused. The user shall then either fix them and arm, or arm anyway; with "arm anyway" the listed sensors are left out of this arming, and the home screen shows that the home is armed with sensors left out. A left-out sensor shall be protected again as soon as it comes back to normal, such as a window that is closed; if it then changes again while the home is armed, it shall be treated like any other sensor (CUS-ALM-004). When a routine arms the home (CUS-RTN-004), it shall arm anyway and send a condition notification (CUS-NTF-001) listing the sensors left out.
 COMMENT: >>>
 Added 2026-12-08: covers a sensor tampered before arming that stays tampered, which would otherwise not be reported again.
 Open: whether remote arming from the web app shows the same list.
@@ -1055,7 +978,7 @@ RELATIONS:
 UID: CUS-ALM-004
 STATUS: Draft
 TITLE: What causes an alarm
-STATEMENT: Motion, and a door or window being opened (CUS-OSN-006), shall cause an alarm only while the home is armed. A water leak, smoke (CUS-OSN-007), high heat (CUS-OSN-008) or gas (CUS-OSN-009) shall cause an alarm whether the home is armed or not. A paused sensor (CUS-SNS-007) shall cause no alarm. Tampering with a sensor or switching it off with its button, or tampering with the tablet, shall cause an alarm while the home is armed (CUS-SNS-001, CUS-SNS-008, CUS-ALM-010).
+STATEMENT: Motion, and a door or window being opened (CUS-OSN-006), shall cause an alarm only while the home is armed. A water leak, smoke (CUS-OSN-007), high heat (CUS-OSN-008) or gas (CUS-OSN-009) shall cause an alarm whether the home is armed or not. A paused sensor (CUS-SNS-007) shall cause no alarm. Tampering with a sensor (including resetting it with its button), or tampering with the tablet, shall cause an alarm while the home is armed (CUS-SNS-001, CUS-SNS-008, CUS-ALM-010).
 COMMENT: >>>
 Added 2026-12-08.
 Changed 2026-12-08: tampering and switching off added.
@@ -1201,7 +1124,7 @@ TITLE: Kinds of notification
 STATEMENT: >>>
 Every notification shall be of one of these kinds:
 
-- Alarm: danger, such as motion while armed, a water leak, or tampering or switching a sensor off while armed (CUS-ALM-004). The siren sounds, every new alarm alerts again, and it ends only when someone acknowledges it.
+- Alarm: danger, such as motion while armed, a water leak, or tampering with or resetting a sensor while armed (CUS-ALM-004). The siren sounds, every new alarm alerts again, and it ends only when someone acknowledges it.
 - Warning to review: something suspicious that may already be over, such as tampering while disarmed (CUS-SNS-001). It ends only when someone with the home security permission acknowledges it, even if the cause is gone.
 - Condition: something that needs doing, such as a low battery, a sensor that is offline or stops reporting, a sensor paused for 24 hours, or a home armed with sensors left out. It clears itself when the reason is gone (CUS-NTF-007).
 - Request: a question waiting for a decision, such as an OWNER approval to add or remove a device (CUS-DVC-001). It ends when someone decides or when it expires.
@@ -2093,24 +2016,27 @@ RELATIONS:
 UID: CUS-SET-010
 STATUS: Draft
 TITLE: Factory reset
-STATEMENT: The user shall be able to reset the tablet to factory settings. A reset shall clear the admin PIN, all users and their roles, the link to the cloud, and the home's data: paired devices, rooms, routines, history, calendar and settings, including Wi-Fi. From the settings screen, a reset shall need the admin PIN. Without the PIN, a reset shall be possible only with physical access to the tablet (for example by holding a hidden button), and it shall always clear everything. A reset without the PIN shall always be possible, also while the home is armed, so that an owner who forgot the PIN is never locked out. It shall always count as tampering with the tablet (CUS-ALM-010): the alarm or warning shall be raised and recorded before the tablet resets. Before clearing everything, the tablet shall tell all sirens to stop. A tablet that was linked to the cloud shall then be locked (CUS-SET-011). All former users shall get an information notification (CUS-NTF-001) that the tablet was reset and they lost access; it shall replace the tampering warning to review about the same reset, which shall be closed automatically, since no one keeps the permission to acknowledge it.
+STATEMENT: The user shall be able to reset the tablet to factory settings. A reset shall clear the admin PIN, all users and their roles, the link to the cloud, and the home's data: paired devices, rooms, routines, history, calendar and settings, including Wi-Fi. From the settings screen, a reset shall need the admin PIN. Without the PIN, a reset shall be possible only with physical access to the tablet (for example by holding a hidden button), and it shall always clear everything. A reset without the PIN shall always be possible, also while the home is armed, so that an owner who forgot the PIN is never locked out. It shall always count as tampering with the tablet (CUS-ALM-010): the alarm or warning shall be raised and recorded before the tablet resets. Before clearing everything, the tablet shall tell all sirens to stop. A tablet that was linked to the cloud shall then be locked (CUS-SET-011): its users keep their memberships, but their access is suspended until it is unlocked. After a reset with the PIN, all memberships shall be removed. All users shall get an information notification (CUS-NTF-001) that the tablet was reset and that their access was removed or suspended; it shall replace the tampering warning to review about the same reset, which shall be closed automatically, since no one keeps the permission to acknowledge it.
 COMMENT: >>>
-Changed 2026-12-08: what is cleared, who may reset, and who is told. The cloud removes all memberships (SYS-OWN-003). Sensors must be paired again after a reset.
+Changed 2026-12-08: what is cleared, who may reset, and who is told. After a reset with the PIN, the cloud removes all memberships (SYS-OWN-003). Sensors must be paired again after a reset.
 Changed 2026-12-08: a reset without the PIN is allowed while armed, as tampering. Blocking it would lock out an owner who forgot the PIN, also when a linked tablet is offline and cannot be disarmed remotely. An intruder gains little: the tablet could be unplugged or smashed anyway, the cloud raises an alarm when a linked tablet goes silent (CUS-ALM-011), and the reset tablet stays locked (CUS-SET-011).
 Changed 2026-12-08: the reset notification closes the tampering warning, which otherwise could never be acknowledged.
 Changed 2026-12-08: sirens are stopped before the reset, since a separate siren would lose its pairing and keep sounding until its own time limit.
 Linked means the tablet has been tied to a cloud account (has an OWNER there); it stays linked while offline.
 Open: how the physical reset works on the tablet hardware.
+Changed 2026-12-11: after a reset without the PIN, memberships are suspended, not removed (Locked state, CUS-SET-011).
 <<<
 
 [REQUIREMENT]
 UID: CUS-SET-011
 STATUS: Draft
 TITLE: Anti-theft lock
-STATEMENT: If the tablet was linked to the cloud and is reset without the PIN, the cloud shall keep it locked. The tablet itself keeps nothing after the reset, so the lock shall be checked when it next connects to the cloud. Until then it can be set up and used without an account. Once it is online, a locked tablet shall show "Locked" and shall not link to any account, back up, restore or be reached remotely, until it is unlocked. It shall be unlocked by logging in on the tablet with the account of a former OWNER, with the recovery code (CUS-SET-012), or by a former OWNER releasing it from the web app. Logging in as a former OWNER during first setup shall unlock it at once. A reset with the PIN shall not lock the tablet.
+STATEMENT: If the tablet was linked to the cloud and is factory reset without the PIN (CUS-SET-010), the cloud shall keep it linked to its users but locked. A restart or a factory reset with the PIN shall not lock it. While it is locked, all memberships (OWNERs, MEMBERs and GUESTs, with their roles and permissions) shall be kept but suspended, so nobody has access. The tablet itself keeps nothing after the factory reset, so the lock shall be checked when it next connects to the cloud. Until then it can be set up and used without an account. Once it is online, a locked tablet shall show "Locked" and shall not link to any new account, back up, restore or be reached remotely, until it is unlocked. It shall be unlocked by logging in on the tablet with the account of a former OWNER, or with the recovery code (CUS-SET-012); it is then linked again, the memberships come back as they were, and restoring the backup is offered. Logging in as a former OWNER during first setup shall unlock it at once. A GUEST whose access ends while the tablet is locked shall not come back. A former OWNER may instead release the tablet from the web app, also while it is offline: it is then unlinked, all memberships are removed for good, and anyone can link it.
 COMMENT: >>>
 Added 2026-12-08. Later: makes a stolen tablet useless, like the activation lock on phones.
 Changed 2026-12-08: the lock is checked only online and blocks the cloud features, not local use. Blocking local use too would need a mark that survives a reset in protected memory; a stolen tablet that can never go online is of little use (no alerts, remote control or backup). An owner who forgot the PIN resets, logs in with their account and sets a new PIN. Selling the tablet: reset with the PIN, or release it from the web app.
+Changed 2026-12-11: "factory reset" named, so a restart or crash recovery is not mistaken for a reset.
+Changed 2026-12-11: Locked is a state between Linked and Unlinked: the cloud keeps the link and the memberships, suspended, on the tablet's ID, so a former OWNER can still unlock or release it. See the link states table at the end of this section.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2184,6 +2110,35 @@ This table is only an overview of the rules in CUS-SET-010, CUS-SET-011, CUS-SET
 Armed or disarmed: a reset without the PIN is tampering (CUS-ALM-010). While armed it is an alarm with the siren, while disarmed a warning to review. Sirens are stopped before the reset clears everything, and the reset notification replaces the tampering warning. For a linked tablet the alarm or warning is sent to users if the tablet is online; for a tablet that is not linked it is only recorded on the tablet.
 
 In rows 3 to 5, another OWNER can release the lock from the web app instead, and still has the backup. Unlocking always needs the tablet to be online; until then it can be used without an account.
+
+**Tablet link states**
+
+An overview of CUS-SET-010 and CUS-SET-011; it adds no rules of its own. The cloud keeps this state for each tablet ID.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 15 15 70
+
+   * - From
+     - To
+     - When
+   * - Unlinked
+     - Linked
+     - The first OWNER links the tablet at the tablet with the admin PIN.
+   * - Linked
+     - Unlinked
+     - Factory reset with the PIN, or the last OWNER leaves. All memberships are removed.
+   * - Linked
+     - Locked
+     - Factory reset without the PIN. All memberships are kept but suspended.
+   * - Locked
+     - Linked
+     - A former OWNER logs in on the tablet, or the recovery code is entered. Memberships come back; restoring the backup is offered.
+   * - Locked
+     - Unlinked
+     - A former OWNER releases the tablet in the web app. All memberships are removed.
+
+Restarts and crash recovery never change the state.
 <<<
 
 [[/SECTION]]
@@ -2313,5 +2268,24 @@ Open: how the update file is checked to be genuine.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: CUS-ADM
+TITLE: Service operation
+
+[TEXT]
+STATEMENT: How the service operator runs the cloud and helps users.
+
+[REQUIREMENT]
+UID: CUS-ADM-001
+STATUS: Draft
+TITLE: Help without seeing my home
+STATEMENT: The service operator shall be able to help users, for example with a locked tablet, a data copy or account deletion, without seeing the home's data: devices, history, personal codes or camera images.
+COMMENT: Added 2026-12-11.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ACC-023
 
 [[/SECTION]]
