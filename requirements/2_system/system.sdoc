@@ -747,10 +747,11 @@ RELATIONS:
 UID: SYS-SNS-012
 STATUS: Draft
 TITLE: Button: pairing and reset
-STATEMENT: A short press of a sensor's button shall start pairing mode. A long press shall reset the sensor to its factory settings: it forgets its keys and settings. A paired sensor shall first report the reset to the tablet, which shall treat it as tampering (CUS-SNS-001, CUS-SNS-008): a warning to review while the home is disarmed and an alarm while it is armed, except while the sensor is in maintenance mode (SYS-SNS-018). The button shall be reachable only with the case open, behind the tamper switch. The product firmware shall have no off function.
+STATEMENT: A short press of a sensor's button shall start pairing mode. A long press shall reset the sensor to its factory settings: it forgets its keys and settings. A paired sensor shall first report the reset to the tablet, which shall treat it as tampering (CUS-SNS-001, CUS-SNS-008): a warning to review while the home is disarmed and an alarm while it is armed, except while the sensor is in maintenance mode (SYS-SNS-018). The button shall be reachable only with the case open, behind the tamper switch. The product firmware shall have no off function. Smoke and gas sensors shall also have a second button on the outside for test and hush (SYS-OSN-007, SYS-OSN-009); it shall not start pairing or reset.
 COMMENT: >>>
 Changed 2026-12-09: switch-off reported as tampering, so an intruder cannot silently switch off a security sensor.
 Changed 2026-12-11: the off function removed; the button only starts pairing and resets. An off function may stay in development firmware for debugging.
+Changed 2026-12-11: outside hush and test button on smoke and gas sensors.
 Open: long press time (for example 10 seconds).
 <<<
 RELATIONS:
@@ -991,7 +992,7 @@ RELATIONS:
 UID: SYS-OSN-004
 STATUS: Draft
 TITLE: Leak sensor
-STATEMENT: A leak sensor shall report a leak at once and sound its own buzzer until it is dry. The tablet shall treat a leak as an alarm in every mode and show the sensor as "Dry" again when it reports dry. When a sensor reports dry after a leak, the tablet shall show a tip to clean and check the sensor, with a link to that help page.
+STATEMENT: A leak sensor shall report a leak at once and sound its own buzzer until it is dry or the alarm is silenced from the tablet or web app (SYS-ALM-007). The tablet shall treat a leak as an alarm in every mode and show the sensor as "Dry" again when it reports dry. When a sensor reports dry after a leak, the tablet shall show a tip to clean and check the sensor, with a link to that help page.
 COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: clean-up tip after a leak.
 RELATIONS:
 - TYPE: Parent
@@ -1031,8 +1032,8 @@ RELATIONS:
 UID: SYS-OSN-007
 STATUS: Draft
 TITLE: Smoke
-STATEMENT: A smoke sensor shall sound its own siren and report at once. The tablet shall treat it as an alarm in every mode. When a smoke sensor is added, the tablet shall create two maintenance reminders for it (SYS-RMD-003): a monthly test and a replacement 10 years after it was added; removing the sensor shall remove them.
-COMMENT: Added 2026-12-09 (first draft). Open: certified third-party detector or own sensor (EN 14604 in the EU). Changed 2026-12-11: test and replacement reminders.
+STATEMENT: A smoke sensor shall sound its own siren and report at once. The tablet shall treat it as an alarm in every mode. A hush button on the outside of the sensor, which is also its test button, shall mute its siren for a set time; the siren shall sound again if smoke is still there. The siren shall not be muted remotely. When a smoke sensor is added, the tablet shall create two maintenance reminders for it (SYS-RMD-003): a monthly test and a replacement 10 years after it was added; removing the sensor shall remove them.
+COMMENT: Added 2026-12-09 (first draft). Open: certified third-party detector or own sensor (EN 14604 in the EU). Changed 2026-12-11: test and replacement reminders; hush button (EN 14604 allows a time-limited silence at the sensor). Open: hush time (for example 10 minutes).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-007
@@ -1051,8 +1052,8 @@ RELATIONS:
 UID: SYS-OSN-009
 STATUS: Draft
 TITLE: Gas sensor
-STATEMENT: A gas sensor shall run on a long-life battery or on mains power, report a gas leak at once and sound its own siren. The tablet shall treat it as an alarm in every mode and show what to do. While a gas alarm is active, the tablet shall not switch any smart plug or relay, including from routines and the web app, because switching can make a spark.
-COMMENT: Added 2026-12-09 (first draft). Open: a battery with a low-power MEMS sensor (for example Figaro TGS8410, about 5 years) is preferred, as it also works during power cuts; with mains power, a backup battery for power cuts. Propane support and EN 50194 certification to check; carbon monoxide. Changed 2026-12-11: battery allowed, not only mains.
+STATEMENT: A gas sensor shall run on a long-life battery or on mains power, report a gas leak at once and sound its own siren. The tablet shall treat it as an alarm in every mode and show what to do. While a gas alarm is active, the tablet shall not switch any smart plug or relay, including from routines and the web app, because switching can make a spark. A hush button on the sensor shall mute its siren for a set time; the siren shall sound again if gas is still there. The siren shall not be muted remotely.
+COMMENT: Added 2026-12-09 (first draft). Open: a battery with a low-power MEMS sensor (for example Figaro TGS8410, about 5 years) is preferred, as it also works during power cuts; with mains power, a backup battery for power cuts. Propane support and EN 50194 certification to check; carbon monoxide. Changed 2026-12-11: battery allowed, not only mains; hush button. Open: hush time (for example 10 minutes).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-009
@@ -1116,7 +1117,7 @@ RELATIONS:
 UID: SYS-ALM-005
 STATUS: Draft
 TITLE: Check before arming
-STATEMENT: Before arming, the tablet shall list sensors that are tampered, offline, switched off, paused or warming up. With "arm anyway" those sensors shall be excluded from this arming only, and the exclusion recorded. An excluded sensor that returns to normal and then changes again shall be handled as a new event. When a routine arms the home, it shall arm anyway and send a condition notification listing the excluded sensors.
+STATEMENT: Before arming, the tablet shall list sensors that are tampered, offline, switched off, paused or warming up. With "arm anyway" those sensors shall be excluded from this arming only, and the exclusion recorded. An excluded sensor shall be included again as soon as it returns to normal; any later change shall be handled like any other sensor's event. When a routine arms the home, it shall arm anyway and send a condition notification listing the excluded sensors.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -1126,7 +1127,7 @@ RELATIONS:
 UID: SYS-ALM-006
 STATUS: Draft
 TITLE: Alarm rules
-STATEMENT: The tablet shall decide whether an event starts an alarm from the event type and the mode: motion only when armed; door or window when armed or in night mode; leak, smoke, high heat and gas always; sensor tamper, sensor reset and tablet tamper when armed or in night mode; a paused or excluded sensor never. The rules shall run on the tablet only.
+STATEMENT: The tablet shall decide whether an event starts an alarm from the event type and the mode: motion only when armed; door or window when armed or in night mode; leak, smoke, high heat and gas always; sensor tamper, sensor reset and tablet tamper when armed or in night mode; a paused or excluded sensor never. The rules shall run on the tablet only. The rules are fixed in the tablet software and cannot be changed by users; users influence them only through the mode, paused and excluded sensors, and the delays (SYS-ALM-004).
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -1138,8 +1139,8 @@ RELATIONS:
 UID: SYS-ALM-007
 STATUS: Draft
 TITLE: Alarm state
-STATEMENT: An alarm shall stay active until someone acknowledges it or disarms. Silencing shall stop the siren but keep the alarm active. Both shall need the home security permission or the admin PIN, and be recorded.
-COMMENT: Added 2026-12-09 (first draft).
+STATEMENT: An alarm shall stay active until someone acknowledges it or disarms. Silencing shall stop the siren and the buzzers of the leak sensors the tablet can reach, but keep the alarm active; a new detection shall sound again. Smoke and gas sensors cannot be silenced from the tablet (SYS-OSN-007, SYS-OSN-009). Silencing and acknowledging shall need the home security permission or the admin PIN, and be recorded.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: what silencing covers.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-005

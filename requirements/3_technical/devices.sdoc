@@ -212,7 +212,7 @@ RELATIONS:
 UID: DEV-PCB-007
 STATUS: Draft
 TITLE: Buttons
-STATEMENT: The sensor PCB shall have one push-button, read by the MCU, reachable only with the case open, behind the tamper switch. It shall have no hardware power switch; a battery pull-tab is used for storage and shipping.
+STATEMENT: The sensor PCB shall have one push-button, read by the MCU, reachable only with the case open, behind the tamper switch. It shall have no hardware power switch; a battery pull-tab is used for storage and shipping. The smoke and gas sensor PCBs shall have a second push-button, reachable from the outside, for test and hush.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-012

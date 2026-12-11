@@ -626,10 +626,11 @@ Open: the longest pause for a leak sensor (proposal: 1 hour).
 UID: CUS-SNS-008
 STATUS: Draft
 TITLE: Button for pairing and reset
-STATEMENT: Each sensor shall be delivered with a battery pull-tab, so that it stays off until the user pulls the tab when setting it up. Each sensor shall have one button, reachable only with the case open: a short press starts pairing mode, and a long press resets the sensor to its factory settings, so that it forgets its keys and settings. There shall be no off switch. To take a sensor out of use, the user pauses it (CUS-SNS-007), changes its battery through the battery guide (CUS-SNS-004), or removes it on the tablet (CUS-DVC-007) and then takes out the battery. Resetting a sensor that is paired and in use shall be treated as tampering (CUS-SNS-001).
+STATEMENT: Each sensor shall be delivered with a battery pull-tab, so that it stays off until the user pulls the tab when setting it up. Each sensor shall have one button, reachable only with the case open: a short press starts pairing mode, and a long press resets the sensor to its factory settings, so that it forgets its keys and settings. There shall be no off switch. To take a sensor out of use, the user pauses it (CUS-SNS-007), changes its battery through the battery guide (CUS-SNS-004), or removes it on the tablet (CUS-DVC-007) and then takes out the battery. Resetting a sensor that is paired and in use shall be treated as tampering (CUS-SNS-001). Smoke and gas sensors also have a second button on the outside, to test them and to mute them (CUS-OSN-007, CUS-OSN-009).
 COMMENT: >>>
 Changed 2026-12-08: otherwise anyone at the sensor could bypass pause (CUS-SNS-007) and its permission; to stop a working sensor from detecting, pause it.
 Changed 2026-12-11: the power off function removed; a security sensor with an off switch is an easy target and a source of false alarms. Storage and shipping use a battery pull-tab instead. Power off may stay as a debug function in development firmware only.
+Changed 2026-12-11: outside hush and test button on smoke and gas sensors.
 <<<
 
 [[/SECTION]]
@@ -878,7 +879,7 @@ RELATIONS:
 UID: CUS-OSN-007
 STATUS: Draft
 TITLE: Smoke
-STATEMENT: The system shall detect smoke. Smoke shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself. High heat is detected by the climate sensor (CUS-OSN-008) and gas by the gas sensor (CUS-OSN-009). The device help (CUS-DVC-004) shall explain where to mount smoke sensors and where not to, and how to test them. When a smoke sensor is added, the user shall get a monthly test reminder and a reminder to replace the sensor after 10 years (CUS-RMD-002).
+STATEMENT: The system shall detect smoke. Smoke shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself. A button on the sensor shall mute it for a few minutes; it sounds again if smoke is still there. High heat is detected by the climate sensor (CUS-OSN-008) and gas by the gas sensor (CUS-OSN-009). The device help (CUS-DVC-004) shall explain where to mount smoke sensors and where not to, and how to test them. When a smoke sensor is added, the user shall get a monthly test reminder and a reminder to replace the sensor after 10 years (CUS-RMD-002).
 COMMENT: >>>
 Added 2026-12-08: answers the open question in CUS-ALM-004.
 Open: whether it must meet a fire alarm standard. Idea for later: glass break.
@@ -910,7 +911,7 @@ RELATIONS:
 UID: CUS-OSN-009
 STATUS: Draft
 TITLE: Gas sensor
-STATEMENT: The system shall detect leaking flammable gas, such as natural gas or propane, with a gas sensor separate from the smoke sensor. A gas leak shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself. The alarm shall tell people what to do: do not switch lights or appliances, open the windows, leave the home and call the gas emergency service.
+STATEMENT: The system shall detect leaking flammable gas, such as natural gas or propane, with a gas sensor separate from the smoke sensor. A gas leak shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself. A button on the sensor shall mute it for a few minutes; it sounds again if gas is still there. The alarm shall tell people what to do: do not switch lights or appliances, open the windows, leave the home and call the gas emergency service.
 COMMENT: >>>
 Added 2026-12-09: smoke and gas sensors detect different things, so they stay separate devices.
 A classic gas sensor needs mains power, because its heated sensing element uses too much power for a battery.
@@ -963,7 +964,7 @@ RELATIONS:
 UID: CUS-ALM-003
 STATUS: Draft
 TITLE: Check before arming
-STATEMENT: When the user arms the home, the tablet shall first list any sensors that are tampered, offline, switched off or paused. The user shall then either fix them and arm, or arm anyway; with "arm anyway" the listed sensors are left out of this arming, and the home screen shows that the home is armed with sensors left out. A left-out sensor that comes back to normal and then changes again while the home is armed shall be treated as a new event (CUS-ALM-004). When a routine arms the home (CUS-RTN-004), it shall arm anyway and send a condition notification (CUS-NTF-001) listing the sensors left out.
+STATEMENT: When the user arms the home, the tablet shall first list any sensors that are tampered, offline, switched off or paused. The user shall then either fix them and arm, or arm anyway; with "arm anyway" the listed sensors are left out of this arming, and the home screen shows that the home is armed with sensors left out. A left-out sensor shall be protected again as soon as it comes back to normal, such as a window that is closed; if it then changes again while the home is armed, it shall be treated like any other sensor (CUS-ALM-004). When a routine arms the home (CUS-RTN-004), it shall arm anyway and send a condition notification (CUS-NTF-001) listing the sensors left out.
 COMMENT: >>>
 Added 2026-12-08: covers a sensor tampered before arming that stays tampered, which would otherwise not be reported again.
 Open: whether remote arming from the web app shows the same list.
