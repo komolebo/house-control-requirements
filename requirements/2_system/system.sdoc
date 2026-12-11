@@ -1117,7 +1117,7 @@ RELATIONS:
 UID: SYS-ALM-005
 STATUS: Draft
 TITLE: Check before arming
-STATEMENT: Before arming, the tablet shall list sensors that are tampered, offline, switched off, paused or warming up. With "arm anyway" those sensors shall be excluded from this arming only, and the exclusion recorded. An excluded sensor shall be included again as soon as it returns to normal; any later change shall be handled like any other sensor's event. When a routine arms the home, it shall arm anyway and send a condition notification listing the excluded sensors.
+STATEMENT: Before arming, the tablet shall list sensors that are tampered, offline, paused or warming up. With "arm anyway" those sensors shall be excluded from this arming only, and the exclusion recorded. An excluded sensor shall be included again as soon as it returns to normal; any later change shall be handled like any other sensor's event. When a routine arms the home, it shall arm anyway and send a condition notification listing the excluded sensors.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -1265,9 +1265,9 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-NTF-004
 STATUS: Draft
-TITLE: Action type
-STATEMENT: TBD.
-COMMENT: Not defined.
+TITLE: Event type and source
+STATEMENT: Each notification shall store its event type (from a fixed list, such as motion, leak, low battery or sensor offline), the device and room it came from, and any values. The tablet and the web app shall build the text from these in each user's language.
+COMMENT: Changed 2026-12-11: was "Action type" with no definition; notification actions are covered by SYS-NTF-006.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-002

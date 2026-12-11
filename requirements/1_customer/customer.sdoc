@@ -964,7 +964,7 @@ RELATIONS:
 UID: CUS-ALM-003
 STATUS: Draft
 TITLE: Check before arming
-STATEMENT: When the user arms the home, the tablet shall first list any sensors that are tampered, offline, switched off or paused. The user shall then either fix them and arm, or arm anyway; with "arm anyway" the listed sensors are left out of this arming, and the home screen shows that the home is armed with sensors left out. A left-out sensor shall be protected again as soon as it comes back to normal, such as a window that is closed; if it then changes again while the home is armed, it shall be treated like any other sensor (CUS-ALM-004). When a routine arms the home (CUS-RTN-004), it shall arm anyway and send a condition notification (CUS-NTF-001) listing the sensors left out.
+STATEMENT: When the user arms the home, the tablet shall first list any sensors that are tampered, offline or paused. The user shall then either fix them and arm, or arm anyway; with "arm anyway" the listed sensors are left out of this arming, and the home screen shows that the home is armed with sensors left out. A left-out sensor shall be protected again as soon as it comes back to normal, such as a window that is closed; if it then changes again while the home is armed, it shall be treated like any other sensor (CUS-ALM-004). When a routine arms the home (CUS-RTN-004), it shall arm anyway and send a condition notification (CUS-NTF-001) listing the sensors left out.
 COMMENT: >>>
 Added 2026-12-08: covers a sensor tampered before arming that stays tampered, which would otherwise not be reported again.
 Open: whether remote arming from the web app shows the same list.
@@ -1123,7 +1123,7 @@ TITLE: Kinds of notification
 STATEMENT: >>>
 Every notification shall be of one of these kinds:
 
-- Alarm: danger, such as motion while armed, a water leak, or tampering or switching a sensor off while armed (CUS-ALM-004). The siren sounds, every new alarm alerts again, and it ends only when someone acknowledges it.
+- Alarm: danger, such as motion while armed, a water leak, or tampering with or resetting a sensor while armed (CUS-ALM-004). The siren sounds, every new alarm alerts again, and it ends only when someone acknowledges it.
 - Warning to review: something suspicious that may already be over, such as tampering while disarmed (CUS-SNS-001). It ends only when someone with the home security permission acknowledges it, even if the cause is gone.
 - Condition: something that needs doing, such as a low battery, a sensor that is offline or stops reporting, a sensor paused for 24 hours, or a home armed with sensors left out. It clears itself when the reason is gone (CUS-NTF-007).
 - Request: a question waiting for a decision, such as an OWNER approval to add or remove a device (CUS-DVC-001). It ends when someone decides or when it expires.
