@@ -2166,6 +2166,16 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-006
 
+[REQUIREMENT]
+UID: SYS-CAM-007
+STATUS: Draft
+TITLE: Door intercom
+STATEMENT: The tablet shall work as an answering station for a SIP door intercom: ring, show the intercom's video, talk, and open the door if the intercom allows it. In the web app this shall work from away over the remote control messages (SYS-CAM-001).
+COMMENT: Added 2026-12-11. Moved from SYS-TAB-007 "Intercom" (removed, number not reused).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CAM-002
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -2383,7 +2393,7 @@ UID: SYS-UPD-009
 STATUS: Draft
 TITLE: Rollback
 STATEMENT: The tablet shall keep the previous software version and boot back into it if the new version fails to start or fails its self-check. It shall then send a condition notification "Update failed", which clears after a later successful update.
-COMMENT: Added 2026-12-09 (first draft). Open: A/B partitions or another method (TAB).
+COMMENT: Added 2026-12-09 (first draft). Two system partitions: SYS-TAB-010.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-004
@@ -2529,11 +2539,9 @@ STATEMENT: Tablet hardware and operating system.
 [REQUIREMENT]
 UID: SYS-TAB-001
 STATUS: Draft
-TITLE: Wireless
-STATEMENT: The tablet shall support a wireless protocol for sensors.
-COMMENT: >>>
-Open: which protocol is not stated; no repository covers the tablet platform; Linux version not decided.
-<<<
+TITLE: Sensor radio
+STATEMENT: The tablet shall talk to sensors over Bluetooth Low Energy through the bridge. The bridge shall be connected to the core over UART using HCI (PROTO.4) and talk to the sensors over BLE GATT (PROTO.5).
+COMMENT: Changed 2026-12-11: was "a wireless protocol"; BLE through the bridge, as decided.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -2542,56 +2550,152 @@ RELATIONS:
 UID: SYS-TAB-002
 STATUS: Draft
 TITLE: Microphone
-STATEMENT: The tablet shall have a working microphone.
+STATEMENT: The tablet shall have a microphone good enough for two-way talk through a camera and the intercom.
+COMMENT: Changed 2026-12-11: purpose added.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-002
+- TYPE: Parent
+  VALUE: CUS-CAM-003
 
 [REQUIREMENT]
 UID: SYS-TAB-003
 STATUS: Draft
 TITLE: Speaker
-STATEMENT: The tablet shall have a working speaker.
+STATEMENT: The tablet shall have a speaker loud enough for alarm sounds, chimes, exit and entry delay beeps, and calls.
+COMMENT: Changed 2026-12-11: alarm sounds and beeps added.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-002
+- TYPE: Parent
+  VALUE: CUS-ALM-005
 
 [REQUIREMENT]
 UID: SYS-TAB-004
 STATUS: Draft
-TITLE: Camera stream
-STATEMENT: The tablet shall stream video from a camera.
+TITLE: Video decoding
+STATEMENT: The tablet shall be able to show at least 2 camera streams at 1080p (H.264) at the same time.
+COMMENT: Changed 2026-12-11: was "stream video from a camera", which section 15 covers; now the hardware need. Open: number of streams, H.265.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-001
-- TYPE: Parent
-  VALUE: CUS-CAM-002
 
 [REQUIREMENT]
 UID: SYS-TAB-005
 STATUS: Draft
-TITLE: Power management
-STATEMENT: The tablet shall manage its battery and power.
+TITLE: Backup battery
+STATEMENT: The tablet shall have a backup battery that keeps it working during a power cut, including alarms and sending them, for a set time. When the battery is nearly empty, the tablet shall send a notice and shut down safely, and start again by itself when power returns.
+COMMENT: Changed 2026-12-11: was "manage its battery and power". Open: the time (for example 4 hours).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-HOM-004
+- TYPE: Parent
+  VALUE: CUS-ALM-009
 
 [REQUIREMENT]
 UID: SYS-TAB-006
 STATUS: Draft
 TITLE: Mobile modem
-STATEMENT: The tablet shall connect to the internet with a mobile modem.
+STATEMENT: Later: the tablet shall connect to the internet with a mobile modem.
+COMMENT: Changed 2026-12-11: marked Later, as on the customer side (CUS-SET-004).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-004
 
 [REQUIREMENT]
-UID: SYS-TAB-007
+UID: SYS-TAB-008
 STATUS: Draft
-TITLE: Intercom
-STATEMENT: The tablet shall work as an intercom.
+TITLE: Battery-backed clock
+STATEMENT: The tablet shall have a real-time clock with its own battery, so that the time is kept through restarts and power cuts while offline.
+COMMENT: Added 2026-12-11.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-CAM-002
+  VALUE: CUS-SET-006
+
+[REQUIREMENT]
+UID: SYS-TAB-009
+STATUS: Draft
+TITLE: Watchdog and crash recovery
+STATEMENT: A hardware watchdog shall restart the tablet if its software stops responding. After a crash or restart, the tablet shall come back with all its data and in the same arming mode. The tablet shall never reset itself to factory settings.
+COMMENT: Added 2026-12-11.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-009
+- TYPE: Parent
+  VALUE: CUS-SET-010
+
+[REQUIREMENT]
+UID: SYS-TAB-010
+STATUS: Draft
+TITLE: Two system partitions
+STATEMENT: The tablet shall keep two system partitions, the running one and the previous one, so that a failed update can boot back into the previous version (SYS-UPD-009).
+COMMENT: Added 2026-12-11.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-004
+
+[REQUIREMENT]
+UID: SYS-TAB-011
+STATUS: Draft
+TITLE: Tablet tamper switch
+STATEMENT: The tablet shall have a switch that detects opening its case or taking it off its wall mount.
+COMMENT: Added 2026-12-11.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-010
+
+[REQUIREMENT]
+UID: SYS-TAB-012
+STATUS: Draft
+TITLE: Reset button
+STATEMENT: The tablet shall have a hidden reset button that must be held for a set time to start a factory reset without the PIN.
+COMMENT: Added 2026-12-11. Open: where it is and how long it is held (for example 10 seconds).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SET-010
+
+[REQUIREMENT]
+UID: SYS-TAB-013
+STATUS: Draft
+TITLE: Tablet identity key
+STATEMENT: Each tablet shall get a unique identity key in production, kept in secure hardware so that it cannot be read out, and use it to prove its ID to the cloud.
+COMMENT: Added 2026-12-11. The anti-theft lock (SYS-SET-010) relies on it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SET-011
+
+[REQUIREMENT]
+UID: SYS-TAB-016
+STATUS: Draft
+TITLE: Secure boot
+STATEMENT: The tablet shall start only software signed with the maker's key (secure boot). Updates for the tablet, the bridge and the sensors shall be signed the same way and checked before they are installed.
+COMMENT: Added 2026-12-11. The maker's private key stays on the build machine; devices hold only the public key. Together with the identity key (SYS-TAB-013) it stops a reflashed stolen tablet from getting around the lock.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-004
+- TYPE: Parent
+  VALUE: CUS-SET-011
+
+[REQUIREMENT]
+UID: SYS-TAB-014
+STATUS: Draft
+TITLE: Storage
+STATEMENT: The tablet shall store its data on built-in flash memory (eMMC), not a removable card, large enough for the device history and camera recordings it keeps.
+COMMENT: Added 2026-12-11. Open: the size.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-STA-001
+- TYPE: Parent
+  VALUE: CUS-CAM-006
+
+[REQUIREMENT]
+UID: SYS-TAB-015
+STATUS: Draft
+TITLE: Operating system
+STATEMENT: The tablet shall run Linux. The core and the front end shall start at boot as system services and be restarted if they stop.
+COMMENT: Added 2026-12-11. Core as a systemd service: house-control-core#5.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
 
 [[/SECTION]]
