@@ -208,7 +208,7 @@ RELATIONS:
 UID: SYS-DVC-008
 STATUS: Draft
 TITLE: Pairing window and identity
-STATEMENT: To pair, the tablet shall show the general steps from the built-in help (SYS-SET-011) for putting a sensor into pairing mode (for example with its power button, CUS-SNS-008). The search shall start only when the user starts it at the tablet, never by itself after a remote approval, and shall last a set time. The tablet shall search through the bridge and recognise each device found automatically, from the model and type it sends in its advertisement. It shall show the devices found with their type and model, accept only supported models, and then show the help for that type (for example mounting). For each paired device the tablet shall record its unique ID, model and firmware version.
+STATEMENT: To pair, the tablet shall show the general steps from the built-in help (SYS-SET-011) for putting a sensor into pairing mode (with a short press of its button, CUS-SNS-008). The search shall start only when the user starts it at the tablet, never by itself after a remote approval, and shall last a set time. The tablet shall search through the bridge and recognise each device found automatically, from the model and type it sends in its advertisement. It shall show the devices found with their type and model, accept only supported models, and then show the help for that type (for example mounting). For each paired device the tablet shall record its unique ID, model and firmware version.
 COMMENT: Added 2026-12-09 (first draft). The short search keeps the home's radio closed to unknown devices unless someone is at the tablet. A sensor in pairing mode keeps advertising until it is paired, but stops after a while to save its battery (for example 10 minutes; to be added in the sensor section); one press of its button starts it again. Open: search time (for example 60 seconds); how pairing mode is entered on appliances; whether a code on the device label or a QR code is used.
 RELATIONS:
 - TYPE: Parent
@@ -480,7 +480,7 @@ RELATIONS:
 UID: SYS-RTN-004
 STATUS: Draft
 TITLE: Actions
-STATEMENT: The routine engine shall support switching the smart plug or the relay on or off (appliances later), optionally for a set time, sending an information notification, arming the home in away or night mode (SYS-RTN-008), and setting a heating zone's mode (SYS-HTG-007).
+STATEMENT: The routine engine shall support switching the smart plug or the relay on or off (appliances later), optionally for a set time, sending an information notification and arming the home in away or night mode (SYS-RTN-008).
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -583,87 +583,6 @@ RELATIONS:
 [[/SECTION]]
 
 [[SECTION]]
-UID: SYS-HTG
-TITLE: Heating
-
-[TEXT]
-STATEMENT: A thermostat per zone, run by the tablet as a control loop, also without internet.
-
-[REQUIREMENT]
-UID: SYS-HTG-001
-STATUS: Draft
-TITLE: Thermostat loop
-STATEMENT: For each zone the tablet shall compare the climate sensor's temperature with the current target and switch the zone's relay on below the target and off above it, with a small hysteresis. It shall work without internet and without an account.
-COMMENT: Added 2026-12-09 (first draft). Open: hysteresis (for example 0.3 degrees Celsius).
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HTG-001
-
-[REQUIREMENT]
-UID: SYS-HTG-002
-STATUS: Draft
-TITLE: Boiler protection
-STATEMENT: The relay of a zone shall stay on and stay off for at least a set minimum time before it is switched again.
-COMMENT: Added 2026-12-09 (first draft). Open: minimum times (for example 5 minutes).
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HTG-005
-
-[REQUIREMENT]
-UID: SYS-HTG-003
-STATUS: Draft
-TITLE: Modes and schedule
-STATEMENT: The tablet shall keep for each zone a mode (comfort, eco, night, schedule or off) and a weekly schedule of comfort, eco and night periods. When the home is armed in away mode, the target shall be eco; when it is disarmed, the zone shall return to its mode before arming.
-COMMENT: Added 2026-12-09 (first draft).
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HTG-002
-- TYPE: Parent
-  VALUE: CUS-HTG-004
-
-[REQUIREMENT]
-UID: SYS-HTG-004
-STATUS: Draft
-TITLE: Override
-STATEMENT: A change of the target made at the tablet or in the web app shall last until the next step of the schedule, then the schedule shall take over again.
-COMMENT: Added 2026-12-09 (first draft).
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HTG-003
-
-[REQUIREMENT]
-UID: SYS-HTG-005
-STATUS: Draft
-TITLE: Frost protection and failsafe
-STATEMENT: In every mode, also off, the tablet shall switch the relay on when the temperature is below the frost protection temperature. If the zone's climate sensor is offline (SYS-SNS-016), the tablet shall put the relay into a safe state and send a warning to review. After a tablet restart, the tablet shall restore each zone's mode and decide the relay state again from the current temperature.
-COMMENT: Added 2026-12-09 (first draft). Open: frost protection temperature (for example 5 degrees Celsius); safe state (off, or on for a fixed share of time); what the relay does by itself when it loses its connection to the tablet.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HTG-005
-
-[REQUIREMENT]
-UID: SYS-HTG-006
-STATUS: Draft
-TITLE: Heating in the web app
-STATEMENT: The web app shall show each zone's temperature, target and mode through the tablet, and send changes of target and mode to the tablet for users with the remote control permission (SYS-OWN-015).
-COMMENT: Added 2026-12-09 (first draft).
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HTG-006
-
-[REQUIREMENT]
-UID: SYS-HTG-007
-STATUS: Draft
-TITLE: Relay ownership
-STATEMENT: A relay used by a heating zone shall be switched only by that zone's thermostat. Routines shall only set the zone's mode, and the relay shall not be offered as a manual switch or as a routine action. The rule of no switching during a gas alarm (SYS-OSN-009) also applies to heating.
-COMMENT: Added 2026-12-09 (first draft).
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-HTG-007
-
-[[/SECTION]]
-
-[[SECTION]]
 UID: SYS-INT
 TITLE: Third-party devices
 
@@ -700,7 +619,7 @@ UID: SYS-SNS
 TITLE: Sensor basics
 
 [TEXT]
-STATEMENT: Behaviour shared by every sensor: tamper, LED, power button, battery.
+STATEMENT: Behaviour shared by every sensor: tamper, LED, button, battery.
 
 [REQUIREMENT]
 UID: SYS-SNS-001
@@ -761,8 +680,8 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-SNS-006
 STATUS: Draft
-TITLE: Blink before power-off
-STATEMENT: A sensor shall blink 3 times in the last second before it powers off.
+TITLE: Blink before reset
+STATEMENT: A sensor shall blink 3 times before it resets to its factory settings.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SNS-008
@@ -827,10 +746,12 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-SNS-012
 STATUS: Draft
-TITLE: Switch off with the button
-STATEMENT: Holding a sensor's power button for 3 seconds shall switch the sensor off. A paired sensor shall first report the switch-off to the tablet, which shall treat it as tampering (CUS-SNS-001, CUS-SNS-008): a warning to review while the home is disarmed and an alarm while it is armed.
+TITLE: Button: pairing and reset
+STATEMENT: A short press of a sensor's button shall start pairing mode. A long press shall reset the sensor to its factory settings: it forgets its keys and settings. A paired sensor shall first report the reset to the tablet, which shall treat it as tampering (CUS-SNS-001, CUS-SNS-008): a warning to review while the home is disarmed and an alarm while it is armed, except while the sensor is in maintenance mode (SYS-SNS-018). The button shall be reachable only with the case open, behind the tamper switch. The product firmware shall have no off function.
 COMMENT: >>>
 Changed 2026-12-09: switch-off reported as tampering, so an intruder cannot silently switch off a security sensor.
+Changed 2026-12-11: the off function removed; the button only starts pairing and resets. An off function may stay in development firmware for debugging.
+Open: long press time (for example 10 seconds).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -839,8 +760,8 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-SNS-013
 STATUS: Draft
-TITLE: Wake with the button
-STATEMENT: Pressing a sensor's power button shall switch the sensor on.
+TITLE: Battery pull-tab
+STATEMENT: A sensor shall be shipped with an insulating pull-tab on its battery, so that it uses no power until the tab is pulled; it shall then power on, ready for pairing.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SNS-008
@@ -870,7 +791,7 @@ RELATIONS:
 UID: SYS-SNS-016
 STATUS: Draft
 TITLE: Missing sensor
-STATEMENT: The tablet shall expect a report from every paired sensor at least once per check-in interval. If a sensor misses its check-ins for a set time, the tablet shall mark it offline and send a condition notification; the condition clears when the sensor reports again.
+STATEMENT: The tablet shall expect a report from every paired sensor at least once per check-in interval. If a sensor misses its check-ins for a set time, the tablet shall mark it offline and send a condition notification; the condition clears when the sensor reports again. A sensor in maintenance mode (SYS-SNS-018) shall be shown as "In maintenance" instead, with no notification.
 COMMENT: Added 2026-12-09 (first draft). Open: check-in interval and offline time per sensor type; jamming detection on the bridge.
 RELATIONS:
 - TYPE: Parent
@@ -890,7 +811,7 @@ RELATIONS:
 UID: SYS-SNS-018
 STATUS: Draft
 TITLE: Maintenance mode
-STATEMENT: Starting the battery guide shall put the sensor into maintenance mode on the tablet: tamper reports from that sensor cause no warning or alarm. Maintenance mode shall end when the sensor reports a new battery or after a time limit, and shall need the home security permission or the admin PIN. The tablet shall record who started it.
+STATEMENT: Starting the battery guide shall put the sensor into maintenance mode on the tablet: tamper reports, reset reports and missed check-ins from that sensor cause no warning or alarm, and the tablet shows the sensor as "In maintenance". Maintenance mode shall end when the sensor reports a new battery or after a time limit, and shall need the home security permission or the admin PIN. The tablet shall record who started it.
 COMMENT: Added 2026-12-09 (first draft). Open: time limit (for example 15 minutes).
 RELATIONS:
 - TYPE: Parent
@@ -1164,7 +1085,7 @@ RELATIONS:
 UID: SYS-ALM-006
 STATUS: Draft
 TITLE: Alarm rules
-STATEMENT: The tablet shall decide whether an event starts an alarm from the event type and the mode: motion only when armed; door or window when armed or in night mode; leak, smoke, high heat and gas always; sensor tamper, sensor switch-off and tablet tamper when armed or in night mode; a paused or excluded sensor never. The rules shall run on the tablet only.
+STATEMENT: The tablet shall decide whether an event starts an alarm from the event type and the mode: motion only when armed; door or window when armed or in night mode; leak, smoke, high heat and gas always; sensor tamper, sensor reset and tablet tamper when armed or in night mode; a paused or excluded sensor never. The rules shall run on the tablet only.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
