@@ -2016,24 +2016,27 @@ RELATIONS:
 UID: CUS-SET-010
 STATUS: Draft
 TITLE: Factory reset
-STATEMENT: The user shall be able to reset the tablet to factory settings. A reset shall clear the admin PIN, all users and their roles, the link to the cloud, and the home's data: paired devices, rooms, routines, history, calendar and settings, including Wi-Fi. From the settings screen, a reset shall need the admin PIN. Without the PIN, a reset shall be possible only with physical access to the tablet (for example by holding a hidden button), and it shall always clear everything. A reset without the PIN shall always be possible, also while the home is armed, so that an owner who forgot the PIN is never locked out. It shall always count as tampering with the tablet (CUS-ALM-010): the alarm or warning shall be raised and recorded before the tablet resets. Before clearing everything, the tablet shall tell all sirens to stop. A tablet that was linked to the cloud shall then be locked (CUS-SET-011). All former users shall get an information notification (CUS-NTF-001) that the tablet was reset and they lost access; it shall replace the tampering warning to review about the same reset, which shall be closed automatically, since no one keeps the permission to acknowledge it.
+STATEMENT: The user shall be able to reset the tablet to factory settings. A reset shall clear the admin PIN, all users and their roles, the link to the cloud, and the home's data: paired devices, rooms, routines, history, calendar and settings, including Wi-Fi. From the settings screen, a reset shall need the admin PIN. Without the PIN, a reset shall be possible only with physical access to the tablet (for example by holding a hidden button), and it shall always clear everything. A reset without the PIN shall always be possible, also while the home is armed, so that an owner who forgot the PIN is never locked out. It shall always count as tampering with the tablet (CUS-ALM-010): the alarm or warning shall be raised and recorded before the tablet resets. Before clearing everything, the tablet shall tell all sirens to stop. A tablet that was linked to the cloud shall then be locked (CUS-SET-011): its users keep their memberships, but their access is suspended until it is unlocked. After a reset with the PIN, all memberships shall be removed. All users shall get an information notification (CUS-NTF-001) that the tablet was reset and that their access was removed or suspended; it shall replace the tampering warning to review about the same reset, which shall be closed automatically, since no one keeps the permission to acknowledge it.
 COMMENT: >>>
-Changed 2026-12-08: what is cleared, who may reset, and who is told. The cloud removes all memberships (SYS-OWN-003). Sensors must be paired again after a reset.
+Changed 2026-12-08: what is cleared, who may reset, and who is told. After a reset with the PIN, the cloud removes all memberships (SYS-OWN-003). Sensors must be paired again after a reset.
 Changed 2026-12-08: a reset without the PIN is allowed while armed, as tampering. Blocking it would lock out an owner who forgot the PIN, also when a linked tablet is offline and cannot be disarmed remotely. An intruder gains little: the tablet could be unplugged or smashed anyway, the cloud raises an alarm when a linked tablet goes silent (CUS-ALM-011), and the reset tablet stays locked (CUS-SET-011).
 Changed 2026-12-08: the reset notification closes the tampering warning, which otherwise could never be acknowledged.
 Changed 2026-12-08: sirens are stopped before the reset, since a separate siren would lose its pairing and keep sounding until its own time limit.
 Linked means the tablet has been tied to a cloud account (has an OWNER there); it stays linked while offline.
 Open: how the physical reset works on the tablet hardware.
+Changed 2026-12-11: after a reset without the PIN, memberships are suspended, not removed (Locked state, CUS-SET-011).
 <<<
 
 [REQUIREMENT]
 UID: CUS-SET-011
 STATUS: Draft
 TITLE: Anti-theft lock
-STATEMENT: If the tablet was linked to the cloud and is reset without the PIN, the cloud shall keep it locked. The tablet itself keeps nothing after the reset, so the lock shall be checked when it next connects to the cloud. Until then it can be set up and used without an account. Once it is online, a locked tablet shall show "Locked" and shall not link to any account, back up, restore or be reached remotely, until it is unlocked. It shall be unlocked by logging in on the tablet with the account of a former OWNER, with the recovery code (CUS-SET-012), or by a former OWNER releasing it from the web app. Logging in as a former OWNER during first setup shall unlock it at once. A reset with the PIN shall not lock the tablet.
+STATEMENT: If the tablet was linked to the cloud and is factory reset without the PIN (CUS-SET-010), the cloud shall keep it linked to its users but locked. A restart or a factory reset with the PIN shall not lock it. While it is locked, all memberships (OWNERs, MEMBERs and GUESTs, with their roles and permissions) shall be kept but suspended, so nobody has access. The tablet itself keeps nothing after the factory reset, so the lock shall be checked when it next connects to the cloud. Until then it can be set up and used without an account. Once it is online, a locked tablet shall show "Locked" and shall not link to any new account, back up, restore or be reached remotely, until it is unlocked. It shall be unlocked by logging in on the tablet with the account of a former OWNER, or with the recovery code (CUS-SET-012); it is then linked again, the memberships come back as they were, and restoring the backup is offered. Logging in as a former OWNER during first setup shall unlock it at once. A GUEST whose access ends while the tablet is locked shall not come back. A former OWNER may instead release the tablet from the web app, also while it is offline: it is then unlinked, all memberships are removed for good, and anyone can link it.
 COMMENT: >>>
 Added 2026-12-08. Later: makes a stolen tablet useless, like the activation lock on phones.
 Changed 2026-12-08: the lock is checked only online and blocks the cloud features, not local use. Blocking local use too would need a mark that survives a reset in protected memory; a stolen tablet that can never go online is of little use (no alerts, remote control or backup). An owner who forgot the PIN resets, logs in with their account and sets a new PIN. Selling the tablet: reset with the PIN, or release it from the web app.
+Changed 2026-12-11: "factory reset" named, so a restart or crash recovery is not mistaken for a reset.
+Changed 2026-12-11: Locked is a state between Linked and Unlinked: the cloud keeps the link and the memberships, suspended, on the tablet's ID, so a former OWNER can still unlock or release it. See the link states table at the end of this section.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2107,6 +2110,35 @@ This table is only an overview of the rules in CUS-SET-010, CUS-SET-011, CUS-SET
 Armed or disarmed: a reset without the PIN is tampering (CUS-ALM-010). While armed it is an alarm with the siren, while disarmed a warning to review. Sirens are stopped before the reset clears everything, and the reset notification replaces the tampering warning. For a linked tablet the alarm or warning is sent to users if the tablet is online; for a tablet that is not linked it is only recorded on the tablet.
 
 In rows 3 to 5, another OWNER can release the lock from the web app instead, and still has the backup. Unlocking always needs the tablet to be online; until then it can be used without an account.
+
+**Tablet link states**
+
+An overview of CUS-SET-010 and CUS-SET-011; it adds no rules of its own. The cloud keeps this state for each tablet ID.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 15 15 70
+
+   * - From
+     - To
+     - When
+   * - Unlinked
+     - Linked
+     - The first OWNER links the tablet at the tablet with the admin PIN.
+   * - Linked
+     - Unlinked
+     - Factory reset with the PIN, or the last OWNER leaves. All memberships are removed.
+   * - Linked
+     - Locked
+     - Factory reset without the PIN. All memberships are kept but suspended.
+   * - Locked
+     - Linked
+     - A former OWNER logs in on the tablet, or the recovery code is entered. Memberships come back; restoring the backup is offered.
+   * - Locked
+     - Unlinked
+     - A former OWNER releases the tablet in the web app. All memberships are removed.
+
+Restarts and crash recovery never change the state.
 <<<
 
 [[/SECTION]]

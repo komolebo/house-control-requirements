@@ -1922,7 +1922,7 @@ RELATIONS:
 UID: SYS-OWN-003
 STATUS: Draft
 TITLE: OWNER removal
-STATEMENT: An OWNER shall be removed from a tablet, or given another role, only by their own choice, by another OWNER after approval on the tablet with the admin PIN, or by a factory reset of the tablet. The cloud alone shall never remove an OWNER or change their role.
+STATEMENT: An OWNER shall be removed from a tablet, or given another role, only by their own choice, by another OWNER after approval on the tablet with the admin PIN, or when the tablet is factory reset with the admin PIN or released (SYS-SET-010). A factory reset without the PIN only suspends the membership. The cloud alone shall never remove an OWNER or change their role.
 COMMENT: >>>
 Decided 2026-12-08: "remove everyone" (CLOUD Roles 5) was dropped, so there is no conflict left.
 Decided 2026-12-08: another OWNER may remove an OWNER, only with the admin PIN, the same check as adding one (SYS-OWN-004).
@@ -2271,8 +2271,8 @@ RELATIONS:
 UID: SYS-SET-009
 STATUS: Draft
 TITLE: Factory reset
-STATEMENT: The tablet shall offer a reset with the admin PIN in settings and a physical reset without it. Both shall erase all data, the admin PIN and the cloud link. A reset without the PIN shall first raise tablet tampering, tell all sirens to stop and report the reset to the cloud; the cloud shall then remove all memberships and notify former users.
-COMMENT: Added 2026-12-09 (first draft).
+STATEMENT: The tablet shall offer a reset with the admin PIN in settings and a physical reset without it. Both shall erase all data, the admin PIN and the cloud link. A reset without the PIN shall first raise tablet tampering, tell all sirens to stop and report the reset to the cloud; the cloud shall then lock the tablet, suspend all memberships (SYS-SET-010) and notify the users. After a reset with the PIN, the cloud shall remove all memberships and notify the former users.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: a reset without the PIN suspends memberships instead of removing them.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-010
@@ -2281,8 +2281,8 @@ RELATIONS:
 UID: SYS-SET-010
 STATUS: Draft
 TITLE: Anti-theft lock
-STATEMENT: When a linked tablet is reset without the PIN, the cloud shall mark its ID as locked. A locked tablet shall be refused linking, backup, restore and remote access until a former OWNER logs in on it, releases it in the web app, or the recovery code is entered.
-COMMENT: Added 2026-12-09 (first draft).
+STATEMENT: When a linked tablet is factory reset without the PIN (the physical reset, SYS-SET-009), the cloud shall set its ID to Locked. Restarts, crash recovery and a factory reset with the PIN shall not lock it. The cloud shall keep the lock and the tablet's memberships on the tablet's ID, with all memberships suspended. A locked tablet shall be refused linking to any account other than a former OWNER's, and refused backup, restore and remote access. The tablet keeps nothing after the factory reset, so it shall check the lock when it next connects to the cloud; until it is unlocked it shall still work locally without an account, and only the cloud features shall be blocked. A former OWNER logging in on the tablet, or the recovery code entered on it, shall make it Linked again, with the suspended memberships restored except GUESTs whose access ended meanwhile. A former OWNER releasing it in the web app, also while it is offline, shall make it Unlinked and remove all memberships.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: when the lock is checked and what it blocks, as in CUS-SET-011. The lock does not depend on the arming state. Only a factory reset can lock the tablet. Changed 2026-12-11: Locked is a state between Linked and Unlinked; memberships are suspended, not removed, and the lock is kept on the tablet's ID.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-011
