@@ -1947,9 +1947,10 @@ RELATIONS:
 UID: SYS-OWN-005
 STATUS: Draft
 TITLE: Confirm the first user on the tablet
-STATEMENT: When a user adds a tablet that has no users, the tablet shall ask for confirmation by a tap on its screen.
+STATEMENT: The first account shall be linked at the tablet, in the setup wizard or later in the settings, with the admin PIN; that account becomes the first OWNER.
 COMMENT: >>>
 Open: no timeout.
+Changed 2026-12-11: admin PIN instead of a tap, as for every further OWNER (SYS-ACC-020, SYS-ACC-021); a tap could be given by anyone standing at the tablet.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2089,7 +2090,7 @@ RELATIONS:
 UID: SYS-OWN-017
 STATUS: Draft
 TITLE: Personal codes
-STATEMENT: The tablet shall store a personal code for each user who sets one, as a salted hash. A code shall allow at the tablet only what that user's permissions allow. The tablet shall record which code was used, disable a GUEST's code when access ends and a removed user's code at once. A user shall normally set their code in the web app, in their settings for that home; the cloud shall pass it to the tablet over the encrypted connection without storing it. Setting a code in the web app shall work only while the tablet is online; otherwise the web app shall say so and save nothing. The local admin shall also be able to set or change a personal code for any user at the tablet, with the admin PIN, including household members without a cloud account; the user types their own code, so the local admin does not see it. At the tablet, the user shall first choose their name, then enter their code; two users may have the same code.
+STATEMENT: The tablet shall store a personal code for each user who sets one, as a salted hash. A code shall allow at the tablet only what that user's permissions allow. The tablet shall record which code was used, disable a GUEST's code when access ends and a removed user's code at once. A user shall normally set their code in the web app, in their settings for that home; the cloud shall pass it to the tablet over the encrypted connection without storing it. Setting a code in the web app shall work only while the tablet is online; otherwise the web app shall say so and save nothing. The local admin shall also be able to set or change a personal code for any user at the tablet, with the admin PIN, including household members without a cloud account; the user types their own code, so the local admin does not see it. Setting or changing a personal code at the tablet shall always need the admin PIN. At the tablet, the user shall first select their name from a list showing the names and pictures of the users who have a personal code, then enter their code; two users may have the same code.
 COMMENT: Added 2026-12-09 (first draft). Open: may be dropped (see CUS-OWN-013); code length (for example 4 to 6 digits). Changed 2026-12-11: where codes are set; online only from the web app; choose name first, so duplicate codes reveal nothing.
 RELATIONS:
 - TYPE: Parent
