@@ -268,24 +268,130 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-008
 
+[REQUIREMENT]
+UID: PROTO-LOC-009
+STATUS: Draft
+TITLE: Device and room messages
+STATEMENT: PROTO.1 shall have these device messages: device.list, device.search (start the pairing window), device.found, device.add, device.remove, device.rename, device.switch and device.state (event); and these room messages: room.list, room.create, room.rename, room.delete and room.assign (put a device in a room). Each change shall be checked against the user's permission to edit devices and rooms (PROTO-LOC-003).
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-001
+- TYPE: Parent
+  VALUE: SYS-DVC-003
+- TYPE: Parent
+  VALUE: SYS-DVC-005
+- TYPE: Parent
+  VALUE: SYS-DVC-006
+- TYPE: Parent
+  VALUE: SYS-DVC-007
+- TYPE: Parent
+  VALUE: SYS-DVC-012
+
+[REQUIREMENT]
+UID: PROTO-LOC-010
+STATUS: Draft
+TITLE: Device record
+STATEMENT: In PROTO.1 messages a device shall be described by: id (given by core, never reused), type, name, room, state, detection on or off, battery (Good, Low or Replace), signal strength, last seen time and firmware version. Fields that a device type does not have shall be left out.
+COMMENT: Added 2026-12-12 (first draft). Core today stores only id, name, on/off status, description and serial number.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-002
+- TYPE: Parent
+  VALUE: SYS-DVC-004
+
 [[/SECTION]]
 
 [[SECTION]]
-UID: PROTO-DVC
-TITLE: Devices and rooms
+UID: PROTO-BLE
+TITLE: PROTO.5: bridge to sensors
 
 [TEXT]
-STATEMENT: Finding, adding and showing sensors and appliances.
+STATEMENT: The Bluetooth Low Energy (GATT) interface between the bridge and the sensors: services, pairing advertising and reports.
 
 [REQUIREMENT]
-UID: PROTO-DVC-001
+UID: PROTO-BLE-001
 STATUS: Draft
-TITLE: Sensor UUID table
-STATEMENT: The Bluetooth service and characteristic UUIDs of each device type shall be defined in this repository.
-COMMENT: Changed 2026-12-12: parent was SYS-CTL-001.
+TITLE: UUID table
+STATEMENT: All HomeNET services and characteristics shall use one HomeNET 128-bit base UUID; standard Bluetooth services (Battery 0x180F, Device Information 0x180A) shall use their official UUIDs. Every UUID shall be unique. The table of services and characteristics for each sensor type shall be kept in this repository.
+COMMENT: Added 2026-12-12 (first draft). Replaces PROTO-DVC-001 (Sensor UUID table). Today's firmware uses 16-bit UUIDs 0x1110 to 0x1151, which belong to the Bluetooth SIG, and DS_STATE and DS_STRING share 0x1131; the firmware already has a BASE128_FROM_UINT16 macro.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-009
+
+[REQUIREMENT]
+UID: PROTO-BLE-002
+STATUS: Draft
+TITLE: Services on every sensor
+STATEMENT: Every sensor shall offer: device information (type, hardware variant, serial number, firmware version, protocol version), battery, tamper, LED setting, detection on and off, and firmware update (OAD).
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-004
+- TYPE: Parent
+  VALUE: SYS-SNS-001
+- TYPE: Parent
+  VALUE: SYS-SNS-004
+- TYPE: Parent
+  VALUE: SYS-SNS-009
+- TYPE: Parent
+  VALUE: SYS-SNS-011
+- TYPE: Parent
+  VALUE: SYS-UPD-006
+
+[REQUIREMENT]
+UID: PROTO-BLE-003
+STATUS: Draft
+TITLE: Services per sensor type
+STATEMENT: Each sensor type shall add its own service: motion (motion state, sensitivity 3 to 7 m, pet immunity), contact (open or closed), leak (wet or dry), climate (temperature, humidity), smoke, gas, and switching for smart plug, relay and valve (command and the real state, which the sensor reports after switching).
+COMMENT: Added 2026-12-12 (first draft). Open: power measurement for the smart plug.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-MOT-001
+- TYPE: Parent
+  VALUE: SYS-MOT-003
+- TYPE: Parent
+  VALUE: SYS-MOT-004
+- TYPE: Parent
+  VALUE: SYS-DVC-003
+
+[REQUIREMENT]
+UID: PROTO-BLE-004
+STATUS: Draft
+TITLE: Pairing advertising
+STATEMENT: A sensor shall advertise for pairing only during its pairing window (after a short button press, or on first power-up after the pull-tab is removed), and the advertisement shall include its type and protocol version, so the tablet can show what was found before connecting. Outside the pairing window a paired sensor shall talk only to its bonded bridge.
+COMMENT: Added 2026-12-12 (first draft). Today's firmware advertises all the time, every 100 ms, which drains the battery.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-008
+- TYPE: Parent
+  VALUE: SYS-DVC-009
+- TYPE: Parent
+  VALUE: SYS-DVC-013
+- TYPE: Parent
+  VALUE: SYS-SNS-012
+
+[REQUIREMENT]
+UID: PROTO-BLE-005
+STATUS: Draft
+TITLE: Check-in
+STATEMENT: Every sensor shall report to the bridge at least once within a set check-in period, even when nothing happens, so that core can tell when a sensor is missing.
+COMMENT: Added 2026-12-12 (first draft). Core already has lost-communication handling (LostCommHandler). Open: the period per sensor type.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-016
+
+[REQUIREMENT]
+UID: PROTO-BLE-006
+STATUS: Draft
+TITLE: Event reports
+STATEMENT: A sensor shall send a state change as a notification at once. Each report shall carry a counter that goes up by one, so the bridge notices a lost report and asks for the current state. Reports made while the sensor was disconnected shall be kept in a small buffer in RAM (at least the last 16 reports; when it is full, the oldest is dropped) and sent after it reconnects. The buffer shall not be written to flash; reports lost when the battery is removed are accepted, because the counter shows the gap and the bridge then reads the current state.
+COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: buffer size and limits (Oleh agreed).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-003
+- TYPE: Parent
+  VALUE: SYS-IFC-007
 
 [[/SECTION]]
 
