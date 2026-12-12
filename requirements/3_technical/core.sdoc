@@ -244,7 +244,122 @@ UID: CORE-STA
 TITLE: Statistics
 
 [TEXT]
-STATEMENT: Core's part of statistics (SYS-STA): recording history, hourly summaries, retention, and answering chart requests.
+STATEMENT: Core's part of statistics (SYS-STA): answering chart requests from the history (CORE-HST), who may see them, and appliance usage.
+
+[REQUIREMENT]
+UID: CORE-STA-001
+STATUS: Draft
+TITLE: Chart requests
+STATEMENT: Core shall answer a chart request (device or room, value, day, week or month) with at most about 200 points, times in UTC: from raw records for a day and from hourly values for longer periods. The screen converts the times to local time. The web app sends the same request through the cloud.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-STA-002
+- TYPE: Parent
+  VALUE: SYS-STA-003
+
+[REQUIREMENT]
+UID: CORE-STA-002
+STATUS: Draft
+TITLE: Who can see statistics
+STATEMENT: Core shall refuse chart requests from the web app for GUESTs, and for motion and security history without the home security permission.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-STA-004
+
+[REQUIREMENT]
+UID: CORE-STA-003
+STATUS: Draft
+TITLE: Appliance on-time and energy
+STATEMENT: Core shall count the daily on-time of each smart plug and relay from its state, and its energy use if the plug reports power.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-STA-005
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: CORE-HST
+TITLE: History
+
+[TEXT]
+STATEMENT: How core stores every history it keeps (readings, states, arming changes, alarms, battery levels, offline periods and the control history, SYS-CTL-006): storage, summaries, deletion and size. Other sections only say what they record; statistics are built from it (CORE-STA).
+
+[REQUIREMENT]
+UID: CORE-HST-001
+STATUS: Draft
+TITLE: Separate history database
+STATEMENT: Core shall keep all history (readings, states, arming changes, alarms, battery levels, offline periods and the control history) in its own SQLite database file, separate from devices, users and settings, so that history can never damage the home's configuration and is left out of the backup.
+COMMENT: Added 2026-12-12 (first draft). Other sections only say what they record; how it is stored is defined here (Oleh 2026-12-12).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-STA-001
+- TYPE: Parent
+  VALUE: SYS-CTL-006
+
+[REQUIREMENT]
+UID: CORE-HST-002
+STATUS: Draft
+TITLE: Writes by importance
+STATEMENT: Core shall write data in three tiers. (1) At once, with a full sync: arming and disarming, alarms, the control history and every change to devices, rooms, users, codes and settings. (2) Batched: readings, motion counts and battery levels shall be kept in memory and written in one transaction every 5 minutes, and also together with any tier-1 write, on a clean shutdown and when the tablet's battery runs low. (3) Never written: signal strength, last-seen time and other live values, which are rebuilt after a restart. Chart requests shall include records not yet written.
+COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: three tiers (Oleh agreed). At one batch per 5 minutes flash wear is negligible (about 300 commits a day instead of tens of thousands); a longer interval saves little more and loses more readings on a power cut. The interval is a setting.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-STA-001
+
+[REQUIREMENT]
+UID: CORE-HST-003
+STATUS: Draft
+TITLE: Record only real changes
+STATEMENT: Core shall record on and off states, arming changes and alarms when they change; temperature and humidity when they change by more than a set step (for example 0.2 °C or 1%) and at least every 15 minutes; battery levels once a day; and motion as counts: core shall count motion reports per sensor in memory and write one row per sensor per batch slot (sensor, slot start and end, count), skipping slots without motion, and reset the counter. Motion while the home is armed is an alarm event and is written at once (CORE-HST-002, tier 1); the time of the last motion is kept only in memory.
+COMMENT: Added 2026-12-12 (first draft). Open: steps and intervals per reading. Changed 2026-12-12: how motion counts are stored (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-STA-001
+
+[REQUIREMENT]
+UID: CORE-HST-004
+STATUS: Draft
+TITLE: Hourly summary
+STATEMENT: Once an hour, core shall turn raw records older than the raw period (for example 7 days) into hourly values: minimum, average and maximum for readings, counts for events and on-time for switches, and then delete those raw records.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-STA-001
+
+[REQUIREMENT]
+UID: CORE-HST-005
+STATUS: Draft
+TITLE: Nightly clean-up
+STATEMENT: Core shall delete history older than the retention period (for example 90 days) every night, in small chunks, so that the tablet never stalls.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-STA-006
+
+[REQUIREMENT]
+UID: CORE-HST-006
+STATUS: Draft
+TITLE: Size limit
+STATEMENT: The history database shall have a fixed size budget (for example 200 MB). When it is reached, core shall delete the oldest raw records first. A full history shall never stop alarms or control.
+COMMENT: Added 2026-12-12 (first draft). Open: the budget, depending on the tablet's storage.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-STA-001
+- TYPE: Parent
+  VALUE: SYS-STA-006
+
+[REQUIREMENT]
+UID: CORE-HST-007
+STATUS: Draft
+TITLE: Removed devices
+STATEMENT: History rows shall refer to a device only by its id. When a device is removed, core shall keep a small record of its id, name and type (without keys or settings) until its last history expires, so that its history is shown as "Name (removed)".
+COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: one small record instead of a copy of the name in every history row, so renames still update old entries (CORE-DVC-012) (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-STA-002
 
 [[/SECTION]]
 
@@ -368,13 +483,15 @@ STATEMENT: How core itself runs: process and service, internal event bus, local 
 UID: CORE-PLT-001
 STATUS: Draft
 TITLE: Local database
-STATEMENT: The core shall store its data in a local database with as few writes as possible.
+STATEMENT: Core shall store its data in SQLite on the tablet's built-in flash: one database for the configuration (devices, rooms, users, codes, settings) with full sync, and one for history (CORE-HST-001) with normal sync, both in WAL mode.
 COMMENT: >>>
-Open: MySQL here, PostgreSQL in the cloud, Redis in the current design. Many writes wear out flash; SQLite or batching fits better.
+Rewritten 2026-12-12 (Oleh agreed): SQLite decided; MySQL, PostgreSQL and Redis are not used on the tablet. Write tiers: CORE-HST-002.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-CTL-001
+  VALUE: SYS-TAB-014
+- TYPE: Parent
+  VALUE: SYS-TAB-008
 
 [REQUIREMENT]
 UID: CORE-PLT-002
@@ -387,5 +504,25 @@ Open: these services are drawn but have no requirements of their own.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
+
+[REQUIREMENT]
+UID: CORE-PLT-003
+STATUS: Draft
+TITLE: Logs in memory
+STATEMENT: Core shall write its logs to memory (RAM) with rotation, not to flash. Only warnings and errors shall be kept on flash, in a small file with a size limit.
+COMMENT: Added 2026-12-12 (first draft): logs are a common hidden cause of flash wear.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-014
+
+[REQUIREMENT]
+UID: CORE-PLT-004
+STATUS: Draft
+TITLE: Flash wear check
+STATEMENT: Core shall read the eMMC's own wear indicator once a day and raise a warning to the OWNERs and the service operator when the flash reaches a set level of its expected life (for example 80%).
+COMMENT: Added 2026-12-12 (first draft). Open: the level; how the warning reaches the service operator.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-014
 
 [[/SECTION]]
