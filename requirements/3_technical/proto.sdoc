@@ -300,6 +300,32 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-010
 
+[REQUIREMENT]
+UID: PROTO-LOC-011
+STATUS: Draft
+TITLE: Routine messages
+STATEMENT: PROTO.1 shall have these routine messages: routine.list, routine.save (create or change), routine.delete, routine.enable (turn on or off), routine.run (manual start) and routine.changed (event, sent to every connection after any accepted change or run). routine.save, routine.delete and routine.enable shall carry the revision the change is based on; a stale revision shall be refused with an error that says the routine was changed elsewhere (CORE-RTN-003).
+COMMENT: Added 2026-12-12 (first draft). routine.changed lets an open editor warn at once that someone else saved the same routine.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RTN-006
+- TYPE: Parent
+  VALUE: SYS-RTN-012
+- TYPE: Parent
+  VALUE: SYS-RTN-002
+
+[REQUIREMENT]
+UID: PROTO-LOC-012
+STATUS: Draft
+TITLE: Routine record
+STATEMENT: In PROTO.1 messages a routine shall be described by: id (given by core, never reused), name, revision, enabled, triggers, conditions, actions, and its last run (time, trigger and result).
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RTN-001
+- TYPE: Parent
+  VALUE: SYS-RTN-006
+
 [[/SECTION]]
 
 [[SECTION]]

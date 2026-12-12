@@ -370,6 +370,122 @@ TITLE: Routines
 [TEXT]
 STATEMENT: Core's part of routines (SYS-RTN): storing routines, running triggers and actions, and preventing loops.
 
+[REQUIREMENT]
+UID: CORE-RTN-001
+STATUS: Draft
+TITLE: Stored definition
+STATEMENT: Core shall store each routine as one row in the config database, holding its definition (JSON), a revision number (CORE-RTN-003), the enabled flag and its last run. When a newer core changes the definition format, the database migration at upgrade shall also convert all stored routine definitions.
+COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: checks on save moved to CORE-RTN-002; no per-routine schema version, the config database's own schema version covers the definitions (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RTN-006
+
+[REQUIREMENT]
+UID: CORE-RTN-002
+STATUS: Draft
+TITLE: Routine rules check
+STATEMENT: Core shall check every new or changed routine before storing it, by the same rules whether it comes from the tablet or from the web app: the user has the edit devices and rooms permission, every device it names exists, and it has no forbidden action (SYS-RTN-005). A routine that fails a check shall be refused with the reason, and nothing shall be stored.
+COMMENT: Added 2026-12-12 (first draft). Split from CORE-RTN-001 (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RTN-005
+- TYPE: Parent
+  VALUE: SYS-RTN-006
+- TYPE: Parent
+  VALUE: SYS-RTN-012
+
+[REQUIREMENT]
+UID: CORE-RTN-003
+STATUS: Draft
+TITLE: Edit conflicts
+STATEMENT: Each save shall carry the revision number it was based on. If the stored routine has a newer revision, core shall refuse the save with "changed elsewhere, reload", and nothing shall be changed. Each accepted save shall increase the revision by one.
+COMMENT: Added 2026-12-12 (first draft). Answers the open question in SYS-RTN-012.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RTN-012
+
+[REQUIREMENT]
+UID: CORE-RTN-004
+STATUS: Draft
+TITLE: Event driven
+STATEMENT: The routine engine shall react to the same events that core publishes for everything else (device reports, state changes, arming changes, alarms, camera events, manual starts) and check conditions against core's one live state (CORE-CTL-002). It shall not poll devices.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RTN-001
+- TYPE: Parent
+  VALUE: SYS-RTN-002
+- TYPE: Parent
+  VALUE: SYS-RTN-003
+
+[REQUIREMENT]
+UID: CORE-RTN-005
+STATUS: Draft
+TITLE: Same path as a person
+STATEMENT: Routine actions shall go through the normal command pipeline (CORE-CTL-001) with the routine as the source, so the same checks apply as for a person: permissions, forbidden actions, the gas lock (SYS-OSN-011), arming rules (SYS-RTN-008) and the control history, which names the routine. Core shall have no separate path for routine actions.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RTN-004
+- TYPE: Parent
+  VALUE: SYS-RTN-005
+- TYPE: Parent
+  VALUE: SYS-RTN-008
+
+[REQUIREMENT]
+UID: CORE-RTN-006
+STATUS: Draft
+TITLE: Loop guard
+STATEMENT: Core shall run a routine at most 5 times per minute (a setting). The 6th start shall not run, and core shall turn the routine off until a user turns it on again (SYS-RTN-009). A chain of routines starting each other shall stop after 3 steps, for that chain only. A running routine shall not start again. Each stop or skip shall be recorded in the run log; users who can edit routines shall get an information notification at most once per routine per day.
+COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: chain stop applies to that chain only; notification at most once per routine per day (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RTN-009
+
+[REQUIREMENT]
+UID: CORE-RTN-007
+STATUS: Draft
+TITLE: Scheduled triggers
+STATEMENT: A scheduled trigger missed while core was not running shall still run at start-up if it was missed by less than 5 minutes; older ones shall be skipped until their next time. A clock correction or daylight saving time change shall not make a scheduled trigger fire twice or be lost.
+COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-13: split from "Timers and clock"; 5-minute grace period added so a quick restart (for example an update) does not lose a night arming routine (Oleh). SYS-RTN-011 says missed triggers are skipped; this is a small exception to it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RTN-011
+
+[REQUIREMENT]
+UID: CORE-RTN-008
+STATUS: Draft
+TITLE: Timed actions
+STATEMENT: Core shall save the end time of each timed action (such as "on for 30 minutes") in the config database and continue it after a restart. If the end time passed while core was not running, the end action shall run at start-up.
+COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-13: split from "Timers and clock" (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RTN-011
+
+[REQUIREMENT]
+UID: CORE-RTN-009
+STATUS: Draft
+TITLE: Value triggers
+STATEMENT: A value trigger shall fire when the value crosses the limit and shall fire again only after the value has gone back past the limit by a fixed hysteresis: 0.5 °C for temperature and 3 % for humidity.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RTN-002
+
+[REQUIREMENT]
+UID: CORE-RTN-010
+STATUS: Draft
+TITLE: Run log
+STATEMENT: Core shall store each routine's last run with its time, trigger and result (done, partly failed, skipped, refused). Each run shall be written to history as a tier 2 write (CORE-HST-002); a run that arms the home shall be a tier 1 write.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RTN-006
+- TYPE: Parent
+  VALUE: SYS-RTN-010
+- TYPE: Parent
+  VALUE: SYS-RTN-012
+
 [[/SECTION]]
 
 [[SECTION]]
