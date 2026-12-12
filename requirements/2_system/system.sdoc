@@ -1667,8 +1667,8 @@ RELATIONS:
 UID: SYS-ACC-022
 STATUS: Draft
 TITLE: The PIN stays local
-STATEMENT: The admin PIN shall be stored only on the tablet, as a hash. The cloud shall not be able to read, reset or change it.
-COMMENT: Agreed 2026-12-08 (account and ownership model).
+STATEMENT: The admin PIN shall be stored only on the tablet, as a hash. The cloud shall not be able to read, reset or change it. The admin PIN shall have 6 digits, and the tablet shall refuse obvious PINs, as for personal codes (SYS-OWN-017).
+COMMENT: Agreed 2026-12-08 (account and ownership model). Changed 2026-12-12: PIN format added (Oleh agreed).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-002
@@ -2090,11 +2090,23 @@ RELATIONS:
 UID: SYS-OWN-017
 STATUS: Draft
 TITLE: Personal codes
-STATEMENT: The tablet shall store a personal code for each user who sets one, as a salted hash. A code shall allow at the tablet only what that user's permissions allow. The tablet shall record which code was used, disable a GUEST's code when access ends and a removed user's code at once. A user shall normally set their code in the web app, in their settings for that home; the cloud shall pass it to the tablet over the encrypted connection without storing it. Setting a code in the web app shall work only while the tablet is online; otherwise the web app shall say so and save nothing. The local admin shall also be able to set or change a personal code for any user at the tablet, with the admin PIN, including household members without a cloud account; the user types their own code, so the local admin does not see it. Setting or changing a personal code at the tablet shall always need the admin PIN. At the tablet, the user shall first select their name from a list showing the names and pictures of the users who have a personal code, then enter their code; two users may have the same code.
-COMMENT: Added 2026-12-09 (first draft). Open: may be dropped (see CUS-OWN-013); code length (for example 4 to 6 digits). Changed 2026-12-11: where codes are set; online only from the web app; choose name first, so duplicate codes reveal nothing.
+STATEMENT: The tablet shall store a personal code for each user who sets one, as a salted hash. A code shall allow at the tablet only what that user's permissions allow. The tablet shall record which code was used, disable a GUEST's code when access ends and a removed user's code at once. A user shall normally set their code in the web app, in their settings for that home; the cloud shall pass it to the tablet over the encrypted connection without storing it. Setting a code in the web app shall work only while the tablet is online; otherwise the web app shall say so and save nothing. The local admin shall also be able to set or change a personal code for any user at the tablet, with the admin PIN, including household members without a cloud account; the user types their own code, so the local admin does not see it. Setting or changing a personal code at the tablet shall always need the admin PIN. At the tablet, the user shall first select their name from a list showing the names and pictures of the users who have a personal code, then enter their code; two users may have the same code. A personal code shall have 4 to 6 digits. The tablet and the web app shall refuse obvious codes (all digits the same, such as 0000, or simple runs, such as 1234 or 4321) and a code equal to the admin PIN. After 5 wrong entries of a personal code or the admin PIN in a row, the tablet shall make the user wait before the next try, longer after each further wrong entry; during the entry delay SYS-ALM-009 applies instead.
+COMMENT: Added 2026-12-09 (first draft). Open: may be dropped (see CUS-OWN-013). Changed 2026-12-11: where codes are set; online only from the web app; choose name first, so duplicate codes reveal nothing. Changed 2026-12-12: code format and wrong entries (Oleh agreed); open: the waiting times.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-013
+
+[REQUIREMENT]
+UID: SYS-OWN-018
+STATUS: Draft
+TITLE: Leaving the tablet
+STATEMENT: A user logged in at the tablet with a personal code shall be logged out after 1 minute without a touch, and always after 10 minutes, even while the tablet is in use. The local admin shall be logged out after 2 minutes without a touch and when leaving the admin settings. Locking the screen or choosing Log out shall end the login at once. Arming, disarming and silencing an alarm shall always ask for a code again, even while someone is logged in. After a logout the tablet shall show the home status screen, with nothing private on it.
+COMMENT: Added 2026-12-12 (Oleh agreed): the tablet is shared and anyone can walk up to it, so a forgotten login must end by itself.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OWN-013
+- TYPE: Parent
+  VALUE: CUS-ACC-002
 
 [[/SECTION]]
 

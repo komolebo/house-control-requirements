@@ -192,13 +192,15 @@ RELATIONS:
 UID: PROTO-LOC-002
 STATUS: Draft
 TITLE: Who is at the tablet
-STATEMENT: A new connection shall start without a user. Without a user, only the messages that the tablet allows to anyone shall be accepted (for example home status and panic). A user shall identify by choosing their name and entering their personal code (SYS-OWN-017); the response shall give a session with that user's role and permissions. The local admin shall identify with the admin PIN. The session shall end when the screen locks, after a set idle time, or on logout.
-COMMENT: Added 2026-12-12 (first draft). Open: which messages are allowed without a user; idle time.
+STATEMENT: The tablet front end shall keep one PROTO.1 connection to core. On that connection, core shall track who is currently at the tablet: nobody when the connection opens, then the user who logged in with their name and personal code (SYS-OWN-017), or the local admin with the admin PIN. A login response shall give that user's role and permissions. A new login shall replace the current user; logout, screen lock or the timeouts of SYS-OWN-018 shall set it back to nobody. Without a user, only the messages that the tablet allows to anyone shall be accepted (for example home status and panic).
+COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: one connection, the user is a state on it (Oleh). Open: which messages are allowed without a user.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-017
 - TYPE: Parent
   VALUE: SYS-ACC-027
+- TYPE: Parent
+  VALUE: SYS-OWN-018
 
 [REQUIREMENT]
 UID: PROTO-LOC-003
@@ -216,8 +218,8 @@ RELATIONS:
 UID: PROTO-LOC-004
 STATUS: Draft
 TITLE: Message groups
-STATEMENT: Message types shall be grouped by feature with a prefix, each group in its own schema file: session, home (status, arm, disarm, panic), device, room, alarm, notification, routine, reminder, stats, settings, member, update and camera.
-COMMENT: Added 2026-12-12 (first draft).
+STATEMENT: Each PROTO.1 message type shall start with the name of its group, such as home.arm or device.switch. Each group shall be defined in its own schema file. Groups: session, home, device, room, alarm, notification, routine, reminder, stats, settings, member, update, camera.
+COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: reworded for clarity (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-001
@@ -228,8 +230,8 @@ RELATIONS:
 UID: PROTO-LOC-005
 STATUS: Draft
 TITLE: Live state
-STATEMENT: After a user identifies, core shall send a snapshot of the state the screens need, then change events, each with a sequence number. When the front end sees a gap in the numbers, it shall ask for a new snapshot.
-COMMENT: Added 2026-12-12 (first draft).
+STATEMENT: When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, devices, rooms, active alarms and notifications. After that, core shall send only the changes. Each change shall carry a number that goes up by one. If the front end finds a number missing, it shall ask core for the full state again, so the screen never shows outdated data. Every keep-alive message from core shall carry the number of the latest change, so that a lost last change is also noticed.
+COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: reworded for clarity; full state also sent on connect and logout; latest number in keep-alive (Oleh). A hash of the full state was considered and left out.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-005

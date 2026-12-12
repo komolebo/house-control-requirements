@@ -1336,9 +1336,10 @@ RELATIONS:
 UID: CUS-ACC-002
 STATUS: Draft
 TITLE: Admin PIN
-STATEMENT: The user shall set an admin PIN during first setup of the tablet. The PIN shall protect security actions, adding and removing devices, network settings, linking to the cloud and factory reset.
+STATEMENT: The user shall set an admin PIN during first setup of the tablet. The PIN shall protect security actions, adding and removing devices, network settings, linking to the cloud and factory reset. The admin PIN shall have 6 digits; PINs that are easy to guess, such as 000000 or 123456, shall not be accepted.
 COMMENT: >>>
 Agreed 2026-12-08 (account and ownership model).
+Changed 2026-12-12: PIN length decided (Oleh agreed).
 Decided 2026-12-08: a forgotten PIN is recovered only by a factory reset with physical access to the tablet, which clears everything (see Factory reset).
 <<<
 RELATIONS:
@@ -1777,10 +1778,11 @@ RELATIONS:
 UID: CUS-OWN-013
 STATUS: Draft
 TITLE: Personal codes at the tablet
-STATEMENT: Each user shall be able to set a personal code for the tablet. At the tablet, a personal code shall allow what that person's permissions allow, such as arming and disarming with the home security permission (CUS-OWN-010). The history shall show whose code was used. A GUEST's code shall stop working when their access ends, and a removed user's code at once. The admin PIN (CUS-ACC-002) stays for setup and admin actions.
+STATEMENT: Each user shall be able to set a personal code for the tablet. At the tablet, a personal code shall allow what that person's permissions allow, such as arming and disarming with the home security permission (CUS-OWN-010). The history shall show whose code was used. A GUEST's code shall stop working when their access ends, and a removed user's code at once. The admin PIN (CUS-ACC-002) stays for setup and admin actions. A personal code shall have 4 to 6 digits; codes that are easy to guess, such as 0000 or 1234, shall not be accepted.
 COMMENT: >>>
 Added 2026-12-08: the tablet is shared and does not know who stands in front of it; otherwise everyone at home shares the admin PIN.
-Open: codes for household members without a cloud account (local users created by the local admin); code length.
+Open: codes for household members without a cloud account (local users created by the local admin).
+Changed 2026-12-12: code length decided (Oleh agreed).
 <<<
 RELATIONS:
 - TYPE: Parent
