@@ -2699,3 +2699,104 @@ RELATIONS:
   VALUE: CUS-CTL-001
 
 [[/SECTION]]
+
+[[SECTION]]
+UID: SYS-IFC
+TITLE: Interfaces between parts
+
+[TEXT]
+STATEMENT: What every link between the parts of the system must do, whatever its protocol. The messages of each link are in the technical requirements for house-control-proto.
+
+[REQUIREMENT]
+UID: SYS-IFC-001
+STATUS: Draft
+TITLE: Named links
+STATEMENT: Every link between two parts of the system shall have a name (PROTO.1 to PROTO.5, see the glossary) and a written, versioned specification in the house-control-proto repository. Parts shall talk to each other only over these links and only as their specification describes.
+COMMENT: Added 2026-12-12 (first draft). The message details of each link are technical requirements (3_technical/proto.sdoc).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: SYS-IFC-002
+STATUS: Draft
+TITLE: Version check on connect
+STATEMENT: When two parts connect, each shall state the protocol versions it speaks, and they shall use the highest version both support. If they share none, the connection shall be refused with a clear reason, and the users shall get a condition notification that an update is needed. Which versions each part must support is set by SYS-UPD-002.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-001
+
+[REQUIREMENT]
+UID: SYS-IFC-003
+STATUS: Draft
+TITLE: Secured links
+STATEMENT: Every link that leaves a device shall be encrypted, and each end shall prove who it is: the tablet to the cloud with its identity key (SYS-TAB-013), the web app to the cloud with the user's session (SYS-ACC-009), and the tablet and its sensors with their pairing keys (SYS-DVC-009). The link between the tablet front end and core shall be reachable only on the tablet itself.
+COMMENT: Added 2026-12-12 (first draft). Open: whether the bridge UART link (PROTO.4) needs protection, since it stays inside the tablet.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: SYS-IFC-004
+STATUS: Draft
+TITLE: No incoming connections to the home
+STATEMENT: The home shall need no incoming connection from the internet. The tablet shall open the connection to the cloud and keep it open, and the cloud shall reach the tablet only over that connection.
+COMMENT: Added 2026-12-12 (first draft). No port forwarding in the home router. Remote control over this connection: SYS-CAM-001.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: SYS-IFC-005
+STATUS: Draft
+TITLE: Message checks
+STATEMENT: Each part shall check every message it receives against the specification of the link (message type, fields, sizes) before acting on it. A message that fails the check shall get an error response and be logged, and shall not stop or crash the part.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: SYS-IFC-006
+STATUS: Draft
+TITLE: Command results
+STATEMENT: Each command shall get a response that says whether it was done, refused (with the reason) or failed, within a set time. The sender shall show the result to the user, and treat no response in time as failed.
+COMMENT: Added 2026-12-12 (first draft). Response times: SYS-CTL-010; confirmation of switching: SYS-DVC-003. Open: the timeout per link.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+
+[REQUIREMENT]
+UID: SYS-IFC-007
+STATUS: Draft
+TITLE: Messages that must not be lost
+STATEMENT: Alarms, notifications, membership changes and command results shall be confirmed by the receiver and sent again until they are confirmed, also after a reconnect. Each such message shall carry a unique ID, so that a message received twice is acted on only once.
+COMMENT: Added 2026-12-12 (first draft). Sensor side: SYS-SNS-003 keeps events while disconnected.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-001
+- TYPE: Parent
+  VALUE: CUS-ALM-001
+
+[REQUIREMENT]
+UID: SYS-IFC-008
+STATUS: Draft
+TITLE: Lost connection and reconnect
+STATEMENT: Each long-lived link shall notice a dead connection within a set time, using keep-alive messages when nothing else is sent. The side that opened the link shall then reconnect by itself, waiting longer between attempts up to a set limit.
+COMMENT: Added 2026-12-12 (first draft). Tablet to cloud: the heartbeat in SYS-ALM-012 also tells the cloud the tablet is offline. Open: keep-alive interval and reconnect delays.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-002
+- TYPE: Parent
+  VALUE: CUS-ALM-011
+
+[[/SECTION]]
