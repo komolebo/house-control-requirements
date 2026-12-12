@@ -91,8 +91,8 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **Mandatory version**: a software version that every update must pass through, so that no update skips it (SYS-UPD-003). A version is mandatory when it changes stored data or drops an old protocol version.
 - **Hardware variant**: the build of a device's board, shared by all devices built the same way, for example "leak sensor, board rev B". It decides which firmware fits (SYS-UPD-004). Not the serial number.
 - **Serial number**: a number unique to each single device, for example leak sensor 00451. It identifies the device, for pairing, the anti-theft lock and support.
-- **Identity key**: a secret key inside each tablet's chip that proves to the cloud which tablet it is. Nobody can read it, and a factory reset does not erase it (SYS-TAB-013).
-- **Secure boot**: the tablet starts only software signed with the maker's key (SYS-TAB-016).
+- **Identity key**: a secret key inside each tablet's chip that proves to the cloud which tablet it is. Nobody can read it, and a factory reset does not erase it (SYS-TAB-012).
+- **Secure boot**: the tablet starts only software signed with the maker's key (SYS-TAB-013).
 
 **Protocols and interfaces**
 

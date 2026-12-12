@@ -234,7 +234,7 @@ STATEMENT: When the front end connects, and again after each login or logout, co
 COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: reworded for clarity; full state also sent on connect and logout; latest number in keep-alive (Oleh). A hash of the full state was considered and left out.
 RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-CTL-005
+  VALUE: SYS-CTL-003
 
 [REQUIREMENT]
 UID: PROTO-LOC-006
@@ -252,11 +252,11 @@ RELATIONS:
 UID: PROTO-LOC-007
 STATUS: Draft
 TITLE: Several connections
-STATEMENT: Core shall accept more than one PROTO.1 connection at a time and send state changes to all of them. Two commands on the same device shall be handled as SYS-CTL-008 states.
+STATEMENT: Core shall accept more than one PROTO.1 connection at a time and send state changes to all of them. Two commands on the same device shall be handled as SYS-CTL-005 states.
 COMMENT: Added 2026-12-12 (first draft). Example: the tablet screen and a service tool during development.
 RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-CTL-008
+  VALUE: SYS-CTL-005
 
 [REQUIREMENT]
 UID: PROTO-LOC-008
@@ -278,15 +278,15 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-001
 - TYPE: Parent
-  VALUE: SYS-DVC-003
+  VALUE: SYS-DVC-009
 - TYPE: Parent
-  VALUE: SYS-DVC-005
-- TYPE: Parent
-  VALUE: SYS-DVC-006
-- TYPE: Parent
-  VALUE: SYS-DVC-007
+  VALUE: SYS-DVC-011
 - TYPE: Parent
   VALUE: SYS-DVC-012
+- TYPE: Parent
+  VALUE: SYS-DVC-014
+- TYPE: Parent
+  VALUE: SYS-DVC-013
 
 [REQUIREMENT]
 UID: PROTO-LOC-010
@@ -296,9 +296,9 @@ STATEMENT: In PROTO.1 messages a device shall be described by: id (given by core
 COMMENT: Added 2026-12-12 (first draft). Core today stores only id, name, on/off status, description and serial number.
 RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-DVC-002
+  VALUE: SYS-DVC-008
 - TYPE: Parent
-  VALUE: SYS-DVC-004
+  VALUE: SYS-DVC-010
 
 [[/SECTION]]
 
@@ -317,7 +317,7 @@ STATEMENT: All HomeNET services and characteristics shall use one HomeNET 128-bi
 COMMENT: Added 2026-12-12 (first draft). Replaces PROTO-DVC-001 (Sensor UUID table). Today's firmware uses 16-bit UUIDs 0x1110 to 0x1151, which belong to the Bluetooth SIG, and DS_STATE and DS_STRING share 0x1131; the firmware already has a BASE128_FROM_UINT16 macro.
 RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-DVC-009
+  VALUE: SYS-DVC-004
 
 [REQUIREMENT]
 UID: PROTO-BLE-002
@@ -327,7 +327,7 @@ STATEMENT: Every sensor shall offer: device information (type, hardware variant,
 COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-DVC-004
+  VALUE: SYS-DVC-010
 - TYPE: Parent
   VALUE: SYS-SNS-001
 - TYPE: Parent
@@ -349,11 +349,11 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-MOT-001
 - TYPE: Parent
-  VALUE: SYS-MOT-003
+  VALUE: SYS-MOT-005
 - TYPE: Parent
-  VALUE: SYS-MOT-004
+  VALUE: SYS-MOT-006
 - TYPE: Parent
-  VALUE: SYS-DVC-003
+  VALUE: SYS-DVC-009
 
 [REQUIREMENT]
 UID: PROTO-BLE-004
@@ -363,11 +363,11 @@ STATEMENT: A sensor shall advertise for pairing only during its pairing window (
 COMMENT: Added 2026-12-12 (first draft). Today's firmware advertises all the time, every 100 ms, which drains the battery.
 RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-DVC-008
+  VALUE: SYS-DVC-002
 - TYPE: Parent
-  VALUE: SYS-DVC-009
+  VALUE: SYS-DVC-004
 - TYPE: Parent
-  VALUE: SYS-DVC-013
+  VALUE: SYS-DVC-003
 - TYPE: Parent
   VALUE: SYS-SNS-012
 
@@ -436,7 +436,7 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-004
 - TYPE: Parent
-  VALUE: SYS-TAB-016
+  VALUE: SYS-TAB-013
 
 [REQUIREMENT]
 UID: PROTO-UPD-004

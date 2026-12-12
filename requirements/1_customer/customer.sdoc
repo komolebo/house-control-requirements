@@ -916,7 +916,7 @@ STATEMENT: The system shall detect leaking flammable gas, such as natural gas or
 COMMENT: >>>
 Added 2026-12-09: smoke and gas sensors detect different things, so they stay separate devices.
 A classic gas sensor needs mains power, because its heated sensing element uses too much power for a battery.
-Changed 2026-12-11: new low-power gas sensors can run on a battery for years; battery or mains is open (SYS-OSN-009).
+Changed 2026-12-11: new low-power gas sensors can run on a battery for years; battery or mains is open (SYS-OSN-011).
 The help shall say where to mount it: near the ceiling for natural gas, near the floor for propane.
 Open: whether it also detects carbon monoxide, or a separate sensor does. Later: automatic gas shut-off valve.
 <<<
