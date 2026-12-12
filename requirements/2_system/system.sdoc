@@ -2705,14 +2705,14 @@ UID: SYS-IFC
 TITLE: Interfaces between parts
 
 [TEXT]
-STATEMENT: What every link between the parts of the system must do, whatever its protocol. The messages of each link are in the technical requirements for house-control-proto.
+STATEMENT: What every interface between the parts of the system must do, whatever its protocol. The messages of each interface are in the technical requirements for house-control-proto.
 
 [REQUIREMENT]
 UID: SYS-IFC-001
 STATUS: Draft
-TITLE: Named links
-STATEMENT: Every link between two parts of the system shall have a name (PROTO.1 to PROTO.5, see the glossary) and a written, versioned specification in the house-control-proto repository. Parts shall talk to each other only over these links and only as their specification describes.
-COMMENT: Added 2026-12-12 (first draft). The message details of each link are technical requirements (3_technical/proto.sdoc).
+TITLE: Named interfaces
+STATEMENT: Every interface between two parts of the system shall have a name (PROTO.1 to PROTO.5, see the glossary) and a written, versioned specification in the house-control-proto repository. Parts shall talk to each other only over these interfaces and only as their specification describes.
+COMMENT: Added 2026-12-12 (first draft). The message details of each interface are technical requirements (3_technical/proto.sdoc).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -2732,9 +2732,9 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-IFC-003
 STATUS: Draft
-TITLE: Secured links
-STATEMENT: Every link that leaves a device shall be encrypted, and each end shall prove who it is: the tablet to the cloud with its identity key (SYS-TAB-013), the web app to the cloud with the user's session (SYS-ACC-009), and the tablet and its sensors with their pairing keys (SYS-DVC-009). The link between the tablet front end and core shall be reachable only on the tablet itself.
-COMMENT: Added 2026-12-12 (first draft). Open: whether the bridge UART link (PROTO.4) needs protection, since it stays inside the tablet.
+TITLE: Secured interfaces
+STATEMENT: Every connection that leaves a device shall be encrypted, and each end shall prove who it is: the tablet to the cloud with its identity key (SYS-TAB-013), the web app to the cloud with the user's session (SYS-ACC-009), and the tablet and its sensors with their pairing keys (SYS-DVC-009). The interface between the tablet front end and core shall be reachable only on the tablet itself.
+COMMENT: Added 2026-12-12 (first draft). Open: whether the bridge UART interface (PROTO.4) needs protection, since it stays inside the tablet.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -2755,7 +2755,7 @@ RELATIONS:
 UID: SYS-IFC-005
 STATUS: Draft
 TITLE: Message checks
-STATEMENT: Each part shall check every message it receives against the specification of the link (message type, fields, sizes) before acting on it. A message that fails the check shall get an error response and be logged, and shall not stop or crash the part.
+STATEMENT: Each part shall check every message it receives against the specification of the interface (message type, fields, sizes) before acting on it. A message that fails the check shall get an error response and be logged, and shall not stop or crash the part.
 COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -2768,7 +2768,7 @@ UID: SYS-IFC-006
 STATUS: Draft
 TITLE: Command results
 STATEMENT: Each command shall get a response that says whether it was done, refused (with the reason) or failed, within a set time. The sender shall show the result to the user, and treat no response in time as failed.
-COMMENT: Added 2026-12-12 (first draft). Response times: SYS-CTL-010; confirmation of switching: SYS-DVC-003. Open: the timeout per link.
+COMMENT: Added 2026-12-12 (first draft). Response times: SYS-CTL-010; confirmation of switching: SYS-DVC-003. Open: the timeout per interface.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -2791,7 +2791,7 @@ RELATIONS:
 UID: SYS-IFC-008
 STATUS: Draft
 TITLE: Lost connection and reconnect
-STATEMENT: Each long-lived link shall notice a dead connection within a set time, using keep-alive messages when nothing else is sent. The side that opened the link shall then reconnect by itself, waiting longer between attempts up to a set limit.
+STATEMENT: Each long-lived connection shall notice a dead connection within a set time, using keep-alive messages when nothing else is sent. The side that opened the connection shall then reconnect by itself, waiting longer between attempts up to a set limit.
 COMMENT: Added 2026-12-12 (first draft). Tablet to cloud: the heartbeat in SYS-ALM-012 also tells the cloud the tablet is offline. Open: keep-alive interval and reconnect delays.
 RELATIONS:
 - TYPE: Parent

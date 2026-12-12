@@ -96,6 +96,7 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 
 **Protocols and interfaces**
 
+- **Interface**: a named connection between two parts of the system, such as the tablet front end and core, with its own protocol (PROTO.1 to PROTO.5). Not to be confused with Linked, which means a tablet tied to a cloud account.
 - **PROTO.1 to PROTO.5**: the named protocols between the parts of the system, defined in house-control-proto. PROTO.1: tablet front end to core (local WebSocket); remote control from the web app uses the same messages. PROTO.2: core to cloud, over the tablet's outgoing encrypted connection; carries PROTO.1 messages, membership updates, notifications, backups and updates. PROTO.3: web app to cloud backend. PROTO.4: core to bridge, over UART using HCI. PROTO.5: bridge to sensors, over BLE (GATT): values, settings and firmware updates.
 
 **Abbreviations**

@@ -16,6 +16,259 @@ Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feat
 <<<
 
 [[SECTION]]
+UID: PROTO-PLT
+TITLE: Platform and infrastructure
+
+[TEXT]
+STATEMENT: Servers, databases and connections the component runs on.
+
+[REQUIREMENT]
+UID: PROTO-PLT-001
+STATUS: Draft
+TITLE: Protocol list
+STATEMENT: >>>
+Each interface between the parts of the system shall use a named protocol, PROTO.1 to PROTO.5, defined in this repository:
+
+- PROTO.1: tablet front end to core, over a local WebSocket. Remote control from the web app uses the same messages.
+- PROTO.2: core to cloud backend, over the tablet's outgoing encrypted connection. It carries PROTO.1 messages, membership updates, notifications, backups and updates.
+- PROTO.3: web app to cloud backend.
+- PROTO.4: core to bridge, over UART using HCI.
+- PROTO.5: bridge to sensors, over BLE (GATT): sensor values, settings and firmware updates.
+<<<
+COMMENT: Changed 2026-12-11: interface for each protocol written out; PROTO.5 added for the BLE interface between bridge and sensors.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-001
+- TYPE: Parent
+  VALUE: SYS-CTL-002
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: PROTO-COM
+TITLE: Common to all interfaces
+
+[TEXT]
+STATEMENT: Rules every interface follows: specification files, message envelope, patterns, handshake, versions, errors and limits.
+
+[REQUIREMENT]
+UID: PROTO-COM-001
+STATUS: Draft
+TITLE: Specification files
+STATEMENT: Each interface shall be specified in machine-readable schema files in this repository: AsyncAPI with JSON Schema for the WebSocket interfaces (PROTO.1 to PROTO.3), and a written table of services, characteristics and commands for PROTO.4 and PROTO.5. The human-readable description and the Python and TypeScript message types shall be generated from these files, not written by hand.
+COMMENT: Added 2026-12-12 (first draft). Open: AsyncAPI or plain JSON Schema.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-001
+
+[REQUIREMENT]
+UID: PROTO-COM-002
+STATUS: Draft
+TITLE: Message envelope
+STATEMENT: Every message on PROTO.1 to PROTO.3 shall be one JSON object with these fields: type (dotted name, for example alarm.arm), id (a new UUID per message), re (the id of the request being answered; responses and acknowledgements only), v (protocol version), ts (sending time) and body (the content, an object). Fields not listed in the schema shall be ignored.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-001
+- TYPE: Parent
+  VALUE: SYS-IFC-006
+
+[REQUIREMENT]
+UID: PROTO-COM-003
+STATUS: Draft
+TITLE: Message patterns
+STATEMENT: Each message type shall follow one of three patterns, stated in its schema: a request, answered by exactly one response (ok, refused or failed); an event, which gets no answer; or an acknowledged event, which the receiver confirms with an ack. The sender shall resend an unacknowledged event after a timeout, also after a reconnect, with the same id, and the receiver shall act on each id only once.
+COMMENT: Added 2026-12-12 (first draft). Open: resend timeout and how long ids are remembered.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-006
+- TYPE: Parent
+  VALUE: SYS-IFC-007
+
+[REQUIREMENT]
+UID: PROTO-COM-004
+STATUS: Draft
+TITLE: Handshake
+STATEMENT: The first message on a new connection shall be hello from the side that opened it, stating the protocol, the protocol versions it supports, its part type and its software version. The other side shall answer with the chosen version, or refuse with error version.unsupported and close the connection. No other message shall be accepted before the handshake.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-002
+
+[REQUIREMENT]
+UID: PROTO-COM-005
+STATUS: Draft
+TITLE: Version numbers
+STATEMENT: Each protocol shall have a version major.minor. A minor version may only add optional fields or new message types; a receiver shall ignore unknown fields and answer an unknown request type with error type.unknown. Any other change, such as removing or renaming a field, making a field required or changing its meaning, shall need a new major version. A field shall be marked deprecated, and still be sent, for one major version before it is removed. Compatibility (current and previous version, SYS-UPD-002) shall count major versions.
+COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: field removal and deprecation written out.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-002
+
+[REQUIREMENT]
+UID: PROTO-COM-006
+STATUS: Draft
+TITLE: Error codes
+STATEMENT: Refused and failed responses shall carry a stable error code from one shared list (for example auth.required, permission.denied, pin.required, validation.failed, not.found, busy, timeout, version.unsupported, type.unknown, internal) and may carry details for the log. Screens shall build the text the user sees from the code, in the user's language.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-005
+- TYPE: Parent
+  VALUE: SYS-IFC-006
+
+[REQUIREMENT]
+UID: PROTO-COM-007
+STATUS: Draft
+TITLE: Validation
+STATEMENT: Every received message shall be checked against its schema before it is handled. A message that fails shall get error validation.failed and be logged. A connection that keeps sending invalid messages shall be closed.
+COMMENT: Added 2026-12-12 (first draft). Open: the limit (for example 10 invalid messages in a minute).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-005
+
+[REQUIREMENT]
+UID: PROTO-COM-008
+STATUS: Draft
+TITLE: Size and rate limits
+STATEMENT: Each interface shall set a maximum message size and a maximum message rate per connection. Larger data, such as backups or firmware, shall be sent in numbered chunks.
+COMMENT: Added 2026-12-12 (first draft). Open: the limits (for example 64 KiB per message on PROTO.1 to PROTO.3).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-005
+
+[REQUIREMENT]
+UID: PROTO-COM-009
+STATUS: Draft
+TITLE: Shared conventions
+STATEMENT: Times shall be UTC in ISO 8601 with milliseconds; durations in milliseconds; temperature in degrees Celsius and humidity in percent; message ids as UUIDs; devices, rooms, users and routines by stable ids that never change, not by names; all text as UTF-8.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-001
+
+[REQUIREMENT]
+UID: PROTO-COM-010
+STATUS: Draft
+TITLE: Keep-alive and reconnect
+STATEMENT: Each WebSocket interface shall send a ping when nothing else was sent for a set time and treat the connection as lost when no answer comes in twice that time. The side that opened the connection shall reconnect with growing delays (1, 2, 4 seconds and so on, up to a limit, with some randomness) and resend unacknowledged events (PROTO-COM-003).
+COMMENT: Added 2026-12-12 (first draft). Open: ping interval (for example 15 s) and the limit (for example 60 s).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-008
+
+[REQUIREMENT]
+UID: PROTO-COM-011
+STATUS: Draft
+TITLE: Mock server
+STATEMENT: This repository shall provide a mock server for PROTO.1 and PROTO.3, built from the schema files, with example data, so that the tablet front end and the web app can be developed and tested without core or the cloud.
+COMMENT: Added 2026-12-12 (first draft). For the designer working only in house-control-front.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-001
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: PROTO-LOC
+TITLE: PROTO.1: tablet front end to core
+
+[TEXT]
+STATEMENT: The local interface between the tablet screens and core. Remote control from the web app reuses its messages (PROTO-LOC-006).
+
+[REQUIREMENT]
+UID: PROTO-LOC-001
+STATUS: Draft
+TITLE: Transport
+STATEMENT: PROTO.1 shall run over a WebSocket served by core and reachable only on the tablet itself (bound to the local address). Because the connection never leaves the tablet, it shall not need TLS.
+COMMENT: Added 2026-12-12 (first draft). Open: port and path (core today: ws://<ip>:8000/ws/sensors, reachable from the network; to be changed).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-003
+- TYPE: Parent
+  VALUE: SYS-CTL-001
+
+[REQUIREMENT]
+UID: PROTO-LOC-002
+STATUS: Draft
+TITLE: Who is at the tablet
+STATEMENT: A new connection shall start without a user. Without a user, only the messages that the tablet allows to anyone shall be accepted (for example home status and panic). A user shall identify by choosing their name and entering their personal code (SYS-OWN-017); the response shall give a session with that user's role and permissions. The local admin shall identify with the admin PIN. The session shall end when the screen locks, after a set idle time, or on logout.
+COMMENT: Added 2026-12-12 (first draft). Open: which messages are allowed without a user; idle time.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-017
+- TYPE: Parent
+  VALUE: SYS-ACC-027
+
+[REQUIREMENT]
+UID: PROTO-LOC-003
+STATUS: Draft
+TITLE: Permission per message type
+STATEMENT: The schema of each request type shall state what it needs: nothing, a user, a permission (home security, edit devices and rooms) or the admin PIN. Core shall check this for every request and answer permission.denied or pin.required otherwise.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-005
+- TYPE: Parent
+  VALUE: SYS-ACC-024
+
+[REQUIREMENT]
+UID: PROTO-LOC-004
+STATUS: Draft
+TITLE: Message groups
+STATEMENT: Message types shall be grouped by feature with a prefix, each group in its own schema file: session, home (status, arm, disarm, panic), device, room, alarm, notification, routine, reminder, stats, settings, member, update and camera.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-001
+- TYPE: Parent
+  VALUE: SYS-CTL-001
+
+[REQUIREMENT]
+UID: PROTO-LOC-005
+STATUS: Draft
+TITLE: Live state
+STATEMENT: After a user identifies, core shall send a snapshot of the state the screens need, then change events, each with a sequence number. When the front end sees a gap in the numbers, it shall ask for a new snapshot.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-005
+
+[REQUIREMENT]
+UID: PROTO-LOC-006
+STATUS: Draft
+TITLE: Local and remote messages
+STATEMENT: The schema of each request type shall state whether it may also come remotely, carried over PROTO.2 (SYS-CAM-001). Requests that need the admin PIN shall be local only. Core shall refuse a local-only request that arrives remotely with permission.denied.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CAM-001
+- TYPE: Parent
+  VALUE: SYS-ACC-024
+
+[REQUIREMENT]
+UID: PROTO-LOC-007
+STATUS: Draft
+TITLE: Several connections
+STATEMENT: Core shall accept more than one PROTO.1 connection at a time and send state changes to all of them. Two commands on the same device shall be handled as SYS-CTL-008 states.
+COMMENT: Added 2026-12-12 (first draft). Example: the tablet screen and a service tool during development.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-008
+
+[REQUIREMENT]
+UID: PROTO-LOC-008
+STATUS: Draft
+TITLE: Resume after reconnect
+STATEMENT: After a short connection loss, such as a core restart, the front end shall reconnect by itself and show that it is reconnecting. A session token from PROTO-LOC-002 shall let the user continue without entering the code again, as long as the session has not timed out.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-008
+
+[[/SECTION]]
+
+[[SECTION]]
 UID: PROTO-DVC
 TITLE: Devices and rooms
 
@@ -27,9 +280,10 @@ UID: PROTO-DVC-001
 STATUS: Draft
 TITLE: Sensor UUID table
 STATEMENT: The Bluetooth service and characteristic UUIDs of each device type shall be defined in this repository.
+COMMENT: Changed 2026-12-12: parent was SYS-CTL-001.
 RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-CTL-001
+  VALUE: SYS-DVC-009
 
 [[/SECTION]]
 
@@ -48,34 +302,5 @@ STATEMENT: The firmware update protocol shall define negative response codes.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-006
-
-[[/SECTION]]
-
-[[SECTION]]
-UID: PROTO-PLT
-TITLE: Platform and infrastructure
-
-[TEXT]
-STATEMENT: Servers, databases and connections the component runs on.
-
-[REQUIREMENT]
-UID: PROTO-PLT-001
-STATUS: Draft
-TITLE: Protocol list
-STATEMENT: >>>
-Each link between the parts of the system shall use a named protocol, PROTO.1 to PROTO.5, defined in this repository:
-
-- PROTO.1: tablet front end to core, over a local WebSocket. Remote control from the web app uses the same messages.
-- PROTO.2: core to cloud backend, over the tablet's outgoing encrypted connection. It carries PROTO.1 messages, membership updates, notifications, backups and updates.
-- PROTO.3: web app to cloud backend.
-- PROTO.4: core to bridge, over UART using HCI.
-- PROTO.5: bridge to sensors, over BLE (GATT): sensor values, settings and firmware updates.
-<<<
-COMMENT: Changed 2026-12-11: link for each protocol written out; PROTO.5 added for the BLE link between bridge and sensors.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-CTL-001
-- TYPE: Parent
-  VALUE: SYS-CTL-002
 
 [[/SECTION]]
