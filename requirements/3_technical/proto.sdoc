@@ -406,9 +406,58 @@ STATEMENT: Software updates for every part of the system.
 UID: PROTO-UPD-001
 STATUS: Draft
 TITLE: Update error codes
-STATEMENT: The firmware update protocol shall define negative response codes.
+STATEMENT: The update messages of every interface shall use one shared list of update error codes, at least: bad signature, wrong hardware variant, version not allowed (skips a mandatory version or goes back), battery too low, not enough space, transfer broken, checksum wrong, install failed and rolled back.
+COMMENT: Changed 2026-12-12: codes listed (Oleh agreed); was "shall define negative response codes".
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-006
+
+[REQUIREMENT]
+UID: PROTO-UPD-002
+STATUS: Draft
+TITLE: Update description
+STATEMENT: Every update package shall come with a description (manifest): part (tablet software, core, bridge firmware or sensor firmware and type), version, hardware variants it fits, whether it is mandatory or a security update, size, checksum (SHA-256) and the maker's signature over all of this.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-003
+- TYPE: Parent
+  VALUE: SYS-UPD-004
+- TYPE: Parent
+  VALUE: SYS-UPD-010
+
+[REQUIREMENT]
+UID: PROTO-UPD-003
+STATUS: Draft
+TITLE: Signature check before install
+STATEMENT: The tablet, the bridge and each sensor shall check the signature, the checksum and the hardware variant of an update before installing it, and shall refuse it with an error code (PROTO-UPD-001) if any check fails.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-004
+- TYPE: Parent
+  VALUE: SYS-TAB-016
+
+[REQUIREMENT]
+UID: PROTO-UPD-004
+STATUS: Draft
+TITLE: Transfer in chunks that can resume
+STATEMENT: Update images shall be sent in numbered chunks (PROTO-COM-008). After a broken transfer, the receiver shall report the last good chunk and the transfer shall continue from there instead of starting over.
+COMMENT: Added 2026-12-12 (first draft). For sensors this is the OAD block transfer.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-006
+
+[REQUIREMENT]
+UID: PROTO-UPD-005
+STATUS: Draft
+TITLE: Update progress and result
+STATEMENT: Each part being updated shall report its steps up to core, and core to the cloud: waiting, downloading (with percent), installing, done, failed (with error code) or rolled back, together with the old and new version.
+COMMENT: Added 2026-12-12 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-005
+- TYPE: Parent
+  VALUE: SYS-UPD-009
 
 [[/SECTION]]
