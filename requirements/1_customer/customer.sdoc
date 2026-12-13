@@ -862,6 +862,16 @@ RELATIONS:
   VALUE: CUS-OSN-004
 
 [REQUIREMENT]
+UID: CUS-OSN-012
+STATUS: Draft
+TITLE: Telling the user about water shut-off
+STATEMENT: When a valve is added, the system shall tell the user that it closes automatically when any leak sensor detects water. When the valve closes because of a leak, the leak alarm shall say so, or say that the valve did not close so the user can close the water by hand, and shall offer to open the valve again.
+COMMENT: Added 2026-12-13 (first draft) (Oleh). So that nobody is surprised by having no water.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OSN-005
+
+[REQUIREMENT]
 UID: CUS-OSN-006
 STATUS: Draft
 TITLE: Contact

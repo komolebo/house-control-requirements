@@ -1058,6 +1058,16 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-009
 
+[REQUIREMENT]
+UID: SYS-OSN-012
+STATUS: Draft
+TITLE: Water shut-off notice
+STATEMENT: When a valve is added, the tablet shall show that it closes automatically on any leak alarm, with a link to help. When a leak alarm closes the valves (SYS-OSN-007), the leak alarm notification shall show the result for each valve: closed, or Stuck with advice to close the water by hand. It shall offer an "Open valve" action, with a confirmation, to people with the switching permission.
+COMMENT: Added 2026-12-13 (first draft) (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OSN-012
+
 [[/SECTION]]
 
 [[SECTION]]

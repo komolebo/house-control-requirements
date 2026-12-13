@@ -339,8 +339,8 @@ STATEMENT: The Bluetooth Low Energy (GATT) interface between the bridge and the 
 UID: PROTO-BLE-001
 STATUS: Draft
 TITLE: UUID table
-STATEMENT: All HomeNET services and characteristics shall use one HomeNET 128-bit base UUID; standard Bluetooth services (Battery 0x180F, Device Information 0x180A) shall use their official UUIDs. Every UUID shall be unique. The table of services and characteristics for each sensor type shall be kept in this repository.
-COMMENT: Added 2026-12-12 (first draft). Replaces PROTO-DVC-001 (Sensor UUID table). Today's firmware uses 16-bit UUIDs 0x1110 to 0x1151, which belong to the Bluetooth SIG, and DS_STATE and DS_STRING share 0x1131; the firmware already has a BASE128_FROM_UINT16 macro.
+STATEMENT: All HomeNET services and characteristics shall use one HomeNET 128-bit base UUID; the standard Device Information service (0x180A) shall use its official UUID. The standard Battery service (0x180F) shall not be used: battery voltage is a HomeNET characteristic (PROTO-BLE-002). Every UUID shall be unique. The table of services and characteristics for each sensor type shall be kept in this repository.
+COMMENT: Added 2026-12-12 (first draft). Replaces PROTO-DVC-001 (Sensor UUID table). Today's firmware uses 16-bit UUIDs 0x1110 to 0x1151, which belong to the Bluetooth SIG, and DS_STATE and DS_STRING share 0x1131; the firmware already has a BASE128_FROM_UINT16 macro. Changed 2026-12-13: battery as voltage in mV in a HomeNET characteristic instead of the standard Battery Level percentage; core converts it (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-004
@@ -349,8 +349,8 @@ RELATIONS:
 UID: PROTO-BLE-002
 STATUS: Draft
 TITLE: Services on every sensor
-STATEMENT: Every sensor shall offer: device information (type, hardware variant, serial number, firmware version, protocol version), battery, tamper, LED setting, detection on and off, and firmware update (OAD).
-COMMENT: Added 2026-12-12 (first draft).
+STATEMENT: Every sensor shall offer: device information (type, hardware variant, serial number, firmware version, protocol version), battery voltage (2 bytes, in millivolts, measured under load), tamper, LED setting, detection on and off, and firmware update (OAD).
+COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-13: battery as voltage in mV in a HomeNET characteristic instead of the standard Battery Level percentage; core converts it (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-010

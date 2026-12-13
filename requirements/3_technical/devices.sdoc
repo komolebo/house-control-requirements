@@ -25,8 +25,9 @@ STATEMENT: Behaviour shared by every sensor: tamper, LED, button, battery.
 [REQUIREMENT]
 UID: DEV-SNS-001
 STATUS: Draft
-TITLE: Battery Service
-STATEMENT: The sensor shall provide its battery level through the Bluetooth Battery Service.
+TITLE: Battery voltage
+STATEMENT: The sensor shall measure its battery voltage right after a radio transmission (under load) and report it in millivolts through the HomeNET battery voltage characteristic (PROTO-BLE-002): at least once a day and whenever it has dropped by more than 20 mV since the last report. The sensor shall not convert it into a percentage.
+COMMENT: Changed 2026-12-13: millivolts under load instead of the standard Battery Service percentage; core converts voltage to a level (CORE-SNS-006) (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-014

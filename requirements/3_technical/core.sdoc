@@ -191,11 +191,13 @@ RELATIONS:
 UID: CORE-DVC-011
 STATUS: Draft
 TITLE: Device settings
-STATEMENT: Core shall read and change a device's settings (for example LED, sensitivity, detection on or off) by their names from the UUID table, write them to the device, and keep them only after the device confirms them. The sensor shall store its settings itself and act on them; core keeps a copy for the screens, the web app and the backup. After each reconnect, core shall compare the sensor's settings with its copy and write back any that differ.
-COMMENT: Rewritten 2026-12-12 (Oleh agreed), replacing the earlier draft "Get value by name" and "Set value by name". Changed 2026-12-12: who stores settings, and resync after reconnect (Oleh).
+STATEMENT: Core shall read and change a device's settings (for example LED, sensitivity, detection on or off) by their names from the UUID table, write them to the device, and keep them only after the device confirms them. The sensor shall store its settings itself and act on them; core keeps a copy for the screens, the web app and the backup. After a reconnect, settings are resynced as in CORE-DVC-016.
+COMMENT: Rewritten 2026-12-12 (Oleh agreed), replacing the earlier draft "Get value by name" and "Set value by name". Changed 2026-12-12: who stores settings, and resync after reconnect (Oleh). Changed 2026-12-13: resync moved to CORE-DVC-016 (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-010
+- TYPE: Parent
+  VALUE: SYS-SNS-004
 
 [REQUIREMENT]
 UID: CORE-DVC-012
@@ -236,6 +238,22 @@ COMMENT: Rewritten 2026-12-12 (Oleh agreed), replacing the earlier draft "Force 
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-014
+
+[REQUIREMENT]
+UID: CORE-DVC-016
+STATUS: Draft
+TITLE: After a reconnect
+STATEMENT: Each time a device connects again (after a power cut, a battery change or lost radio contact), core shall first handle the reports it kept (CORE-SNS-003), then read its current state once and update the live state, and then compare the device's settings with its copy and write back any that differ (CORE-DVC-011). A state that differs from core's last known state shall be recorded with the reason "after reconnect".
+COMMENT: Added 2026-12-13 (first draft) (Oleh). For example a relay that switched by its power-cut setting (SYS-OSN-002) while core could not see it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-009
+- TYPE: Parent
+  VALUE: SYS-DVC-010
+- TYPE: Parent
+  VALUE: SYS-SNS-003
+- TYPE: Parent
+  VALUE: SYS-OSN-002
 
 [[/SECTION]]
 
@@ -520,7 +538,7 @@ UID: CORE-SNS
 TITLE: Sensors
 
 [TEXT]
-STATEMENT: Core's part of the sensors (SYS-SNS, SYS-MOT, SYS-OSN): check-in and missing sensors, battery, tamper, maintenance mode and sensor settings.
+STATEMENT: Core's part of how paired sensors work (SYS-SNS, SYS-MOT, SYS-OSN): check-in and missing sensors, tamper, battery, maintenance mode, motion, climate, switching devices and the safety sensors. Pairing, names, rooms and removal are in Devices and rooms (CORE-DVC). Behaviour that lives only in the sensor (settle time at power-up, LED blinks, pull-tab, hold-off time) is in the devices document; placement help is front-end content.
 
 [REQUIREMENT]
 UID: CORE-SNS-001
@@ -531,6 +549,228 @@ COMMENT: Rewritten 2026-12-12 (Oleh agreed), replacing the earlier drafts "Detec
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-016
+
+[REQUIREMENT]
+UID: CORE-SNS-002
+STATUS: Draft
+TITLE: Tamper and reset
+STATEMENT: Core shall pass every tamper report (pressed or released) and every reset report from a sensor to the alarm rules (SYS-ALM-006) at once, as a tier 1 write (CORE-HST-002): an alarm while armed or in night mode, a warning to review while disarmed. A sensor in maintenance mode (CORE-SNS-010) causes neither. Core shall show the sensor as "Tampered" until the switch is released.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-001
+- TYPE: Parent
+  VALUE: SYS-SNS-012
+
+[REQUIREMENT]
+UID: CORE-SNS-003
+STATUS: Draft
+TITLE: Late reports
+STATEMENT: Reports a sensor kept while disconnected (PROTO-BLE-006) shall be handled in counter order like live ones, and marked "delayed" in the history and in any notification. When the counter shows a gap, core shall read the sensor's current state. A delayed detection shall start an alarm only if it happened while the home was armed and the home is still armed; otherwise it shall only be recorded.
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: delayed detections and alarms decided (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-003
+
+[REQUIREMENT]
+UID: CORE-SNS-004
+STATUS: Draft
+TITLE: Pause detection
+STATEMENT: Core shall pause or resume a sensor's detection only with the home security permission or the admin PIN, never while the home is armed, and shall record who did it and when. A paused sensor shall never start an alarm and shall be listed in the check before arming (SYS-ALM-005). Pausing shall not change the sensor's LED setting.
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: LED rule moved to CORE-DVC-011 (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-009
+
+[REQUIREMENT]
+UID: CORE-SNS-005
+STATUS: Draft
+TITLE: Calibration and warm-up
+STATEMENT: Core shall show a sensor as "Calibrating" or "Warming up" from its reports until it reports "ready", and shall list it in the check before arming (SYS-ALM-005) meanwhile.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-010
+- TYPE: Parent
+  VALUE: SYS-MOT-008
+
+[REQUIREMENT]
+UID: CORE-SNS-006
+STATUS: Draft
+TITLE: Battery level
+STATEMENT: Core shall turn the battery voltage a sensor reports (in mV, PROTO-BLE-002) into a level using a discharge curve for the sensor's battery type, taken from the model table (CORE-SNS-012), not a straight line. Core shall use the lowest reading of each day, and the level shall never go up except after a new battery (CORE-SNS-008), so that cold nights and radio load do not make it jump. Core shall record the level once a day (CORE-HST-003). When a sensor reports a critically low battery, or its level reaches the start of the curve's knee (about one month left), core shall raise a condition notification "Low battery", and clear it when the sensor reports a new battery. Users see only Good, Low or Replace.
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: Low set at the start of the knee instead of a fixed percentage; battery reported in millivolts, level from a discharge curve (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-011
+- TYPE: Parent
+  VALUE: SYS-SNS-014
+
+[REQUIREMENT]
+UID: CORE-SNS-007
+STATUS: Draft
+TITLE: Battery life estimate
+STATEMENT: Core shall estimate each sensor's remaining battery life from its position on the discharge curve and the trend since the last new battery, and show it only coarsely: "more than 6 months", "a few months" or "less than a month". Until there are enough days of data (for example 14), it shall be shown as "not known yet".
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: coarse steps, because lithium cells stay flat for most of their life and then drop fast (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-015
+
+[REQUIREMENT]
+UID: CORE-SNS-008
+STATUS: Draft
+TITLE: New battery
+STATEMENT: Core shall treat a sensor as having a new battery when its battery level rises by more than a set step (for example 30 points) or the sensor powers up again with a higher level. It shall then restart the life estimate, clear "Low battery" and let maintenance mode end once the case is closed (CORE-SNS-010).
+COMMENT: Added 2026-12-13 (first draft). Used by CORE-SNS-006, 007, 009 and 010.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-015
+- TYPE: Parent
+  VALUE: SYS-SNS-017
+
+[REQUIREMENT]
+UID: CORE-SNS-009
+STATUS: Draft
+TITLE: Battery guide
+STATEMENT: The battery guide for each sensor type (battery type, how to open the case) shall be part of core's software and served to the front end without internet. Its last step shall wait for core to detect a new battery (CORE-SNS-008).
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-017
+
+[REQUIREMENT]
+UID: CORE-SNS-010
+STATUS: Draft
+TITLE: Maintenance mode
+STATEMENT: >>>
+Core shall handle a sensor's maintenance mode as follows:
+
+- Start: when the battery guide starts, with the home security permission or the admin PIN. Refused while the home is armed.
+- During: tamper, reset and missed check-ins from that sensor cause no warning or alarm.
+- End, whichever comes first:
+
+  - a new battery is detected (CORE-SNS-008) and the case is closed again;
+  - the user taps "Done" in the battery guide;
+  - 15 minutes have passed (a setting).
+
+Core shall record in the history who started maintenance mode, when it started and ended, and why it ended.
+<<<
+COMMENT: Added 2026-12-13 (first draft). Refusing it while armed is new here: otherwise maintenance would mute a security sensor's tamper while armed. Changed 2026-12-13: ends only after the case is closed, so the open case after a battery change raises no tamper warning; "Done" button added (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-018
+
+[REQUIREMENT]
+UID: CORE-SNS-011
+STATUS: Draft
+TITLE: Motion state
+STATEMENT: Core shall show a motion sensor as "Motion" on each detection and as "No motion" after a set time without one (for example 30 seconds), and keep the time of the last motion in memory only. It shall send at most one motion information notification per sensor within a set time (for example 10 minutes); detections while armed go to the alarm rules at once and are never limited.
+COMMENT: Added 2026-12-13 (first draft). How motion is recorded: CORE-HST-003.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-MOT-001
+- TYPE: Parent
+  VALUE: SYS-MOT-003
+- TYPE: Parent
+  VALUE: SYS-MOT-007
+
+[REQUIREMENT]
+UID: CORE-SNS-012
+STATUS: Draft
+TITLE: Model table
+STATEMENT: Core shall ship with a table of supported sensor models, by sensor type and hardware variant: for every model its battery type and discharge curve; for motion sensors their range and angle, whether they support pet immunity and the weight steps. Core shall offer the sensitivity (Low, Normal, High) and pet immunity settings only where the model supports them, and write them as device settings (CORE-DVC-011).
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: battery type and discharge curve added (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-MOT-004
+- TYPE: Parent
+  VALUE: SYS-MOT-005
+- TYPE: Parent
+  VALUE: SYS-MOT-006
+
+[REQUIREMENT]
+UID: CORE-SNS-013
+STATUS: Draft
+TITLE: Walk test
+STATEMENT: Core shall start a walk test only while the home is disarmed, tell the sensor to report every detection without hold-off and blink on each, and pass each detection live to the screen without recording it or sending notifications. The test shall end after a time limit (for example 3 minutes) or when the user stops it, and core shall then set the sensor back to normal; if that fails, core shall do it at the next reconnect.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-MOT-009
+
+[REQUIREMENT]
+UID: CORE-SNS-014
+STATUS: Draft
+TITLE: Climate readings and limits
+STATEMENT: Core shall store climate readings in degrees Celsius; conversion to Fahrenheit is done only on the screens. Core shall compare each reading with its room's limits and raise a condition notification when a limit is crossed, clearing it when the value is back past the limit by the hysteresis of CORE-RTN-009 (0.5 °C, 3 %).
+COMMENT: Added 2026-12-13 (first draft). What is recorded: CORE-HST-003.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-003
+- TYPE: Parent
+  VALUE: SYS-OSN-004
+
+[REQUIREMENT]
+UID: CORE-SNS-015
+STATUS: Draft
+TITLE: Safety sensors
+STATEMENT: Leak, smoke, gas and heat alarm reports shall go to the alarm rules at once as tier 1 writes, in every mode, and never be batched or limited. When a leak sensor reports dry again, core shall show it as "Dry" and send the clean-up tip. When a smoke sensor is added, core shall create its monthly test and 10-year replacement reminders, and remove them when the sensor is removed.
+COMMENT: Added 2026-12-13 (first draft). Siren muting by the hush button happens in the sensor only.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-005
+- TYPE: Parent
+  VALUE: SYS-OSN-009
+- TYPE: Parent
+  VALUE: SYS-OSN-010
+- TYPE: Parent
+  VALUE: SYS-OSN-011
+
+[REQUIREMENT]
+UID: CORE-SNS-016
+STATUS: Draft
+TITLE: Gas lock
+STATEMENT: While a gas alarm is active, the command pipeline (CORE-CTL-001) shall refuse every command to a smart plug or relay, from any source, with the reason "gas alarm".
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-011
+
+[REQUIREMENT]
+UID: CORE-SNS-017
+STATUS: Draft
+TITLE: Water shut-off
+STATEMENT: When a leak alarm starts, core shall close every paired valve through the command pipeline, with the leak alarm as the source. From the start of the leak alarm until every leak sensor reports dry and a user has acknowledged the alarm, core shall refuse a command from a routine to open a valve; silencing the alarm does not end this. A person with the switching permission may open a valve at any time. Core shall add the result for each valve (closed or Stuck) to the leak alarm notification (SYS-OSN-012).
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: "while it is active" replaced by explicit start and end; shut-off result in the alarm notification (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-012
+- TYPE: Parent
+  VALUE: SYS-OSN-007
+
+[REQUIREMENT]
+UID: CORE-SNS-018
+STATUS: Draft
+TITLE: Plug, relay and valve
+STATEMENT: Smart plugs, relays and valves shall be switched as in CORE-DVC-010. Each relay shall have a setting that says what it does when mains power comes back: stay off, switch on, or return to its last state. Core shall write this setting to the relay like any other device setting (CORE-DVC-011), and the relay shall apply it by itself, before core can reach it. Core shall show a valve as Open, Closed, Moving or Stuck and send a warning to review when it reports Stuck. Once a month, at a quiet time (for example 03:00 on the 1st), core shall tell each valve to move a short way and back so it does not seize, and record the result; it shall skip this while a leak alarm is active or while the valve is being switched.
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: core starts the monthly exercise, because the valve has no real clock (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-001
+- TYPE: Parent
+  VALUE: SYS-OSN-002
+- TYPE: Parent
+  VALUE: SYS-OSN-006
+
+[REQUIREMENT]
+UID: CORE-SNS-019
+STATUS: Draft
+TITLE: Contact sensor
+STATEMENT: Core shall store whether a contact sensor is on a door or a window (chosen when it is added) in its device record, and pass every opening to the alarm rules as an entry event.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-008
 
 [[/SECTION]]
 
