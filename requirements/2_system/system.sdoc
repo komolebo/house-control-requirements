@@ -2155,9 +2155,17 @@ RELATIONS:
 UID: SYS-OWN-005
 STATUS: Draft
 TITLE: Confirm the first user on the tablet
-STATEMENT: The first account shall be linked at the tablet, in the setup wizard or later in the settings, with the admin PIN; that account becomes the first OWNER.
+STATEMENT: >>>
+The first account shall be linked with the admin PIN, in the setup wizard or later in the settings:
+
+1. at the tablet, after the admin PIN, the tablet shows on its screen its ID and a one-time link code, also as a QR code holding both, valid for 10 minutes and for one use;
+2. in the web app, the user enters the ID and the code, or scans the QR code;
+3. the cloud links the tablet to that account, which becomes the first OWNER, and the tablet shows which account it is linked to.
+
+The ID or serial number alone shall never be enough to link a tablet. No password shall be typed on the tablet for linking.
+<<<
 COMMENT: >>>
-Open: no timeout.
+Changed 2026-12-13: link code shown at the tablet, entered in the web app; the serial number is printed on the box and is not secret (Oleh agreed).
 Changed 2026-12-11: admin PIN instead of a tap, as for every further OWNER (SYS-ACC-020, SYS-ACC-021); a tap could be given by anyone standing at the tablet.
 <<<
 RELATIONS:
