@@ -910,6 +910,144 @@ TITLE: Notifications and reminders
 [TEXT]
 STATEMENT: Core's part of notifications and reminders (SYS-NTF, SYS-RMD): creating, grouping, clearing and storing them, and passing them to the cloud.
 
+[REQUIREMENT]
+UID: CORE-NTF-001
+STATUS: Draft
+TITLE: One notification service
+STATEMENT: >>>
+Every part of core shall create, update and resolve notifications only through one notification service. A notification shall store data, not text:
+
+- kind: alarm, warning to review, condition, request or information (SYS-NTF-001);
+- event type: what happened, from a fixed list such as motion, door opened, leak, low battery or sensor offline (SYS-NTF-004);
+- source: the device and its room;
+- values, such as a temperature;
+- time of the event.
+
+The text shall be built on screen in each user's language.
+<<<
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-001
+- TYPE: Parent
+  VALUE: SYS-NTF-003
+- TYPE: Parent
+  VALUE: SYS-NTF-004
+
+[REQUIREMENT]
+UID: CORE-NTF-002
+STATUS: Draft
+TITLE: No duplicate notifications
+STATEMENT: >>>
+Each notification shall have a key made of its event type and source, such as low battery of sensor 7. With this key:
+
+- a condition, warning or request raised again while it is still open shall update the same entry with a fresh time, not create a new one, and clearing, answering or expiry shall resolve that entry;
+- repeats of an information or alarm notification shall be grouped into one entry with a count and the latest time, until a user has seen it (SYS-NTF-008); every alarm repeat shall still alert.
+<<<
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: grouping of information and alarm notifications made explicit; requests update one entry, never stacked, because one answer settles them (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-007
+- TYPE: Parent
+  VALUE: SYS-NTF-008
+
+[REQUIREMENT]
+UID: CORE-NTF-003
+STATUS: Draft
+TITLE: Audience
+STATEMENT: When a notification is created, core shall decide who receives it from each user's permissions: alarms, warnings and security events only to users with the home security permission; reminders to their chosen audience (SYS-RMD-001).
+COMMENT: Added 2026-12-13 (first draft). Open: the audience rule for security events is not stated at system level yet; GUESTs, who have all permissions off, would get none of them.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-014
+- TYPE: Parent
+  VALUE: SYS-RMD-001
+
+[REQUIREMENT]
+UID: CORE-NTF-004
+STATUS: Draft
+TITLE: Read state
+STATEMENT: Core shall store the new or read state of each notification per user. The web app shall read and change it through core, so the tablet and the web app always show the same state.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-002
+
+[REQUIREMENT]
+UID: CORE-NTF-005
+STATUS: Draft
+TITLE: Notification actions
+STATEMENT: A notification action shall run as a normal command through the command pipeline (CORE-CTL-001), with the user's permissions. The first action shall resolve the notification; a later action on it shall be refused with who already handled it.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-006
+- TYPE: Parent
+  VALUE: SYS-NTF-007
+
+[REQUIREMENT]
+UID: CORE-NTF-006
+STATUS: Draft
+TITLE: Notification storage
+STATEMENT: Active notifications shall be kept in the config database; alarms and warnings shall be tier 1 writes (CORE-HST-002). Resolved notifications shall move to the history database and expire with it.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-007
+
+[REQUIREMENT]
+UID: CORE-NTF-007
+STATUS: Draft
+TITLE: Notification delivery to the cloud
+STATEMENT: >>>
+Notifications shall be sent to the cloud as messages that must not be lost (SYS-IFC-007). In addition, core shall:
+
+- keep unconfirmed notification changes in an outbox stored on disk, so that they survive a restart, not only a reconnect;
+- send the changes of a notification in the order they happened, so that "resolved" never arrives before the notification itself.
+<<<
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: shortened to what SYS-IFC-007 does not already say (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-007
+- TYPE: Parent
+  VALUE: SYS-NTF-005
+- TYPE: Parent
+  VALUE: SYS-NTF-006
+
+[REQUIREMENT]
+UID: CORE-NTF-008
+STATUS: Draft
+TITLE: No stale phone alerts
+STATEMENT: After an offline period, information notifications older than 1 hour (a setting) shall reach the notification list but shall not send a push notification or SMS. Alarms shall always send them.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-008
+
+[REQUIREMENT]
+UID: CORE-NTF-009
+STATUS: Draft
+TITLE: Reminder scheduler
+STATEMENT: Reminders shall use the same scheduler as routines (CORE-RTN-007), with one difference: a reminder missed while core was not running shall be delivered at start-up, not skipped. "Done" shall restart the interval from that day; "Snooze" shall offer fixed choices, such as 1 day or 1 week.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RMD-001
+- TYPE: Parent
+  VALUE: SYS-RMD-002
+
+[REQUIREMENT]
+UID: CORE-NTF-010
+STATUS: Draft
+TITLE: Templates and automatic reminders
+STATEMENT: Core shall ship the maintenance templates. Adding a smoke sensor shall create its test and replacement reminders (SYS-OSN-009); removing the sensor shall delete them.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RMD-003
+- TYPE: Parent
+  VALUE: SYS-OSN-009
+
 [[/SECTION]]
 
 [[SECTION]]
