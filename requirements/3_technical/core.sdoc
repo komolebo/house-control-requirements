@@ -1057,6 +1057,167 @@ TITLE: Users and codes
 [TEXT]
 STATEMENT: Core's part of users and access at the tablet (SYS-OWN, SYS-ACC): the membership copy, personal codes and the admin PIN, logins at the tablet and permission checks.
 
+[REQUIREMENT]
+UID: CORE-OWN-001
+STATUS: Draft
+TITLE: Membership copy
+STATEMENT: >>>
+Core shall keep the tablet's cloud users in the config database: account ID, display name, avatar, role, permissions, expiry and a version number. Core shall:
+
+- apply changes from the cloud in order and confirm each one;
+- receive a full copy after each reconnect and replace its own with it.
+<<<
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-023
+
+[REQUIREMENT]
+UID: CORE-OWN-002
+STATUS: Draft
+TITLE: Permission check for every command
+STATEMENT: >>>
+Every command, whether from the tablet, the web app or a routine, shall pass the same permission check in core's command pipeline (CORE-CTL-001); no feature shall have its own separate check. For remote commands:
+
+- the cloud may check permissions first and refuse a command early (SYS-OWN-015);
+- core shall always check again, and core's decision is final;
+- core shall use only its own membership copy, never a role or permission claimed by the cloud.
+<<<
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: the cloud may check first, the tablet decides (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-024
+- TYPE: Parent
+  VALUE: SYS-OWN-014
+- TYPE: Parent
+  VALUE: SYS-OWN-015
+- TYPE: Parent
+  VALUE: SYS-OWN-016
+
+[REQUIREMENT]
+UID: CORE-OWN-003
+STATUS: Draft
+TITLE: Expiry by core's clock
+STATEMENT: Core shall end a GUEST's access at the set time by its own clock, also while the tablet is offline: their personal code shall stop working and any login of theirs at the tablet shall end.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-013
+- TYPE: Parent
+  VALUE: SYS-ACC-025
+
+[REQUIREMENT]
+UID: CORE-OWN-004
+STATUS: Draft
+TITLE: Removal at once
+STATEMENT: >>>
+When core learns that a user was removed, it shall at once:
+
+- end their login at the tablet;
+- disable their personal code;
+- refuse their pending commands and code challenges (PROTO-LOC-013).
+<<<
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-025
+- TYPE: Parent
+  VALUE: SYS-OWN-017
+
+[REQUIREMENT]
+UID: CORE-OWN-005
+STATUS: Draft
+TITLE: New OWNER approval
+STATEMENT: A request to make an account OWNER shall wait on the tablet until it is approved there with the admin PIN. Core shall sign the approval with the tablet's identity key (SYS-TAB-012) and send it to the cloud, so that the cloud cannot create an OWNER by itself.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-020
+- TYPE: Parent
+  VALUE: SYS-ACC-021
+- TYPE: Parent
+  VALUE: SYS-OWN-004
+- TYPE: Parent
+  VALUE: SYS-OWN-005
+
+[REQUIREMENT]
+UID: CORE-OWN-006
+STATUS: Draft
+TITLE: Code and PIN storage
+STATEMENT: >>>
+Core shall store personal codes, local users' codes (SYS-OWN-019) and the admin PIN only as slow salted hashes (for example Argon2id), and they shall never leave core. In addition:
+
+- obvious codes and PINs shall be refused (SYS-OWN-017);
+- changing the admin PIN shall need the old PIN;
+- only a factory reset shall clear the admin PIN.
+
+Checking a code is covered by CORE-ALM-009.
+<<<
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-019
+- TYPE: Parent
+  VALUE: SYS-OWN-017
+- TYPE: Parent
+  VALUE: SYS-ACC-022
+
+[REQUIREMENT]
+UID: CORE-OWN-007
+STATUS: Draft
+TITLE: Tablet logins enforced by core
+STATEMENT: Core shall time the logins at the tablet (SYS-OWN-018) itself, on the PROTO.1 connection (PROTO-LOC-002), and end them when the time is up. The front end only reports touches; a frozen or changed screen shall not keep a login open.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-018
+
+[REQUIREMENT]
+UID: CORE-OWN-008
+STATUS: Draft
+TITLE: Who did it
+STATEMENT: >>>
+Every recorded action shall name its actor, one of:
+
+- an account user (by name);
+- a local user (by name);
+- the local admin;
+- "at the tablet": an action allowed without a code;
+- "at the device": a change made on the sensor itself, such as a plug's button or a valve turned by hand;
+- a routine (by name);
+- the system: core's own actions, such as a leak shut-off or the valve exercise.
+
+An action by a person shall also name where it was made: at the tablet or in the web app.
+
+Records shall refer to users by id. A small id and name record of a deleted local user shall be kept until the history about them expires, like removed devices (CORE-HST-007).
+<<<
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-019
+- TYPE: Parent
+  VALUE: SYS-ACC-027
+
+[REQUIREMENT]
+UID: CORE-OWN-009
+STATUS: Draft
+TITLE: Unlink, reset and lock
+STATEMENT: >>>
+Core shall follow the tablet's link state:
+
+- unlink, release, or a factory reset with the admin PIN: delete the membership copy and the cloud users' codes, and tell the cloud;
+- factory reset without the admin PIN: the tablet becomes Locked and the memberships are kept but suspended until it is unlocked;
+- in every case the tablet shall keep working locally with the admin PIN.
+<<<
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-026
+- TYPE: Parent
+  VALUE: SYS-ACC-034
+- TYPE: Parent
+  VALUE: SYS-OWN-003
+
 [[/SECTION]]
 
 [[SECTION]]

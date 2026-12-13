@@ -1652,7 +1652,43 @@ UID: CUS-OWN
 TITLE: Tablet sharing and ownership
 
 [TEXT]
-STATEMENT: Adding a tablet to an account and sharing it with other people.
+STATEMENT: Adding a tablet to an account, sharing it with other people, and local users at the tablet.
+
+[TEXT]
+STATEMENT: >>>
+**Who can use the tablet: overview**
+
+This table is only an overview of the rules in CUS-OWN-002, CUS-OWN-013, CUS-OWN-014 and CUS-ACC-002; it adds no rules of its own. When one of those requirements changes, update this table too.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 14 22 18 18 16 12
+
+   * - Who
+     - How they are added
+     - Where they are managed
+     - Code at the tablet
+     - What they may do
+     - Remote access
+   * - Account user (OWNER, MEMBER, GUEST)
+     - An OWNER invites them by email; they accept with their own account (CUS-OWN-002).
+     - Web app. Adding, changing or removing an OWNER needs the admin PIN at the tablet.
+     - Personal code, set by the person in the web app or at the tablet with the admin PIN; the person can change it at the tablet with their current code (CUS-OWN-013).
+     - What their role and permissions allow (CUS-OWN-009).
+     - Yes, with the remote control permission.
+   * - Local user
+     - The local admin at the tablet, or an OWNER in the web app; no invite, no account (CUS-OWN-014).
+     - Tablet (admin PIN) or web app (OWNER).
+     - One code, set when added; the local user can change it with their current code.
+     - Arm, disarm and silence an alarm only.
+     - No.
+   * - Local admin
+     - Whoever sets the admin PIN at first setup.
+     - Tablet only.
+     - Admin PIN (CUS-ACC-002).
+     - Setup and admin actions at the tablet.
+     - No.
+<<<
 
 [REQUIREMENT]
 UID: CUS-OWN-001
@@ -1682,7 +1718,7 @@ RELATIONS:
 UID: CUS-OWN-003
 STATUS: Draft
 TITLE: See who has access
-STATEMENT: An OWNER shall be able to see every user who has access to the tablet.
+STATEMENT: An OWNER shall be able to see every user who has access to the tablet. Local users (CUS-OWN-014) shall appear in the same list, marked as local users.
 
 [REQUIREMENT]
 UID: CUS-OWN-004
@@ -1697,7 +1733,7 @@ Changed 2026-12-08: PIN rule for OWNERs; roles stay OWNER, MEMBER and GUEST.
 UID: CUS-OWN-005
 STATUS: Draft
 TITLE: Remove a user
-STATEMENT: An OWNER shall be able to remove a user's access to the tablet. Removing a MEMBER or GUEST shall be possible from the tablet or the web app; removing another OWNER shall need the admin PIN on the tablet, as adding an OWNER does. A removed user shall get an information notification (CUS-NTF-001).
+STATEMENT: An OWNER shall be able to remove a user's access to the tablet. Removing a MEMBER or GUEST shall be possible from the tablet or the web app; removing another OWNER shall need the admin PIN on the tablet, as adding an OWNER does. A removed user shall get an information notification (CUS-NTF-001). Local users are removed as described in CUS-OWN-014.
 COMMENT: >>>
 Changed 2026-12-08: decided that an OWNER may remove another OWNER, only with the admin PIN on the tablet.
 <<<
@@ -1788,11 +1824,26 @@ RELATIONS:
 UID: CUS-OWN-013
 STATUS: Draft
 TITLE: Personal codes at the tablet
-STATEMENT: Each user shall be able to set a personal code for the tablet. At the tablet, a personal code shall allow what that person's permissions allow, such as arming and disarming with the home security permission (CUS-OWN-010). The history shall show whose code was used. A GUEST's code shall stop working when their access ends, and a removed user's code at once. The admin PIN (CUS-ACC-002) stays for setup and admin actions. A personal code shall have 4 to 6 digits; codes that are easy to guess, such as 0000 or 1234, shall not be accepted.
+STATEMENT: Each user shall be able to set a personal code for the tablet. At the tablet, a personal code shall allow what that person's permissions allow, such as arming and disarming with the home security permission (CUS-OWN-010). The history shall show whose code was used. A GUEST's code shall stop working when their access ends, and a removed user's code at once. A user shall be able to change their own code at the tablet by entering their current code. The admin PIN (CUS-ACC-002) stays for setup and admin actions. A personal code shall have 4 to 6 digits; codes that are easy to guess, such as 0000 or 1234, shall not be accepted.
 COMMENT: >>>
 Added 2026-12-08: the tablet is shared and does not know who stands in front of it; otherwise everyone at home shares the admin PIN.
-Open: codes for household members without a cloud account (local users created by the local admin).
+Changed 2026-12-13: people without an account use local users (CUS-OWN-014) (Oleh).
 Changed 2026-12-12: code length decided (Oleh agreed).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OWN-009
+- TYPE: Parent
+  VALUE: CUS-ACC-002
+
+[REQUIREMENT]
+UID: CUS-OWN-014
+STATUS: Draft
+TITLE: Local users
+STATEMENT: The local admin shall be able to add local users at the tablet for people at home who have no account, such as grandparents or a cleaner. A local user has only a name and a code. The code shall allow only arming, disarming and silencing an alarm. The history shall show the local user's name. A local user shall be able to change their own code at the tablet by entering their current code. The local admin at the tablet, and an OWNER in the web app while the tablet is online, shall be able to add, rename, change the code of or delete a local user at any time. An OWNER shall see the list of local users in the web app, but never their codes. When inviting someone, an OWNER shall be able to choose a local user that the new account replaces; once the invite is accepted, that local user is deleted. Past history shall keep a deleted local user's name. People who want more rights or remote access shall use an account (CUS-OWN-013).
+COMMENT: >>>
+Added 2026-12-13 (Oleh): who did it matters for security actions, so people without an account get a name too.
+Local users are not cloud users: no role, no permissions, no remote access. Temporary visitors with remote needs use a GUEST account.
 <<<
 RELATIONS:
 - TYPE: Parent

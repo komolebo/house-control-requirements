@@ -330,13 +330,15 @@ RELATIONS:
 UID: PROTO-LOC-013
 STATUS: Draft
 TITLE: Codes from the web app
-STATEMENT: Before the web app sends a message that needs a personal code (such as disarm or silence), it shall ask core for a one-time number (code.challenge), valid for 60 seconds and for one use. The web app shall then send the code and that number encrypted with the tablet's public identity key (SYS-TAB-012); the cloud only forwards the encrypted part. Core shall refuse a missing, expired or used number. Codes entered at the tablet itself stay on the tablet and need no challenge.
+STATEMENT: Before the web app sends a message that needs a personal code (such as disarm or silence) or sets a new code (a personal code or a local user's code, SYS-OWN-019), it shall ask core for a one-time number (code.challenge), valid for 60 seconds and for one use. The web app shall then send the code and that number encrypted with the tablet's public identity key (SYS-TAB-012); the cloud only forwards the encrypted part. Core shall refuse a missing, expired or used number. Codes entered at the tablet itself stay on the tablet and need no challenge.
 COMMENT: Added 2026-12-13 (first draft) (Oleh). Biometric confirmation by passkey (SYS-ALM-003) is a separate path. Open: encryption scheme (for example HPKE).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-003
 - TYPE: Parent
   VALUE: SYS-TAB-012
+- TYPE: Parent
+  VALUE: SYS-OWN-019
 
 [[/SECTION]]
 

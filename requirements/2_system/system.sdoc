@@ -2132,8 +2132,8 @@ RELATIONS:
 UID: SYS-OWN-017
 STATUS: Draft
 TITLE: Personal codes
-STATEMENT: The tablet shall store a personal code for each user who sets one, as a salted hash. A code shall allow at the tablet only what that user's permissions allow. The tablet shall record which code was used, disable a GUEST's code when access ends and a removed user's code at once. A user shall normally set their code in the web app, in their settings for that home; the cloud shall pass it to the tablet over the encrypted connection without storing it. Setting a code in the web app shall work only while the tablet is online; otherwise the web app shall say so and save nothing. The local admin shall also be able to set or change a personal code for any user at the tablet, with the admin PIN, including household members without a cloud account; the user types their own code, so the local admin does not see it. Setting or changing a personal code at the tablet shall always need the admin PIN. At the tablet, the user shall first select their name from a list showing the names and pictures of the users who have a personal code, then enter their code; two users may have the same code. A personal code shall have 4 to 6 digits. The tablet and the web app shall refuse obvious codes (all digits the same, such as 0000, or simple runs, such as 1234 or 4321) and a code equal to the admin PIN. After 5 wrong entries of a personal code or the admin PIN in a row, the tablet shall make the user wait before the next try, longer after each further wrong entry; during the entry delay SYS-ALM-009 applies instead.
-COMMENT: Added 2026-12-09 (first draft). Open: may be dropped (see CUS-OWN-013). Changed 2026-12-11: where codes are set; online only from the web app; choose name first, so duplicate codes reveal nothing. Changed 2026-12-12: code format and wrong entries (Oleh agreed); open: the waiting times.
+STATEMENT: The tablet shall store a personal code for each user who sets one, as a salted hash. A code shall allow at the tablet only what that user's permissions allow. The tablet shall record which code was used, disable a GUEST's code when access ends and a removed user's code at once. A user shall normally set their code in the web app, in their settings for that home; the cloud shall pass it to the tablet over the encrypted connection without storing it. Setting a code in the web app shall work only while the tablet is online; otherwise the web app shall say so and save nothing. The local admin shall also be able to set or change a personal code for any user of the tablet at the tablet, with the admin PIN; the user types their own code, so the local admin does not see it. Setting a personal code at the tablet for the first time, or for another user, shall need the admin PIN. A user shall be able to change their own code at the tablet without the admin PIN by selecting their name, entering their current code and then the new code twice. At the tablet, the user shall first select their name from a list showing the names and pictures of the users who have a personal code, then enter their code; two users may have the same code. A personal code shall have 4 to 6 digits. The tablet and the web app shall refuse obvious codes (all digits the same, such as 0000, or simple runs, such as 1234 or 4321) and a code equal to the admin PIN. After 5 wrong entries of a personal code or the admin PIN in a row, the tablet shall make the user wait before the next try, longer after each further wrong entry; during the entry delay SYS-ALM-009 applies instead.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: where codes are set; online only from the web app; choose name first, so duplicate codes reveal nothing. Changed 2026-12-12: code format and wrong entries (Oleh agreed); open: the waiting times. Changed 2026-12-13: people without an account use local users (SYS-OWN-019) (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-013
@@ -2149,6 +2149,31 @@ RELATIONS:
   VALUE: CUS-OWN-013
 - TYPE: Parent
   VALUE: CUS-ACC-002
+
+[REQUIREMENT]
+UID: SYS-OWN-019
+STATUS: Draft
+TITLE: Local users
+STATEMENT: >>>
+The tablet shall support up to 10 local users for people without an account:
+
+- a local user has only a name (1 to 32 characters) and a code;
+- they shall be added, renamed, given a new code or deleted at the tablet with the admin PIN, or by an OWNER in the web app while the tablet is online;
+- the tablet keeps the list; the web app reads it from the tablet when opened, and the cloud shall not store it;
+- a code set in the web app shall be encrypted end to end for the tablet (PROTO-LOC-013), so the cloud never sees it;
+- the code shall follow the rules for personal codes: 4 to 6 digits, no obvious codes, not equal to the admin PIN, and the same waiting after wrong entries (SYS-OWN-017);
+- at the tablet they shall appear in the list of names, marked as local;
+- a local user shall be able to change their own code at the tablet with their current code, as in SYS-OWN-017;
+- the code shall allow only arming, disarming and silencing an alarm;
+- the history and notifications shall show the local user's name; past history shall keep it after the local user is deleted;
+- an invite may name a local user that the new account replaces: when the invite is accepted, the tablet deletes that local user and their code, and the person sets a new personal code. Past history is not changed.
+
+Local users shall have no role, no permissions and no remote access.
+<<<
+COMMENT: Added 2026-12-13 (Oleh): who did it matters for security actions. Kept minimal so nothing needs merging with cloud users. OWNERs may manage them remotely: a hacked OWNER account could already invite a MEMBER, so this adds no new risk.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OWN-014
 
 [[/SECTION]]
 
