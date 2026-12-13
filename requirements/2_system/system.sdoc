@@ -352,6 +352,24 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-DVC-007
 
+[REQUIREMENT]
+UID: SYS-DVC-015
+STATUS: Draft
+TITLE: Setup questions
+STATEMENT: >>>
+Right after a sensor is paired, and before it is shown as added, the tablet shall ask:
+
+- its name (SYS-DVC-011) and room (SYS-DVC-012);
+- for a contact sensor: door or window (SYS-OSN-008);
+- for a contact or motion sensor: whether it is on the entry path (SYS-ALM-004).
+
+Each question shall have a default answer, and every answer shall be changeable later in the sensor's settings.
+<<<
+COMMENT: Added 2026-12-13 (first draft) (Oleh). Collects the questions asked when adding, so none is forgotten.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DVC-001
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -1117,8 +1135,8 @@ RELATIONS:
 UID: SYS-ALM-004
 STATUS: Draft
 TITLE: Exit and entry delay
-STATEMENT: After arming, the tablet shall start an exit delay during which detections cause no alarm. When a sensor on an entry path detects while armed, the tablet shall start an entry delay and sound the alarm only if the home is not disarmed before it ends. Both delays shall be set by the local admin.
-COMMENT: Added 2026-12-09 (first draft). Open: default delays (for example 30 s exit, 30 s entry) and which sensors are entry paths.
+STATEMENT: After arming, the tablet shall start an exit delay during which detections cause no alarm. When a sensor on an entry path detects while armed, the tablet shall start an entry delay and sound the alarm only if the home is not disarmed before it ends. Both delays shall be set by the local admin. Each contact and motion sensor shall be marked as on the entry path or not: asked when it is added (SYS-DVC-015), with the default yes for a door and no for a window or motion sensor, and changeable later in its settings.
+COMMENT: Added 2026-12-09 (first draft). Open: default delays (for example 30 s exit, 30 s entry). Changed 2026-12-13: entry path asked when adding (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-002
@@ -1137,8 +1155,22 @@ RELATIONS:
 UID: SYS-ALM-006
 STATUS: Draft
 TITLE: Alarm rules
-STATEMENT: The tablet shall decide whether an event starts an alarm from the event type and the mode: motion only when armed; door or window when armed or in night mode; leak, smoke, high heat and gas always; sensor tamper, sensor reset and tablet tamper when armed or in night mode; a paused or excluded sensor never. The rules shall run on the tablet only. The rules are fixed in the tablet software and cannot be changed by users; users influence them only through the mode, paused and excluded sensors, and the delays (SYS-ALM-004).
-COMMENT: Added 2026-12-09 (first draft).
+STATEMENT: >>>
+The tablet shall decide whether an event starts an alarm from the event type and the mode:
+
+- Motion: only when armed.
+- Door or window opened: when armed or in night mode.
+- Leak, smoke, high heat and gas: always.
+- Sensor tamper, sensor reset and tablet tamper: when armed or in night mode.
+- Paused or excluded sensor: never.
+
+The rules shall run on the tablet only. They are fixed in the tablet software and cannot be changed by users. Users influence them only through:
+
+- the mode;
+- paused and excluded sensors;
+- the delays (SYS-ALM-004).
+<<<
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-13: written as lists, meaning unchanged (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-004

@@ -123,9 +123,11 @@ RELATIONS:
 UID: CORE-DVC-005
 STATUS: Draft
 TITLE: Setup after pairing
-STATEMENT: Right after pairing, core shall find the sensor's services by the UUID table (PROTO-BLE-001), turn on its notifications and indications, and read its device information and current settings, before the device is shown as added.
-COMMENT: Rewritten 2026-12-12 (Oleh agreed), replacing the earlier draft "Service UUIDs per device type", "Enable notifications" and "Read defaults".
+STATEMENT: Right after pairing, core shall find the sensor's services by the UUID table (PROTO-BLE-001), turn on its notifications and indications, and read its device information and current settings. Core shall then store the answers to the setup questions (SYS-DVC-015), including the entry path (CORE-ALM-004), before the device is shown as added.
+COMMENT: Rewritten 2026-12-12 (Oleh agreed), replacing the earlier draft "Service UUIDs per device type", "Enable notifications" and "Read defaults". Changed 2026-12-13: setup questions stored before the device counts as added (Oleh).
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-015
 - TYPE: Parent
   VALUE: SYS-DVC-004
 - TYPE: Parent
@@ -780,6 +782,124 @@ TITLE: Alarm
 
 [TEXT]
 STATEMENT: Core's part of the alarm (SYS-ALM): arming and disarming, entry and exit delays, deciding when to raise an alarm, sirens, silence and acknowledge.
+
+[REQUIREMENT]
+UID: CORE-ALM-001
+STATUS: Draft
+TITLE: Alarm state machine
+STATEMENT: Core shall keep the home in exactly one of these states: Disarmed, Exit delay, Armed, Night, Entry delay or Alarm, with a "silenced" flag in Alarm. Every arm, disarm, silence, acknowledge and alarm shall go through this one state machine; nothing else shall change the mode.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-003
+- TYPE: Parent
+  VALUE: SYS-ALM-004
+- TYPE: Parent
+  VALUE: SYS-ALM-007
+
+[REQUIREMENT]
+UID: CORE-ALM-002
+STATUS: Draft
+TITLE: State after a restart
+STATEMENT: Core shall write each state change at once (tier 1, CORE-HST-002) and come back in the same state after a restart. Running exit and entry delays shall continue from their saved end time. An active alarm shall stay active after a restart.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-007
+- TYPE: Parent
+  VALUE: SYS-ALM-010
+
+[REQUIREMENT]
+UID: CORE-ALM-003
+STATUS: Draft
+TITLE: Fixed rule table
+STATEMENT: The alarm rules (SYS-ALM-006) shall be one table in core's code: for each event type and mode, the result is nothing, a warning to review, an entry delay or an alarm.
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: testing removed; it belongs to the test plan, not the requirements (Oleh).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-006
+
+[REQUIREMENT]
+UID: CORE-ALM-004
+STATUS: Draft
+TITLE: Entry path
+STATEMENT: Each contact and motion sensor shall have an "entry path" setting, set when it is added (CORE-DVC-005). Only an entry path sensor shall start the entry delay; while an entry delay runs, other entry path sensors shall not start the alarm. Any other sensor that detects while armed shall start the alarm at once.
+COMMENT: Added 2026-12-13 (first draft). For example a hallway motion sensor that sees the person who just opened the front door.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-015
+- TYPE: Parent
+  VALUE: SYS-ALM-004
+
+[REQUIREMENT]
+UID: CORE-ALM-005
+STATUS: Draft
+TITLE: Alarm first
+STATEMENT: Core shall handle alarm events before any other work: history writes, cloud sync, charts and routines shall never delay the decision or the siren command.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-010
+- TYPE: Parent
+  VALUE: SYS-CTL-007
+
+[REQUIREMENT]
+UID: CORE-ALM-006
+STATUS: Draft
+TITLE: Siren time limit
+STATEMENT: Core shall stop the sirens after a set time (for example 3 minutes) while the alarm stays active. A new detection that starts an alarm by the rules shall sound them again.
+COMMENT: Added 2026-12-13 (first draft). Open: the time; local rules on siren length may apply.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-001
+- TYPE: Parent
+  VALUE: SYS-ALM-007
+
+[REQUIREMENT]
+UID: CORE-ALM-007
+STATUS: Draft
+TITLE: One alarm per incident
+STATEMENT: While an alarm is active, further alarm events shall be added to the same alarm and its notification, not start a new one. A new alarm shall start only after the previous one was acknowledged or the home was disarmed.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-007
+
+[REQUIREMENT]
+UID: CORE-ALM-008
+STATUS: Draft
+TITLE: Arming check consistency
+STATEMENT: The check before arming (SYS-ALM-005) shall return the list of problem sensors with a version. "Arm anyway" shall carry that version; if the list has changed in the meantime, core shall refuse and show the new list.
+COMMENT: Added 2026-12-13 (first draft). So no sensor is excluded that the user never saw.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-005
+
+[REQUIREMENT]
+UID: CORE-ALM-009
+STATUS: Draft
+TITLE: Codes checked in core
+STATEMENT: Core shall check the admin PIN and personal codes against their slow hashes and never store a code itself; the front end and the web app shall only pass the code on. A code from the web app shall arrive encrypted for the tablet's identity key (SYS-TAB-012) with a one-time number issued by core (PROTO-LOC-013), so that the cloud cannot read it and a recorded message cannot be replayed. Core shall count wrong entries and apply SYS-ALM-009 and SYS-OWN-017.
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: codes from the web app encrypted end to end (Oleh). Hashing in the app would not help: the hash would become the password.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-012
+- TYPE: Parent
+  VALUE: SYS-ALM-003
+- TYPE: Parent
+  VALUE: SYS-ALM-009
+- TYPE: Parent
+  VALUE: SYS-OWN-017
+
+[REQUIREMENT]
+UID: CORE-ALM-010
+STATUS: Draft
+TITLE: Alarm delivery to the cloud
+STATEMENT: Core shall send alarm notifications to the cloud as acknowledged events (PROTO-COM) and resend them until the cloud confirms, over the mobile connection when the main internet is down.
+COMMENT: Added 2026-12-13 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-010
 
 [[/SECTION]]
 
