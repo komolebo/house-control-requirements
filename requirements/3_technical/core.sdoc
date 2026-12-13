@@ -28,7 +28,17 @@ STATEMENT: Core's part of home control and the home screen (SYS-CTL, SYS-HOM): e
 UID: CORE-CTL-001
 STATUS: Draft
 TITLE: Command pipeline
-STATEMENT: Core shall handle every command, from the tablet screens or remote through the cloud, in the same steps: check the message (SYS-IFC-005), check the user's permission, pass it to the service that owns it (devices, alarm, routines and so on), record it in the control history, and answer with the result (SYS-IFC-006). Remote commands shall be marked with their origin and checked by core as any local command.
+STATEMENT: >>>
+Core shall handle every command, from the tablet screens or remote through the cloud, in the same steps:
+
+1. check the message (SYS-IFC-005);
+2. check the user's permission;
+3. pass it to the service that owns it (devices, alarm, routines and so on);
+4. record it in the control history;
+5. answer with the result (SYS-IFC-006).
+
+Remote commands shall be marked with their origin and checked by core as any local command.
+<<<
 COMMENT: Added 2026-12-12 (first draft). Device-specific steps (sending to the sensor, waiting for its real state) are in Devices and rooms.
 RELATIONS:
 - TYPE: Parent
@@ -181,7 +191,15 @@ RELATIONS:
 UID: CORE-DVC-010
 STATUS: Draft
 TITLE: Switch and confirm
-STATEMENT: Core shall send an on or off command to a switching device through the bridge and mark the device as "switching" until the device reports its real new state. Commands to the same device shall be handled one at a time; a newer command shall replace one still waiting. If no confirmation arrives within a set time (for example 5 seconds), core shall read the device's state once; if the device answers, core shall show that state and report the command as done or failed accordingly; if it does not answer, core shall report the command as failed and show the state as unknown until the device reports again.
+STATEMENT: >>>
+Core shall send an on or off command to a switching device through the bridge and mark the device as "switching" until the device reports its real new state.
+
+- Commands to the same device shall be handled one at a time; a newer command shall replace one still waiting.
+- If no confirmation arrives within a set time (for example 5 seconds), core shall read the device's state once:
+
+  - if the device answers, core shall show that state and report the command as done or failed accordingly;
+  - if it does not answer, core shall report the command as failed and show the state as unknown until the device reports again.
+<<<
 COMMENT: Rewritten 2026-12-12 (Oleh agreed), replacing the earlier draft "Read and write characteristics" and "Set value by name". Changed 2026-12-12: on timeout core asks the device instead of showing the old state, which may be wrong (Oleh).
 RELATIONS:
 - TYPE: Parent
@@ -205,7 +223,13 @@ RELATIONS:
 UID: CORE-DVC-012
 STATUS: Draft
 TITLE: Names
-STATEMENT: Each device shall have a display name, chosen when it is added (default: type and number, such as "Leak sensor 2"), stored only in core and used on every screen, in notifications, in the history and in the web app. Users shall be able to rename a device at any time (with the permission of CORE-DVC-014); the new name shall be shown everywhere at once, also for past history entries. A name shall have 1 to 32 characters after trimming spaces. Core shall keep names unique on the tablet, ignoring letter case, and refuse a name already in use.
+STATEMENT: >>>
+Each device shall have a display name, chosen when it is added (default: type and number, such as "Leak sensor 2"), stored only in core and used on every screen, in notifications, in the history and in the web app.
+
+- Users shall be able to rename a device at any time (with the permission of CORE-DVC-014); the new name shall be shown everywhere at once, also for past history entries.
+- A name shall have 1 to 32 characters after trimming spaces.
+- Core shall keep names unique on the tablet, ignoring letter case, and refuse a name already in use.
+<<<
 COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: display name, default, renaming and length written out (Oleh).
 RELATIONS:
 - TYPE: Parent
@@ -245,7 +269,15 @@ RELATIONS:
 UID: CORE-DVC-016
 STATUS: Draft
 TITLE: After a reconnect
-STATEMENT: Each time a device connects again (after a power cut, a battery change or lost radio contact), core shall first handle the reports it kept (CORE-SNS-003), then read its current state once and update the live state, and then compare the device's settings with its copy and write back any that differ (CORE-DVC-011). A state that differs from core's last known state shall be recorded with the reason "after reconnect".
+STATEMENT: >>>
+Each time a device connects again (after a power cut, a battery change or lost radio contact), core shall:
+
+1. first handle the reports it kept (CORE-SNS-003);
+2. then read its current state once and update the live state;
+3. then compare the device's settings with its copy and write back any that differ (CORE-DVC-011).
+
+A state that differs from core's last known state shall be recorded with the reason "after reconnect".
+<<<
 COMMENT: Added 2026-12-13 (first draft) (Oleh). For example a relay that switched by its power-cut setting (SYS-OSN-002) while core could not see it.
 RELATIONS:
 - TYPE: Parent
@@ -323,7 +355,15 @@ RELATIONS:
 UID: CORE-HST-002
 STATUS: Draft
 TITLE: Writes by importance
-STATEMENT: Core shall write data in three tiers. (1) At once, with a full sync: arming and disarming, alarms, the control history and every change to devices, rooms, users, codes and settings. (2) Batched: readings, motion counts and battery levels shall be kept in memory and written in one transaction every 5 minutes, and also together with any tier-1 write, on a clean shutdown and when the tablet's battery runs low. (3) Never written: signal strength, last-seen time and other live values, which are rebuilt after a restart. Chart requests shall include records not yet written.
+STATEMENT: >>>
+Core shall write data in three tiers:
+
+1. At once, with a full sync: arming and disarming, alarms, the control history and every change to devices, rooms, users, codes and settings.
+2. Batched: readings, motion counts and battery levels shall be kept in memory and written in one transaction every 5 minutes, and also together with any tier-1 write, on a clean shutdown and when the tablet's battery runs low.
+3. Never written: signal strength, last-seen time and other live values, which are rebuilt after a restart.
+
+Chart requests shall include records not yet written.
+<<<
 COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: three tiers (Oleh agreed). At one batch per 5 minutes flash wear is negligible (about 300 commits a day instead of tens of thousands); a longer interval saves little more and loses more readings on a power cut. The interval is a setting.
 RELATIONS:
 - TYPE: Parent
@@ -333,7 +373,16 @@ RELATIONS:
 UID: CORE-HST-003
 STATUS: Draft
 TITLE: Record only real changes
-STATEMENT: Core shall record on and off states, arming changes and alarms when they change; temperature and humidity when they change by more than a set step (for example 0.2 °C or 1%) and at least every 15 minutes; battery levels once a day; and motion as counts: core shall count motion reports per sensor in memory and write one row per sensor per batch slot (sensor, slot start and end, count), skipping slots without motion, and reset the counter. Motion while the home is armed is an alarm event and is written at once (CORE-HST-002, tier 1); the time of the last motion is kept only in memory.
+STATEMENT: >>>
+Core shall record:
+
+- on and off states, arming changes and alarms when they change;
+- temperature and humidity when they change by more than a set step (for example 0.2 °C or 1%) and at least every 15 minutes;
+- battery levels once a day;
+- motion as counts: core shall count motion reports per sensor in memory and write one row per sensor per batch slot (sensor, slot start and end, count), skipping slots without motion, and reset the counter.
+
+Motion while the home is armed is an alarm event and is written at once (CORE-HST-002, tier 1); the time of the last motion is kept only in memory.
+<<<
 COMMENT: Added 2026-12-12 (first draft). Open: steps and intervals per reading. Changed 2026-12-12: how motion counts are stored (Oleh).
 RELATIONS:
 - TYPE: Parent
@@ -404,7 +453,15 @@ RELATIONS:
 UID: CORE-RTN-002
 STATUS: Draft
 TITLE: Routine rules check
-STATEMENT: Core shall check every new or changed routine before storing it, by the same rules whether it comes from the tablet or from the web app: the user has the edit devices and rooms permission, every device it names exists, and it has no forbidden action (SYS-RTN-005). A routine that fails a check shall be refused with the reason, and nothing shall be stored.
+STATEMENT: >>>
+Core shall check every new or changed routine before storing it, by the same rules whether it comes from the tablet or from the web app:
+
+- the user has the edit devices and rooms permission;
+- every device it names exists;
+- it has no forbidden action (SYS-RTN-005).
+
+A routine that fails a check shall be refused with the reason, and nothing shall be stored.
+<<<
 COMMENT: Added 2026-12-12 (first draft). Split from CORE-RTN-001 (Oleh).
 RELATIONS:
 - TYPE: Parent
@@ -456,7 +513,13 @@ RELATIONS:
 UID: CORE-RTN-006
 STATUS: Draft
 TITLE: Loop guard
-STATEMENT: Core shall run a routine at most 5 times per minute (a setting). The 6th start shall not run, and core shall turn the routine off until a user turns it on again (SYS-RTN-009). A chain of routines starting each other shall stop after 3 steps, for that chain only. A running routine shall not start again. Each stop or skip shall be recorded in the run log; users who can edit routines shall get an information notification at most once per routine per day.
+STATEMENT: >>>
+- Core shall run a routine at most 5 times per minute (a setting). The 6th start shall not run, and core shall turn the routine off until a user turns it on again (SYS-RTN-009).
+- A chain of routines starting each other shall stop after 3 steps, for that chain only.
+- A running routine shall not start again.
+
+Each stop or skip shall be recorded in the run log; users who can edit routines shall get an information notification at most once per routine per day.
+<<<
 COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: chain stop applies to that chain only; notification at most once per routine per day (Oleh).
 RELATIONS:
 - TYPE: Parent
@@ -600,7 +663,15 @@ RELATIONS:
 UID: CORE-SNS-006
 STATUS: Draft
 TITLE: Battery level
-STATEMENT: Core shall turn the battery voltage a sensor reports (in mV, PROTO-BLE-002) into a level using a discharge curve for the sensor's battery type, taken from the model table (CORE-SNS-012), not a straight line. Core shall use the lowest reading of each day, and the level shall never go up except after a new battery (CORE-SNS-008), so that cold nights and radio load do not make it jump. Core shall record the level once a day (CORE-HST-003). When a sensor reports a critically low battery, or its level reaches the start of the curve's knee (about one month left), core shall raise a condition notification "Low battery", and clear it when the sensor reports a new battery. Users see only Good, Low or Replace.
+STATEMENT: >>>
+Core shall turn the battery voltage a sensor reports (in mV, PROTO-BLE-002) into a level:
+
+- using a discharge curve for the sensor's battery type, taken from the model table (CORE-SNS-012), not a straight line;
+- using the lowest reading of each day; the level shall never go up except after a new battery (CORE-SNS-008), so that cold nights and radio load do not make it jump;
+- recording the level once a day (CORE-HST-003).
+
+When a sensor reports a critically low battery, or its level reaches the start of the curve's knee (about one month left), core shall raise a condition notification "Low battery", and clear it when the sensor reports a new battery. Users see only Good, Low or Replace.
+<<<
 COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: Low set at the start of the knee instead of a fixed percentage; battery reported in millivolts, level from a discharge curve (Oleh).
 RELATIONS:
 - TYPE: Parent
@@ -680,7 +751,14 @@ RELATIONS:
 UID: CORE-SNS-012
 STATUS: Draft
 TITLE: Model table
-STATEMENT: Core shall ship with a table of supported sensor models, by sensor type and hardware variant: for every model its battery type and discharge curve; for motion sensors their range and angle, whether they support pet immunity and the weight steps. Core shall offer the sensitivity (Low, Normal, High) and pet immunity settings only where the model supports them, and write them as device settings (CORE-DVC-011).
+STATEMENT: >>>
+Core shall ship with a table of supported sensor models, by sensor type and hardware variant:
+
+- for every model: its battery type and discharge curve;
+- for motion sensors: their range and angle, whether they support pet immunity and the weight steps.
+
+Core shall offer the sensitivity (Low, Normal, High) and pet immunity settings only where the model supports them, and write them as device settings (CORE-DVC-011).
+<<<
 COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: battery type and discharge curve added (Oleh).
 RELATIONS:
 - TYPE: Parent
@@ -716,7 +794,12 @@ RELATIONS:
 UID: CORE-SNS-015
 STATUS: Draft
 TITLE: Safety sensors
-STATEMENT: Leak, smoke, gas and heat alarm reports shall go to the alarm rules at once as tier 1 writes, in every mode, and never be batched or limited. When a leak sensor reports dry again, core shall show it as "Dry" and send the clean-up tip. When a smoke sensor is added, core shall create its monthly test and 10-year replacement reminders, and remove them when the sensor is removed.
+STATEMENT: >>>
+Leak, smoke, gas and heat alarm reports shall go to the alarm rules at once as tier 1 writes, in every mode, and never be batched or limited.
+
+- When a leak sensor reports dry again, core shall show it as "Dry" and send the clean-up tip.
+- When a smoke sensor is added, core shall create its monthly test and 10-year replacement reminders, and remove them when the sensor is removed.
+<<<
 COMMENT: Added 2026-12-13 (first draft). Siren muting by the hush button happens in the sensor only.
 RELATIONS:
 - TYPE: Parent
@@ -742,7 +825,13 @@ RELATIONS:
 UID: CORE-SNS-017
 STATUS: Draft
 TITLE: Water shut-off
-STATEMENT: When a leak alarm starts, core shall close every paired valve through the command pipeline, with the leak alarm as the source. From the start of the leak alarm until every leak sensor reports dry and a user has acknowledged the alarm, core shall refuse a command from a routine to open a valve; silencing the alarm does not end this. A person with the switching permission may open a valve at any time. Core shall add the result for each valve (closed or Stuck) to the leak alarm notification (SYS-OSN-012).
+STATEMENT: >>>
+When a leak alarm starts, core shall close every paired valve through the command pipeline, with the leak alarm as the source.
+
+- From the start of the leak alarm until every leak sensor reports dry and a user has acknowledged the alarm, core shall refuse a command from a routine to open a valve; silencing the alarm does not end this.
+- A person with the switching permission may open a valve at any time.
+- Core shall add the result for each valve (closed or Stuck) to the leak alarm notification (SYS-OSN-012).
+<<<
 COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: "while it is active" replaced by explicit start and end; shut-off result in the alarm notification (Oleh).
 RELATIONS:
 - TYPE: Parent
@@ -754,7 +843,16 @@ RELATIONS:
 UID: CORE-SNS-018
 STATUS: Draft
 TITLE: Plug, relay and valve
-STATEMENT: Smart plugs, relays and valves shall be switched as in CORE-DVC-010. Each relay shall have a setting that says what it does when mains power comes back: stay off, switch on, or return to its last state. Core shall write this setting to the relay like any other device setting (CORE-DVC-011), and the relay shall apply it by itself, before core can reach it. Core shall show a valve as Open, Closed, Moving or Stuck and send a warning to review when it reports Stuck. Once a month, at a quiet time (for example 03:00 on the 1st), core shall tell each valve to move a short way and back so it does not seize, and record the result; it shall skip this while a leak alarm is active or while the valve is being switched.
+STATEMENT: >>>
+Smart plugs, relays and valves shall be switched as in CORE-DVC-010.
+
+**Relay:** each relay shall have a setting that says what it does when mains power comes back: stay off, switch on, or return to its last state. Core shall write this setting to the relay like any other device setting (CORE-DVC-011), and the relay shall apply it by itself, before core can reach it.
+
+**Valve:**
+
+- core shall show a valve as Open, Closed, Moving or Stuck and send a warning to review when it reports Stuck;
+- once a month, at a quiet time (for example 03:00 on the 1st), core shall tell each valve to move a short way and back so it does not seize, and record the result; it shall skip this while a leak alarm is active or while the valve is being switched.
+<<<
 COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: core starts the monthly exercise, because the valve has no real clock (Oleh).
 RELATIONS:
 - TYPE: Parent

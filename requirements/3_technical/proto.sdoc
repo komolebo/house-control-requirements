@@ -65,7 +65,18 @@ RELATIONS:
 UID: PROTO-COM-002
 STATUS: Draft
 TITLE: Message envelope
-STATEMENT: Every message on PROTO.1 to PROTO.3 shall be one JSON object with these fields: type (dotted name, for example alarm.arm), id (a new UUID per message), re (the id of the request being answered; responses and acknowledgements only), v (protocol version), ts (sending time) and body (the content, an object). Fields not listed in the schema shall be ignored.
+STATEMENT: >>>
+Every message on PROTO.1 to PROTO.3 shall be one JSON object with these fields:
+
+- type: dotted name, for example alarm.arm;
+- id: a new UUID per message;
+- re: the id of the request being answered (responses and acknowledgements only);
+- v: protocol version;
+- ts: sending time;
+- body: the content, an object.
+
+Fields not listed in the schema shall be ignored.
+<<<
 COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -77,7 +88,15 @@ RELATIONS:
 UID: PROTO-COM-003
 STATUS: Draft
 TITLE: Message patterns
-STATEMENT: Each message type shall follow one of three patterns, stated in its schema: a request, answered by exactly one response (ok, refused or failed); an event, which gets no answer; or an acknowledged event, which the receiver confirms with an ack. The sender shall resend an unacknowledged event after a timeout, also after a reconnect, with the same id, and the receiver shall act on each id only once.
+STATEMENT: >>>
+Each message type shall follow one of three patterns, stated in its schema:
+
+- a request, answered by exactly one response (ok, refused or failed);
+- an event, which gets no answer;
+- an acknowledged event, which the receiver confirms with an ack.
+
+The sender shall resend an unacknowledged event after a timeout, also after a reconnect, with the same id, and the receiver shall act on each id only once.
+<<<
 COMMENT: Added 2026-12-12 (first draft). Open: resend timeout and how long ids are remembered.
 RELATIONS:
 - TYPE: Parent
@@ -99,7 +118,14 @@ RELATIONS:
 UID: PROTO-COM-005
 STATUS: Draft
 TITLE: Version numbers
-STATEMENT: Each protocol shall have a version major.minor. A minor version may only add optional fields or new message types; a receiver shall ignore unknown fields and answer an unknown request type with error type.unknown. Any other change, such as removing or renaming a field, making a field required or changing its meaning, shall need a new major version. A field shall be marked deprecated, and still be sent, for one major version before it is removed. Compatibility (current and previous version, SYS-UPD-002) shall count major versions.
+STATEMENT: >>>
+Each protocol shall have a version major.minor.
+
+- A minor version may only add optional fields or new message types; a receiver shall ignore unknown fields and answer an unknown request type with error type.unknown.
+- Any other change, such as removing or renaming a field, making a field required or changing its meaning, shall need a new major version.
+- A field shall be marked deprecated, and still be sent, for one major version before it is removed.
+- Compatibility (current and previous version, SYS-UPD-002) shall count major versions.
+<<<
 COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: field removal and deprecation written out.
 RELATIONS:
 - TYPE: Parent
@@ -192,7 +218,16 @@ RELATIONS:
 UID: PROTO-LOC-002
 STATUS: Draft
 TITLE: Who is at the tablet
-STATEMENT: The tablet front end shall keep one PROTO.1 connection to core. On that connection, core shall track who is currently at the tablet: nobody when the connection opens, then the user who logged in with their name and personal code (SYS-OWN-017), or the local admin with the admin PIN. A login response shall give that user's role and permissions. A new login shall replace the current user; logout, screen lock or the timeouts of SYS-OWN-018 shall set it back to nobody. Without a user, only the messages that the tablet allows to anyone shall be accepted (for example home status and panic).
+STATEMENT: >>>
+The tablet front end shall keep one PROTO.1 connection to core. On that connection, core shall track who is currently at the tablet:
+
+- nobody when the connection opens;
+- then the user who logged in with their name and personal code (SYS-OWN-017), or the local admin with the admin PIN. A login response shall give that user's role and permissions;
+- a new login shall replace the current user;
+- logout, screen lock or the timeouts of SYS-OWN-018 shall set it back to nobody.
+
+Without a user, only the messages that the tablet allows to anyone shall be accepted (for example home status and panic).
+<<<
 COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: one connection, the user is a state on it (Oleh). Open: which messages are allowed without a user.
 RELATIONS:
 - TYPE: Parent
@@ -230,7 +265,12 @@ RELATIONS:
 UID: PROTO-LOC-005
 STATUS: Draft
 TITLE: Live state
-STATEMENT: When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, devices, rooms, active alarms and notifications. After that, core shall send only the changes. Each change shall carry a number that goes up by one. If the front end finds a number missing, it shall ask core for the full state again, so the screen never shows outdated data. Every keep-alive message from core shall carry the number of the latest change, so that a lost last change is also noticed.
+STATEMENT: >>>
+- When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, devices, rooms, active alarms and notifications.
+- After that, core shall send only the changes. Each change shall carry a number that goes up by one.
+- If the front end finds a number missing, it shall ask core for the full state again, so the screen never shows outdated data.
+- Every keep-alive message from core shall carry the number of the latest change, so that a lost last change is also noticed.
+<<<
 COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: reworded for clarity; full state also sent on connect and logout; latest number in keep-alive (Oleh). A hash of the full state was considered and left out.
 RELATIONS:
 - TYPE: Parent
@@ -272,7 +312,14 @@ RELATIONS:
 UID: PROTO-LOC-009
 STATUS: Draft
 TITLE: Device and room messages
-STATEMENT: PROTO.1 shall have these device messages: device.list, device.search (start the pairing window), device.found, device.add, device.remove, device.rename, device.switch and device.state (event); and these room messages: room.list, room.create, room.rename, room.delete and room.assign (put a device in a room). Each change shall be checked against the user's permission to edit devices and rooms (PROTO-LOC-003).
+STATEMENT: >>>
+PROTO.1 shall have these messages:
+
+- devices: device.list, device.search (start the pairing window), device.found, device.add, device.remove, device.rename, device.switch and device.state (event);
+- rooms: room.list, room.create, room.rename, room.delete and room.assign (put a device in a room).
+
+Each change shall be checked against the user's permission to edit devices and rooms (PROTO-LOC-003).
+<<<
 COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -304,7 +351,18 @@ RELATIONS:
 UID: PROTO-LOC-011
 STATUS: Draft
 TITLE: Routine messages
-STATEMENT: PROTO.1 shall have these routine messages: routine.list, routine.save (create or change), routine.delete, routine.enable (turn on or off), routine.run (manual start) and routine.changed (event, sent to every connection after any accepted change or run). routine.save, routine.delete and routine.enable shall carry the revision the change is based on; a stale revision shall be refused with an error that says the routine was changed elsewhere (CORE-RTN-003).
+STATEMENT: >>>
+PROTO.1 shall have these routine messages:
+
+- routine.list;
+- routine.save (create or change);
+- routine.delete;
+- routine.enable (turn on or off);
+- routine.run (manual start);
+- routine.changed (event, sent to every connection after any accepted change or run).
+
+routine.save, routine.delete and routine.enable shall carry the revision the change is based on; a stale revision shall be refused with an error that says the routine was changed elsewhere (CORE-RTN-003).
+<<<
 COMMENT: Added 2026-12-12 (first draft). routine.changed lets an open editor warn at once that someone else saved the same routine.
 RELATIONS:
 - TYPE: Parent
@@ -330,7 +388,15 @@ RELATIONS:
 UID: PROTO-LOC-013
 STATUS: Draft
 TITLE: Codes from the web app
-STATEMENT: Before the web app sends a message that needs a personal code (such as disarm or silence) or sets a new code (a personal code or a local user's code, SYS-OWN-019), it shall ask core for a one-time number (code.challenge), valid for 60 seconds and for one use. The web app shall then send the code and that number encrypted with the tablet's public identity key (SYS-TAB-012); the cloud only forwards the encrypted part. Core shall refuse a missing, expired or used number. Codes entered at the tablet itself stay on the tablet and need no challenge.
+STATEMENT: >>>
+Before the web app sends a message that needs a personal code (such as disarm or silence) or sets a new code (a personal code or a local user's code, SYS-OWN-019):
+
+1. it shall ask core for a one-time number (code.challenge), valid for 60 seconds and for one use;
+2. the web app shall then send the code and that number encrypted with the tablet's public identity key (SYS-TAB-012); the cloud only forwards the encrypted part;
+3. core shall refuse a missing, expired or used number.
+
+Codes entered at the tablet itself stay on the tablet and need no challenge.
+<<<
 COMMENT: Added 2026-12-13 (first draft) (Oleh). Biometric confirmation by passkey (SYS-ALM-003) is a separate path. Open: encryption scheme (for example HPKE).
 RELATIONS:
 - TYPE: Parent
@@ -425,7 +491,12 @@ RELATIONS:
 UID: PROTO-BLE-006
 STATUS: Draft
 TITLE: Event reports
-STATEMENT: A sensor shall send a state change as a notification at once. Each report shall carry a counter that goes up by one, so the bridge notices a lost report and asks for the current state. Reports made while the sensor was disconnected shall be kept in a small buffer in RAM (at least the last 16 reports; when it is full, the oldest is dropped) and sent after it reconnects. The buffer shall not be written to flash; reports lost when the battery is removed are accepted, because the counter shows the gap and the bridge then reads the current state.
+STATEMENT: >>>
+- A sensor shall send a state change as a notification at once.
+- Each report shall carry a counter that goes up by one, so the bridge notices a lost report and asks for the current state.
+- Reports made while the sensor was disconnected shall be kept in a small buffer in RAM (at least the last 16 reports; when it is full, the oldest is dropped) and sent after it reconnects.
+- The buffer shall not be written to flash; reports lost when the battery is removed are accepted, because the counter shows the gap and the bridge then reads the current state.
+<<<
 COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: buffer size and limits (Oleh agreed).
 RELATIONS:
 - TYPE: Parent
