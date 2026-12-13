@@ -16,6 +16,27 @@ Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feat
 <<<
 
 [[SECTION]]
+UID: BRIDGE-DVC
+TITLE: Devices and rooms
+
+[TEXT]
+STATEMENT: The bridge's part of finding and pairing sensors (SYS-DVC). As the Bluetooth controller, it carries out the scan and connection settings that core sends over HCI.
+
+[REQUIREMENT]
+UID: BRIDGE-DVC-001
+STATUS: Draft
+TITLE: Listening next to connections
+STATEMENT: The bridge shall be able to listen for advertisements (scan) while it keeps its connections to all paired sensors, with the scan duty cycle that core sets. Connection events with paired sensors shall have priority over scanning.
+COMMENT: Added 2026-12-12 (first draft). Power is no concern on the bridge (mains-powered tablet); the limit is radio time. Core sets the duty cycle (CORE-DVC-003).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-003
+- TYPE: Parent
+  VALUE: SYS-DVC-002
+
+[[/SECTION]]
+
+[[SECTION]]
 UID: BRIDGE-PLT
 TITLE: Platform and infrastructure
 
