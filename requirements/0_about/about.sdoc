@@ -42,7 +42,7 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 
 **System parts**
 
-- **Tablet**: the touch-screen device in the home. It runs the front end and the core, on Linux. One home has exactly one tablet. Users add a tablet to their account by its ID and are given a role on it (OWNER, MEMBER or GUEST); the tablet holds the admin PIN.
+- **Tablet**: the touch-screen device in the home. It runs the front end and the core, on Linux. One home has exactly one tablet. Users add a tablet to their account by its ID and a one-time code shown on it, and are given a role on it (OWNER, MEMBER or GUEST); the tablet holds the admin PIN.
 - **Front end**: the tablet's user interface (house-control-front).
 - **Core**: the tablet's back end, which talks to the sensors and the cloud (house-control-core).
 - **Bridge**: the Bluetooth Low Energy chip that connects the tablet to the sensors over UART, using HCI (house-control-bridge).
@@ -92,7 +92,7 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **OAD** (Over-the-Air Download): TI's method of updating sensor firmware over Bluetooth.
 - **Mandatory version**: a software version that every update must pass through, so that no update skips it (SYS-UPD-003). A version is mandatory when it changes stored data or drops an old protocol version.
 - **Hardware variant**: the build of a device's board, shared by all devices built the same way, for example "leak sensor, board rev B". It decides which firmware fits (SYS-UPD-004). Not the serial number.
-- **Serial number**: a number unique to each single device, for example leak sensor 00451. It identifies the device, for pairing, the anti-theft lock and support.
+- **Serial number**: a number unique to each single device, for example leak sensor 00451. It identifies the device, for pairing, the anti-theft lock and support. A tablet's serial number is also its ID. It is printed on the tablet and its box, so it is not secret and never proves ownership on its own.
 - **Identity key**: a secret key inside each tablet's chip that proves to the cloud which tablet it is. Nobody can read it, and a factory reset does not erase it (SYS-TAB-012).
 - **Secure boot**: the tablet starts only software signed with the maker's key (SYS-TAB-013).
 

@@ -1832,8 +1832,9 @@ This table is only an overview of the rules in CUS-OWN-002, CUS-OWN-013, CUS-OWN
 UID: CUS-OWN-001
 STATUS: Draft
 TITLE: Add a tablet to my account
-STATEMENT: The user shall be able to add a tablet to their account using the tablet's ID.
+STATEMENT: The user shall be able to add a tablet to their account in the web app, using the tablet's ID (its serial number) and a one-time code that the tablet shows after the admin PIN is entered. The user shall be able to type them in, or scan the QR code shown on the tablet's screen, which holds both.
 COMMENT: >>>
+Changed 2026-12-13: the ID alone is not enough, since it is printed on the box (Oleh agreed).
 Open: showing the tablet's IP address was also proposed, but the cloud cannot use it.
 <<<
 RELATIONS:
