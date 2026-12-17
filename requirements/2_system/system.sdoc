@@ -2665,7 +2665,7 @@ Parts that talk to each other shall run versions that are compatible with each o
 - Two parts shall count as compatible when they share a protocol version on the link between them.
 - Each part shall support the current and the previous version of each protocol it speaks.
 - The cloud shall support every tablet version still within its support period (SYS-UPD-013).
-- The update server and the tablet shall check this before offering or installing an update, and shall never install a version that would leave a link without a shared protocol version.
+- The tablet shall check this before installing an update, and shall never install a version that would leave a link without a shared protocol version.
 <<<
 COMMENT: Changed 2026-12-11: compatibility based on protocol versions instead of a table of every part against every other part. Example: core moves to PROTO.5 v3 while the sensors still speak v2; they keep working and catch up one by one.
 RELATIONS:
@@ -2676,8 +2676,8 @@ RELATIONS:
 UID: SYS-UPD-003
 STATUS: Draft
 TITLE: Mandatory versions
-STATEMENT: An update shall not skip a mandatory version. A version shall be mandatory when it changes stored data, such as the tablet database or a sensor's settings memory, or when it drops support for a protocol version. The list of mandatory versions shall be part of the signed release information on the update server. An offline update file (SYS-UPD-014) shall include every mandatory version in between.
-COMMENT: Changed 2026-12-11: which versions are mandatory and where the list lives (was open).
+STATEMENT: An update shall not skip a mandatory version. A version shall be mandatory when it changes stored data, such as the tablet database or a sensor's settings memory, or when it drops support for a protocol version. The list of mandatory versions shall be part of the signed release information on the update server. An offline update file (SYS-UPD-014) shall include every mandatory version in between. A release may set an "install by" date; after it, the tablet shall install that version in the next night window, even with "ask me first".
+COMMENT: Changed 2026-12-11: which versions are mandatory and where the list lives (was open). Changed 2026-12-17: "install by" date added, to force a tablet version.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001
@@ -2685,9 +2685,9 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-UPD-004
 STATUS: Draft
-TITLE: Firmware matches hardware variant
-STATEMENT: Each tablet, bridge and sensor shall report its hardware variant, and an update shall install only firmware built for that variant.
-COMMENT: Changed 2026-12-11: was "Updates for hardware samples" (TBD). Example: leak sensors with board rev A and rev B need different firmware; firmware for rev B is never installed on rev A. Prototypes are flashed by hand, so samples need no rule here.
+TITLE: Firmware matches hardware variant and region
+STATEMENT: Each tablet, bridge and sensor shall report its hardware variant, and an update shall install only firmware built for that variant. Each tablet shall get a sales region in production that cannot be changed, and updates for the tablet, its bridge and its sensors shall install only if released for that region.
+COMMENT: Changed 2026-12-11: was "Updates for hardware samples" (TBD). Example: leak sensors with board rev A and rev B need different firmware; firmware for rev B is never installed on rev A. Prototypes are flashed by hand, so samples need no rule here. Changed 2026-12-17: sales region added, for country-specific software.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001
@@ -2744,8 +2744,8 @@ RELATIONS:
 UID: SYS-UPD-008
 STATUS: Draft
 TITLE: No update during an alarm
-STATEMENT: The tablet shall not start an update during an alarm, shall restore its arming mode after the restart, and shall announce a planned restart to the cloud first. While the home is armed, an update restart of the tablet shall take at most 60 seconds. Sensors shall resend any detection the tablet has not acknowledged, so that a detection during the restart is handled as soon as the tablet is back.
-COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: updates are allowed while armed; restart time limit and resending of detections added.
+STATEMENT: The tablet shall not start an update during an alarm, entry delay or exit delay, shall restore its arming mode after the restart, and shall announce a planned restart to the cloud first. While the home is armed, an update restart of the tablet shall take at most 60 seconds. Sensors shall resend any detection the tablet has not acknowledged, so that a detection during the restart is handled as soon as the tablet is back.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: updates are allowed while armed; restart time limit and resending of detections added. Changed 2026-12-17: also not during entry or exit delay.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-003
@@ -2764,7 +2764,7 @@ RELATIONS:
 UID: SYS-UPD-010
 STATUS: Draft
 TITLE: Security updates
-STATEMENT: The update server shall mark security updates. With "ask me first", a security update shall be offered like any other update; if it is not installed within 7 days, it shall be installed in the next night window. Its notification shall say "will be installed automatically on <date>". Without "ask me first", it shall be installed in the next night window like any other update.
+STATEMENT: The release list shall mark security updates. With "ask me first", a security update shall be offered like any other update; if it is not installed within 7 days, it shall be installed in the next night window. Its notification shall say "will be installed automatically on <date>". Without "ask me first", it shall be installed in the next night window like any other update.
 COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: 7 days set (was open), notification text added.
 RELATIONS:
 - TYPE: Parent
@@ -2774,8 +2774,8 @@ RELATIONS:
 UID: SYS-UPD-011
 STATUS: Draft
 TITLE: Updates without an account
-STATEMENT: The tablet shall fetch updates from the update server whether or not it is linked or locked. If it cannot reach the server for a set time, or knows of a newer version it cannot get, it shall show that it is out of date.
-COMMENT: Added 2026-12-09 (first draft). Open: the time (for example 30 days).
+STATEMENT: The tablet shall fetch updates from the update server whether or not it is linked or locked. If it cannot reach the server for 30 days, or knows of a newer version it cannot get, it shall show that it is out of date.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-17: 30 days set (was open).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-007

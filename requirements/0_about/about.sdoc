@@ -91,6 +91,10 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 
 - **OAD** (Over-the-Air Download): TI's method of updating sensor firmware over Bluetooth.
 - **Mandatory version**: a software version that every update must pass through, so that no update skips it (SYS-UPD-003). A version is mandatory when it changes stored data or drops an old protocol version.
+- **Update server**: the part of the cloud that only stores update packages and the release list. Builds come in from the build system over SFTP; tablets download over HTTPS.
+- **Release list**: the maker-signed list of released packages and their descriptions (PROTO-UPD-002), such as mandatory or security updates.
+- **Updater**: a standard tool on the tablet, separate from core, that installs a tablet update into the unused partition and boots back into the previous one if it fails.
+- **Sales region**: the country or region a tablet is sold for, set in production and unchangeable. It decides which updates the home gets (SYS-UPD-004).
 - **Hardware variant**: the build of a device's board, shared by all devices built the same way, for example "leak sensor, board rev B". It decides which firmware fits (SYS-UPD-004). Not the serial number.
 - **Serial number**: a number unique to each single device, for example leak sensor 00451. It identifies the device, for pairing, the anti-theft lock and support. A tablet's serial number is also its ID. It is printed on the tablet and its box, so it is not secret and never proves ownership on its own.
 - **Identity key**: a secret key inside each tablet's chip that proves to the cloud which tablet it is. Nobody can read it, and a factory reset does not erase it (SYS-TAB-012).
