@@ -1478,10 +1478,10 @@ On a factory reset, core shall report it to the cloud before erasing (SYS-SET-01
 
 - the report says with or without the PIN and is signed with the identity key (SYS-TAB-012);
 - online: core waits up to 5 seconds for the cloud's confirmation, then erases; without it, core acts as offline;
-- offline, with the PIN: core keeps only the report through the erase and sends it at the next connect; the cloud then unlinks the tablet instead of locking it;
-- offline, without the PIN: nothing is kept; at the next connect the tablet proves its ID with no link state and no report, and the cloud treats it as a reset without the PIN.
+- offline: core keeps only the report and any undelivered alarms (CORE-CLD-006) through the erase and sends them at the next connect, alarms first; the cloud then unlinks the tablet after a reset with the PIN, or locks it after one without;
+- if nothing was kept (for example, power lost during the reset), the tablet connects with no link state and no report, and the cloud treats it as a reset without the PIN.
 <<<
-COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-17: kept signed report for an offline reset with the PIN (Oleh).
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-17: kept signed report and undelivered alarms for an offline reset (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-010
@@ -1489,6 +1489,8 @@ RELATIONS:
   VALUE: SYS-SET-011
 - TYPE: Parent
   VALUE: SYS-TAB-012
+- TYPE: Parent
+  VALUE: SYS-IFC-007
 
 [REQUIREMENT]
 UID: CORE-CLD-008
@@ -1501,7 +1503,7 @@ Core shall build the backup from the config database: devices, rooms, routines, 
 - only when its content changed since the last backup;
 - never from an empty or newly set-up tablet.
 <<<
-COMMENT: Added 2026-12-13 (first draft). Open: how the backup is encrypted in the cloud (at rest by the cloud recommended for the first release; end to end later).
+COMMENT: Added 2026-12-13 (first draft). Decided 2026-12-17: encrypted at rest by the cloud (SYS-SET-008); end to end later (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-008
@@ -1527,7 +1529,7 @@ RELATIONS:
 UID: CORE-CLD-010
 STATUS: Draft
 TITLE: Weather
-STATEMENT: When the weather is turned on (SYS-HOM-007), core shall ask the cloud for the forecast for the confirmed city about once an hour, keep the last answer, and hide it when it is more than a few hours old.
+STATEMENT: When the weather is turned on (SYS-HOM-007), core shall ask the cloud for the forecast for the confirmed city about once an hour, keep the last answer, and hide it when it is more than 3 hours old.
 COMMENT: Added 2026-12-13 (first draft).
 RELATIONS:
 - TYPE: Parent

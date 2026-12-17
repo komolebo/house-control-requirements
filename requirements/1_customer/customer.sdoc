@@ -2302,7 +2302,7 @@ The user shall be able to reset the tablet to factory settings. A reset shall cl
 
 **In both cases:**
 
-- before clearing everything, the tablet shall tell all sirens to stop;
+- before clearing everything, the tablet shall tell all sirens to stop, except after a reset without the PIN while armed or in alarm: then the sirens keep sounding until their own time limit;
 - all users shall get an information notification (CUS-NTF-001) that the tablet was reset and that their access was removed or suspended. It shall replace the tampering warning to review about the same reset, which shall be closed automatically, since no one keeps the permission to acknowledge it.
 <<<
 COMMENT: >>>
@@ -2313,6 +2313,7 @@ Changed 2026-12-08: sirens are stopped before the reset, since a separate siren 
 Linked means the tablet has been tied to a cloud account (has an OWNER there); it stays linked while offline.
 Open: how the physical reset works on the tablet hardware.
 Changed 2026-12-11: after a reset without the PIN, memberships are suspended, not removed (Locked state, CUS-SET-011).
+Changed 2026-12-17: a reset without the PIN while armed or in alarm does not stop the sirens, so it cannot be used to silence them (Oleh).
 <<<
 
 [REQUIREMENT]
