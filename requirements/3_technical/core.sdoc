@@ -1438,7 +1438,7 @@ RELATIONS:
 UID: CORE-CLD-005
 STATUS: Draft
 TITLE: Heartbeat
-STATEMENT: Core shall send a keep-alive to the cloud every 30 seconds carrying the arming mode, so that the cloud can raise "Tablet offline" (SYS-ALM-012). Before a planned restart, such as an update, core shall announce it with the expected length, so the cloud waits that long before raising anything.
+STATEMENT: Core shall send a keep-alive to the cloud every 30 seconds carrying the arming mode and the flash wear level (CORE-PLT-004), so that the cloud can raise "Tablet offline" (SYS-ALM-012). Before a planned restart, such as an update, core shall announce it with the expected length, so the cloud waits that long before raising anything.
 COMMENT: Added 2026-12-13 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -1691,7 +1691,7 @@ UID: CORE-PLT
 TITLE: Platform and infrastructure
 
 [TEXT]
-STATEMENT: How core itself runs: process and service, internal event bus, local database, logging, start-up and recovery after a crash or power loss (SYS-TAB, SYS-IFC).
+STATEMENT: How core itself runs: process and service, local database, logging, flash wear, start-up and recovery, time (SYS-TAB).
 
 [REQUIREMENT]
 UID: CORE-PLT-001
@@ -1710,14 +1710,14 @@ RELATIONS:
 [REQUIREMENT]
 UID: CORE-PLT-002
 STATUS: Draft
-TITLE: Background services
-STATEMENT: The core shall run the update manager, sensor updater, routine monitor and data processor as Celery workers over RabbitMQ.
-COMMENT: >>>
-Open: these services are drawn but have no requirements of their own.
-<<<
+TITLE: Process and service
+STATEMENT: Core shall run as one Python process (FastAPI + Uvicorn) started by systemd, with its background jobs as tasks inside it.
+COMMENT: Changed 2026-12-17 (Oleh): house-control-core#5.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
+- TYPE: Parent
+  VALUE: SYS-TAB-015
 
 [REQUIREMENT]
 UID: CORE-PLT-003
@@ -1733,10 +1733,34 @@ RELATIONS:
 UID: CORE-PLT-004
 STATUS: Draft
 TITLE: Flash wear check
-STATEMENT: Core shall read the eMMC's own wear indicator once a day and raise a warning to the OWNERs and the service operator when the flash reaches a set level of its expected life (for example 80%).
-COMMENT: Added 2026-12-12 (first draft). Open: the level; how the warning reaches the service operator.
+STATEMENT: Core shall read the eMMC's own wear indicator once a day and raise a warning to the OWNERs when the flash reaches 80% of its expected life. Core shall send the wear level with the heartbeat (CORE-CLD-005) for the service operator.
+COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-17: 80%, sent with the heartbeat (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-TAB-014
+
+[REQUIREMENT]
+UID: CORE-PLT-005
+STATUS: Draft
+TITLE: Start-up and recovery
+STATEMENT: Core shall report to systemd that it is alive, so systemd restarts it if it stops or hangs. systemd shall feed the hardware watchdog. At start-up, core shall restore the arming mode and alarm state before it accepts commands.
+COMMENT: Added 2026-12-17 (Oleh OK).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-008
+- TYPE: Parent
+  VALUE: SYS-TAB-015
+
+[REQUIREMENT]
+UID: CORE-PLT-006
+STATUS: Draft
+TITLE: Time
+STATEMENT: At start-up, core shall take the time from the battery-backed clock. When online, it shall sync with internet time (NTP) and write the result back to that clock.
+COMMENT: Added 2026-12-17 (Oleh OK).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-007
+- TYPE: Parent
+  VALUE: SYS-SET-004
 
 [[/SECTION]]
