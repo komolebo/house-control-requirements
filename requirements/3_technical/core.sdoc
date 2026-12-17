@@ -1497,16 +1497,18 @@ UID: CORE-CLD-008
 STATUS: Draft
 TITLE: Backup
 STATEMENT: >>>
-Core shall build the backup from the config database: devices, rooms, routines, settings, calendar and local users' names. It shall never include the admin PIN, any code or the history (SYS-SET-008). Core shall send it:
+Core shall build the backup from the config database: devices, rooms, routines, settings and calendar. It shall never include the admin PIN, any code, local users or the history (SYS-SET-008, SYS-OWN-019). Core shall send it:
 
 - at least once a day, and about 10 minutes after the last change;
 - only when its content changed since the last backup;
 - never from an empty or newly set-up tablet.
 <<<
-COMMENT: Added 2026-12-13 (first draft). Decided 2026-12-17: encrypted at rest by the cloud (SYS-SET-008); end to end later (Oleh).
+COMMENT: Added 2026-12-13 (first draft). Decided 2026-12-17: encrypted at rest by the cloud (SYS-SET-008); end to end later (Oleh). Changed 2026-12-17: local users' names removed; local users never go to the cloud (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-008
+- TYPE: Parent
+  VALUE: SYS-OWN-019
 
 [REQUIREMENT]
 UID: CORE-CLD-009
