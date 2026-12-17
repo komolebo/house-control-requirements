@@ -1345,7 +1345,7 @@ Core shall keep one outgoing, encrypted PROTO.2 connection to the cloud:
 - the cloud proves its own identity with its certificate;
 - when the connection is lost, core reconnects by itself, waiting longer between attempts, up to about 5 minutes, with a small random spread.
 
-An unlinked tablet shall connect only for linking and the lock check (CORE-CLD-003).
+An unlinked or locked tablet shall connect only for linking, the lock check (CORE-CLD-003) and updates (SYS-UPD-011). It sends only its ID proof and software version, never home data.
 <<<
 COMMENT: Added 2026-12-13 (first draft).
 RELATIONS:
@@ -1359,6 +1359,8 @@ RELATIONS:
   VALUE: SYS-IFC-008
 - TYPE: Parent
   VALUE: SYS-TAB-012
+- TYPE: Parent
+  VALUE: SYS-UPD-011
 
 [REQUIREMENT]
 UID: CORE-CLD-002
@@ -1367,7 +1369,7 @@ TITLE: Linking
 STATEMENT: >>>
 The first account shall be linked as in SYS-OWN-005, in these steps:
 
-1. At the tablet, the local admin chooses "Link account", in the setup wizard or in the settings, and enters the admin PIN.
+1. At the tablet, the local admin chooses "Link account", in the setup wizard (SYS-SET-001) or in the "Cloud account" settings (SYS-SET-012), and enters the admin PIN.
 2. Core asks the cloud for a link code over the cloud connection (CORE-CLD-001).
 3. The cloud makes a random one-time link code, keeps it with the tablet's ID for 10 minutes, and sends it to core.
 4. The tablet shows on its screen its ID, the link code, a QR code holding both, and the time left.
@@ -1382,26 +1384,34 @@ Rules:
 - a tablet has at most one valid link code; a new one replaces the old one;
 - when the local admin leaves the screen, core tells the cloud to delete the code;
 - linking needs the tablet to be online; when it is offline, the tablet says so and shows no code.
+
+Restore (SYS-SET-009) and unlock (SYS-SET-011) use the same steps; in step 6 the cloud restores or unlocks instead.
 <<<
-COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: written as full steps (Oleh).
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: written as full steps (Oleh). Changed 2026-12-17: also used for restore and unlock (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-005
 - TYPE: Parent
   VALUE: SYS-SET-001
+- TYPE: Parent
+  VALUE: SYS-SET-012
+- TYPE: Parent
+  VALUE: SYS-SET-009
+- TYPE: Parent
+  VALUE: SYS-SET-011
 
 [REQUIREMENT]
 UID: CORE-CLD-003
 STATUS: Draft
 TITLE: Link state on every connect
 STATEMENT: >>>
-After each connect, the cloud shall tell core the tablet's link state, and core shall follow it:
+After each connect, the cloud shall tell core the tablet's link state, which the cloud keeps on the tablet's ID (not the state of the connection). The cloud is the source of truth for the link state; core keeps only a copy. Core shall follow it:
 
 - Linked: core syncs the memberships (CORE-OWN-001) and sends what is waiting in its outbox (CORE-CLD-006);
-- Locked: core keeps working locally and blocks only the cloud features: remote access, backup, restore and linking to a new account (SYS-SET-011);
+- Locked (anti-theft lock after a reset without the PIN, SYS-SET-011): core keeps working locally and blocks only the cloud features: remote access, backup, restore and linking to a new account (SYS-SET-011);
 - Unlinked while core thought it was linked (the tablet was released, or the last OWNER left): core removes the memberships and their codes and the cloud link, keeps the local admin, local users and the home, and shows that the tablet is no longer linked (SYS-ACC-034).
 <<<
-COMMENT: Added 2026-12-13 (first draft).
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-17: link state vs connection made clear (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-011
@@ -1413,7 +1423,7 @@ UID: CORE-CLD-004
 STATUS: Draft
 TITLE: Remote messages
 STATEMENT: >>>
-Remote control messages are PROTO.1 messages carried in PROTO.2, each marked with the sending user's account ID (SYS-CAM-001). Core shall:
+A command from the web app uses the same PROTO.1 message as the tablet screen, wrapped in a PROTO.2 message that adds the sender's account ID (SYS-CAM-001). Core shall:
 
 - pass them through the same command pipeline as local ones (CORE-CTL-001), with the permission check of CORE-OWN-002;
 - refuse any message that needs the admin PIN;
@@ -1430,7 +1440,7 @@ RELATIONS:
 UID: CORE-CLD-005
 STATUS: Draft
 TITLE: Heartbeat
-STATEMENT: Core shall send a keep-alive to the cloud at a fixed interval (for example every 30 seconds) carrying the arming mode, so that the cloud can raise "Tablet offline" (SYS-ALM-012). Before a planned restart, such as an update, core shall announce it with the expected length, so the cloud waits that long before raising anything.
+STATEMENT: Core shall send a keep-alive to the cloud every 30 seconds carrying the arming mode, so that the cloud can raise "Tablet offline" (SYS-ALM-012). Before a planned restart, such as an update, core shall announce it with the expected length, so the cloud waits that long before raising anything.
 COMMENT: Added 2026-12-13 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -1463,13 +1473,22 @@ RELATIONS:
 UID: CORE-CLD-007
 STATUS: Draft
 TITLE: Reset report
-STATEMENT: On a factory reset without the PIN, core shall send the reset report to the cloud and wait a few seconds for its confirmation before erasing (SYS-SET-010). If the tablet is offline, the cloud learns it at the next connect, when the tablet proves its ID but has no link state; the cloud then treats it as a reset without the PIN.
-COMMENT: Added 2026-12-13 (first draft).
+STATEMENT: >>>
+On a factory reset, core shall report it to the cloud before erasing (SYS-SET-010):
+
+- the report says with or without the PIN and is signed with the identity key (SYS-TAB-012);
+- online: core waits up to 5 seconds for the cloud's confirmation, then erases; without it, core acts as offline;
+- offline, with the PIN: core keeps only the report through the erase and sends it at the next connect; the cloud then unlinks the tablet instead of locking it;
+- offline, without the PIN: nothing is kept; at the next connect the tablet proves its ID with no link state and no report, and the cloud treats it as a reset without the PIN.
+<<<
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-17: kept signed report for an offline reset with the PIN (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-010
 - TYPE: Parent
   VALUE: SYS-SET-011
+- TYPE: Parent
+  VALUE: SYS-TAB-012
 
 [REQUIREMENT]
 UID: CORE-CLD-008
@@ -1492,12 +1511,12 @@ UID: CORE-CLD-009
 STATUS: Draft
 TITLE: Restore
 STATEMENT: >>>
-When an OWNER picks a backup during first setup (SYS-SET-009), core shall:
+When an OWNER picks a backup during first setup (SYS-SET-009, CORE-CLD-002), core shall:
 
 1. check the backup's database schema version and convert it if it is older;
 2. import it into the config database;
 3. mark every device as "pair again", with its name and room kept;
-4. ask for a new admin PIN.
+4. keep the admin PIN set in the setup wizard.
 <<<
 COMMENT: Added 2026-12-13 (first draft).
 RELATIONS:

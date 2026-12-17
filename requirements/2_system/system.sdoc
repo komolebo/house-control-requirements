@@ -1351,8 +1351,15 @@ RELATIONS:
 UID: SYS-ALM-012
 STATUS: Draft
 TITLE: Tablet heartbeat
-STATEMENT: A linked tablet shall send a heartbeat to the cloud at a fixed interval, including its arming mode. If heartbeats stop for a set time, the cloud shall send an alarm notification to all users when the last known mode was armed or night, and a condition notification "Tablet offline" when it was disarmed. A planned update restart shall be announced first and shall not trigger this.
-COMMENT: Added 2026-12-09 (first draft). Open: heartbeat interval and timeout (for example 60 s and 3 minutes).
+STATEMENT: >>>
+A linked tablet shall send a heartbeat to the cloud every 30 seconds, including its arming mode. If heartbeats stop for 2 minutes, the cloud shall send all users:
+
+- when the last known state was armed, night, entry delay or alarm: an alarm notification "Tablet stopped reporting while armed", since an internet outage looks the same;
+- when it was disarmed or in exit delay: a condition notification "Tablet offline".
+
+A planned update restart shall be announced first and shall not trigger this.
+<<<
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-17: 30 s heartbeat, 2 minutes timeout, alarm wording, entry delay and alarm count as armed (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-011
@@ -2480,6 +2487,24 @@ RELATIONS:
   VALUE: CUS-SET-001
 
 [REQUIREMENT]
+UID: SYS-SET-012
+STATUS: Draft
+TITLE: Cloud account settings
+STATEMENT: >>>
+The settings shall have a "Cloud account" item showing:
+
+- the link state: Not linked, Linked (with the OWNERs' account names) or Locked (SYS-SET-011);
+- when not linked, a "Link account" action that starts linking with the admin PIN (SYS-OWN-005);
+- when locked, an "Unlock" action that starts the same steps (SYS-SET-011).
+
+Offers to link an account elsewhere, such as for the weather (SYS-HOM-007), shall open this item.
+<<<
+COMMENT: Added 2026-12-14 (Oleh agreed).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SET-014
+
+[REQUIREMENT]
 UID: SYS-SET-002
 STATUS: Draft
 TITLE: Network interfaces
@@ -2555,8 +2580,17 @@ RELATIONS:
 UID: SYS-SET-009
 STATUS: Draft
 TITLE: Restore
-STATEMENT: During first setup an OWNER shall be able to log in, pick a backup of their home and restore it. The cloud shall then move the home's memberships to the new tablet and unlink the old one. The tablet shall list the devices that must be paired again, with names and rooms filled in, and ask for a new admin PIN.
-COMMENT: Added 2026-12-09 (first draft).
+STATEMENT: >>>
+During first setup, the local admin shall be able to choose "Restore from backup":
+
+1. the tablet shows its ID and a link code, as in SYS-OWN-005;
+2. an OWNER enters them in the web app and picks a backup of one of their homes;
+3. the cloud moves that home's memberships to the new tablet, unlinks the old one and sends the backup;
+4. the tablet lists the devices that must be paired again, with names and rooms filled in.
+
+The admin PIN set in the wizard stays.
+<<<
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-17: link code instead of logging in on the tablet; no new admin PIN (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-009
@@ -2569,9 +2603,9 @@ STATEMENT: >>>
 The tablet shall offer a reset with the admin PIN in settings and a physical reset without it. Both shall erase all data, the admin PIN and the cloud link.
 
 - A reset without the PIN shall first raise tablet tampering, tell all sirens to stop and report the reset to the cloud; the cloud shall then lock the tablet, suspend all memberships (SYS-SET-011) and notify the users.
-- After a reset with the PIN, the cloud shall remove all memberships and notify the former users.
+- After a reset with the PIN, the cloud shall remove all memberships and notify the former users. If the tablet is offline, it shall keep a signed "reset with PIN" report through the reset and send it at its next connect, so the cloud unlinks it instead of locking it.
 <<<
-COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: a reset without the PIN suspends memberships instead of removing them.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: a reset without the PIN suspends memberships instead of removing them. Changed 2026-12-17: offline reset with the PIN no longer ends Locked (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-010
@@ -2592,10 +2626,10 @@ When a linked tablet is factory reset without the PIN (the physical reset, SYS-S
 
 **Ending the lock:**
 
-- a former OWNER logging in on the tablet, or the recovery code entered on it, shall make it Linked again, with the suspended memberships restored except GUESTs whose access ended meanwhile;
+- a former OWNER entering the tablet's link code in the web app ("Unlock", SYS-SET-012, steps as in SYS-OWN-005), or the recovery code entered on the tablet, shall make it Linked again, with the suspended memberships restored except GUESTs whose access ended meanwhile; restoring the backup is then offered;
 - a former OWNER releasing it in the web app, also while it is offline, shall make it Unlinked and remove all memberships.
 <<<
-COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: when the lock is checked and what it blocks, as in CUS-SET-011. The lock does not depend on the arming state. Only a factory reset can lock the tablet. Changed 2026-12-11: Locked is a state between Linked and Unlinked; memberships are suspended, not removed, and the lock is kept on the tablet's ID.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: when the lock is checked and what it blocks, as in CUS-SET-011. The lock does not depend on the arming state. Only a factory reset can lock the tablet. Changed 2026-12-11: Locked is a state between Linked and Unlinked; memberships are suspended, not removed, and the lock is kept on the tablet's ID. Changed 2026-12-17: unlock by link code instead of logging in on the tablet (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-011
