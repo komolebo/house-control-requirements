@@ -1351,8 +1351,15 @@ RELATIONS:
 UID: SYS-ALM-012
 STATUS: Draft
 TITLE: Tablet heartbeat
-STATEMENT: A linked tablet shall send a heartbeat to the cloud at a fixed interval, including its arming mode. If heartbeats stop for a set time, the cloud shall send an alarm notification to all users when the last known mode was armed or night, and a condition notification "Tablet offline" when it was disarmed. A planned update restart shall be announced first and shall not trigger this.
-COMMENT: Added 2026-12-09 (first draft). Open: heartbeat interval and timeout (for example 60 s and 3 minutes).
+STATEMENT: >>>
+A linked tablet shall send a heartbeat to the cloud every 30 seconds, including its arming mode. If heartbeats stop for 2 minutes, the cloud shall send all users:
+
+- when the last known state was armed, night, entry delay or alarm: an alarm notification "Tablet stopped reporting while armed", since an internet outage looks the same;
+- when it was disarmed or in exit delay: a condition notification "Tablet offline".
+
+A planned update restart shall be announced first and shall not trigger this.
+<<<
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-17: 30 s heartbeat, 2 minutes timeout, alarm wording, entry delay and alarm count as armed (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-011
@@ -2480,6 +2487,24 @@ RELATIONS:
   VALUE: CUS-SET-001
 
 [REQUIREMENT]
+UID: SYS-SET-012
+STATUS: Draft
+TITLE: Cloud account settings
+STATEMENT: >>>
+The settings shall have a "Cloud account" item showing:
+
+- the link state: Not linked, Linked (with the OWNERs' account names) or Locked (SYS-SET-011);
+- when not linked, a "Link account" action that starts linking with the admin PIN (SYS-OWN-005);
+- when locked, an "Unlock" action that starts the same steps (SYS-SET-011).
+
+Offers to link an account elsewhere, such as for the weather (SYS-HOM-007), shall open this item.
+<<<
+COMMENT: Added 2026-12-14 (Oleh agreed).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SET-014
+
+[REQUIREMENT]
 UID: SYS-SET-002
 STATUS: Draft
 TITLE: Network interfaces
@@ -2545,8 +2570,8 @@ RELATIONS:
 UID: SYS-SET-008
 STATUS: Draft
 TITLE: Automatic backup
-STATEMENT: A linked tablet shall send an encrypted backup of its devices, rooms, routines, settings and calendar to the cloud at least daily and after changes. The admin PIN and personal codes shall never be included, and neither shall the history for statistics. An empty or newly set-up tablet shall not overwrite an existing backup.
-COMMENT: Added 2026-12-09 (first draft). Open: how many backups the cloud keeps (for example 7 days).
+STATEMENT: A linked tablet shall send a backup of its devices, rooms, routines, settings and calendar to the cloud at least daily and after changes. The cloud shall store it encrypted at rest. The admin PIN and personal codes shall never be included, and neither shall the history for statistics. An empty or newly set-up tablet shall not overwrite an existing backup.
+COMMENT: Added 2026-12-09 (first draft). Open: how many backups the cloud keeps (for example 7 days). Decided 2026-12-17: encrypted at rest by the cloud, which can technically read it; end to end later (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-009
@@ -2555,8 +2580,17 @@ RELATIONS:
 UID: SYS-SET-009
 STATUS: Draft
 TITLE: Restore
-STATEMENT: During first setup an OWNER shall be able to log in, pick a backup of their home and restore it. The cloud shall then move the home's memberships to the new tablet and unlink the old one. The tablet shall list the devices that must be paired again, with names and rooms filled in, and ask for a new admin PIN.
-COMMENT: Added 2026-12-09 (first draft).
+STATEMENT: >>>
+During first setup, the local admin shall be able to choose "Restore from backup":
+
+1. the tablet shows its ID and a link code, as in SYS-OWN-005;
+2. an OWNER enters them in the web app and picks a backup of one of their homes;
+3. the cloud moves that home's memberships to the new tablet, unlinks the old one and sends the backup;
+4. the tablet lists the devices that must be paired again, with names and rooms filled in.
+
+The admin PIN set in the wizard stays.
+<<<
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-17: link code instead of logging in on the tablet; no new admin PIN (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-009
@@ -2568,10 +2602,11 @@ TITLE: Factory reset
 STATEMENT: >>>
 The tablet shall offer a reset with the admin PIN in settings and a physical reset without it. Both shall erase all data, the admin PIN and the cloud link.
 
-- A reset without the PIN shall first raise tablet tampering, tell all sirens to stop and report the reset to the cloud; the cloud shall then lock the tablet, suspend all memberships (SYS-SET-011) and notify the users.
+- A reset without the PIN shall first raise tablet tampering, tell all sirens to stop (but not while armed or in alarm; then they run to their own time limit) and report the reset to the cloud; the cloud shall then lock the tablet, suspend all memberships (SYS-SET-011) and notify the users.
 - After a reset with the PIN, the cloud shall remove all memberships and notify the former users.
+- If the tablet is offline, it shall keep a signed reset report and any undelivered alarms through the reset and send them at its next connect; the cloud then unlinks it after a reset with the PIN, or locks it after one without.
 <<<
-COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: a reset without the PIN suspends memberships instead of removing them.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: a reset without the PIN suspends memberships instead of removing them. Changed 2026-12-17: offline reset with the PIN no longer ends Locked; sirens not stopped by a reset without the PIN while armed or in alarm (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-010
@@ -2592,10 +2627,10 @@ When a linked tablet is factory reset without the PIN (the physical reset, SYS-S
 
 **Ending the lock:**
 
-- a former OWNER logging in on the tablet, or the recovery code entered on it, shall make it Linked again, with the suspended memberships restored except GUESTs whose access ended meanwhile;
+- a former OWNER entering the tablet's link code in the web app ("Unlock", SYS-SET-012, steps as in SYS-OWN-005), or the recovery code entered on the tablet, shall make it Linked again, with the suspended memberships restored except GUESTs whose access ended meanwhile; restoring the backup is then offered;
 - a former OWNER releasing it in the web app, also while it is offline, shall make it Unlinked and remove all memberships.
 <<<
-COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: when the lock is checked and what it blocks, as in CUS-SET-011. The lock does not depend on the arming state. Only a factory reset can lock the tablet. Changed 2026-12-11: Locked is a state between Linked and Unlinked; memberships are suspended, not removed, and the lock is kept on the tablet's ID.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: when the lock is checked and what it blocks, as in CUS-SET-011. The lock does not depend on the arming state. Only a factory reset can lock the tablet. Changed 2026-12-11: Locked is a state between Linked and Unlinked; memberships are suspended, not removed, and the lock is kept on the tablet's ID. Changed 2026-12-17: unlock by link code instead of logging in on the tablet (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-011
@@ -2630,7 +2665,7 @@ Parts that talk to each other shall run versions that are compatible with each o
 - Two parts shall count as compatible when they share a protocol version on the link between them.
 - Each part shall support the current and the previous version of each protocol it speaks.
 - The cloud shall support every tablet version still within its support period (SYS-UPD-013).
-- The update server and the tablet shall check this before offering or installing an update, and shall never install a version that would leave a link without a shared protocol version.
+- The tablet shall check this before installing an update, and shall never install a version that would leave a link without a shared protocol version.
 <<<
 COMMENT: Changed 2026-12-11: compatibility based on protocol versions instead of a table of every part against every other part. Example: core moves to PROTO.5 v3 while the sensors still speak v2; they keep working and catch up one by one.
 RELATIONS:
@@ -2641,8 +2676,8 @@ RELATIONS:
 UID: SYS-UPD-003
 STATUS: Draft
 TITLE: Mandatory versions
-STATEMENT: An update shall not skip a mandatory version. A version shall be mandatory when it changes stored data, such as the tablet database or a sensor's settings memory, or when it drops support for a protocol version. The list of mandatory versions shall be part of the signed release information on the update server. An offline update file (SYS-UPD-014) shall include every mandatory version in between.
-COMMENT: Changed 2026-12-11: which versions are mandatory and where the list lives (was open).
+STATEMENT: An update shall not skip a mandatory version. A version shall be mandatory when it changes stored data, such as the tablet database or a sensor's settings memory, or when it drops support for a protocol version. The list of mandatory versions shall be part of the signed release information on the update server. An offline update file (SYS-UPD-014) shall include every mandatory version in between. A release may set an "install by" date; after it, the tablet shall install that version in the next night window, even with "ask me first".
+COMMENT: Changed 2026-12-11: which versions are mandatory and where the list lives (was open). Changed 2026-12-17: "install by" date added, to force a tablet version.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001
@@ -2650,9 +2685,9 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-UPD-004
 STATUS: Draft
-TITLE: Firmware matches hardware variant
-STATEMENT: Each tablet, bridge and sensor shall report its hardware variant, and an update shall install only firmware built for that variant.
-COMMENT: Changed 2026-12-11: was "Updates for hardware samples" (TBD). Example: leak sensors with board rev A and rev B need different firmware; firmware for rev B is never installed on rev A. Prototypes are flashed by hand, so samples need no rule here.
+TITLE: Firmware matches hardware variant and region
+STATEMENT: Each tablet, bridge and sensor shall report its hardware variant, and an update shall install only firmware built for that variant. Each tablet shall get a sales region in production that cannot be changed, and updates for the tablet, its bridge and its sensors shall install only if released for that region.
+COMMENT: Changed 2026-12-11: was "Updates for hardware samples" (TBD). Example: leak sensors with board rev A and rev B need different firmware; firmware for rev B is never installed on rev A. Prototypes are flashed by hand, so samples need no rule here. Changed 2026-12-17: sales region added, for country-specific software.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001
@@ -2709,8 +2744,8 @@ RELATIONS:
 UID: SYS-UPD-008
 STATUS: Draft
 TITLE: No update during an alarm
-STATEMENT: The tablet shall not start an update during an alarm, shall restore its arming mode after the restart, and shall announce a planned restart to the cloud first. While the home is armed, an update restart of the tablet shall take at most 60 seconds. Sensors shall resend any detection the tablet has not acknowledged, so that a detection during the restart is handled as soon as the tablet is back.
-COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: updates are allowed while armed; restart time limit and resending of detections added.
+STATEMENT: The tablet shall not start an update during an alarm, entry delay or exit delay, shall restore its arming mode after the restart, and shall announce a planned restart to the cloud first. While the home is armed, an update restart of the tablet shall take at most 60 seconds. Sensors shall resend any detection the tablet has not acknowledged, so that a detection during the restart is handled as soon as the tablet is back.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: updates are allowed while armed; restart time limit and resending of detections added. Changed 2026-12-17: also not during entry or exit delay.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-003
@@ -2729,7 +2764,7 @@ RELATIONS:
 UID: SYS-UPD-010
 STATUS: Draft
 TITLE: Security updates
-STATEMENT: The update server shall mark security updates. With "ask me first", a security update shall be offered like any other update; if it is not installed within 7 days, it shall be installed in the next night window. Its notification shall say "will be installed automatically on <date>". Without "ask me first", it shall be installed in the next night window like any other update.
+STATEMENT: The release list shall mark security updates. With "ask me first", a security update shall be offered like any other update; if it is not installed within 7 days, it shall be installed in the next night window. Its notification shall say "will be installed automatically on <date>". Without "ask me first", it shall be installed in the next night window like any other update.
 COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: 7 days set (was open), notification text added.
 RELATIONS:
 - TYPE: Parent
@@ -2739,8 +2774,8 @@ RELATIONS:
 UID: SYS-UPD-011
 STATUS: Draft
 TITLE: Updates without an account
-STATEMENT: The tablet shall fetch updates from the update server whether or not it is linked or locked. If it cannot reach the server for a set time, or knows of a newer version it cannot get, it shall show that it is out of date.
-COMMENT: Added 2026-12-09 (first draft). Open: the time (for example 30 days).
+STATEMENT: The tablet shall fetch updates from the update server whether or not it is linked or locked. If it cannot reach the server for 30 days, or knows of a newer version it cannot get, it shall show that it is out of date.
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-17: 30 days set (was open).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-007

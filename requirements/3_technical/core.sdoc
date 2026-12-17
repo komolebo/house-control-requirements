@@ -8,7 +8,7 @@ IMPORT_FROM_FILE: requirements.sgra
 STATEMENT: >>>
 Core is the tablet's backend: a Python service (FastAPI + Uvicorn, run by systemd) and the single owner of the home's state. It keeps devices, rooms, users, personal codes, the alarm state, routines and history in a local database, decides on alarms and checks every command before acting on it.
 
-Core talks to the tablet front end over PROTO.1, to the cloud over PROTO.2 and to the bridge over PROTO.4, and is the Bluetooth host for the sensors (PROTO.5 through the bridge). The update manager is a separate service (see Tablet platform in the system requirements). The internal structure is shown in the "Inside the core" view on the Miro board.
+Core talks to the tablet front end over PROTO.1, to the cloud over PROTO.2 and to the bridge over PROTO.4, and is the Bluetooth host for the sensors (PROTO.5 through the bridge). The updater is a separate service (see Tablet platform in the system requirements). The internal structure is shown in the "Inside the core" view on the Miro board.
 
 Code repository: house-control-core
 
@@ -1345,7 +1345,7 @@ Core shall keep one outgoing, encrypted PROTO.2 connection to the cloud:
 - the cloud proves its own identity with its certificate;
 - when the connection is lost, core reconnects by itself, waiting longer between attempts, up to about 5 minutes, with a small random spread.
 
-An unlinked tablet shall connect only for linking and the lock check (CORE-CLD-003).
+An unlinked or locked tablet shall connect only for linking and the lock check (CORE-CLD-003). It sends only its ID proof and software version, never home data.
 <<<
 COMMENT: Added 2026-12-13 (first draft).
 RELATIONS:
@@ -1367,7 +1367,7 @@ TITLE: Linking
 STATEMENT: >>>
 The first account shall be linked as in SYS-OWN-005, in these steps:
 
-1. At the tablet, the local admin chooses "Link account", in the setup wizard or in the settings, and enters the admin PIN.
+1. At the tablet, the local admin chooses "Link account", in the setup wizard (SYS-SET-001) or in the "Cloud account" settings (SYS-SET-012), and enters the admin PIN.
 2. Core asks the cloud for a link code over the cloud connection (CORE-CLD-001).
 3. The cloud makes a random one-time link code, keeps it with the tablet's ID for 10 minutes, and sends it to core.
 4. The tablet shows on its screen its ID, the link code, a QR code holding both, and the time left.
@@ -1382,26 +1382,34 @@ Rules:
 - a tablet has at most one valid link code; a new one replaces the old one;
 - when the local admin leaves the screen, core tells the cloud to delete the code;
 - linking needs the tablet to be online; when it is offline, the tablet says so and shows no code.
+
+Restore (SYS-SET-009) and unlock (SYS-SET-011) use the same steps; in step 6 the cloud restores or unlocks instead.
 <<<
-COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: written as full steps (Oleh).
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-13: written as full steps (Oleh). Changed 2026-12-17: also used for restore and unlock (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-005
 - TYPE: Parent
   VALUE: SYS-SET-001
+- TYPE: Parent
+  VALUE: SYS-SET-012
+- TYPE: Parent
+  VALUE: SYS-SET-009
+- TYPE: Parent
+  VALUE: SYS-SET-011
 
 [REQUIREMENT]
 UID: CORE-CLD-003
 STATUS: Draft
 TITLE: Link state on every connect
 STATEMENT: >>>
-After each connect, the cloud shall tell core the tablet's link state, and core shall follow it:
+After each connect, the cloud shall tell core the tablet's link state, which the cloud keeps on the tablet's ID (not the state of the connection). The cloud is the source of truth for the link state; core keeps only a copy. Core shall follow it:
 
 - Linked: core syncs the memberships (CORE-OWN-001) and sends what is waiting in its outbox (CORE-CLD-006);
-- Locked: core keeps working locally and blocks only the cloud features: remote access, backup, restore and linking to a new account (SYS-SET-011);
+- Locked (anti-theft lock after a reset without the PIN, SYS-SET-011): core keeps working locally and blocks only the cloud features: remote access, backup, restore and linking to a new account (SYS-SET-011);
 - Unlinked while core thought it was linked (the tablet was released, or the last OWNER left): core removes the memberships and their codes and the cloud link, keeps the local admin, local users and the home, and shows that the tablet is no longer linked (SYS-ACC-034).
 <<<
-COMMENT: Added 2026-12-13 (first draft).
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-17: link state vs connection made clear (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-011
@@ -1413,7 +1421,7 @@ UID: CORE-CLD-004
 STATUS: Draft
 TITLE: Remote messages
 STATEMENT: >>>
-Remote control messages are PROTO.1 messages carried in PROTO.2, each marked with the sending user's account ID (SYS-CAM-001). Core shall:
+A command from the web app uses the same PROTO.1 message as the tablet screen, wrapped in a PROTO.2 message that adds the sender's account ID (SYS-CAM-001). Core shall:
 
 - pass them through the same command pipeline as local ones (CORE-CTL-001), with the permission check of CORE-OWN-002;
 - refuse any message that needs the admin PIN;
@@ -1430,7 +1438,7 @@ RELATIONS:
 UID: CORE-CLD-005
 STATUS: Draft
 TITLE: Heartbeat
-STATEMENT: Core shall send a keep-alive to the cloud at a fixed interval (for example every 30 seconds) carrying the arming mode, so that the cloud can raise "Tablet offline" (SYS-ALM-012). Before a planned restart, such as an update, core shall announce it with the expected length, so the cloud waits that long before raising anything.
+STATEMENT: Core shall send a keep-alive to the cloud every 30 seconds carrying the arming mode and the flash wear level (CORE-PLT-004), so that the cloud can raise "Tablet offline" (SYS-ALM-012). Before a planned restart, such as an update, core shall announce it with the expected length, so the cloud waits that long before raising anything.
 COMMENT: Added 2026-12-13 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -1463,41 +1471,54 @@ RELATIONS:
 UID: CORE-CLD-007
 STATUS: Draft
 TITLE: Reset report
-STATEMENT: On a factory reset without the PIN, core shall send the reset report to the cloud and wait a few seconds for its confirmation before erasing (SYS-SET-010). If the tablet is offline, the cloud learns it at the next connect, when the tablet proves its ID but has no link state; the cloud then treats it as a reset without the PIN.
-COMMENT: Added 2026-12-13 (first draft).
+STATEMENT: >>>
+On a factory reset, core shall report it to the cloud before erasing (SYS-SET-010):
+
+- the report says with or without the PIN and is signed with the identity key (SYS-TAB-012);
+- online: core waits up to 5 seconds for the cloud's confirmation, then erases; without it, core acts as offline;
+- offline: core keeps only the report and any undelivered alarms (CORE-CLD-006) through the erase and sends them at the next connect, alarms first; the cloud then unlinks the tablet after a reset with the PIN, or locks it after one without;
+- if nothing was kept (for example, power lost during the reset), the tablet connects with no link state and no report, and the cloud treats it as a reset without the PIN.
+<<<
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-17: kept signed report and undelivered alarms for an offline reset (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-010
 - TYPE: Parent
   VALUE: SYS-SET-011
+- TYPE: Parent
+  VALUE: SYS-TAB-012
+- TYPE: Parent
+  VALUE: SYS-IFC-007
 
 [REQUIREMENT]
 UID: CORE-CLD-008
 STATUS: Draft
 TITLE: Backup
 STATEMENT: >>>
-Core shall build the backup from the config database: devices, rooms, routines, settings, calendar and local users' names. It shall never include the admin PIN, any code or the history (SYS-SET-008). Core shall send it:
+Core shall build the backup from the config database: devices, rooms, routines, settings and calendar. It shall never include the admin PIN, any code, local users or the history (SYS-SET-008, SYS-OWN-019). Core shall send it:
 
 - at least once a day, and about 10 minutes after the last change;
 - only when its content changed since the last backup;
 - never from an empty or newly set-up tablet.
 <<<
-COMMENT: Added 2026-12-13 (first draft). Open: how the backup is encrypted in the cloud (at rest by the cloud recommended for the first release; end to end later).
+COMMENT: Added 2026-12-13 (first draft). Decided 2026-12-17: encrypted at rest by the cloud (SYS-SET-008); end to end later (Oleh). Changed 2026-12-17: local users' names removed; local users never go to the cloud (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-008
+- TYPE: Parent
+  VALUE: SYS-OWN-019
 
 [REQUIREMENT]
 UID: CORE-CLD-009
 STATUS: Draft
 TITLE: Restore
 STATEMENT: >>>
-When an OWNER picks a backup during first setup (SYS-SET-009), core shall:
+When an OWNER picks a backup during first setup (SYS-SET-009, CORE-CLD-002), core shall:
 
 1. check the backup's database schema version and convert it if it is older;
 2. import it into the config database;
 3. mark every device as "pair again", with its name and room kept;
-4. ask for a new admin PIN.
+4. keep the admin PIN set in the setup wizard.
 <<<
 COMMENT: Added 2026-12-13 (first draft).
 RELATIONS:
@@ -1508,7 +1529,7 @@ RELATIONS:
 UID: CORE-CLD-010
 STATUS: Draft
 TITLE: Weather
-STATEMENT: When the weather is turned on (SYS-HOM-007), core shall ask the cloud for the forecast for the confirmed city about once an hour, keep the last answer, and hide it when it is more than a few hours old.
+STATEMENT: When the weather is turned on (SYS-HOM-007), core shall ask the cloud for the forecast for the confirmed city about once an hour, keep the last answer, and hide it when it is more than 3 hours old.
 COMMENT: Added 2026-12-13 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -1527,10 +1548,141 @@ STATEMENT: Core's part of updates (SYS-UPD): passing bridge and sensor firmware 
 UID: CORE-UPD-001
 STATUS: Draft
 TITLE: Update progress
-STATEMENT: The core shall tell the front end when a sensor update starts, its progress in percent, and when it completes.
+STATEMENT: Core shall report each update of the tablet, the bridge and each sensor to the front end and the cloud: waiting, downloading (percent), installing, done, failed (error code) or rolled back, with old and new version (PROTO-UPD-005).
+COMMENT: Changed 2026-12-17: all parts and the cloud (was sensors to the front end only).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-005
+- TYPE: Parent
+  VALUE: SYS-UPD-009
+
+[REQUIREMENT]
+UID: CORE-UPD-002
+STATUS: Draft
+TITLE: Tablet update
+STATEMENT: Core shall decide when to update the tablet and pass the checked image to a separate updater. The updater writes it to the unused partition, restarts into it, and boots back into the previous one if the new version does not start or core does not confirm its self-check in time. After a rollback, the restarted previous core shall get the reason from the updater, report "rolled back" to the cloud (CORE-UPD-001) and raise "Update failed" (SYS-UPD-009).
+COMMENT: Added 2026-12-17. Updater: a standard A/B tool such as RAUC, so a broken new core cannot block the rollback.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-009
+- TYPE: Parent
+  VALUE: SYS-TAB-009
+
+[REQUIREMENT]
+UID: CORE-UPD-003
+STATUS: Draft
+TITLE: Version report
+STATEMENT: On every cloud connect, core shall send the tablet's region and the version and hardware variant of the tablet, core, the bridge and each sensor, and the protocol versions each speaks.
+COMMENT: Added 2026-12-17 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-002
+- TYPE: Parent
+  VALUE: SYS-UPD-004
+- TYPE: Parent
+  VALUE: SYS-UPD-005
+
+[REQUIREMENT]
+UID: CORE-UPD-004
+STATUS: Draft
+TITLE: Update check
+STATEMENT: Once a day, linked or not, core shall download the release list from the update server, check its signature, then download the updates that fit (CORE-UPD-005).
+COMMENT: Added 2026-12-17 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-007
+- TYPE: Parent
+  VALUE: SYS-UPD-011
+
+[REQUIREMENT]
+UID: CORE-UPD-005
+STATUS: Draft
+TITLE: Checks before install
+STATEMENT: Before installing or passing on an update, core shall check its signature, checksum, hardware variant and region (PROTO-UPD-003), that it skips no mandatory version, and that every connection keeps a shared protocol version. On a failed check, core shall drop the file and report the error code (PROTO-UPD-001).
+COMMENT: Added 2026-12-17 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-002
+- TYPE: Parent
+  VALUE: SYS-UPD-003
+- TYPE: Parent
+  VALUE: SYS-UPD-004
+- TYPE: Parent
+  VALUE: SYS-TAB-013
+
+[REQUIREMENT]
+UID: CORE-UPD-006
+STATUS: Draft
+TITLE: Install time
+STATEMENT: Core shall install updates in the night window (02:00 to 05:00 tablet time). With "ask me first", it shall show "Update available" with "Install now" and "Tonight" and install nothing until one is chosen; a security update not installed within 7 days, or a version past its "install by" date (SYS-UPD-003), shall install in the next night window.
+COMMENT: Added 2026-12-17 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-007
+- TYPE: Parent
+  VALUE: SYS-UPD-010
+
+[REQUIREMENT]
+UID: CORE-UPD-007
+STATUS: Draft
+TITLE: Update order
+STATEMENT: When an update needs newer versions on other parts, core shall update the tablet first, then the bridge, then the sensors, one mandatory version at a time.
+COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-001
+- TYPE: Parent
+  VALUE: SYS-UPD-003
+
+[REQUIREMENT]
+UID: CORE-UPD-008
+STATUS: Draft
+TITLE: No update during an alarm
+STATEMENT: Core shall not start an update during an alarm, entry delay or exit delay. Before a tablet restart, it shall announce it to the cloud (CORE-CLD-005) and save the arming mode, and restore it after. While armed, the restart shall take at most 60 seconds.
+COMMENT: Added 2026-12-17 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-008
+
+[REQUIREMENT]
+UID: CORE-UPD-009
+STATUS: Draft
+TITLE: Sensor update
+STATEMENT: Core shall update sensors through the bridge, one at a time, only while the sensor's battery is Good and its signal is at least -80 dBm. A broken transfer shall continue from the last good chunk (PROTO-UPD-004). After 3 failed tries (at once, then the next night windows), core shall stop and show "Sensor update failed" with "Try again"; it clears after a successful update.
+COMMENT: Added 2026-12-17 (first draft). One at a time keeps Bluetooth free for detections.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-006
+
+[REQUIREMENT]
+UID: CORE-UPD-010
+STATUS: Draft
+TITLE: Out of date
+STATEMENT: If core cannot reach the update server for 30 days, or knows of a newer version it cannot get, the tablet shall show that it is out of date.
+COMMENT: Added 2026-12-17 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-011
+
+[REQUIREMENT]
+UID: CORE-UPD-011
+STATUS: Draft
+TITLE: Release notes
+STATEMENT: After an update, core shall send the release notes as an information notification and show the versions of the tablet, bridge and sensors in About this tablet.
+COMMENT: Added 2026-12-17 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-012
+
+[REQUIREMENT]
+UID: CORE-UPD-012
+STATUS: Draft
+TITLE: Support end date
+STATEMENT: Core shall keep the security support end date, show it in About this tablet and send an information notification 6 months before it.
+COMMENT: Added 2026-12-17 (first draft).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-013
 
 [[/SECTION]]
 
@@ -1539,7 +1691,7 @@ UID: CORE-PLT
 TITLE: Platform and infrastructure
 
 [TEXT]
-STATEMENT: How core itself runs: process and service, internal event bus, local database, logging, start-up and recovery after a crash or power loss (SYS-TAB, SYS-IFC).
+STATEMENT: How core itself runs: process and service, local database, logging, flash wear, start-up and recovery, time (SYS-TAB).
 
 [REQUIREMENT]
 UID: CORE-PLT-001
@@ -1558,14 +1710,14 @@ RELATIONS:
 [REQUIREMENT]
 UID: CORE-PLT-002
 STATUS: Draft
-TITLE: Background services
-STATEMENT: The core shall run the update manager, sensor updater, routine monitor and data processor as Celery workers over RabbitMQ.
-COMMENT: >>>
-Open: these services are drawn but have no requirements of their own.
-<<<
+TITLE: Process and service
+STATEMENT: Core shall run as one Python process (FastAPI + Uvicorn) started by systemd, with its background jobs as tasks inside it.
+COMMENT: Changed 2026-12-17 (Oleh): house-control-core#5.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
+- TYPE: Parent
+  VALUE: SYS-TAB-015
 
 [REQUIREMENT]
 UID: CORE-PLT-003
@@ -1581,10 +1733,34 @@ RELATIONS:
 UID: CORE-PLT-004
 STATUS: Draft
 TITLE: Flash wear check
-STATEMENT: Core shall read the eMMC's own wear indicator once a day and raise a warning to the OWNERs and the service operator when the flash reaches a set level of its expected life (for example 80%).
-COMMENT: Added 2026-12-12 (first draft). Open: the level; how the warning reaches the service operator.
+STATEMENT: Core shall read the eMMC's own wear indicator once a day and raise a warning to the OWNERs when the flash reaches 80% of its expected life. Core shall send the wear level with the heartbeat (CORE-CLD-005) for the service operator.
+COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-17: 80%, sent with the heartbeat (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-TAB-014
+
+[REQUIREMENT]
+UID: CORE-PLT-005
+STATUS: Draft
+TITLE: Start-up and recovery
+STATEMENT: Core shall report to systemd that it is alive, so systemd restarts it if it stops or hangs. systemd shall feed the hardware watchdog. At start-up, core shall restore the arming mode and alarm state before it accepts commands.
+COMMENT: Added 2026-12-17 (Oleh OK).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-008
+- TYPE: Parent
+  VALUE: SYS-TAB-015
+
+[REQUIREMENT]
+UID: CORE-PLT-006
+STATUS: Draft
+TITLE: Time
+STATEMENT: At start-up, core shall take the time from the battery-backed clock. When online, it shall sync with internet time (NTP) and write the result back to that clock.
+COMMENT: Added 2026-12-17 (Oleh OK).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-007
+- TYPE: Parent
+  VALUE: SYS-SET-004
 
 [[/SECTION]]

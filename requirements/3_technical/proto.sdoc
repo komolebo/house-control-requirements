@@ -527,7 +527,7 @@ RELATIONS:
 UID: PROTO-UPD-002
 STATUS: Draft
 TITLE: Update description
-STATEMENT: Every update package shall come with a description (manifest): part (tablet software, core, bridge firmware or sensor firmware and type), version, hardware variants it fits, whether it is mandatory or a security update, size, checksum (SHA-256) and the maker's signature over all of this.
+STATEMENT: Every update package shall come with a description (manifest): part (tablet software, core, bridge firmware or sensor firmware and type), version, hardware variants and regions it fits, whether it is mandatory or a security update, its "install by" date if any, size, checksum (SHA-256) and the maker's signature over all of this.
 COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
