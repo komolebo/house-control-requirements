@@ -2358,7 +2358,7 @@ If no former OWNER can unlock a locked tablet (CUS-SET-011), for example because
 
 - When the tablet is first linked to the cloud, the OWNER shall be shown a recovery code once, with a printable sheet, and asked to keep it safe.
 - Any OWNER shall be able to create a new code in the web app, which replaces the old one.
-- Entering the code on the locked tablet shall unlock it (CUS-SET-011), once the tablet is online.
+- Entering the code on the locked tablet, once it is online, shall offer two choices: "Unlock" (CUS-SET-011, memberships come back), or "Release and start fresh" (memberships and backups are removed, the person at the tablet links a new account as first OWNER, and sensors, rooms and routines stay on the tablet). All former OWNERs are notified.
 - The owner may also give the code to the service operator as proof of ownership.
 - Without the code, the service operator shall release the tablet only after checking other proof that it belongs to that person, such as the purchase receipt and the SN on the tablet.
 
@@ -2367,6 +2367,7 @@ After a release by the service operator, the tablet shall be set up as new; its 
 COMMENT: >>>
 Added 2026-12-08: last resort when the only OWNER forgot the PIN and the password and has lost the email and phone, or has died or cannot be reached. Same approach as phone activation locks and alarm makers' support. Changed 2026-12-08: recovery code added instead of security questions, which are easy to guess or forget (NIST SP 800-63B advises against them). Open: which other proofs are accepted and how long the check takes.
 Changed 2026-12-17: the recovery code unlocks the tablet (memberships come back), as in CUS-SET-011; only the service operator releases it (Oleh).
+Changed 2026-12-18 (Oleh): the recovery code also offers "Release and start fresh", for when the only OWNER's account is lost for good.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2380,6 +2381,7 @@ STATEMENT: >>>
 An OWNER, or a former OWNER of a locked tablet, shall be able to release the tablet from the web app, also while it is offline, for example after selling it without a factory reset:
 
 - it needs the OWNER's password and a confirmation;
+- a linked tablet with other OWNERs cannot be released: they must be removed or leave first;
 - the tablet is then unlinked: all memberships and backups are removed, all users are notified, and anyone can link it;
 - the tablet keeps working at home and learns of the release when it next connects.
 
@@ -2387,7 +2389,7 @@ To sell the tablet, reset it with the PIN (CUS-SET-010) or release it. To hand o
 <<<
 COMMENT: >>>
 Added 2026-12-18 (Oleh): release was described only for a locked tablet (CUS-SET-011). A hard reset without the PIN locks the tablet, which blocks a buyer.
-Open: whether one OWNER may release a tablet that has other OWNERs.
+Changed 2026-12-18 (Oleh): no release while other OWNERs exist, so one OWNER account cannot wipe a shared home; a locked tablet's former OWNERs may still release it.
 <<<
 RELATIONS:
 - TYPE: Parent

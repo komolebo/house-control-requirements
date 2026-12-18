@@ -143,9 +143,10 @@ The cloud shall take notifications and their changes (new, read, resolved, actio
 
 - confirm each message only after storing it;
 - act on each message ID once;
-- keep each tablet's notification list in step with the tablet.
+- keep each tablet's notification list in step with the tablet;
+- delete notifications older than 90 days.
 <<<
-COMMENT: Added 2026-12-17 (first draft). Open: how long the cloud keeps notifications (90 days proposed, as the history).
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): kept 90 days, as the history.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-007
@@ -186,8 +187,14 @@ RELATIONS:
 UID: CLOUD-NTF-004
 STATUS: Draft
 TITLE: SMS
-STATEMENT: The cloud shall send SMS through an SMS provider only for alarms (SYS-NTF-005) and for the old-number message of SYS-ACC-012, once per alarm per user.
-COMMENT: Added 2026-12-17 (first draft). Open: SMS provider and cost.
+STATEMENT: >>>
+The cloud shall send SMS through an SMS provider only for alarms (SYS-NTF-005) and for the old-number message of SYS-ACC-012, once per alarm per user. The provider shall:
+
+- deliver to the countries the product is sold in, at least Ukraine and the EU;
+- report delivery, so that a failed SMS is retried (CLOUD-PLT-006);
+- send from a fixed sender name, such as "HomeNET".
+<<<
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): provider not named; chosen at implementation by these criteria (candidates: Twilio, Vonage, Sinch).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-005
@@ -242,7 +249,7 @@ The cloud shall send email through a transactional mail service (EU region):
 - addresses that bounce or report spam are no longer sent to.
 <<<
 COMMENT: >>>
-Open: which mail service.
+Changed 2026-12-18 (Oleh): mail service not named; chosen at implementation by these criteria (candidates: Postmark, Mailgun EU, Amazon SES in an EU region).
 
 Changed 2026-12-17: parents CUS-ACC-009 and CUS-ACC-015 replaced by SYS-ACC-031 and SYS-ACC-005. Changed 2026-12-18 (Oleh): was "send email over SMTP"; Gmail is not used for production.
 <<<
@@ -543,8 +550,8 @@ STATEMENT: The cloud's half of CORE-CLD: the PROTO.2 server, linking, the link s
 UID: CLOUD-CLD-001
 STATUS: Draft
 TITLE: Tablet register
-STATEMENT: The cloud shall keep a record per tablet SN: public identity key, hardware variant and sales region (from production), link state, last version report (CORE-UPD-003), last heartbeat and flash wear level. Only the production process adds tablets.
-COMMENT: Added 2026-12-17 (first draft). Open: how production hands over the public keys (for example a signed list).
+STATEMENT: The cloud shall keep a record per tablet SN: public identity key, hardware variant and sales region (from production), link state, last version report (CORE-UPD-003), last heartbeat and flash wear level. Only the production process adds tablets: production makes a file of SN, public key, hardware variant and sales region, signed with a production key, and the service operator imports it in the admin console. The cloud checks the signature and only adds new SNs, never changes existing ones.
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): signed production file imported in the admin console.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-TAB-012
@@ -552,6 +559,8 @@ RELATIONS:
   VALUE: SYS-UPD-004
 - TYPE: Parent
   VALUE: SYS-UPD-005
+- TYPE: Parent
+  VALUE: SYS-ADM-001
 
 [REQUIREMENT]
 UID: CLOUD-CLD-002
@@ -583,11 +592,11 @@ UID: CLOUD-CLD-003
 STATUS: Draft
 TITLE: Link codes
 STATEMENT: >>>
-- A link code is 8 random Crockford Base32 characters, kept with the tablet's SN for 10 minutes, valid once; a tablet has at most one.
+- A link code is 6 random Crockford Base32 characters, shown as two groups of three such as K7Q-D3M, kept with the tablet's SN for 10 minutes, valid once; a tablet has at most one.
 - The cloud checks it together with the tablet's SN entered in the web app or read from the QR code. The SN is not secret; the code is what proves someone is at the tablet.
 - After 5 wrong codes for a tablet SN, or 20 from one account, each further try waits longer, from 1 minute up to 15 minutes, as for logins (SYS-ACC-010). A new link code shown on the tablet starts the count again for that SN.
 <<<
-COMMENT: Added 2026-12-17 (first draft). Open: code length. Changed 2026-12-18 (Oleh): growing wait instead of a 1-hour block.
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): growing wait instead of a 1-hour block. Changed 2026-12-18 (Oleh): 6 characters (about 1 billion codes) instead of 8; safe with 10 minutes, one use and the growing wait.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-005
@@ -603,7 +612,7 @@ The cloud shall keep the link state per tablet SN (Unlinked, Linked or Locked), 
 - Linked to Locked: a reset report without the PIN, or a connect with no link state and no report;
 - Linked to Unlinked: a reset with the PIN, the last OWNER leaves (CLOUD-OWN-006), or a release (SYS-SET-013);
 - Locked to Linked (unlock, memberships come back): a former OWNER, logged in to the web app, enters the link code shown on the tablet; or the recovery code is typed on the tablet (CLOUD-CLD-006);
-- Locked to Unlinked (release, memberships and backups removed): only when a former OWNER releases it in the web app (the tablet may be offline at that moment and learns it at its next connect), or the service operator does (SYS-ADM-001); never by itself.
+- Locked to Unlinked (release, memberships and backups removed): only when a former OWNER releases it in the web app (the tablet may be offline at that moment and learns it at its next connect), the recovery code is typed on the tablet with "Release and start fresh" (CLOUD-CLD-006), or the service operator releases it (SYS-ADM-001); never by itself.
 
 Locked keeps the memberships, suspended; Unlinked removes them and the backups (CLOUD-SET-001).
 <<<
@@ -638,8 +647,8 @@ RELATIONS:
 UID: CLOUD-CLD-006
 STATUS: Draft
 TITLE: Recovery code
-STATEMENT: The cloud shall make a recovery code at each linking in the format of SYS-ACC-035, show it once to the OWNER, store only its Argon2id hash, replace it when an OWNER renews it, and check it when a locked tablet sends one.
-COMMENT: Added 2026-12-17 (first draft).
+STATEMENT: The cloud shall make a recovery code at each linking in the format of SYS-ACC-035, show it once to the OWNER, store only its Argon2id hash, replace it when an OWNER renews it, notifying all OWNERs of the tablet, also by email, with who renewed it, and check it when a locked tablet sends one with the chosen action, "Unlock" or "Release and start fresh" (CLOUD-CLD-004), then notify all former OWNERs.
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): OWNERs notified on renewal, so a swap from a stolen account is noticed. Changed 2026-12-18 (Oleh): the recovery code also offers "Release and start fresh", for when the only OWNER's account is lost for good.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-035
@@ -664,10 +673,10 @@ STATEMENT: >>>
 - The file storage keeps every file in at least two zones (the provider's replication).
 - A backup from an empty or newly set-up tablet is not stored if earlier backups of the tablet exist.
 - A backup larger than 50 MB is refused.
-- The last 7 backups are kept.
+- The newest backup of each of the last 7 days is kept, plus the latest one.
 - When the tablet becomes Unlinked, its backups are deleted at once; a restore moves them to the new tablet instead (CLOUD-SET-002).
 <<<
-COMMENT: Added 2026-12-17 (first draft). Open: how many backups to keep (7 proposed). Later: end-to-end encryption. Changed 2026-12-18 (Oleh): backups of an Unlinked tablet are deleted. Changed 2026-12-18 (Oleh): two copies, since database backups (CLOUD-PLT-008) do not cover these files. Changed 2026-12-18 (Oleh): empty backups not stored (so they can't push out good ones); size limit added. Open: 50 MB limit.
+COMMENT: Added 2026-12-17 (first draft). Later: end-to-end encryption. Changed 2026-12-18 (Oleh): backups of an Unlinked tablet are deleted. Changed 2026-12-18 (Oleh): two copies, since database backups (CLOUD-PLT-008) do not cover these files. Changed 2026-12-18 (Oleh): empty backups not stored (so they can't push out good ones); size limit added. Changed 2026-12-18 (Oleh): one backup per day for 7 days plus the latest, since the tablet also backs up after each change (CORE-CLD-008); 50 MB kept as a guard (config only, expected under 1 MB).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-008
@@ -700,8 +709,10 @@ STATEMENT: >>>
 - The cloud fetches the forecast from a weather service once an hour per city in use, and answers linked tablets from that copy.
 - It suggests a city from the tablet's internet address with a location database kept in the cloud; the address is used only for this lookup and not stored.
 - The weather service never gets the tablet's address, and its key stays in the cloud.
+- The weather service gives hourly forecasts by city or coordinates, is licensed for commercial use, and allows one call per city per hour.
+- The location database is a downloadable city-level IP database kept on the cloud server.
 <<<
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): internet address not stored. Open: weather service and location database.
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): internet address not stored. Changed 2026-12-18 (Oleh): services not named; chosen at implementation by these criteria (weather candidates: OpenWeatherMap, Open-Meteo commercial plan, MET Norway; location: MaxMind GeoLite2, DB-IP Lite).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-HOM-007
@@ -851,7 +862,7 @@ TITLE: Encrypted connections
 STATEMENT: All cloud web pages, APIs and WebSocket connections shall use HTTPS or WSS with TLS 1.2 or newer; plain HTTP is redirected to HTTPS, and HSTS is on.
 COMMENT: >>>
 Changed 2026-12-18 (Oleh): CLOUD-PLT-003 (WSS) merged here; TLS 1.2+, redirect and HSTS added.
-Open: the current design uses plain http; homenet.com is someone else's domain, mark it as a placeholder.
+Domain not chosen yet; homenet.com belongs to someone else and may appear only as a placeholder.
 <<<
 RELATIONS:
 - TYPE: Parent

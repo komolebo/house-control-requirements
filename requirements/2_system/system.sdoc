@@ -2052,14 +2052,16 @@ STATEMENT: >>>
 
 - when it is typed, letter case and dashes shall be ignored;
 - the cloud shall store only a slow hash of the code (such as Argon2id), never the code itself;
-- after 5 wrong codes for a tablet, the cloud shall refuse further tries for one hour and shall tell the OWNERs about the failed attempts;
-- a code shall stop working once it is used or replaced; a new code is created when the tablet is linked again.
+- before the code is entered and after each wrong code, the tablet shall warn that 5 wrong codes block tries for one hour, and show how many tries are left;
+- after 5 wrong codes for a tablet, the cloud shall refuse further tries for one hour, the tablet shall show when the next try is possible, and the cloud shall tell the OWNERs about the failed attempts;
+- a code shall stop working once it is used or replaced; a new code is created when the tablet is linked again;
+- when an OWNER replaces the code, all OWNERs of the tablet shall be notified.
 <<<
 COMMENT: >>>
 Agreed 2026-12-08 (recovery code).
 Changed 2026-12-11: how the code is generated.
 16 characters of 5 bits give 80 bits, enough even if the stored hashes leak. Characters that look alike are left out so the code can be copied from paper.
-Open: confirm the number of tries and the waiting time.
+Changed 2026-12-18 (Oleh): 5 tries and 1 hour confirmed; the tablet warns about the 1-hour block beforehand and shows tries left and waiting time.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2580,7 +2582,7 @@ UID: SYS-SET-008
 STATUS: Draft
 TITLE: Automatic backup
 STATEMENT: A linked tablet shall send a backup of its devices, rooms, routines, settings and calendar to the cloud at least daily and after changes. The cloud shall store it encrypted at rest. The admin PIN and personal codes shall never be included, and neither shall the history for statistics. An empty or newly set-up tablet shall not overwrite an existing backup. When the tablet becomes Unlinked, the cloud shall delete its backups; a restore moves them to the new tablet (SYS-SET-009).
-COMMENT: Added 2026-12-09 (first draft). Open: how many backups the cloud keeps (for example 7 days). Decided 2026-12-17: encrypted at rest by the cloud, which can technically read it; end to end later (Oleh). Changed 2026-12-18: backups of an Unlinked tablet are deleted (Oleh).
+COMMENT: Added 2026-12-09 (first draft). Decided 2026-12-18: the cloud keeps one backup per day for 7 days plus the latest (CLOUD-SET-001). Decided 2026-12-17: encrypted at rest by the cloud, which can technically read it; end to end later (Oleh). Changed 2026-12-18: backups of an Unlinked tablet are deleted (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-009
@@ -2636,10 +2638,10 @@ When a linked tablet is factory reset without the PIN (the physical reset, SYS-S
 
 **Ending the lock:**
 
-- a former OWNER entering the tablet's link code in the web app ("Unlock", SYS-SET-012, steps as in SYS-OWN-005), or the recovery code entered on the tablet, shall make it Linked again, with the suspended memberships restored except GUESTs whose access ended meanwhile; restoring the backup is then offered;
-- a former OWNER releasing it in the web app (SYS-SET-013) shall make it Unlinked.
+- a former OWNER entering the tablet's link code in the web app ("Unlock", SYS-SET-012, steps as in SYS-OWN-005), or the recovery code entered on the tablet with "Unlock", shall make it Linked again, with the suspended memberships restored except GUESTs whose access ended meanwhile; restoring the backup is then offered;
+- a former OWNER releasing it in the web app (SYS-SET-013), or the recovery code entered on the tablet with "Release and start fresh", shall make it Unlinked; the tablet keeps its local setup, and all former OWNERs are notified.
 <<<
-COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: when the lock is checked and what it blocks, as in CUS-SET-011. The lock does not depend on the arming state. Only a factory reset can lock the tablet. Changed 2026-12-11: Locked is a state between Linked and Unlinked; memberships are suspended, not removed, and the lock is kept on the tablet's SN. Changed 2026-12-17: unlock by link code instead of logging in on the tablet (Oleh).
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: when the lock is checked and what it blocks, as in CUS-SET-011. The lock does not depend on the arming state. Only a factory reset can lock the tablet. Changed 2026-12-11: Locked is a state between Linked and Unlinked; memberships are suspended, not removed, and the lock is kept on the tablet's SN. Changed 2026-12-17: unlock by link code instead of logging in on the tablet (Oleh). Changed 2026-12-18 (Oleh): the recovery code also offers "Release and start fresh", for when the only OWNER's account is lost for good.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-011
@@ -2649,7 +2651,7 @@ UID: SYS-SET-013
 STATUS: Draft
 TITLE: Release
 STATEMENT: >>>
-An OWNER of a Linked tablet, or a former OWNER of a Locked one, shall be able to release it in the web app, also while it is offline, after entering their password. The cloud shall then:
+An OWNER of a Linked tablet, or a former OWNER of a Locked one, shall be able to release it in the web app, also while it is offline, after entering their password. A Linked tablet with other OWNERs shall not be released: the web app asks to remove them first, or ask them to leave. The cloud shall then:
 
 - set the tablet to Unlinked;
 - remove all its memberships and backups;
@@ -2657,7 +2659,7 @@ An OWNER of a Linked tablet, or a former OWNER of a Locked one, shall be able to
 
 The tablet learns of it at its next connect, removes its cloud users and keeps working locally, as when the last OWNER leaves (SYS-ACC-034).
 <<<
-COMMENT: Added 2026-12-18 (Oleh). Open: whether one OWNER may release a tablet that has other OWNERs.
+COMMENT: Added 2026-12-18 (Oleh). Changed 2026-12-18 (Oleh): no release while other OWNERs exist (removing an OWNER needs the admin PIN, SYS-OWN-003); a Locked tablet's former OWNERs may still release it.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-015
@@ -2867,11 +2869,12 @@ The service operator shall have an admin console with a fixed list of actions:
 - see a tablet's link state and software versions;
 - release a locked tablet after proof of ownership (CUS-SET-012);
 - handle data copy and account deletion requests;
-- block an abusive account.
+- block an abusive account;
+- import the signed list of newly produced tablets.
 
 It shall not allow editing customer data or logging in as a user.
 <<<
-COMMENT: Changed 2026-12-11: was "Policies" (manage the service's policies), replaced by a fixed list of actions; the open point on "control on all data" is resolved by SYS-ADM-005.
+COMMENT: Changed 2026-12-11: was "Policies" (manage the service's policies), replaced by a fixed list of actions; the open point on "control on all data" is resolved by SYS-ADM-005. Changed 2026-12-18 (Oleh): import of produced tablets added (CLOUD-CLD-001).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ADM-001

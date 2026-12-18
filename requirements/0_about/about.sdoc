@@ -68,11 +68,11 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 
   - The cloud keeps its memberships, suspended, and blocks its cloud features.
   - A former OWNER, logged in to the web app, unlocks it by entering the link code shown on the tablet.
-  - The recovery code, typed on the tablet, unlocks it only if no former OWNER can log in.
+  - The recovery code, typed on the tablet, unlocks it, or releases it for a fresh start, when no former OWNER can log in.
   - A release by a former OWNER or the service operator makes it Unlinked (CUS-SET-011, CUS-SET-012).
 
 - **Unlinked**: a tablet not tied to any cloud account. The cloud keeps no users for it, and anyone can link it. A tablet is unlinked when new, after a factory reset with the admin PIN, when its last OWNER leaves, or when it is released (CUS-SET-015).
-- **Recovery code**: a 16-character code shown once to the OWNER when the tablet is first linked, to unlock a locked tablet when no OWNER can log in; the service operator also accepts it as proof of ownership (CUS-SET-012, SYS-ACC-035).
+- **Recovery code**: a 16-character code shown once to the OWNER when the tablet is first linked, to unlock a locked tablet, or release it for a fresh start, when no OWNER can log in; the service operator also accepts it as proof of ownership (CUS-SET-012, SYS-ACC-035).
 - **OWNER**: a user with full control of a tablet, including its users. The first user added to a tablet becomes its OWNER (SYS-OWN-002, SYS-OWN-004).
 - **MEMBER**: a lasting user of a tablet, such as a family member. Uses the tablet's devices; an OWNER allows or denies each MEMBER's permissions separately (CUS-OWN-007, SYS-OWN-012).
 - **GUEST**: a temporary user of a tablet, such as a visitor, a cleaner or a babysitter. Has the rights of a MEMBER with every permission off by default; access ends at a time the OWNER sets (CUS-OWN-008, SYS-OWN-013).
