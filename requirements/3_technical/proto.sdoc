@@ -35,7 +35,6 @@ Each interface between the parts of the system shall use a named protocol, PROTO
 - PROTO.4: core to bridge, over UART using HCI.
 - PROTO.5: bridge to sensors, over BLE (GATT): sensor values, settings and firmware updates.
 <<<
-COMMENT: Changed 2026-12-11: interface for each protocol written out; PROTO.5 added for the BLE interface between bridge and sensors.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -56,7 +55,7 @@ UID: PROTO-COM-001
 STATUS: Draft
 TITLE: Specification files
 STATEMENT: Each interface shall be specified in machine-readable schema files in this repository: AsyncAPI with JSON Schema for the WebSocket interfaces (PROTO.1 to PROTO.3), and a written table of services, characteristics and commands for PROTO.4 and PROTO.5. The human-readable description and the Python and TypeScript message types shall be generated from these files, not written by hand.
-COMMENT: Added 2026-12-12 (first draft). Open: AsyncAPI or plain JSON Schema.
+COMMENT: Open: AsyncAPI or plain JSON Schema.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-001
@@ -77,7 +76,6 @@ Every message on PROTO.1 to PROTO.3 shall be one JSON object with these fields:
 
 Fields not listed in the schema shall be ignored.
 <<<
-COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-001
@@ -97,7 +95,7 @@ Each message type shall follow one of three patterns, stated in its schema:
 
 The sender shall resend an unacknowledged event after a timeout, also after a reconnect, with the same id, and the receiver shall act on each id only once.
 <<<
-COMMENT: Added 2026-12-12 (first draft). Open: resend timeout and how long ids are remembered.
+COMMENT: Open: resend timeout and how long ids are remembered.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-006
@@ -109,7 +107,6 @@ UID: PROTO-COM-004
 STATUS: Draft
 TITLE: Handshake
 STATEMENT: The first message on a new connection shall be hello from the side that opened it, stating the protocol, the protocol versions it supports, its part type and its software version. The other side shall answer with the chosen version, or refuse with error version.unsupported and close the connection. No other message shall be accepted before the handshake.
-COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-002
@@ -126,7 +123,6 @@ Each protocol shall have a version major.minor.
 - A field shall be marked deprecated, and still be sent, for one major version before it is removed.
 - Compatibility (current and previous version, SYS-UPD-002) shall count major versions.
 <<<
-COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: field removal and deprecation written out.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-002
@@ -136,7 +132,6 @@ UID: PROTO-COM-006
 STATUS: Draft
 TITLE: Error codes
 STATEMENT: Refused and failed responses shall carry a stable error code from one shared list (for example auth.required, permission.denied, pin.required, validation.failed, not.found, busy, timeout, version.unsupported, type.unknown, internal) and may carry details for the log. Screens shall build the text the user sees from the code, in the user's language.
-COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-005
@@ -148,7 +143,7 @@ UID: PROTO-COM-007
 STATUS: Draft
 TITLE: Validation
 STATEMENT: Every received message shall be checked against its schema before it is handled. A message that fails shall get error validation.failed and be logged. A connection that keeps sending invalid messages shall be closed.
-COMMENT: Added 2026-12-12 (first draft). Open: the limit (for example 10 invalid messages in a minute).
+COMMENT: Open: the limit (for example 10 invalid messages in a minute).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-005
@@ -158,7 +153,7 @@ UID: PROTO-COM-008
 STATUS: Draft
 TITLE: Size and rate limits
 STATEMENT: Each interface shall set a maximum message size and a maximum message rate per connection. Larger data, such as backups or firmware, shall be sent in numbered chunks.
-COMMENT: Added 2026-12-12 (first draft). Open: the limits (for example 64 KiB per message on PROTO.1 to PROTO.3).
+COMMENT: Open: the limits (for example 64 KiB per message on PROTO.1 to PROTO.3).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-005
@@ -168,7 +163,6 @@ UID: PROTO-COM-009
 STATUS: Draft
 TITLE: Shared conventions
 STATEMENT: Times shall be UTC in ISO 8601 with milliseconds; durations in milliseconds; temperature in degrees Celsius and humidity in percent; message ids as UUIDs; devices, rooms, users and routines by stable ids that never change, not by names; all text as UTF-8.
-COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-001
@@ -178,7 +172,7 @@ UID: PROTO-COM-010
 STATUS: Draft
 TITLE: Keep-alive and reconnect
 STATEMENT: Each WebSocket interface shall send a ping when nothing else was sent for a set time and treat the connection as lost when no answer comes in twice that time. The side that opened the connection shall reconnect with growing delays (1, 2, 4 seconds and so on, up to a limit, with some randomness) and resend unacknowledged events (PROTO-COM-003).
-COMMENT: Added 2026-12-12 (first draft). Open: ping interval (for example 15 s) and the limit (for example 60 s).
+COMMENT: Open: ping interval (for example 15 s) and the limit (for example 60 s).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-008
@@ -188,7 +182,7 @@ UID: PROTO-COM-011
 STATUS: Draft
 TITLE: Mock server
 STATEMENT: This repository shall provide a mock server for PROTO.1 and PROTO.3, built from the schema files, with example data, so that the tablet front end and the web app can be developed and tested without core or the cloud.
-COMMENT: Added 2026-12-12 (first draft). For the designer working only in house-control-front.
+COMMENT: For the designer working only in house-control-front.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-001
@@ -207,7 +201,7 @@ UID: PROTO-LOC-001
 STATUS: Draft
 TITLE: Transport
 STATEMENT: PROTO.1 shall run over a WebSocket served by core and reachable only on the tablet itself (bound to the local address). Because the connection never leaves the tablet, it shall not need TLS.
-COMMENT: Added 2026-12-12 (first draft). Open: port and path (core today: ws://<ip>:8000/ws/sensors, reachable from the network; to be changed).
+COMMENT: Open: port and path. Core today listens on ws://<ip>:8000/ws/sensors, reachable from the network; to be changed.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-003
@@ -228,7 +222,10 @@ The tablet front end shall keep one PROTO.1 connection to core. On that connecti
 
 Without a user, only the messages that the tablet allows to anyone shall be accepted (for example home status and panic).
 <<<
-COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: one connection, the user is a state on it (Oleh). Open: which messages are allowed without a user.
+COMMENT: >>>
+One connection; the user is a state on it.
+Open: which messages are allowed without a user.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-017
@@ -242,7 +239,6 @@ UID: PROTO-LOC-003
 STATUS: Draft
 TITLE: Permission per message type
 STATEMENT: The schema of each request type shall state what it needs: nothing, a user, a permission (home security, edit devices and rooms) or the admin PIN. Core shall check this for every request and answer permission.denied or pin.required otherwise.
-COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-005
@@ -254,7 +250,6 @@ UID: PROTO-LOC-004
 STATUS: Draft
 TITLE: Message groups
 STATEMENT: Each PROTO.1 message type shall start with the name of its group, such as home.arm or device.switch. Each group shall be defined in its own schema file. Groups: session, home, device, room, alarm, notification, routine, reminder, stats, settings, member, update, camera.
-COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: reworded for clarity (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-001
@@ -271,7 +266,7 @@ STATEMENT: >>>
 - If the front end finds a number missing, it shall ask core for the full state again, so the screen never shows outdated data.
 - Every keep-alive message from core shall carry the number of the latest change, so that a lost last change is also noticed.
 <<<
-COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: reworded for clarity; full state also sent on connect and logout; latest number in keep-alive (Oleh). A hash of the full state was considered and left out.
+COMMENT: A hash of the full state was considered and left out.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-003
@@ -281,7 +276,6 @@ UID: PROTO-LOC-006
 STATUS: Draft
 TITLE: Local and remote messages
 STATEMENT: The schema of each request type shall state whether it may also come remotely, carried over PROTO.2 (SYS-CAM-001). Requests that need the admin PIN shall be local only. Core shall refuse a local-only request that arrives remotely with permission.denied.
-COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CAM-001
@@ -293,7 +287,7 @@ UID: PROTO-LOC-007
 STATUS: Draft
 TITLE: Several connections
 STATEMENT: Core shall accept more than one PROTO.1 connection at a time and send state changes to all of them. Two commands on the same device shall be handled as SYS-CTL-005 states.
-COMMENT: Added 2026-12-12 (first draft). Example: the tablet screen and a service tool during development.
+COMMENT: Example: the tablet screen and a service tool during development.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-005
@@ -303,7 +297,6 @@ UID: PROTO-LOC-008
 STATUS: Draft
 TITLE: Resume after reconnect
 STATEMENT: After a short connection loss, such as a core restart, the front end shall reconnect by itself and show that it is reconnecting. A session token from PROTO-LOC-002 shall let the user continue without entering the code again, as long as the session has not timed out.
-COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-008
@@ -320,7 +313,6 @@ PROTO.1 shall have these messages:
 
 Each change shall be checked against the user's permission to edit devices and rooms (PROTO-LOC-003).
 <<<
-COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-001
@@ -340,7 +332,7 @@ UID: PROTO-LOC-010
 STATUS: Draft
 TITLE: Device record
 STATEMENT: In PROTO.1 messages a device shall be described by: id (given by core, never reused), type, name, room, state, detection on or off, battery (Good, Low or Replace), signal strength, last seen time and firmware version. Fields that a device type does not have shall be left out.
-COMMENT: Added 2026-12-12 (first draft). Core today stores only id, name, on/off status, description and SN.
+COMMENT: Core today stores only id, name, on/off status, description and SN.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-008
@@ -363,7 +355,7 @@ PROTO.1 shall have these routine messages:
 
 routine.save, routine.delete and routine.enable shall carry the revision the change is based on; a stale revision shall be refused with an error that says the routine was changed elsewhere (CORE-RTN-003).
 <<<
-COMMENT: Added 2026-12-12 (first draft). routine.changed lets an open editor warn at once that someone else saved the same routine.
+COMMENT: routine.changed lets an open editor warn at once that someone else saved the same routine.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-RTN-006
@@ -377,7 +369,6 @@ UID: PROTO-LOC-012
 STATUS: Draft
 TITLE: Routine record
 STATEMENT: In PROTO.1 messages a routine shall be described by: id (given by core, never reused), name, revision, enabled, triggers, conditions, actions, and its last run (time, trigger and result).
-COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-RTN-001
@@ -397,7 +388,10 @@ Before the web app sends a message that needs a personal code (such as disarm or
 
 Codes entered at the tablet itself stay on the tablet and need no challenge.
 <<<
-COMMENT: Added 2026-12-13 (first draft) (Oleh). Biometric confirmation by passkey (SYS-ALM-003) is a separate path. Open: encryption scheme (for example HPKE).
+COMMENT: >>>
+Biometric confirmation by passkey (SYS-ALM-003) is a separate path.
+Open: encryption scheme (for example HPKE).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-003
@@ -420,7 +414,7 @@ UID: PROTO-BLE-001
 STATUS: Draft
 TITLE: UUID table
 STATEMENT: All HomeNET services and characteristics shall use one HomeNET 128-bit base UUID; the standard Device Information service (0x180A) shall use its official UUID. The standard Battery service (0x180F) shall not be used: battery voltage is a HomeNET characteristic (PROTO-BLE-002). Every UUID shall be unique. The table of services and characteristics for each sensor type shall be kept in this repository.
-COMMENT: Added 2026-12-12 (first draft). Replaces PROTO-DVC-001 (Sensor UUID table). Today's firmware uses 16-bit UUIDs 0x1110 to 0x1151, which belong to the Bluetooth SIG, and DS_STATE and DS_STRING share 0x1131; the firmware already has a BASE128_FROM_UINT16 macro. Changed 2026-12-13: battery as voltage in mV in a HomeNET characteristic instead of the standard Battery Level percentage; core converts it (Oleh).
+COMMENT: Today's firmware uses 16-bit UUIDs 0x1110 to 0x1151, which belong to the Bluetooth SIG, and DS_STATE and DS_STRING share 0x1131; the firmware already has a BASE128_FROM_UINT16 macro. Battery is a voltage in mV in a HomeNET characteristic, not the standard Battery Level percentage; core converts it.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-004
@@ -430,7 +424,7 @@ UID: PROTO-BLE-002
 STATUS: Draft
 TITLE: Services on every sensor
 STATEMENT: Every sensor shall offer: device information (type, hardware variant, SN, firmware version, protocol version), battery voltage (2 bytes, in millivolts, measured under load), tamper, LED setting, detection on and off, and firmware update (OAD).
-COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-13: battery as voltage in mV in a HomeNET characteristic instead of the standard Battery Level percentage; core converts it (Oleh).
+COMMENT: Battery is a voltage in mV in a HomeNET characteristic, not the standard Battery Level percentage; core converts it.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-010
@@ -450,7 +444,7 @@ UID: PROTO-BLE-003
 STATUS: Draft
 TITLE: Services per sensor type
 STATEMENT: Each sensor type shall add its own service: motion (motion state, sensitivity 3 to 7 m, pet immunity), contact (open or closed), leak (wet or dry), climate (temperature, humidity), smoke, gas, and switching for smart plug, relay and valve (command and the real state, which the sensor reports after switching).
-COMMENT: Added 2026-12-12 (first draft). Open: power measurement for the smart plug.
+COMMENT: Open: power measurement for the smart plug.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-MOT-001
@@ -466,7 +460,7 @@ UID: PROTO-BLE-004
 STATUS: Draft
 TITLE: Pairing advertising
 STATEMENT: A sensor shall advertise for pairing only during its pairing window (after a short button press, or on first power-up after the pull-tab is removed), and the advertisement shall include its type and protocol version, so the tablet can show what was found before connecting. Outside the pairing window a paired sensor shall talk only to its bonded bridge.
-COMMENT: Added 2026-12-12 (first draft). Today's firmware advertises all the time, every 100 ms, which drains the battery.
+COMMENT: Today's firmware advertises all the time, every 100 ms, which drains the battery.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-002
@@ -482,7 +476,10 @@ UID: PROTO-BLE-005
 STATUS: Draft
 TITLE: Check-in
 STATEMENT: Every sensor shall report to the bridge at least once within a set check-in period, even when nothing happens, so that core can tell when a sensor is missing.
-COMMENT: Added 2026-12-12 (first draft). Core already has lost-communication handling (LostCommHandler). Open: the period per sensor type.
+COMMENT: >>>
+Core already has lost-communication handling (LostCommHandler).
+Open: the period per sensor type.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-016
@@ -497,7 +494,6 @@ STATEMENT: >>>
 - Reports made while the sensor was disconnected shall be kept in a small buffer in RAM (at least the last 16 reports; when it is full, the oldest is dropped) and sent after it reconnects.
 - The buffer shall not be written to flash; reports lost when the battery is removed are accepted, because the counter shows the gap and the bridge then reads the current state.
 <<<
-COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-12: buffer size and limits (Oleh agreed).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-003
@@ -518,7 +514,6 @@ UID: PROTO-UPD-001
 STATUS: Draft
 TITLE: Update error codes
 STATEMENT: The update messages of every interface shall use one shared list of update error codes, at least: bad signature, wrong hardware variant, version not allowed (skips a mandatory version or goes back), battery too low, not enough space, transfer broken, checksum wrong, install failed and rolled back.
-COMMENT: Changed 2026-12-12: codes listed (Oleh agreed); was "shall define negative response codes".
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-006
@@ -528,7 +523,6 @@ UID: PROTO-UPD-002
 STATUS: Draft
 TITLE: Update description
 STATEMENT: Every update package shall come with a description (manifest): part (tablet software, core, bridge firmware or sensor firmware and type), version, hardware variants and regions it fits, whether it is mandatory or a security update, its "install by" date if any, size, checksum (SHA-256) and the maker's signature over all of this.
-COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-003
@@ -542,7 +536,6 @@ UID: PROTO-UPD-003
 STATUS: Draft
 TITLE: Signature check before install
 STATEMENT: The tablet, the bridge and each sensor shall check the signature, the checksum and the hardware variant of an update before installing it, and shall refuse it with an error code (PROTO-UPD-001) if any check fails.
-COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-004
@@ -554,7 +547,7 @@ UID: PROTO-UPD-004
 STATUS: Draft
 TITLE: Transfer in chunks that can resume
 STATEMENT: Update images shall be sent in numbered chunks (PROTO-COM-008). After a broken transfer, the receiver shall report the last good chunk and the transfer shall continue from there instead of starting over.
-COMMENT: Added 2026-12-12 (first draft). For sensors this is the OAD block transfer.
+COMMENT: For sensors this is the OAD block transfer.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-006
@@ -564,7 +557,6 @@ UID: PROTO-UPD-005
 STATUS: Draft
 TITLE: Update progress and result
 STATEMENT: Each part being updated shall report its steps up to core, and core to the cloud: waiting, downloading (with percent), installing, done, failed (with error code) or rolled back, together with the old and new version.
-COMMENT: Added 2026-12-12 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-005

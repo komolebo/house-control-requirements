@@ -108,9 +108,7 @@ UID: FRONT-PLT-001
 STATUS: Draft
 TITLE: Tablet browser
 STATEMENT: The tablet shall show the front end in a lightweight browser.
-COMMENT: >>>
-Open: which browser or kiosk mode is not decided.
-<<<
+COMMENT: Open: which browser or kiosk mode is not decided.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001

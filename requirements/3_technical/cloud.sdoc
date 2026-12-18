@@ -36,7 +36,6 @@ The cloud shall pass a command from the web app to the tablet in these steps:
 3. wrap the PROTO.1 message, unchanged, in a PROTO.2 message with the user's account ID, and send it on the tablet's connection;
 4. pass the tablet's result back to that web app (SYS-IFC-006).
 <<<
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -52,7 +51,7 @@ UID: CLOUD-CTL-002
 STATUS: Draft
 TITLE: Only the user's own tablets
 STATEMENT: The cloud shall give a user only data of tablets where they are an active member, within their permissions: live state, notifications, charts and the member list. A suspended or ended membership gets nothing.
-COMMENT: Added 2026-12-17 (first draft). Oleh declined this as a general system rule (2026-12-13); kept at cloud level.
+COMMENT: Declined as a general system rule; kept at cloud level.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-012
@@ -66,7 +65,6 @@ UID: CLOUD-CTL-003
 STATUS: Draft
 TITLE: Live state
 STATEMENT: The cloud shall forward each state change from a tablet to every open web app of that tablet's users, and keep only the latest state of each device with its time.
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-003
@@ -76,7 +74,6 @@ UID: CLOUD-CTL-004
 STATUS: Draft
 TITLE: Tablet offline
 STATEMENT: When a tablet's connection drops, the cloud shall tell its open web apps at once, with the time of the last state, and refuse commands for it as "Tablet offline". Commands are never kept to send later.
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-004
@@ -86,7 +83,6 @@ UID: CLOUD-CTL-005
 STATUS: Draft
 TITLE: Charts on demand
 STATEMENT: The cloud shall pass chart requests from the web app to the tablet and the answers back, without storing them.
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-003
@@ -118,7 +114,6 @@ Also:
 - when the tablet connects again, the cloud resolves "Tablet offline" and tells the users it is back;
 - after the cloud's own restart, every tablet gets 2 minutes to reconnect before anything is raised.
 <<<
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-012
@@ -146,7 +141,6 @@ The cloud shall take notifications and their changes (new, read, resolved, actio
 - keep each tablet's notification list in step with the tablet;
 - delete notifications older than 90 days.
 <<<
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): kept 90 days, as the history.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-007
@@ -160,7 +154,6 @@ UID: CLOUD-NTF-002
 STATUS: Draft
 TITLE: Receivers
 STATEMENT: The cloud shall deliver a notification only to the users the tablet names in it (CORE-NTF-003), and only while their membership is active.
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-014
@@ -178,7 +171,7 @@ The cloud shall send push notifications with Web Push to every browser and phone
 - the push holds only the title and the tablet's name; the web app loads the rest over PROTO.3;
 - no push for a notification the tablet marked as stale (CORE-NTF-008) or already resolved.
 <<<
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): no phone app in the first release. Later: a phone app with native push (Firebase, Apple), which can get alarms past silent mode.
+COMMENT: Later: a phone app with native push (Firebase, Apple), which can get alarms past silent mode.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-001
@@ -194,7 +187,7 @@ The cloud shall send SMS through an SMS provider only for alarms (SYS-NTF-005) a
 - report delivery, so that a failed SMS is retried (CLOUD-PLT-006);
 - send from a fixed sender name, such as "HomeNET".
 <<<
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): provider not named; chosen at implementation by these criteria (candidates: Twilio, Vonage, Sinch).
+COMMENT: Candidates: Twilio, Vonage, Sinch.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-005
@@ -206,7 +199,6 @@ UID: CLOUD-NTF-005
 STATUS: Draft
 TITLE: Notification actions
 STATEMENT: The cloud shall offer a notification's actions only to receivers whose permissions allow them, pass a taken action to the tablet as a remote command (CLOUD-CTL-001), and send the result, with who took it, to every receiver. The tablet decides which action wins (CORE-NTF-005).
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-006
@@ -229,7 +221,7 @@ STATEMENT: >>>
 - It serves a picture only to the user and members of the same tablets, and deletes it with the account.
 - Predefined avatars are files of the web app.
 <<<
-COMMENT: Changed 2026-12-17: parent CUS-ACC-020 replaced by SYS-ACC-033 (technical requirements link to system level). Changed 2026-12-18 (Oleh): Cloudinary dropped (personal data at a third party, deletion and export harder, not needed for small avatars).
+COMMENT: Cloudinary is not used: personal data at a third party, deletion and export harder, not needed for small avatars.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-033
@@ -248,11 +240,7 @@ The cloud shall send email through a transactional mail service (EU region):
 - HTML with a plain-text copy, from the language templates (CLOUD-ACC-013);
 - addresses that bounce or report spam are no longer sent to.
 <<<
-COMMENT: >>>
-Changed 2026-12-18 (Oleh): mail service not named; chosen at implementation by these criteria (candidates: Postmark, Mailgun EU, Amazon SES in an EU region).
-
-Changed 2026-12-17: parents CUS-ACC-009 and CUS-ACC-015 replaced by SYS-ACC-031 and SYS-ACC-005. Changed 2026-12-18 (Oleh): was "send email over SMTP"; Gmail is not used for production.
-<<<
+COMMENT: Candidates: Postmark, Mailgun EU, Amazon SES in an EU region. Gmail is not used for production.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-031
@@ -276,7 +264,6 @@ The cloud shall:
 
 - never write passwords to logs.
 <<<
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): online leak check with local fallback.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-002
@@ -296,7 +283,6 @@ STATEMENT: >>>
 - A session ends after 30 days without use or 90 days after login (service operator settings).
 - Logout, a password change or reset end sessions by deleting them on the server.
 <<<
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-001
@@ -312,7 +298,6 @@ UID: CLOUD-ACC-005
 STATUS: Draft
 TITLE: Attempt limits
 STATEMENT: The cloud shall count failed logins per account, separately for known devices (by a device cookie) and others, and delay attempts after the 10th, growing to 15 minutes. The same shall apply to reset requests and verification codes.
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-010
@@ -322,7 +307,6 @@ UID: CLOUD-ACC-006
 STATUS: Draft
 TITLE: Second login step
 STATEMENT: The cloud shall check TOTP codes (RFC 6238, 30 seconds, one step of clock drift allowed), accept each code once, and store the secret encrypted.
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-011
@@ -338,7 +322,6 @@ Every reset link, email verification link and SMS code shall be random, stored o
 - email verification link: 24 hours; a new one cancels the older ones;
 - SMS code: 10 minutes.
 <<<
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-005
@@ -356,7 +339,6 @@ UID: CLOUD-ACC-008
 STATUS: Draft
 TITLE: Contacts
 STATEMENT: The cloud shall store emails in lower case and phone numbers in E.164 form, keep each verified one unique, and use only verified ones for login and recovery.
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-028
@@ -368,7 +350,6 @@ UID: CLOUD-ACC-009
 STATUS: Draft
 TITLE: Security messages
 STATEMENT: The cloud shall send the messages of SYS-ACC-012 when the event happens; a "new device" is a login without a known device cookie. A device cookie is a random ID given to the browser at login and kept for 1 year.
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): device cookie kept for 1 year.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-012
@@ -382,7 +363,6 @@ STATEMENT: >>>
 - A daily job deletes accounts frozen for 30 days: the data of SYS-ACC-015, then tablets whose last OWNER it was are unlinked and their backups deleted (CLOUD-OWN-006, CLOUD-SET-001).
 - Backups of the cloud database (CLOUD-PLT-001) are deleted after 30 days, so a deleted account is gone from them within 30 days (CLOUD-PLT-008).
 <<<
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-013
@@ -398,7 +378,6 @@ UID: CLOUD-ACC-011
 STATUS: Draft
 TITLE: Consent record
 STATEMENT: The cloud shall store the version and time of the terms and privacy policy each user accepted, and make the web app ask again after a new version.
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-018
@@ -408,7 +387,6 @@ UID: CLOUD-ACC-012
 STATUS: Draft
 TITLE: Google sign-in
 STATEMENT: The cloud shall use the OpenID Connect authorization code flow with PKCE, check the ID token, and link a Google login to the account with the same verified email.
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-036
@@ -418,7 +396,6 @@ UID: CLOUD-ACC-013
 STATUS: Draft
 TITLE: Message languages
 STATEMENT: The cloud shall keep each email, SMS and push text as a template per language and use the account language, falling back to Ukrainian.
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-037
@@ -437,7 +414,6 @@ UID: CLOUD-OWN-001
 STATUS: Draft
 TITLE: Membership store
 STATEMENT: The cloud shall keep, per tablet, each member's account ID, role, permissions, expiry (GUESTs) and state (active or suspended), with a version number raised on every change.
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-001
@@ -451,7 +427,6 @@ UID: CLOUD-OWN-002
 STATUS: Draft
 TITLE: Sync to the tablet
 STATEMENT: The cloud shall send every membership change to the tablet as a message that must not be lost, with the new version number, and send the full list after a connect when the tablet's version differs.
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-023
@@ -478,7 +453,6 @@ STATEMENT: >>>
 
   The approval request waits in the cloud until the tablet is online, then on the tablet until the local admin approves or declines it. A decline cancels the invite, and the OWNERs and the invited person are told.
 <<<
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): steps on acceptance; OWNER approval waits, decline cancels the invite.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-006
@@ -494,7 +468,6 @@ UID: CLOUD-OWN-004
 STATUS: Draft
 TITLE: OWNER changes need the tablet
 STATEMENT: The cloud shall add an OWNER, or remove or change one, only after the tablet sends an approval signed with its identity key (CORE-OWN-005) and the signature checks out against the stored public key. Leaving by one's own choice is the exception.
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-021
@@ -508,7 +481,6 @@ UID: CLOUD-OWN-005
 STATUS: Draft
 TITLE: GUEST expiry
 STATEMENT: At a GUEST's end time, the cloud shall stop their access by its own clock and tell the tablet, which also ends it by its own clock (CORE-OWN-003).
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-013
@@ -526,7 +498,6 @@ STATEMENT: >>>
   - right away, when the last OWNER leaves the tablet ("Leave" in the web app, after the warning of SYS-ACC-034);
   - when the last OWNER's account deletion becomes final, after the 30 frozen days (CLOUD-ACC-010); until then the tablet stays linked.
 <<<
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-009
@@ -551,7 +522,6 @@ UID: CLOUD-CLD-001
 STATUS: Draft
 TITLE: Tablet register
 STATEMENT: The cloud shall keep a record per tablet SN: public identity key, hardware variant and sales region (from production), link state, last version report (CORE-UPD-003), last heartbeat and flash wear level. Only the production process adds tablets: production makes a file of SN, public key, hardware variant and sales region, signed with a production key, and the service operator imports it in the admin console. The cloud checks the signature and only adds new SNs, never changes existing ones.
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): signed production file imported in the admin console.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-TAB-012
@@ -574,7 +544,6 @@ The cloud shall accept tablet connections over WSS and, before anything else, ch
 - An unlinked or locked tablet gets only linking, the lock check and its version report.
 - No shared PROTO.2 version: the cloud says so and closes; the update server stays reachable (SYS-UPD-002).
 <<<
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -596,7 +565,7 @@ STATEMENT: >>>
 - The cloud checks it together with the tablet's SN entered in the web app or read from the QR code. The SN is not secret; the code is what proves someone is at the tablet.
 - After 5 wrong codes for a tablet SN, or 20 from one account, each further try waits longer, from 1 minute up to 15 minutes, as for logins (SYS-ACC-010). A new link code shown on the tablet starts the count again for that SN.
 <<<
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): growing wait instead of a 1-hour block. Changed 2026-12-18 (Oleh): 6 characters (about 1 billion codes) instead of 8; safe with 10 minutes, one use and the growing wait.
+COMMENT: 6 characters (about 1 billion codes) are safe with 10 minutes, one use and the growing wait.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-005
@@ -616,7 +585,6 @@ The cloud shall keep the link state per tablet SN (Unlinked, Linked or Locked), 
 
 Locked keeps the memberships, suspended; Unlinked removes them and the backups (CLOUD-SET-001).
 <<<
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-011
@@ -634,7 +602,6 @@ UID: CLOUD-CLD-005
 STATUS: Draft
 TITLE: Reset report
 STATEMENT: A reset report is the tablet's signed message, sent just before a factory reset or at the next connect after it, saying whether the reset was with or without the admin PIN (CORE-CLD-007). The cloud shall check a reset report's signature with the tablet's public key, confirm it, act on each report once, and then unlink the tablet (with the PIN) or lock it (without), and notify the users. Alarms kept through the reset are handled first.
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-010
@@ -648,7 +615,7 @@ UID: CLOUD-CLD-006
 STATUS: Draft
 TITLE: Recovery code
 STATEMENT: The cloud shall make a recovery code at each linking in the format of SYS-ACC-035, show it once to the OWNER, store only its Argon2id hash, replace it when an OWNER renews it, notifying all OWNERs of the tablet, also by email, with who renewed it, and check it when a locked tablet sends one with the chosen action, "Unlock" or "Release and start fresh" (CLOUD-CLD-004), then notify all former OWNERs.
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): OWNERs notified on renewal, so a swap from a stolen account is noticed. Changed 2026-12-18 (Oleh): the recovery code also offers "Release and start fresh", for when the only OWNER's account is lost for good.
+COMMENT: OWNERs are notified on renewal, so a swap from a stolen account is noticed.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-035
@@ -676,7 +643,10 @@ STATEMENT: >>>
 - The newest backup of each of the last 7 days is kept, plus the latest one.
 - When the tablet becomes Unlinked, its backups are deleted at once; a restore moves them to the new tablet instead (CLOUD-SET-002).
 <<<
-COMMENT: Added 2026-12-17 (first draft). Later: end-to-end encryption. Changed 2026-12-18 (Oleh): backups of an Unlinked tablet are deleted. Changed 2026-12-18 (Oleh): two copies, since database backups (CLOUD-PLT-008) do not cover these files. Changed 2026-12-18 (Oleh): empty backups not stored (so they can't push out good ones); size limit added. Changed 2026-12-18 (Oleh): one backup per day for 7 days plus the latest, since the tablet also backs up after each change (CORE-CLD-008); 50 MB kept as a guard (config only, expected under 1 MB).
+COMMENT: >>>
+Two copies, since database backups (CLOUD-PLT-008) do not cover these files. Empty backups are not stored, so they cannot push out good ones. One backup per day is enough, since the tablet also backs up after each change (CORE-CLD-008); 50 MB is a guard (config only, expected under 1 MB).
+Later: end-to-end encryption.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-008
@@ -696,7 +666,6 @@ When an OWNER enters a new tablet's link code and picks a backup (SYS-SET-009), 
 
 Restored memberships, OWNERs included, need no new admin-PIN approval: the new tablet's admin PIN holder approved the restore by showing the link code.
 <<<
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): old tablet told the home moved; no re-approval of restored OWNERs; users notified.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-009
@@ -712,7 +681,7 @@ STATEMENT: >>>
 - The weather service gives hourly forecasts by city or coordinates, is licensed for commercial use, and allows one call per city per hour.
 - The location database is a downloadable city-level IP database kept on the cloud server.
 <<<
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): internet address not stored. Changed 2026-12-18 (Oleh): services not named; chosen at implementation by these criteria (weather candidates: OpenWeatherMap, Open-Meteo commercial plan, MET Norway; location: MaxMind GeoLite2, DB-IP Lite).
+COMMENT: Candidates: weather OpenWeatherMap, Open-Meteo commercial plan, MET Norway; location MaxMind GeoLite2, DB-IP Lite.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-HOM-007
@@ -731,7 +700,6 @@ UID: CLOUD-UPD-001
 STATUS: Draft
 TITLE: Update files
 STATEMENT: The update server shall store builds of every part (tablet system, core, bridge and sensor firmware) with the signed release list, and serve them over HTTPS, with resumable downloads, only to tablets that prove their SN with the identity key (challenge as in CLOUD-CLD-002), linked or not. This check works without PROTO.2, so a tablet with an old PROTO.2 can still update.
-COMMENT: Changed 2026-12-17: was "collect sensor builds"; now every part, and the cloud only stores them. Changed 2026-12-18 (Oleh): downloads only for genuine tablets.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-005
@@ -743,7 +711,7 @@ UID: CLOUD-UPD-002
 STATUS: Draft
 TITLE: Upload from the build system
 STATEMENT: The build system shall upload builds and the release list over SFTP, with its own key-only account that can add files but not change or delete them. Builds that no current release list names and whose support period has ended are deleted automatically.
-COMMENT: Changed 2026-12-17: "Connect the build system" and "Get builds over SFTP" merged here; SFTP chosen. Changed 2026-12-18 (Oleh): old builds deleted; tool not named in the statement. Planned: Jenkins; until then, uploads by hand with the same account.
+COMMENT: Planned: Jenkins; until then, uploads by hand with the same account.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-005
@@ -753,7 +721,6 @@ UID: CLOUD-UPD-003
 STATUS: Draft
 TITLE: No signing in the cloud
 STATEMENT: Builds and the release list shall be signed before upload; the cloud shall never hold the signing key or change the files. A release list replaces the current one only if its number is higher. Test and production builds are signed with separate keys.
-COMMENT: Changed 2026-12-17: replaces "Get builds over SFTP" (now in CLOUD-UPD-002). Changed 2026-12-18 (Oleh): test and production environments never cross.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-003
@@ -771,7 +738,6 @@ UID: CLOUD-UPD-004
 STATUS: Draft
 TITLE: Supported tablet versions
 STATEMENT: The cloud shall support the current and previous version of PROTO.2 and PROTO.3, and also any older PROTO.2 version used by a tablet version still within its support period.
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): the support period wins over "current and previous".
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-002
@@ -797,7 +763,6 @@ STATEMENT: >>>
 - Only the fixed actions of SYS-ADM-001, each its own API call; no general data editor and no login as a user.
 - Shows only what those actions need, never home data.
 <<<
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): allowed addresses or VPN only.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ADM-001
@@ -811,7 +776,6 @@ UID: CLOUD-ADM-002
 STATUS: Draft
 TITLE: Audit log
 STATEMENT: The cloud shall log every admin action with operator, time, action and account or tablet, in a log that can only be added to and is kept for 2 years.
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): kept 2 years.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ADM-006
@@ -821,7 +785,6 @@ UID: CLOUD-ADM-003
 STATUS: Draft
 TITLE: Service statistics
 STATEMENT: A daily job shall count the totals of SYS-ADM-002 and the spread of flash wear levels; no per-home view.
-COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ADM-002
@@ -831,7 +794,7 @@ UID: CLOUD-ADM-004
 STATUS: Draft
 TITLE: Test environment
 STATEMENT: The test environment shall be a separate deployment with its own database, keys and update server, sharing no credentials with production. The test data tool shall not be part of the production build. A tablet is registered in one environment only: production never accepts a test tablet, and the test environment never accepts a production tablet.
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): reworded to be verifiable (config review; test data API answers "not found" on production).
+COMMENT: Verified by config review; the test data API answers "not found" on production.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ADM-004
@@ -850,7 +813,7 @@ UID: CLOUD-PLT-001
 STATUS: Draft
 TITLE: Database
 STATEMENT: The cloud shall store its data in PostgreSQL, database homenet_db, using its own database user, never a superuser.
-COMMENT: Changed 2026-12-18 (Oleh): never a superuser (the current code uses the postgres superuser, to be fixed).
+COMMENT: The current code uses the postgres superuser, to be fixed.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -860,10 +823,7 @@ UID: CLOUD-PLT-002
 STATUS: Draft
 TITLE: Encrypted connections
 STATEMENT: All cloud web pages, APIs and WebSocket connections shall use HTTPS or WSS with TLS 1.2 or newer; plain HTTP is redirected to HTTPS, and HSTS is on.
-COMMENT: >>>
-Changed 2026-12-18 (Oleh): CLOUD-PLT-003 (WSS) merged here; TLS 1.2+, redirect and HSTS added.
-Domain not chosen yet; homenet.com belongs to someone else and may appear only as a placeholder.
-<<<
+COMMENT: Domain not chosen yet; homenet.com belongs to someone else and may appear only as a placeholder.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -873,7 +833,7 @@ UID: CLOUD-PLT-005
 STATUS: Draft
 TITLE: Web server
 STATEMENT: All internet traffic shall go through Nginx, which decrypts HTTPS and WSS (CLOUD-PLT-002), passes API and WebSocket traffic to the backend, which is not reachable from the internet itself, and limits request rates per address.
-COMMENT: Changed 2026-12-18 (Oleh): says what Nginx does. Test: backend port closed from outside; too many requests get 429.
+COMMENT: Test: backend port closed from outside; too many requests get 429.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -883,7 +843,7 @@ UID: CLOUD-PLT-006
 STATUS: Draft
 TITLE: Background jobs
 STATEMENT: Push, SMS and email shall be sent through a job queue in Redis (for example BullMQ), so that a failed send is retried with growing waits and a backend restart loses nothing.
-COMMENT: Changed 2026-12-17: replaces "Message broker" (RabbitMQ): one service less, Redis is already there. Changed 2026-12-18 (Oleh): says why. Test: block the SMS provider, trigger an alarm, unblock: the SMS still arrives.
+COMMENT: Replaces RabbitMQ: one service less, Redis is already there. Test: block the SMS provider, trigger an alarm, unblock: the SMS still arrives.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -893,7 +853,7 @@ UID: CLOUD-PLT-007
 STATUS: Draft
 TITLE: Redis
 STATEMENT: The cloud shall use Redis, not reachable from the internet, password required, and with append-only persistence written every second, for attempt counters, the job queue and the weather copy. Accounts, sessions, codes and memberships stay in PostgreSQL. The first release runs one backend server.
-COMMENT: Changed 2026-12-17: says what Redis holds. Changed 2026-12-18 (Oleh): title was "Cache"; password and persistence kind added; one backend server in the first release, several servers Later (house-control-requirements#57).
+COMMENT: One backend server in the first release; several servers later (house-control-requirements#57).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -903,7 +863,6 @@ UID: CLOUD-PLT-008
 STATUS: Draft
 TITLE: Database backups
 STATEMENT: The cloud's database shall be backed up daily, encrypted, stored in another zone than the database, and each backup deleted after 30 days. A restore from a backup is tested once a month.
-COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): other zone, monthly restore test.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-016
@@ -913,7 +872,7 @@ UID: CLOUD-PLT-009
 STATUS: Draft
 TITLE: Monitoring
 STATEMENT: The cloud shall check its own parts (servers, database, Redis, job queue, push and SMS sending) and alert the service operator within 5 minutes when one fails.
-COMMENT: Added 2026-12-18 (Oleh): alarm notifications go through the cloud, so the operator must know first when it is down.
+COMMENT: Alarm notifications go through the cloud, so the operator must know first when it is down.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002

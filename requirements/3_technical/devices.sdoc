@@ -27,7 +27,7 @@ UID: DEV-SNS-001
 STATUS: Draft
 TITLE: Battery voltage
 STATEMENT: The sensor shall measure its battery voltage right after a radio transmission (under load) and report it in millivolts through the HomeNET battery voltage characteristic (PROTO-BLE-002): at least once a day and whenever it has dropped by more than 20 mV since the last report. The sensor shall not convert it into a percentage.
-COMMENT: Changed 2026-12-13: millivolts under load instead of the standard Battery Service percentage; core converts voltage to a level (CORE-SNS-006) (Oleh).
+COMMENT: Millivolts under load instead of the standard Battery Service percentage; core converts voltage to a level (CORE-SNS-006).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-014
@@ -46,9 +46,7 @@ UID: DEV-MOT-001
 STATUS: Draft
 TITLE: Sensor part
 STATEMENT: The motion sensor shall use a pyroelectric infrared sensor: HC-SR501, IRS-B210ST01-R1 or IML-0669.
-COMMENT: >>>
-Open: HC-SR501 is a 5 V module with a digital output; it does not fit a 3 V battery sensor or ADC sampling. The Murata IRS-B210ST01 (analog) does.
-<<<
+COMMENT: Open: HC-SR501 is a 5 V module with a digital output; it does not fit a 3 V battery sensor or ADC sampling. The Murata IRS-B210ST01 (analog) does.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -58,9 +56,7 @@ UID: DEV-MOT-002
 STATUS: Draft
 TITLE: Calibration time
 STATEMENT: The motion sensor shall calibrate for X seconds after it starts.
-COMMENT: >>>
-Open: X is not a value.
-<<<
+COMMENT: Open: the value of X.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-010
@@ -70,9 +66,7 @@ UID: DEV-MOT-003
 STATUS: Draft
 TITLE: Periodic ADC reading
 STATEMENT: The motion sensor shall wake up periodically to read the ADC.
-COMMENT: >>>
-Open: the period is not stated.
-<<<
+COMMENT: Open: the period.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -82,9 +76,7 @@ UID: DEV-MOT-004
 STATUS: Draft
 TITLE: Averaging
 STATEMENT: The motion sensor shall average X ADC samples.
-COMMENT: >>>
-Open: X is not a value.
-<<<
+COMMENT: Open: the value of X.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -103,9 +95,7 @@ UID: DEV-MOT-006
 STATUS: Draft
 TITLE: Hold-off
 STATEMENT: After a detection, the motion sensor shall wait X seconds before detecting again.
-COMMENT: >>>
-Open: X is not a value.
-<<<
+COMMENT: Open: the value of X.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-MOT-001
@@ -234,9 +224,7 @@ UID: DEV-PCB-009
 STATUS: Draft
 TITLE: Antenna
 STATEMENT: The sensor antenna shall reach a signal strength (RSSI) of TBD dBm at TBD m from the tablet.
-COMMENT: >>>
-Open: no target value; the architecture still says "Clarify BLE chip version".
-<<<
+COMMENT: Open: no target value; the architecture still says "Clarify BLE chip version".
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
