@@ -26,7 +26,9 @@ STATEMENT: Behaviour shared by every sensor: tamper, LED, button, battery.
 UID: DEV-SNS-001
 STATUS: Draft
 TITLE: Battery voltage
-STATEMENT: The sensor shall measure its battery voltage right after a radio transmission (under load) and report it in millivolts through the HomeNET battery voltage characteristic (PROTO-BLE-002): at least once a day and whenever it has dropped by more than 20 mV since the last report. The sensor shall not convert it into a percentage.
+STATEMENT: >>>
+The sensor shall measure its battery voltage right after a radio transmission (under load) and report it in millivolts through the HomeNET battery voltage characteristic ([LINK: PROTO-BLE-002, PROTO-BLE-002]): at least once a day and whenever it has dropped by more than 20 mV since the last report. The sensor shall not convert it into a percentage.
+<<<
 COMMENT: Millivolts under load instead of the standard Battery Service percentage; core converts voltage to a level (CORE-SNS-006).
 RELATIONS:
 - TYPE: Parent
@@ -131,7 +133,9 @@ RELATIONS:
 UID: DEV-UPD-002
 STATUS: Draft
 TITLE: Update error codes
-STATEMENT: The firmware update shall return negative response codes defined in PROTO-UPD-001.
+STATEMENT: >>>
+The firmware update shall return negative response codes defined in [LINK: PROTO-UPD-001, PROTO-UPD-001].
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-006

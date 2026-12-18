@@ -10,7 +10,7 @@ How the parts of HomeNET work together to deliver the customer requirements: whi
 
 Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example SYS-MOT-001. The feature code is shared by all levels: CUS-MOT and SYS-MOT are the customer and system parts of motion detection, and each technical document uses its component as level (for example DEV-MOT for the sensor firmware).
 
-In comments, "Open:" marks an open question (those from the first review are also tasks in the HomeNET GitHub project) and "Later:" marks something not planned for the first version. "Added 2026-12-09 (first draft)" marks requirements still to be reviewed.
+In comments, "Open:" marks an open question (those from the first review are also tasks in the HomeNET GitHub project) and "Later:" marks something not planned for the first version.
 <<<
 
 [[SECTION]]
@@ -33,7 +33,9 @@ RELATIONS:
 UID: SYS-CTL-002
 STATUS: Draft
 TITLE: Remote control through the cloud
-STATEMENT: Remote commands shall go from the web app to the cloud and from the cloud to the tablet. The tablet shall open and keep an outgoing, encrypted connection to the cloud, so that the home router needs no port forwarding. The cloud shall never reach devices directly; the tablet checks every remote command against its own copy of the user's permissions (SYS-ACC-024).
+STATEMENT: >>>
+Remote commands shall go from the web app to the cloud and from the cloud to the tablet. The tablet shall open and keep an outgoing, encrypted connection to the cloud, so that the home router needs no port forwarding. The cloud shall never reach devices directly; the tablet checks every remote command against its own copy of the user's permissions ([LINK: SYS-ACC-024, SYS-ACC-024]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
@@ -107,7 +109,9 @@ STATEMENT: The screen the tablet shows first and always returns to. It answers a
 UID: SYS-HOM-001
 STATUS: Draft
 TITLE: Home status
-STATEMENT: The home screen shall show, from the tablet's own data and without the cloud, the arming mode and then the open notifications (SYS-NTF-001, SYS-NTF-007) in this order: alarms, warnings to review, conditions, requests. When nothing is open, it shall show "All OK".
+STATEMENT: >>>
+The home screen shall show, from the tablet's own data and without the cloud, the arming mode and then the open notifications ([LINK: SYS-NTF-001, SYS-NTF-001], [LINK: SYS-NTF-007, SYS-NTF-007]) in this order: alarms, warnings to review, conditions, requests. When nothing is open, it shall show "All OK".
+<<<
 COMMENT: Built from the notification kinds; sensor problems (low battery, offline, tampered, paused) appear here as warnings or conditions.
 RELATIONS:
 - TYPE: Parent
@@ -117,7 +121,9 @@ RELATIONS:
 UID: SYS-HOM-002
 STATUS: Draft
 TITLE: Arm, disarm and panic
-STATEMENT: The home screen shall have buttons to arm (away), arm for the night and disarm, and a panic button. They shall follow the same rules as everywhere else: PIN or personal code, check before arming and exit delay (SYS-ALM-003, SYS-ALM-004, SYS-ALM-005), and the panic alarm rules (SYS-ALM-008).
+STATEMENT: >>>
+The home screen shall have buttons to arm (away), arm for the night and disarm, and a panic button. They shall follow the same rules as everywhere else: PIN or personal code, check before arming and exit delay ([LINK: SYS-ALM-003, SYS-ALM-003], [LINK: SYS-ALM-004, SYS-ALM-004], [LINK: SYS-ALM-005, SYS-ALM-005]), and the panic alarm rules ([LINK: SYS-ALM-008, SYS-ALM-008]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-HOM-002
@@ -133,8 +139,8 @@ TITLE: Favourites
 STATEMENT: >>>
 The home screen shall show up to a set number of favourites, chosen per tablet and the same for everyone using it. A favourite is either:
 
-- a switchable device, which one tap switches (SYS-DVC-009);
-- or a routine with a manual start, which one tap starts (SYS-RTN-002); the routine's tile shall show that it is running and then its result (done, or failed with the reason).
+- a switchable device, which one tap switches ([LINK: SYS-DVC-009, SYS-DVC-009]);
+- or a routine with a manual start, which one tap starts ([LINK: SYS-RTN-002, SYS-RTN-002]); the routine's tile shall show that it is running and then its result (done, or failed with the reason).
 
 A removed device or deleted routine shall drop out of the favourites. Changing the favourites shall need the edit devices and rooms permission or the admin PIN.
 <<<
@@ -149,7 +155,9 @@ RELATIONS:
 UID: SYS-HOM-004
 STATUS: Draft
 TITLE: Latest notifications
-STATEMENT: The home screen shall show the latest notifications, newest first and including resolved ones, and open the full list. The home status (SYS-HOM-001) shows what is open now; this list shows what happened.
+STATEMENT: >>>
+The home screen shall show the latest notifications, newest first and including resolved ones, and open the full list. The home status ([LINK: SYS-HOM-001, SYS-HOM-001]) shows what is open now; this list shows what happened.
+<<<
 COMMENT: Open: how many are shown (for example 3).
 RELATIONS:
 - TYPE: Parent
@@ -159,7 +167,9 @@ RELATIONS:
 UID: SYS-HOM-005
 STATUS: Draft
 TITLE: Status bar
-STATEMENT: On every screen the tablet shall show its active connection (Ethernet, Wi-Fi or mobile network, SYS-SET-003), whether its connection to the cloud is up, and its battery level when running on battery.
+STATEMENT: >>>
+On every screen the tablet shall show its active connection (Ethernet, Wi-Fi or mobile network, [LINK: SYS-SET-003, SYS-SET-003]), whether its connection to the cloud is up, and its battery level when running on battery.
+<<<
 COMMENT: The cloud state comes from the tablet's own connection to the cloud, not from a separate internet check.
 RELATIONS:
 - TYPE: Parent
@@ -169,7 +179,9 @@ RELATIONS:
 UID: SYS-HOM-006
 STATUS: Draft
 TITLE: Back to the home screen
-STATEMENT: After a set time without touch, the tablet shall return to the home screen and cancel any unfinished change. During an alarm, the tablet shall show the alarm on the full screen, over any other screen, until the alarm is ended (SYS-ALM-001).
+STATEMENT: >>>
+After a set time without touch, the tablet shall return to the home screen and cancel any unfinished change. During an alarm, the tablet shall show the alarm on the full screen, over any other screen, until the alarm is ended ([LINK: SYS-ALM-001, SYS-ALM-001]).
+<<<
 COMMENT: Open: the time (for example 2 minutes).
 RELATIONS:
 - TYPE: Parent
@@ -226,11 +238,11 @@ The tablet shall pair a new sensor through the bridge after either:
 
 **The request:**
 
-- it shall stay open, without expiry, until an OWNER approves or rejects it, the person at the tablet cancels it, or the device is paired with the PIN meanwhile; then it shall be resolved (SYS-NTF-007);
+- it shall stay open, without expiry, until an OWNER approves or rejects it, the person at the tablet cancels it, or the device is paired with the PIN meanwhile; then it shall be resolved ([LINK: SYS-NTF-007, SYS-NTF-007]);
 - only one request shall be open per tablet;
 - an approval shall not start the search by itself.
 
-No device shall be paired while the home is armed (away or night). The name and room shall be set during pairing. The pairing itself follows SYS-DVC-002, with step-by-step help on the tablet.
+No device shall be paired while the home is armed (away or night). The name and room shall be set during pairing. The pairing itself follows [LINK: SYS-DVC-002, SYS-DVC-002], with step-by-step help on the tablet.
 <<<
 COMMENT: The request does not expire; the short time limit is on the radio search instead (SYS-DVC-002).
 RELATIONS:
@@ -244,7 +256,7 @@ TITLE: Pairing window and identity
 STATEMENT: >>>
 To pair, the tablet shall:
 
-- show the general steps from the built-in help (SYS-SET-007) for putting a sensor into pairing mode (with a short press of its button, CUS-SNS-008);
+- show the general steps from the built-in help ([LINK: SYS-SET-007, SYS-SET-007]) for putting a sensor into pairing mode (with a short press of its button, [LINK: CUS-SNS-008, CUS-SNS-008]);
 - start the search only when the user starts it at the tablet, never by itself after a remote approval; the search shall last a set time;
 - search through the bridge and recognise each device found automatically, from the model and type it sends in its advertisement;
 - show the devices found with their type and model, accept only supported models, and then show the help for that type (for example mounting);
@@ -269,7 +281,7 @@ While not searching, the bridge shall report to the tablet any supported device 
 
 - The tablet shall show an information notification, one per device, removed when the device stops advertising.
 - When the tablet is linked, the same notification shall also appear quietly in the web app's notification list for OWNERs only: without a push to phones and without an Add action, since adding needs someone at the tablet.
-- Tapping it shall open adding with that device already selected; the admin PIN or OWNER approval (SYS-DVC-001) and the usual pairing (SYS-DVC-002, SYS-DVC-004) still apply.
+- Tapping it shall open adding with that device already selected; the admin PIN or OWNER approval ([LINK: SYS-DVC-001, SYS-DVC-001]) and the usual pairing ([LINK: SYS-DVC-002, SYS-DVC-002], [LINK: SYS-DVC-004, SYS-DVC-004]) still apply.
 - "Not mine" shall hide the hint for that device for a set time.
 - No hints shall be shown while the home is armed.
 <<<
@@ -314,7 +326,9 @@ RELATIONS:
 UID: SYS-DVC-007
 STATUS: Draft
 TITLE: Add an appliance
-STATEMENT: Later: adding an appliance shall follow a procedure per kind (common standard, maker's app, infrared), to be specified. The sensor pairing (SYS-DVC-001, SYS-DVC-002) does not apply to appliances.
+STATEMENT: >>>
+Later: adding an appliance shall follow a procedure per kind (common standard, maker's app, infrared), to be specified. The sensor pairing ([LINK: SYS-DVC-001, SYS-DVC-001], [LINK: SYS-DVC-002, SYS-DVC-002]) does not apply to appliances.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-DVC-009
@@ -335,7 +349,7 @@ For each sensor the tablet shall keep:
 - its type, online state, signal strength and last report time;
 - depending on the type: its reading (measuring sensors), its on or off state (smart plug and relay) and its battery level (Good, Low, Replace now) for battery-powered sensors.
 
-A sensor is offline when it misses its check-ins (SYS-SNS-016). Signal strength shall be shown as a simple level (1 to 4 bars), not a number. Later, for each appliance, the tablet shall keep its state and online state as far as its interface allows (SYS-INT-002).
+A sensor is offline when it misses its check-ins ([LINK: SYS-SNS-016, SYS-SNS-016]). Signal strength shall be shown as a simple level (1 to 4 bars), not a number. Later, for each appliance, the tablet shall keep its state and online state as far as its interface allows ([LINK: SYS-INT-002, SYS-INT-002]).
 <<<
 COMMENT: Open: battery voltage thresholds per sensor type (SYS-SNS).
 RELATIONS:
@@ -365,7 +379,9 @@ RELATIONS:
 UID: SYS-DVC-010
 STATUS: Draft
 TITLE: Device details
-STATEMENT: The tablet shall show for each device its full state, its recent events, its charts, its settings and its help page from the built-in help (SYS-SET-007).
+STATEMENT: >>>
+The tablet shall show for each device its full state, its recent events, its charts, its settings and its help page from the built-in help ([LINK: SYS-SET-007, SYS-SET-007]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-DVC-004
@@ -392,7 +408,9 @@ RELATIONS:
 UID: SYS-DVC-013
 STATUS: Draft
 TITLE: Changes to devices and rooms
-STATEMENT: Renaming devices, editing rooms, moving devices between rooms and changing favourites shall need the edit devices and rooms permission (SYS-OWN-016) or the admin PIN. Each change shall be recorded with who made it and passed to the web app through the cloud.
+STATEMENT: >>>
+Renaming devices, editing rooms, moving devices between rooms and changing favourites shall need the edit devices and rooms permission ([LINK: SYS-OWN-016, SYS-OWN-016]) or the admin PIN. Each change shall be recorded with who made it and passed to the web app through the cloud.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-DVC-005
@@ -408,7 +426,7 @@ TITLE: Unpairing
 STATEMENT: >>>
 Removing a device shall always be started by a person, never by the tablet itself:
 
-- by a user at the tablet, authorised by the admin PIN or by an OWNER approving the request in the web app (as for pairing, SYS-DVC-001);
+- by a user at the tablet, authorised by the admin PIN or by an OWNER approving the request in the web app (as for pairing, [LINK: SYS-DVC-001, SYS-DVC-001]);
 - or directly by an OWNER in the web app while the tablet is linked and online.
 
 The tablet shall then unpair the device, delete its settings and tell the device to forget its keys. If the device cannot be reached, the tablet shall remove it anyway and delete its keys, so that it cannot come back without being paired again. Its history shall be kept for statistics until it expires.
@@ -425,9 +443,9 @@ TITLE: Setup questions
 STATEMENT: >>>
 Right after a sensor is paired, and before it is shown as added, the tablet shall ask:
 
-- its name (SYS-DVC-011) and room (SYS-DVC-012);
-- for a contact sensor: door or window (SYS-OSN-008);
-- for a contact or motion sensor: whether it is on the entry path (SYS-ALM-004).
+- its name ([LINK: SYS-DVC-011, SYS-DVC-011]) and room ([LINK: SYS-DVC-012, SYS-DVC-012]);
+- for a contact sensor: door or window ([LINK: SYS-OSN-008, SYS-OSN-008]);
+- for a contact or motion sensor: whether it is on the entry path ([LINK: SYS-ALM-004, SYS-ALM-004]).
 
 Each question shall have a default answer, and every answer shall be changeable later in the sensor's settings.
 <<<
@@ -449,7 +467,9 @@ STATEMENT: History and charts. The history lives only on the tablet; the web app
 UID: SYS-STA-001
 STATUS: Draft
 TITLE: History store
-STATEMENT: The tablet shall record, with the time in UTC: sensor readings, smart plug and relay states, arming changes, alarms, battery levels and offline periods. It shall keep the raw records for a short period and after that only hourly averages or counts, until the retention period ends (SYS-STA-006).
+STATEMENT: >>>
+The tablet shall record, with the time in UTC: sensor readings, smart plug and relay states, arming changes, alarms, battery levels and offline periods. It shall keep the raw records for a short period and after that only hourly averages or counts, until the retention period ends ([LINK: SYS-STA-006, SYS-STA-006]).
+<<<
 COMMENT: >>>
 Raw and aggregated data, to limit flash wear and size.
 Open: raw period (for example 7 days); sampling rate per reading.
@@ -468,7 +488,9 @@ RELATIONS:
 UID: SYS-STA-002
 STATUS: Draft
 TITLE: Charts
-STATEMENT: The tablet shall build charts by room or by device for the last day, week and month: from the raw records for the last day and from the hourly data for longer periods, with times shown in local time. The same charts shall appear on the Statistics page and in the device details (SYS-DVC-010). A removed device shall appear as "(removed)" until its history expires.
+STATEMENT: >>>
+The tablet shall build charts by room or by device for the last day, week and month: from the raw records for the last day and from the hourly data for longer periods, with times shown in local time. The same charts shall appear on the Statistics page and in the device details ([LINK: SYS-DVC-010, SYS-DVC-010]). A removed device shall appear as "(removed)" until its history expires.
+<<<
 COMMENT: Local time is applied only when showing, so daylight-saving days do not break daily charts.
 RELATIONS:
 - TYPE: Parent
@@ -486,7 +508,9 @@ RELATIONS:
 UID: SYS-STA-003
 STATUS: Draft
 TITLE: Statistics in the web app
-STATEMENT: The web app shall show the same charts by asking the tablet for them on demand through its cloud connection (SYS-CTL-002). The cloud shall pass the charts through without storing the history. When the tablet is offline, the web app shall say that statistics are not available.
+STATEMENT: >>>
+The web app shall show the same charts by asking the tablet for them on demand through its cloud connection ([LINK: SYS-CTL-002, SYS-CTL-002]). The cloud shall pass the charts through without storing the history. When the tablet is offline, the web app shall say that statistics are not available.
+<<<
 COMMENT: Keeps the history on the tablet only, so the personal data copy (CUS-ACC-023) is not affected.
 RELATIONS:
 - TYPE: Parent
@@ -496,7 +520,9 @@ RELATIONS:
 UID: SYS-STA-004
 STATUS: Draft
 TITLE: Who can see statistics
-STATEMENT: In the web app, OWNERs and MEMBERs shall see statistics and GUESTs shall not. Motion activity and security history shall also need the home security permission (SYS-OWN-014). On the tablet, statistics are visible to anyone at the tablet, like the rest of its screens.
+STATEMENT: >>>
+In the web app, OWNERs and MEMBERs shall see statistics and GUESTs shall not. Motion activity and security history shall also need the home security permission ([LINK: SYS-OWN-014, SYS-OWN-014]). On the tablet, statistics are visible to anyone at the tablet, like the rest of its screens.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-STA-008
@@ -549,12 +575,12 @@ The routine engine shall support these triggers:
 
 - time and schedule;
 - sensor events (motion, leak, door or window opened or closed);
-- camera motion events (SYS-CAM-005);
+- camera motion events ([LINK: SYS-CAM-005, SYS-CAM-005]);
 - values (temperature or humidity above or below a limit). A value trigger shall fire once when the value crosses the limit, with a small hysteresis, not on every reading beyond it;
 - arming mode changes;
 - device state changes (smart plug or relay switched, sensor offline or back online, battery Low);
 - the start of an alarm;
-- a manual start by a button on the tablet or in the web app. A manual start shall be allowed to anyone at the tablet and, in the web app, to users with the remote control permission (SYS-OWN-015).
+- a manual start by a button on the tablet or in the web app. A manual start shall be allowed to anyone at the tablet and, in the web app, to users with the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]).
 <<<
 COMMENT: Open: sunrise and sunset; the tablet could calculate them offline from the city set for the weather (SYS-HOM-007).
 RELATIONS:
@@ -574,7 +600,9 @@ RELATIONS:
 UID: SYS-RTN-004
 STATUS: Draft
 TITLE: Actions
-STATEMENT: The routine engine shall support switching the smart plug or the relay on or off (appliances later), optionally for a set time, sending an information notification, recording a chosen camera for a set time (SYS-CAM-006) and arming the home in away or night mode (SYS-RTN-008).
+STATEMENT: >>>
+The routine engine shall support switching the smart plug or the relay on or off (appliances later), optionally for a set time, sending an information notification, recording a chosen camera for a set time ([LINK: SYS-CAM-006, SYS-CAM-006]) and arming the home in away or night mode ([LINK: SYS-RTN-008, SYS-RTN-008]).
+<<<
 COMMENT: If the camera is offline, the action fails as in SYS-RTN-010.
 RELATIONS:
 - TYPE: Parent
@@ -584,7 +612,9 @@ RELATIONS:
 UID: SYS-RTN-005
 STATUS: Draft
 TITLE: Forbidden actions
-STATEMENT: The routine engine shall reject any routine that disarms, silences or acknowledges an alarm, or turns off a leak warning, both when the routine is saved and each time it runs. While a gas alarm is active, no routine shall switch anything (SYS-OSN-011).
+STATEMENT: >>>
+The routine engine shall reject any routine that disarms, silences or acknowledges an alarm, or turns off a leak warning, both when the routine is saved and each time it runs. While a gas alarm is active, no routine shall switch anything ([LINK: SYS-OSN-011, SYS-OSN-011]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-005
@@ -611,7 +641,9 @@ RELATIONS:
 UID: SYS-RTN-008
 STATUS: Draft
 TITLE: Arming by a routine
-STATEMENT: A routine shall arm the home by the same rules as a person (SYS-ALM-003, SYS-ALM-004, SYS-ALM-005), including the exit delay. If the check before arming finds a problem, such as an open window, the routine shall not arm and shall send a warning to review that says why, because nobody is there to choose "arm anyway". The arming history shall name the routine as who armed.
+STATEMENT: >>>
+A routine shall arm the home by the same rules as a person ([LINK: SYS-ALM-003, SYS-ALM-003], [LINK: SYS-ALM-004, SYS-ALM-004], [LINK: SYS-ALM-005, SYS-ALM-005]), including the exit delay. If the check before arming finds a problem, such as an open window, the routine shall not arm and shall send a warning to review that says why, because nobody is there to choose "arm anyway". The arming history shall name the routine as who armed.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-004
@@ -644,7 +676,9 @@ RELATIONS:
 UID: SYS-RTN-011
 STATUS: Draft
 TITLE: Time and restarts
-STATEMENT: Running timers (such as "on for 30 minutes") shall survive a tablet restart. Scheduled triggers missed while the tablet was off shall be skipped, not run late. Time triggers shall use the tablet clock (SYS-SET-004) and work without internet.
+STATEMENT: >>>
+Running timers (such as "on for 30 minutes") shall survive a tablet restart. Scheduled triggers missed while the tablet was off shall be skipped, not run late. Time triggers shall use the tablet clock ([LINK: SYS-SET-004, SYS-SET-004]) and work without internet.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-002
@@ -659,9 +693,9 @@ STATEMENT: >>>
 The web app shall show the home's routines with their last run and its result.
 
 - Users with the edit devices and rooms permission shall be able to create, edit, delete and turn on and off routines.
-- Each change shall be sent to the tablet, checked there by the same rules as on the tablet (SYS-RTN-005) and confirmed back; the tablet keeps the only working copy.
+- Each change shall be sent to the tablet, checked there by the same rules as on the tablet ([LINK: SYS-RTN-005, SYS-RTN-005]) and confirmed back; the tablet keeps the only working copy.
 - While the tablet is offline, routines shall be shown read-only.
-- Routines with a manual start shall be startable from the web app (SYS-RTN-002).
+- Routines with a manual start shall be startable from the web app ([LINK: SYS-RTN-002, SYS-RTN-002]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -800,7 +834,9 @@ RELATIONS:
 UID: SYS-SNS-009
 STATUS: Draft
 TITLE: Detection on and off
-STATEMENT: A sensor's detection shall be paused and resumed by a configuration setting from the tablet, with the limits of CUS-SNS-007: only by a person with the home security permission (CUS-OWN-010) or with the admin PIN at the tablet, and never while the home is armed. The tablet shall record who paused or resumed the sensor and when.
+STATEMENT: >>>
+A sensor's detection shall be paused and resumed by a configuration setting from the tablet, with the limits of [LINK: CUS-SNS-007, CUS-SNS-007]: only by a person with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]) or with the admin PIN at the tablet, and never while the home is armed. The tablet shall record who paused or resumed the sensor and when.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SNS-007
@@ -832,9 +868,9 @@ STATEMENT: >>>
 The button shall be reachable only with the case open, behind the tamper switch.
 
 - A short press of a sensor's button shall start pairing mode.
-- A long press shall reset the sensor to its factory settings: it forgets its keys and settings. A paired sensor shall first report the reset to the tablet, which shall treat it as tampering (CUS-SNS-001, CUS-SNS-008): a warning to review while the home is disarmed and an alarm while it is armed, except while the sensor is in maintenance mode (SYS-SNS-018).
+- A long press shall reset the sensor to its factory settings: it forgets its keys and settings. A paired sensor shall first report the reset to the tablet, which shall treat it as tampering ([LINK: CUS-SNS-001, CUS-SNS-001], [LINK: CUS-SNS-008, CUS-SNS-008]): a warning to review while the home is disarmed and an alarm while it is armed, except while the sensor is in maintenance mode ([LINK: SYS-SNS-018, SYS-SNS-018]).
 
-The product firmware shall have no off function. Smoke and gas sensors shall also have a second button on the outside for test and hush (SYS-OSN-009, SYS-OSN-011); it shall not start pairing or reset.
+The product firmware shall have no off function. Smoke and gas sensors shall also have a second button on the outside for test and hush ([LINK: SYS-OSN-009, SYS-OSN-009], [LINK: SYS-OSN-011, SYS-OSN-011]); it shall not start pairing or reset.
 <<<
 COMMENT: >>>
 No off function, so an intruder cannot silently switch off a security sensor; an off function may stay in development firmware for debugging.
@@ -876,7 +912,9 @@ RELATIONS:
 UID: SYS-SNS-016
 STATUS: Draft
 TITLE: Missing sensor
-STATEMENT: The tablet shall expect a report from every paired sensor at least once per check-in interval. If a sensor misses its check-ins for a set time, the tablet shall mark it offline and send a condition notification; the condition clears when the sensor reports again. A sensor in maintenance mode (SYS-SNS-018) shall be shown as "In maintenance" instead, with no notification.
+STATEMENT: >>>
+The tablet shall expect a report from every paired sensor at least once per check-in interval. If a sensor misses its check-ins for a set time, the tablet shall mark it offline and send a condition notification; the condition clears when the sensor reports again. A sensor in maintenance mode ([LINK: SYS-SNS-018, SYS-SNS-018]) shall be shown as "In maintenance" instead, with no notification.
+<<<
 COMMENT: Open: check-in interval and offline time per sensor type; jamming detection on the bridge.
 RELATIONS:
 - TYPE: Parent
@@ -914,7 +952,9 @@ STATEMENT: How the motion sensor reports movement, and how it is set up and test
 UID: SYS-MOT-001
 STATUS: Draft
 TITLE: Detection report
-STATEMENT: The motion sensor shall report each detection to the tablet at once, subject to the hold-off time (SYS-MOT-002). The tablet works out "No motion" itself (SYS-MOT-007).
+STATEMENT: >>>
+The motion sensor shall report each detection to the tablet at once, subject to the hold-off time ([LINK: SYS-MOT-002, SYS-MOT-002]). The tablet works out "No motion" itself ([LINK: SYS-MOT-007, SYS-MOT-007]).
+<<<
 COMMENT: The sensor reports detections only, not every state change.
 RELATIONS:
 - TYPE: Parent
@@ -926,7 +966,9 @@ RELATIONS:
 UID: SYS-MOT-002
 STATUS: Draft
 TITLE: Hold-off time
-STATEMENT: After reporting a detection, the motion sensor shall not report again until a set hold-off time has passed, to save battery. A walk test (SYS-MOT-009) turns the hold-off off.
+STATEMENT: >>>
+After reporting a detection, the motion sensor shall not report again until a set hold-off time has passed, to save battery. A walk test ([LINK: SYS-MOT-009, SYS-MOT-009]) turns the hold-off off.
+<<<
 COMMENT: Open: the hold-off time (for example 2 minutes).
 RELATIONS:
 - TYPE: Parent
@@ -936,7 +978,9 @@ RELATIONS:
 UID: SYS-MOT-003
 STATUS: Draft
 TITLE: Motion notification limit
-STATEMENT: The tablet shall send at most one motion information notification (CUS-MOT-002) per sensor within a set time. This limit shall not apply to alarms: a detection while armed is always handled at once.
+STATEMENT: >>>
+The tablet shall send at most one motion information notification ([LINK: CUS-MOT-002, CUS-MOT-002]) per sensor within a set time. This limit shall not apply to alarms: a detection while armed is always handled at once.
+<<<
 COMMENT: Open: the time (for example 10 minutes).
 RELATIONS:
 - TYPE: Parent
@@ -1041,7 +1085,9 @@ RELATIONS:
 UID: SYS-OSN-002
 STATUS: Draft
 TITLE: Relay control
-STATEMENT: The tablet shall switch a relay on and off through the bridge and read back its state, like a smart plug (SYS-DVC-009). After a power cut, a relay shall return to the state set for it: off, on or its last state.
+STATEMENT: >>>
+The tablet shall switch a relay on and off through the bridge and read back its state, like a smart plug ([LINK: SYS-DVC-009, SYS-DVC-009]). After a power cut, a relay shall return to the state set for it: off, on or its last state.
+<<<
 COMMENT: Open: default state after a power cut (for example off); a timed pulse mode for gates and dry contacts.
 RELATIONS:
 - TYPE: Parent
@@ -1070,7 +1116,9 @@ RELATIONS:
 UID: SYS-OSN-005
 STATUS: Draft
 TITLE: Leak sensor
-STATEMENT: A leak sensor shall report a leak at once and sound its own buzzer until it is dry or the alarm is silenced from the tablet or web app (SYS-ALM-007). The tablet shall treat a leak as an alarm in every mode and show the sensor as "Dry" again when it reports dry. When a sensor reports dry after a leak, the tablet shall show a tip to clean and check the sensor, with a link to that help page.
+STATEMENT: >>>
+A leak sensor shall report a leak at once and sound its own buzzer until it is dry or the alarm is silenced from the tablet or web app ([LINK: SYS-ALM-007, SYS-ALM-007]). The tablet shall treat a leak as an alarm in every mode and show the sensor as "Dry" again when it reports dry. When a sensor reports dry after a leak, the tablet shall show a tip to clean and check the sensor, with a link to that help page.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-004
@@ -1082,7 +1130,7 @@ TITLE: Valve
 STATEMENT: >>>
 A valve shall open and close on a command from the tablet and report its state: Open, Closed, Moving or Stuck.
 
-- The tablet and the web app shall send these commands like a switching device (SYS-DVC-009), with the same permissions.
+- The tablet and the web app shall send these commands like a switching device ([LINK: SYS-DVC-009, SYS-DVC-009]), with the same permissions.
 - If the valve does not reach the commanded position within a time limit, it shall report Stuck and the tablet shall send a warning to review.
 - The valve shall run on mains power with a battery backup, so it can still close during a power cut.
 - Once a month the valve shall move a short way and back, so it does not seize; it shall skip this while a leak alarm is active.
@@ -1096,7 +1144,9 @@ RELATIONS:
 UID: SYS-OSN-007
 STATUS: Draft
 TITLE: Water shut-off
-STATEMENT: When a leak alarm starts, the tablet shall close every paired valve (SYS-OSN-006). While the leak alarm is active, no routine shall open a valve; only a person can open it, with the same permissions as for switching devices.
+STATEMENT: >>>
+When a leak alarm starts, the tablet shall close every paired valve ([LINK: SYS-OSN-006, SYS-OSN-006]). While the leak alarm is active, no routine shall open a valve; only a person can open it, with the same permissions as for switching devices.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-005
@@ -1119,7 +1169,7 @@ A smoke sensor shall sound its own siren and report at once. The tablet shall tr
 
 - A hush button on the outside of the sensor, which is also its test button, shall mute its siren for a set time; the siren shall sound again if smoke is still there.
 - The siren shall not be muted remotely.
-- When a smoke sensor is added, the tablet shall create two maintenance reminders for it (SYS-RMD-003): a monthly test and a replacement 10 years after it was added; removing the sensor shall remove them.
+- When a smoke sensor is added, the tablet shall create two maintenance reminders for it ([LINK: SYS-RMD-003, SYS-RMD-003]): a monthly test and a replacement 10 years after it was added; removing the sensor shall remove them.
 <<<
 COMMENT: >>>
 EN 14604 allows a time-limited silence at the sensor.
@@ -1133,7 +1183,9 @@ RELATIONS:
 UID: SYS-OSN-010
 STATUS: Draft
 TITLE: Heat alarm
-STATEMENT: A climate sensor shall measure the temperature every few seconds. When the temperature passes a fixed limit or rises faster than a set rate, the sensor shall send a heat alarm to the tablet immediately, without waiting for its next regular climate report (SYS-OSN-003). The tablet shall treat this as an alarm in every mode.
+STATEMENT: >>>
+A climate sensor shall measure the temperature every few seconds. When the temperature passes a fixed limit or rises faster than a set rate, the sensor shall send a heat alarm to the tablet immediately, without waiting for its next regular climate report ([LINK: SYS-OSN-003, SYS-OSN-003]). The tablet shall treat this as an alarm in every mode.
+<<<
 COMMENT: >>>
 Checking locally costs little battery; only the report uses the radio.
 Open: limit and rate (for example 57 degrees Celsius, 8 degrees per minute); check interval.
@@ -1165,7 +1217,9 @@ RELATIONS:
 UID: SYS-OSN-012
 STATUS: Draft
 TITLE: Water shut-off notice
-STATEMENT: When a valve is added, the tablet shall show that it closes automatically on any leak alarm, with a link to help. When a leak alarm closes the valves (SYS-OSN-007), the leak alarm notification shall show the result for each valve: closed, or Stuck with advice to close the water by hand. It shall offer an "Open valve" action, with a confirmation, to people with the switching permission.
+STATEMENT: >>>
+When a valve is added, the tablet shall show that it closes automatically on any leak alarm, with a link to help. When a leak alarm closes the valves ([LINK: SYS-OSN-007, SYS-OSN-007]), the leak alarm notification shall show the result for each valve: closed, or Stuck with advice to close the water by hand. It shall offer an "Open valve" action, with a confirmation, to people with the switching permission.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-012
@@ -1183,7 +1237,9 @@ STATEMENT: Sound alarms on danger.
 UID: SYS-ALM-001
 STATUS: Draft
 TITLE: Siren
-STATEMENT: The system shall sound the siren for every notification of the kind alarm (SYS-NTF-001), and for no other kind.
+STATEMENT: >>>
+The system shall sound the siren for every notification of the kind alarm ([LINK: SYS-NTF-001, SYS-NTF-001]), and for no other kind.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-005
@@ -1230,7 +1286,7 @@ STATEMENT: >>>
 **Entry delay:** when a sensor on an entry path detects while armed, the tablet shall start an entry delay and sound the alarm only if the home is not disarmed before it ends.
 
 - Both delays shall be set by the local admin.
-- Each contact and motion sensor shall be marked as on the entry path or not: asked when it is added (SYS-DVC-015), with the default yes for a door and no for a window or motion sensor, and changeable later in its settings.
+- Each contact and motion sensor shall be marked as on the entry path or not: asked when it is added ([LINK: SYS-DVC-015, SYS-DVC-015]), with the default yes for a door and no for a window or motion sensor, and changeable later in its settings.
 <<<
 COMMENT: Open: default delays (for example 30 s exit, 30 s entry).
 RELATIONS:
@@ -1263,7 +1319,7 @@ The rules shall run on the tablet only. They are fixed in the tablet software an
 
 - the mode;
 - paused and excluded sensors;
-- the delays (SYS-ALM-004).
+- the delays ([LINK: SYS-ALM-004, SYS-ALM-004]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1279,7 +1335,7 @@ STATEMENT: >>>
 An alarm shall stay active until someone acknowledges it or disarms.
 
 - Silencing shall stop the siren and the buzzers of the leak sensors the tablet can reach, but keep the alarm active; a new detection shall sound again.
-- Smoke and gas sensors cannot be silenced from the tablet (SYS-OSN-009, SYS-OSN-011).
+- Smoke and gas sensors cannot be silenced from the tablet ([LINK: SYS-OSN-009, SYS-OSN-009], [LINK: SYS-OSN-011, SYS-OSN-011]).
 - Silencing and acknowledging shall need the home security permission or the admin PIN, and be recorded.
 <<<
 RELATIONS:
@@ -1380,7 +1436,9 @@ STATEMENT: Messages about events at home and changes to the user's account and t
 UID: SYS-NTF-001
 STATUS: Draft
 TITLE: Notification kind
-STATEMENT: Each notification shall have one of the five kinds of CUS-NTF-001: alarm, warning to review, condition, request or information. The kind decides how it is shown, whether it must be acknowledged and whether it clears by itself.
+STATEMENT: >>>
+Each notification shall have one of the five kinds of [LINK: CUS-NTF-001, CUS-NTF-001]: alarm, warning to review, condition, request or information. The kind decides how it is shown, whether it must be acknowledged and whether it clears by itself.
+<<<
 COMMENT: Alarm is the critical level the siren needs (SYS-ALM-001).
 RELATIONS:
 - TYPE: Parent
@@ -1530,7 +1588,9 @@ STATEMENT: Registration, login and the user's profile.
 UID: SYS-ACC-001
 STATUS: Draft
 TITLE: Login session lifetime
-STATEMENT: A login session shall expire after a time without use set by the service operator, by default 30 days; each use shall extend it, up to a maximum set by the service operator, by default 90 days after the login. The session lifetime applies to the refresh token (SYS-ACC-009).
+STATEMENT: >>>
+A login session shall expire after a time without use set by the service operator, by default 30 days; each use shall extend it, up to a maximum set by the service operator, by default 90 days after the login. The session lifetime applies to the refresh token ([LINK: SYS-ACC-009, SYS-ACC-009]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-012
@@ -1614,7 +1674,9 @@ RELATIONS:
 UID: SYS-ACC-009
 STATUS: Draft
 TITLE: Short access tokens
-STATEMENT: An access token shall expire after at most 15 minutes and be renewed with a refresh token that the server can withdraw. Renewal shall happen in the background, without the user noticing; the user logs in again only when the login session ends (SYS-ACC-001).
+STATEMENT: >>>
+An access token shall expire after at most 15 minutes and be renewed with a refresh token that the server can withdraw. Renewal shall happen in the background, without the user noticing; the user logs in again only when the login session ends ([LINK: SYS-ACC-001, SYS-ACC-001]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-014
@@ -1677,7 +1739,9 @@ RELATIONS:
 UID: SYS-ACC-014
 STATUS: Draft
 TITLE: Deletion grace period
-STATEMENT: An account shall be deleted 30 days after the user asks; logging in during that time shall offer to cancel the deletion. Until then the account shall be frozen: it can be used only to cancel the deletion, and its access to tablets is paused. A tablet is unlinked (SYS-ACC-034) only when the deletion becomes final.
+STATEMENT: >>>
+An account shall be deleted 30 days after the user asks; logging in during that time shall offer to cancel the deletion. Until then the account shall be frozen: it can be used only to cancel the deletion, and its access to tablets is paused. A tablet is unlinked ([LINK: SYS-ACC-034, SYS-ACC-034]) only when the deletion becomes final.
+<<<
 COMMENT: The account is frozen during the grace period, so a stolen password cannot unlink a household's tablet at once.
 RELATIONS:
 - TYPE: Parent
@@ -1763,7 +1827,9 @@ RELATIONS:
 UID: SYS-ACC-021
 STATUS: Draft
 TITLE: New OWNERs need the tablet
-STATEMENT: Adding a further OWNER shall require approval on the tablet with the admin PIN after they accept an invite. Adding a MEMBER or GUEST shall need only an OWNER's invite in the cloud (CUS-OWN-002).
+STATEMENT: >>>
+Adding a further OWNER shall require approval on the tablet with the admin PIN after they accept an invite. Adding a MEMBER or GUEST shall need only an OWNER's invite in the cloud ([LINK: CUS-OWN-002, CUS-OWN-002]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-002
@@ -1774,7 +1840,9 @@ RELATIONS:
 UID: SYS-ACC-022
 STATUS: Draft
 TITLE: The PIN stays local
-STATEMENT: The admin PIN shall be stored only on the tablet, as a hash. The cloud shall not be able to read, reset or change it. The admin PIN shall have 6 digits, and the tablet shall refuse obvious PINs, as for personal codes (SYS-OWN-017).
+STATEMENT: >>>
+The admin PIN shall be stored only on the tablet, as a hash. The cloud shall not be able to read, reset or change it. The admin PIN shall have 6 digits, and the tablet shall refuse obvious PINs, as for personal codes ([LINK: SYS-OWN-017, SYS-OWN-017]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-002
@@ -2016,7 +2084,9 @@ RELATIONS:
 UID: SYS-OWN-003
 STATUS: Draft
 TITLE: OWNER removal
-STATEMENT: An OWNER shall be removed from a tablet, or given another role, only by their own choice, by another OWNER after approval on the tablet with the admin PIN, or when the tablet is factory reset with the admin PIN or released (SYS-SET-013). A factory reset without the PIN only suspends the membership. The cloud alone shall never remove an OWNER or change their role.
+STATEMENT: >>>
+An OWNER shall be removed from a tablet, or given another role, only by their own choice, by another OWNER after approval on the tablet with the admin PIN, or when the tablet is factory reset with the admin PIN or released ([LINK: SYS-SET-013, SYS-SET-013]). A factory reset without the PIN only suspends the membership. The cloud alone shall never remove an OWNER or change their role.
+<<<
 COMMENT: Removing an OWNER needs the admin PIN, the same check as adding one (SYS-OWN-004).
 RELATIONS:
 - TYPE: Parent
@@ -2026,7 +2096,9 @@ RELATIONS:
 UID: SYS-OWN-004
 STATUS: Draft
 TITLE: First user becomes OWNER
-STATEMENT: The first user added to a tablet shall become its OWNER. A tablet may have several OWNERs; each further OWNER shall be approved on the tablet with the admin PIN (SYS-ACC-021).
+STATEMENT: >>>
+The first user added to a tablet shall become its OWNER. A tablet may have several OWNERs; each further OWNER shall be approved on the tablet with the admin PIN ([LINK: SYS-ACC-021, SYS-ACC-021]).
+<<<
 COMMENT: An OWNER cannot add another OWNER through the cloud alone.
 RELATIONS:
 - TYPE: Parent
@@ -2111,7 +2183,9 @@ RELATIONS:
 UID: SYS-OWN-011
 STATUS: Draft
 TITLE: The only OWNER leaves
-STATEMENT: The only OWNER of a tablet shall be able to leave it after the same warning as in CUS-ACC-024; the tablet is then unlinked from the cloud (SYS-ACC-034).
+STATEMENT: >>>
+The only OWNER of a tablet shall be able to leave it after the same warning as in [LINK: CUS-ACC-024, CUS-ACC-024]; the tablet is then unlinked from the cloud ([LINK: SYS-ACC-034, SYS-ACC-034]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-006
@@ -2194,7 +2268,7 @@ The tablet shall store a personal code for each user who sets one, as a salted h
 - a code shall allow at the tablet only what that user's permissions allow;
 - the tablet shall record which code was used;
 - the tablet shall disable a GUEST's code when access ends and a removed user's code at once;
-- after 5 wrong entries of a personal code or the admin PIN in a row, the tablet shall make the user wait before the next try, longer after each further wrong entry; during the entry delay SYS-ALM-009 applies instead.
+- after 5 wrong entries of a personal code or the admin PIN in a row, the tablet shall make the user wait before the next try, longer after each further wrong entry; during the entry delay [LINK: SYS-ALM-009, SYS-ALM-009] applies instead.
 <<<
 COMMENT: >>>
 The name is chosen first, so duplicate codes reveal nothing.
@@ -2234,10 +2308,10 @@ The tablet shall support up to 10 local users for people without an account:
 - a local user has only a name (1 to 32 characters) and a code;
 - they shall be added, renamed, given a new code or deleted at the tablet with the admin PIN, or by an OWNER in the web app while the tablet is online;
 - the tablet keeps the list; the web app reads it from the tablet when opened, and the cloud shall not store it;
-- a code set in the web app shall be encrypted end to end for the tablet (PROTO-LOC-013), so the cloud never sees it;
-- the code shall follow the rules for personal codes: 4 to 6 digits, no obvious codes, not equal to the admin PIN, and the same waiting after wrong entries (SYS-OWN-017);
+- a code set in the web app shall be encrypted end to end for the tablet ([LINK: PROTO-LOC-013, PROTO-LOC-013]), so the cloud never sees it;
+- the code shall follow the rules for personal codes: 4 to 6 digits, no obvious codes, not equal to the admin PIN, and the same waiting after wrong entries ([LINK: SYS-OWN-017, SYS-OWN-017]);
 - at the tablet they shall appear in the list of names, marked as local;
-- a local user shall be able to change their own code at the tablet with their current code, as in SYS-OWN-017;
+- a local user shall be able to change their own code at the tablet with their current code, as in [LINK: SYS-OWN-017, SYS-OWN-017];
 - the code shall allow only arming, disarming and silencing an alarm;
 - the history and notifications shall show the local user's name; past history shall keep it after the local user is deleted;
 - an invite may name a local user that the new account replaces: when the invite is accepted, the tablet deletes that local user and their code, and the person sets a new personal code. Past history is not changed.
@@ -2309,7 +2383,9 @@ RELATIONS:
 UID: SYS-CAM-006
 STATUS: Draft
 TITLE: Recording storage
-STATEMENT: The tablet shall record camera video on user request, on events or when a routine asks for it (SYS-RTN-004), and keep recordings for a set time or until storage is full, oldest first.
+STATEMENT: >>>
+The tablet shall record camera video on user request, on events or when a routine asks for it ([LINK: SYS-RTN-004, SYS-RTN-004]), and keep recordings for a set time or until storage is full, oldest first.
+<<<
 COMMENT: Open: where recordings are stored (tablet, camera SD card or cloud) and for how long.
 RELATIONS:
 - TYPE: Parent
@@ -2319,7 +2395,9 @@ RELATIONS:
 UID: SYS-CAM-007
 STATUS: Draft
 TITLE: Door intercom
-STATEMENT: The tablet shall work as an answering station for a SIP door intercom: ring, show the intercom's video, talk, and open the door if the intercom allows it. In the web app this shall work from away over the remote control messages (SYS-CAM-001).
+STATEMENT: >>>
+The tablet shall work as an answering station for a SIP door intercom: ring, show the intercom's video, talk, and open the door if the intercom allows it. In the web app this shall work from away over the remote control messages ([LINK: SYS-CAM-001, SYS-CAM-001]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-002
@@ -2337,7 +2415,9 @@ STATEMENT: First setup, connections, settings, backup and reset.
 UID: SYS-SET-001
 STATUS: Draft
 TITLE: First setup wizard
-STATEMENT: On first start, and after a reset, the tablet shall run a setup wizard: language, network, date and time zone, admin PIN, optional account link or restore, and first devices. Only the admin PIN shall be mandatory. If the account step is skipped, the tablet shall show what is missing without an account, as listed in CUS-SET-001.
+STATEMENT: >>>
+On first start, and after a reset, the tablet shall run a setup wizard: language, network, date and time zone, admin PIN, optional account link or restore, and first devices. Only the admin PIN shall be mandatory. If the account step is skipped, the tablet shall show what is missing without an account, as listed in [LINK: CUS-SET-001, CUS-SET-001].
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-001
@@ -2349,11 +2429,11 @@ TITLE: Cloud account settings
 STATEMENT: >>>
 The settings shall have a "Cloud account" item showing:
 
-- the link state: Not linked, Linked (with the OWNERs' account names) or Locked (SYS-SET-011);
-- when not linked, a "Link account" action that starts linking with the admin PIN (SYS-OWN-005);
-- when locked, an "Unlock" action that starts the same steps (SYS-SET-011).
+- the link state: Not linked, Linked (with the OWNERs' account names) or Locked ([LINK: SYS-SET-011, SYS-SET-011]);
+- when not linked, a "Link account" action that starts linking with the admin PIN ([LINK: SYS-OWN-005, SYS-OWN-005]);
+- when locked, an "Unlock" action that starts the same steps ([LINK: SYS-SET-011, SYS-SET-011]).
 
-Offers to link an account elsewhere, such as for the weather (SYS-HOM-007), shall open this item.
+Offers to link an account elsewhere, such as for the weather ([LINK: SYS-HOM-007, SYS-HOM-007]), shall open this item.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2426,7 +2506,7 @@ A linked tablet shall send a backup of its devices, rooms, routines, settings an
 - The cloud shall store it encrypted at rest.
 - The admin PIN and personal codes shall never be included, and neither shall the history for statistics.
 - An empty or newly set-up tablet shall not overwrite an existing backup.
-- When the tablet becomes Unlinked, the cloud shall delete its backups; a restore moves them to the new tablet (SYS-SET-009).
+- When the tablet becomes Unlinked, the cloud shall delete its backups; a restore moves them to the new tablet ([LINK: SYS-SET-009, SYS-SET-009]).
 <<<
 COMMENT: Encrypted at rest by the cloud, which can technically read it; end-to-end encryption later.
 RELATIONS:
@@ -2440,7 +2520,7 @@ TITLE: Restore
 STATEMENT: >>>
 During first setup, the local admin shall be able to choose "Restore from backup":
 
-1. the tablet shows its SN and a link code, as in SYS-OWN-005;
+1. the tablet shows its SN and a link code, as in [LINK: SYS-OWN-005, SYS-OWN-005];
 2. an OWNER enters them in the web app and picks a backup of one of their homes;
 3. the cloud moves that home's memberships to the new tablet, unlinks the old one and sends the backup;
 4. the tablet lists the devices that must be paired again, with names and rooms filled in.
@@ -2458,7 +2538,7 @@ TITLE: Factory reset
 STATEMENT: >>>
 The tablet shall offer a reset with the admin PIN in settings and a physical reset without it. Both shall erase all data, the admin PIN and the cloud link.
 
-- A reset without the PIN shall first raise tablet tampering, tell all sirens to stop (but not while armed or in alarm; then they run to their own time limit) and report the reset to the cloud; the cloud shall then lock the tablet, suspend all memberships (SYS-SET-011) and notify the users.
+- A reset without the PIN shall first raise tablet tampering, tell all sirens to stop (but not while armed or in alarm; then they run to their own time limit) and report the reset to the cloud; the cloud shall then lock the tablet, suspend all memberships ([LINK: SYS-SET-011, SYS-SET-011]) and notify the users.
 - After a reset with the PIN, the cloud shall remove all memberships and notify the former users.
 - If the tablet is offline, it shall keep a signed reset report and any undelivered alarms through the reset and send them at its next connect; the cloud then unlinks it after a reset with the PIN, or locks it after one without.
 <<<
@@ -2471,7 +2551,7 @@ UID: SYS-SET-011
 STATUS: Draft
 TITLE: Anti-theft lock
 STATEMENT: >>>
-When a linked tablet is factory reset without the PIN (the physical reset, SYS-SET-010), the cloud shall set its SN to Locked. Restarts, crash recovery and a factory reset with the PIN shall not lock it.
+When a linked tablet is factory reset without the PIN (the physical reset, [LINK: SYS-SET-010, SYS-SET-010]), the cloud shall set its SN to Locked. Restarts, crash recovery and a factory reset with the PIN shall not lock it.
 
 **While locked:**
 
@@ -2482,8 +2562,8 @@ When a linked tablet is factory reset without the PIN (the physical reset, SYS-S
 
 **Ending the lock:**
 
-- a former OWNER entering the tablet's link code in the web app ("Unlock", SYS-SET-012, steps as in SYS-OWN-005), or the recovery code entered on the tablet with "Unlock", shall make it Linked again, with the suspended memberships restored except GUESTs whose access ended meanwhile; restoring the backup is then offered;
-- a former OWNER releasing it in the web app (SYS-SET-013), or the recovery code entered on the tablet with "Release and start fresh", shall make it Unlinked; the tablet keeps its local setup, and all former OWNERs are notified.
+- a former OWNER entering the tablet's link code in the web app ("Unlock", [LINK: SYS-SET-012, SYS-SET-012], steps as in [LINK: SYS-OWN-005, SYS-OWN-005]), or the recovery code entered on the tablet with "Unlock", shall make it Linked again, with the suspended memberships restored except GUESTs whose access ended meanwhile; restoring the backup is then offered;
+- a former OWNER releasing it in the web app ([LINK: SYS-SET-013, SYS-SET-013]), or the recovery code entered on the tablet with "Release and start fresh", shall make it Unlinked; the tablet keeps its local setup, and all former OWNERs are notified.
 <<<
 COMMENT: The lock does not depend on the arming state. Only a factory reset can lock the tablet.
 RELATIONS:
@@ -2501,7 +2581,7 @@ An OWNER of a Linked tablet, or a former OWNER of a Locked one, shall be able to
 - remove all its memberships and backups;
 - notify the former users.
 
-The tablet learns of it at its next connect, removes its cloud users and keeps working locally, as when the last OWNER leaves (SYS-ACC-034).
+The tablet learns of it at its next connect, removes its cloud users and keeps working locally, as when the last OWNER leaves ([LINK: SYS-ACC-034, SYS-ACC-034]).
 <<<
 COMMENT: No release while other OWNERs exist, because removing an OWNER needs the admin PIN (SYS-OWN-003).
 RELATIONS:
@@ -2521,7 +2601,9 @@ STATEMENT: Software updates for every part of the system.
 UID: SYS-UPD-001
 STATUS: Draft
 TITLE: Update one part at a time
-STATEMENT: An update of one part shall not require updating the other parts, as long as the versions stay compatible (SYS-UPD-002). When an update would break compatibility, the other parts shall first be brought to a compatible version, in the required order and without skipping a mandatory version (SYS-UPD-003).
+STATEMENT: >>>
+An update of one part shall not require updating the other parts, as long as the versions stay compatible ([LINK: SYS-UPD-002, SYS-UPD-002]). When an update would break compatibility, the other parts shall first be brought to a compatible version, in the required order and without skipping a mandatory version ([LINK: SYS-UPD-003, SYS-UPD-003]).
+<<<
 COMMENT: Example: a leak sensor fix goes only to the leak sensors; if it needs a newer core, the tablet is updated first.
 RELATIONS:
 - TYPE: Parent
@@ -2537,7 +2619,7 @@ Parts that talk to each other shall run versions that are compatible with each o
 - Each part shall report its own version and the version of each named protocol (PROTO.1 to PROTO.5) it speaks.
 - Two parts shall count as compatible when they share a protocol version on the link between them.
 - Each part shall support the current and the previous version of each protocol it speaks.
-- The cloud shall support every tablet version still within its support period (SYS-UPD-013).
+- The cloud shall support every tablet version still within its support period ([LINK: SYS-UPD-013, SYS-UPD-013]).
 - The tablet shall check this before installing an update, and shall never install a version that would leave a link without a shared protocol version.
 <<<
 COMMENT: Compatibility is based on protocol versions instead of a table of every part against every other part. Example: core moves to PROTO.5 v3 while the sensors still speak v2; they keep working and catch up one by one.
@@ -2554,7 +2636,7 @@ An update shall not skip a mandatory version.
 
 - A version shall be mandatory when it changes stored data, such as the tablet database or a sensor's settings memory, or when it drops support for a protocol version.
 - The list of mandatory versions shall be part of the signed release information on the update server.
-- An offline update file (SYS-UPD-014) shall include every mandatory version in between.
+- An offline update file ([LINK: SYS-UPD-014, SYS-UPD-014]) shall include every mandatory version in between.
 - A release may set an "install by" date; after it, the tablet shall install that version in the next night window, even with "ask me first".
 <<<
 RELATIONS:
@@ -2588,7 +2670,7 @@ TITLE: Retry failed sensor updates
 STATEMENT: >>>
 A sensor shall keep running its current firmware until the new image has been received completely and checked (checksum and signature); a failed or interrupted update shall never leave a sensor without working firmware.
 
-- A failed sensor update shall be retried up to 3 times: at once, then in the next update windows (SYS-UPD-007), and only while the sensor's battery is Good and its signal is good enough.
+- A failed sensor update shall be retried up to 3 times: at once, then in the next update windows ([LINK: SYS-UPD-007, SYS-UPD-007]), and only while the sensor's battery is Good and its signal is good enough.
 - If the update method allows it, a broken-off transfer shall continue where it stopped instead of starting over.
 - After the last failed attempt, the tablet shall stop trying, keep the sensor on its current version and show a condition notification "Sensor update failed" for that sensor with a "Try again" action; it shall clear after a successful update.
 <<<
@@ -2610,7 +2692,7 @@ With "ask me first":
 
 - the tablet shall show an "Update available" information notification as soon as an update is found, with the actions "Install now" and "Tonight";
 - it shall install nothing until one is chosen;
-- security updates still install automatically (SYS-UPD-010).
+- security updates still install automatically ([LINK: SYS-UPD-010, SYS-UPD-010]).
 
 The web app shall be updated by the service operator with no user action.
 <<<
@@ -2688,7 +2770,9 @@ RELATIONS:
 UID: SYS-UPD-015
 STATUS: Draft
 TITLE: Vulnerability handling
-STATEMENT: The service operator shall publish a security contact for reporting vulnerabilities, watch the software used in every part for known vulnerabilities, and release fixes as security updates (SYS-UPD-010) for all versions still in support (SYS-UPD-013).
+STATEMENT: >>>
+The service operator shall publish a security contact for reporting vulnerabilities, watch the software used in every part for known vulnerabilities, and release fixes as security updates ([LINK: SYS-UPD-010, SYS-UPD-010]) for all versions still in support ([LINK: SYS-UPD-013, SYS-UPD-013]).
+<<<
 COMMENT: Process requirement, mostly for later in the project.
 RELATIONS:
 - TYPE: Parent
@@ -2712,7 +2796,7 @@ The service operator shall have an admin console with a fixed list of actions:
 
 - find an account by email;
 - see a tablet's link state and software versions;
-- release a locked tablet after proof of ownership (CUS-SET-012);
+- release a locked tablet after proof of ownership ([LINK: CUS-SET-012, CUS-SET-012]);
 - handle data copy and account deletion requests;
 - block an abusive account;
 - import the signed list of newly produced tablets.
@@ -2756,7 +2840,9 @@ RELATIONS:
 UID: SYS-ADM-005
 STATUS: Draft
 TITLE: Operator privacy
-STATEMENT: The service operator shall not be able to see a home's data: devices, history, personal codes or camera images. The admin console shall show only what the listed actions need (SYS-ADM-001).
+STATEMENT: >>>
+The service operator shall not be able to see a home's data: devices, history, personal codes or camera images. The admin console shall show only what the listed actions need ([LINK: SYS-ADM-001, SYS-ADM-001]).
+<<<
 COMMENT: The cloud does not store most home data anyway (history stays on the tablet, codes only as hashes on the tablet).
 RELATIONS:
 - TYPE: Parent
@@ -2866,7 +2952,9 @@ RELATIONS:
 UID: SYS-TAB-009
 STATUS: Draft
 TITLE: Two system partitions
-STATEMENT: The tablet shall keep two system partitions, the running one and the previous one, so that a failed update can boot back into the previous version (SYS-UPD-009).
+STATEMENT: >>>
+The tablet shall keep two system partitions, the running one and the previous one, so that a failed update can boot back into the previous version ([LINK: SYS-UPD-009, SYS-UPD-009]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-004
@@ -2959,7 +3047,9 @@ RELATIONS:
 UID: SYS-IFC-002
 STATUS: Draft
 TITLE: Version check on connect
-STATEMENT: When two parts connect, each shall state the protocol versions it speaks, and they shall use the highest version both support. If they share none, the connection shall be refused with a clear reason, and the users shall get a condition notification that an update is needed. Which versions each part must support is set by SYS-UPD-002.
+STATEMENT: >>>
+When two parts connect, each shall state the protocol versions it speaks, and they shall use the highest version both support. If they share none, the connection shall be refused with a clear reason, and the users shall get a condition notification that an update is needed. Which versions each part must support is set by [LINK: SYS-UPD-002, SYS-UPD-002].
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001
@@ -2971,9 +3061,9 @@ TITLE: Secured interfaces
 STATEMENT: >>>
 Every connection that leaves a device shall be encrypted, and each end shall prove who it is:
 
-- the tablet to the cloud with its identity key (SYS-TAB-012);
-- the web app to the cloud with the user's session (SYS-ACC-009);
-- the tablet and its sensors with their pairing keys (SYS-DVC-004).
+- the tablet to the cloud with its identity key ([LINK: SYS-TAB-012, SYS-TAB-012]);
+- the web app to the cloud with the user's session ([LINK: SYS-ACC-009, SYS-ACC-009]);
+- the tablet and its sensors with their pairing keys ([LINK: SYS-DVC-004, SYS-DVC-004]).
 
 The interface between the tablet front end and core shall be reachable only on the tablet itself.
 <<<

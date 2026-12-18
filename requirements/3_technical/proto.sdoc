@@ -121,7 +121,7 @@ Each protocol shall have a version major.minor.
 - A minor version may only add optional fields or new message types; a receiver shall ignore unknown fields and answer an unknown request type with error type.unknown.
 - Any other change, such as removing or renaming a field, making a field required or changing its meaning, shall need a new major version.
 - A field shall be marked deprecated, and still be sent, for one major version before it is removed.
-- Compatibility (current and previous version, SYS-UPD-002) shall count major versions.
+- Compatibility (current and previous version, [LINK: SYS-UPD-002, SYS-UPD-002]) shall count major versions.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -180,7 +180,9 @@ RELATIONS:
 UID: PROTO-COM-010
 STATUS: Draft
 TITLE: Keep-alive and reconnect
-STATEMENT: Each WebSocket interface shall send a ping when nothing else was sent for a set time and treat the connection as lost when no answer comes in twice that time. The side that opened the connection shall reconnect with growing delays (1, 2, 4 seconds and so on, up to a limit, with some randomness) and resend unacknowledged events (PROTO-COM-003).
+STATEMENT: >>>
+Each WebSocket interface shall send a ping when nothing else was sent for a set time and treat the connection as lost when no answer comes in twice that time. The side that opened the connection shall reconnect with growing delays (1, 2, 4 seconds and so on, up to a limit, with some randomness) and resend unacknowledged events ([LINK: PROTO-COM-003, PROTO-COM-003]).
+<<<
 COMMENT: Open: ping interval (for example 15 s) and the limit (for example 60 s).
 RELATIONS:
 - TYPE: Parent
@@ -203,7 +205,9 @@ UID: PROTO-LOC
 TITLE: PROTO.1: tablet front end to core
 
 [TEXT]
-STATEMENT: The local interface between the tablet screens and core. Remote control from the web app reuses its messages (PROTO-LOC-006).
+STATEMENT: >>>
+The local interface between the tablet screens and core. Remote control from the web app reuses its messages ([LINK: PROTO-LOC-006, PROTO-LOC-006]).
+<<<
 
 [REQUIREMENT]
 UID: PROTO-LOC-001
@@ -225,9 +229,9 @@ STATEMENT: >>>
 The tablet front end shall keep one PROTO.1 connection to core. On that connection, core shall track who is currently at the tablet:
 
 - nobody when the connection opens;
-- then the user who logged in with their name and personal code (SYS-OWN-017), or the local admin with the admin PIN. A login response shall give that user's role and permissions;
+- then the user who logged in with their name and personal code ([LINK: SYS-OWN-017, SYS-OWN-017]), or the local admin with the admin PIN. A login response shall give that user's role and permissions;
 - a new login shall replace the current user;
-- logout, screen lock or the timeouts of SYS-OWN-018 shall set it back to nobody.
+- logout, screen lock or the timeouts of [LINK: SYS-OWN-018, SYS-OWN-018] shall set it back to nobody.
 
 Without a user, only the messages that the tablet allows to anyone shall be accepted (for example home status and panic).
 <<<
@@ -284,7 +288,9 @@ RELATIONS:
 UID: PROTO-LOC-006
 STATUS: Draft
 TITLE: Local and remote messages
-STATEMENT: The schema of each request type shall state whether it may also come remotely, carried over PROTO.2 (SYS-CAM-001). Requests that need the admin PIN shall be local only. Core shall refuse a local-only request that arrives remotely with permission.denied.
+STATEMENT: >>>
+The schema of each request type shall state whether it may also come remotely, carried over PROTO.2 ([LINK: SYS-CAM-001, SYS-CAM-001]). Requests that need the admin PIN shall be local only. Core shall refuse a local-only request that arrives remotely with permission.denied.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CAM-001
@@ -295,7 +301,9 @@ RELATIONS:
 UID: PROTO-LOC-007
 STATUS: Draft
 TITLE: Several connections
-STATEMENT: Core shall accept more than one PROTO.1 connection at a time and send state changes to all of them. Two commands on the same device shall be handled as SYS-CTL-005 states.
+STATEMENT: >>>
+Core shall accept more than one PROTO.1 connection at a time and send state changes to all of them. Two commands on the same device shall be handled as [LINK: SYS-CTL-005, SYS-CTL-005] states.
+<<<
 COMMENT: Example: the tablet screen and a service tool during development.
 RELATIONS:
 - TYPE: Parent
@@ -305,7 +313,9 @@ RELATIONS:
 UID: PROTO-LOC-008
 STATUS: Draft
 TITLE: Resume after reconnect
-STATEMENT: After a short connection loss, such as a core restart, the front end shall reconnect by itself and show that it is reconnecting. A session token from PROTO-LOC-002 shall let the user continue without entering the code again, as long as the session has not timed out.
+STATEMENT: >>>
+After a short connection loss, such as a core restart, the front end shall reconnect by itself and show that it is reconnecting. A session token from [LINK: PROTO-LOC-002, PROTO-LOC-002] shall let the user continue without entering the code again, as long as the session has not timed out.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-008
@@ -320,7 +330,7 @@ PROTO.1 shall have these messages:
 - devices: device.list, device.search (start the pairing window), device.found, device.add, device.remove, device.rename, device.switch and device.state (event);
 - rooms: room.list, room.create, room.rename, room.delete and room.assign (put a device in a room).
 
-Each change shall be checked against the user's permission to edit devices and rooms (PROTO-LOC-003).
+Each change shall be checked against the user's permission to edit devices and rooms ([LINK: PROTO-LOC-003, PROTO-LOC-003]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -362,7 +372,7 @@ PROTO.1 shall have these routine messages:
 - routine.run (manual start);
 - routine.changed (event, sent to every connection after any accepted change or run).
 
-routine.save, routine.delete and routine.enable shall carry the revision the change is based on; a stale revision shall be refused with an error that says the routine was changed elsewhere (CORE-RTN-003).
+routine.save, routine.delete and routine.enable shall carry the revision the change is based on; a stale revision shall be refused with an error that says the routine was changed elsewhere ([LINK: CORE-RTN-003, CORE-RTN-003]).
 <<<
 COMMENT: routine.changed lets an open editor warn at once that someone else saved the same routine.
 RELATIONS:
@@ -389,10 +399,10 @@ UID: PROTO-LOC-013
 STATUS: Draft
 TITLE: Codes from the web app
 STATEMENT: >>>
-Before the web app sends a message that needs a personal code (such as disarm or silence) or sets a new code (a personal code or a local user's code, SYS-OWN-019):
+Before the web app sends a message that needs a personal code (such as disarm or silence) or sets a new code (a personal code or a local user's code, [LINK: SYS-OWN-019, SYS-OWN-019]):
 
 1. it shall ask core for a one-time number (code.challenge), valid for 60 seconds and for one use;
-2. the web app shall then send the code and that number encrypted with the tablet's public identity key (SYS-TAB-012); the cloud only forwards the encrypted part;
+2. the web app shall then send the code and that number encrypted with the tablet's public identity key ([LINK: SYS-TAB-012, SYS-TAB-012]); the cloud only forwards the encrypted part;
 3. core shall refuse a missing, expired or used number.
 
 Codes entered at the tablet itself stay on the tablet and need no challenge.
@@ -422,7 +432,9 @@ STATEMENT: The Bluetooth Low Energy (GATT) interface between the bridge and the 
 UID: PROTO-BLE-001
 STATUS: Draft
 TITLE: UUID table
-STATEMENT: All HomeNET services and characteristics shall use one HomeNET 128-bit base UUID; the standard Device Information service (0x180A) shall use its official UUID. The standard Battery service (0x180F) shall not be used: battery voltage is a HomeNET characteristic (PROTO-BLE-002). Every UUID shall be unique. The table of services and characteristics for each sensor type shall be kept in this repository.
+STATEMENT: >>>
+All HomeNET services and characteristics shall use one HomeNET 128-bit base UUID; the standard Device Information service (0x180A) shall use its official UUID. The standard Battery service (0x180F) shall not be used: battery voltage is a HomeNET characteristic ([LINK: PROTO-BLE-002, PROTO-BLE-002]). Every UUID shall be unique. The table of services and characteristics for each sensor type shall be kept in this repository.
+<<<
 COMMENT: Today's firmware uses 16-bit UUIDs 0x1110 to 0x1151, which belong to the Bluetooth SIG, and DS_STATE and DS_STRING share 0x1131; the firmware already has a BASE128_FROM_UINT16 macro. Battery is a voltage in mV in a HomeNET characteristic, not the standard Battery Level percentage; core converts it.
 RELATIONS:
 - TYPE: Parent
@@ -544,7 +556,9 @@ RELATIONS:
 UID: PROTO-UPD-003
 STATUS: Draft
 TITLE: Signature check before install
-STATEMENT: The tablet, the bridge and each sensor shall check the signature, the checksum and the hardware variant of an update before installing it, and shall refuse it with an error code (PROTO-UPD-001) if any check fails.
+STATEMENT: >>>
+The tablet, the bridge and each sensor shall check the signature, the checksum and the hardware variant of an update before installing it, and shall refuse it with an error code ([LINK: PROTO-UPD-001, PROTO-UPD-001]) if any check fails.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-004
@@ -555,7 +569,9 @@ RELATIONS:
 UID: PROTO-UPD-004
 STATUS: Draft
 TITLE: Transfer in chunks that can resume
-STATEMENT: Update images shall be sent in numbered chunks (PROTO-COM-008). After a broken transfer, the receiver shall report the last good chunk and the transfer shall continue from there instead of starting over.
+STATEMENT: >>>
+Update images shall be sent in numbered chunks ([LINK: PROTO-COM-008, PROTO-COM-008]). After a broken transfer, the receiver shall report the last good chunk and the transfer shall continue from there instead of starting over.
+<<<
 COMMENT: For sensors this is the OAD block transfer.
 RELATIONS:
 - TYPE: Parent

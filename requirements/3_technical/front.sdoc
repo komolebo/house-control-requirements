@@ -20,7 +20,9 @@ UID: FRONT-HOM
 TITLE: Home screen
 
 [TEXT]
-STATEMENT: The screen the tablet shows first. Front-end requirements for the new home screen (CUS-HOM-001..005) are still to be written.
+STATEMENT: >>>
+The screen the tablet shows first. Front-end requirements for the new home screen ([LINK: CUS-HOM-001, CUS-HOM-001]..005) are still to be written.
+<<<
 
 [[/SECTION]]
 

@@ -20,7 +20,9 @@ UID: BRIDGE-DVC
 TITLE: Devices and rooms
 
 [TEXT]
-STATEMENT: The bridge's part of finding and pairing sensors (SYS-DVC). As the Bluetooth controller, it carries out the scan and connection settings that core sends over HCI.
+STATEMENT: >>>
+The bridge's part of finding and pairing sensors ([LINK: SYS-DVC, SYS-DVC]). As the Bluetooth controller, it carries out the scan and connection settings that core sends over HCI.
+<<<
 
 [REQUIREMENT]
 UID: BRIDGE-DVC-001
