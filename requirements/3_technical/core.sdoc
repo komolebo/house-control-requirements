@@ -1335,6 +1335,7 @@ STATEMENT: >>>
 Core shall keep one outgoing, encrypted PROTO.2 connection to the cloud:
 
 - opened by core at start-up, over whichever network is active (SYS-SET-003); nothing shall connect to the tablet from outside;
+- to the cloud address of the tablet's environment (SYS-ADM-004), which the user cannot change;
 - on every connect, also a reconnect, core proves the tablet's SN with its identity key (SYS-TAB-012):
 
   1. in production, the private key is made in the tablet's secure hardware and never leaves it; the cloud stores the matching public key with the tablet's SN;
@@ -1347,7 +1348,7 @@ Core shall keep one outgoing, encrypted PROTO.2 connection to the cloud:
 
 An unlinked or locked tablet shall connect only for linking and the lock check (CORE-CLD-003). It sends only the proof of its SN and its software version, never home data.
 <<<
-COMMENT: Added 2026-12-13 (first draft).
+COMMENT: Added 2026-12-13 (first draft). Changed 2026-12-18 (Oleh): test and production environments never cross.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -1359,6 +1360,8 @@ RELATIONS:
   VALUE: SYS-IFC-008
 - TYPE: Parent
   VALUE: SYS-TAB-012
+- TYPE: Parent
+  VALUE: SYS-ADM-004
 
 [REQUIREMENT]
 UID: CORE-CLD-002
@@ -1598,8 +1601,8 @@ RELATIONS:
 UID: CORE-UPD-005
 STATUS: Draft
 TITLE: Checks before install
-STATEMENT: Before installing or passing on an update, core shall check its signature, checksum, hardware variant and region (PROTO-UPD-003), that it skips no mandatory version, and that every connection keeps a shared protocol version. On a failed check, core shall drop the file and report the error code (PROTO-UPD-001).
-COMMENT: Added 2026-12-17 (first draft).
+STATEMENT: Before installing or passing on an update, core shall check its signature against its own environment's key (SYS-ADM-004), its checksum, hardware variant and region (PROTO-UPD-003), that it skips no mandatory version, and that every connection keeps a shared protocol version. On a failed check, core shall drop the file and report the error code (PROTO-UPD-001).
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): test and production environments never cross.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-002
@@ -1609,6 +1612,8 @@ RELATIONS:
   VALUE: SYS-UPD-004
 - TYPE: Parent
   VALUE: SYS-TAB-013
+- TYPE: Parent
+  VALUE: SYS-ADM-004
 
 [REQUIREMENT]
 UID: CORE-UPD-006

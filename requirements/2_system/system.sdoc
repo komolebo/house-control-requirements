@@ -2900,8 +2900,8 @@ RELATIONS:
 UID: SYS-ADM-004
 STATUS: Draft
 TITLE: Test environment
-STATEMENT: The cloud shall have a separate test environment with its own database, test tablets and test users. A tool to create and edit test data shall exist only there and shall never reach production data.
-COMMENT: Added 2026-12-11.
+STATEMENT: The cloud shall have a separate test environment with its own database, test tablets and test users. A tool to create and edit test data shall exist only there and shall never reach production data. Tablets, builds and keys belong to one environment, test or production, and never cross.
+COMMENT: Added 2026-12-11. Changed 2026-12-18 (Oleh): test and production environments never cross.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ADM-001

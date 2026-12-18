@@ -741,8 +741,8 @@ RELATIONS:
 UID: CLOUD-UPD-003
 STATUS: Draft
 TITLE: No signing in the cloud
-STATEMENT: Builds and the release list shall be signed before upload; the cloud shall never hold the signing key or change the files. A release list replaces the current one only if its number is higher.
-COMMENT: Changed 2026-12-17: replaces "Get builds over SFTP" (now in CLOUD-UPD-002).
+STATEMENT: Builds and the release list shall be signed before upload; the cloud shall never hold the signing key or change the files. A release list replaces the current one only if its number is higher. Test and production builds are signed with separate keys.
+COMMENT: Changed 2026-12-17: replaces "Get builds over SFTP" (now in CLOUD-UPD-002). Changed 2026-12-18 (Oleh): test and production environments never cross.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-003
@@ -752,6 +752,8 @@ RELATIONS:
   VALUE: SYS-UPD-010
 - TYPE: Parent
   VALUE: SYS-TAB-013
+- TYPE: Parent
+  VALUE: SYS-ADM-004
 
 [REQUIREMENT]
 UID: CLOUD-UPD-004
@@ -780,10 +782,11 @@ STATUS: Draft
 TITLE: Admin console
 STATEMENT: >>>
 - A separate web app at its own address, with operator accounts separate from customer accounts and TOTP required.
+- Reachable only from allowed addresses or through a VPN, never from the open internet.
 - Only the fixed actions of SYS-ADM-001, each its own API call; no general data editor and no login as a user.
 - Shows only what those actions need, never home data.
 <<<
-COMMENT: Added 2026-12-17 (first draft).
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): allowed addresses or VPN only.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ADM-001
@@ -796,8 +799,8 @@ RELATIONS:
 UID: CLOUD-ADM-002
 STATUS: Draft
 TITLE: Audit log
-STATEMENT: The cloud shall log every admin action with operator, time, action and account or tablet, in a log that can only be added to.
-COMMENT: Added 2026-12-17 (first draft). Open: how long the log is kept.
+STATEMENT: The cloud shall log every admin action with operator, time, action and account or tablet, in a log that can only be added to and is kept for 2 years.
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): kept 2 years.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ADM-006
@@ -816,8 +819,8 @@ RELATIONS:
 UID: CLOUD-ADM-004
 STATUS: Draft
 TITLE: Test environment
-STATEMENT: The test environment shall be a separate deployment with its own database, keys and update server; the test data tool shall exist only in the test build.
-COMMENT: Added 2026-12-17 (first draft).
+STATEMENT: The test environment shall be a separate deployment with its own database, keys and update server, sharing no credentials with production. The test data tool shall not be part of the production build. A tablet is registered in one environment only: production never accepts a test tablet, and the test environment never accepts a production tablet.
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): reworded to be verifiable (config review; test data API answers "not found" on production).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ADM-004
