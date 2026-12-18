@@ -217,21 +217,34 @@ STATEMENT: Registration, login and the user's profile.
 UID: CLOUD-ACC-001
 STATUS: Draft
 TITLE: Avatar storage
-STATEMENT: The cloud shall keep predefined and uploaded avatar pictures in Cloudinary.
-COMMENT: Changed 2026-12-17: parent CUS-ACC-020 replaced by SYS-ACC-033 (technical requirements link to system level).
+STATEMENT: >>>
+- The cloud crops an uploaded picture to a 256x256 square with the "sharp" library, removes its metadata, and stores it in the encrypted file storage (CLOUD-SET-001).
+- It serves a picture only to the user and members of the same tablets, and deletes it with the account.
+- Predefined avatars are files of the web app.
+<<<
+COMMENT: Changed 2026-12-17: parent CUS-ACC-020 replaced by SYS-ACC-033 (technical requirements link to system level). Changed 2026-12-18 (Oleh): Cloudinary dropped (personal data at a third party, deletion and export harder, not needed for small avatars).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-033
+- TYPE: Parent
+  VALUE: SYS-ACC-015
 
 [REQUIREMENT]
 UID: CLOUD-ACC-002
 STATUS: Draft
 TITLE: Sending email
-STATEMENT: The cloud shall send email over SMTP.
-COMMENT: >>>
-Open: Gmail limits automated mail; use a mail service for production.
+STATEMENT: >>>
+The cloud shall send email through a transactional mail service (EU region):
 
-Changed 2026-12-17: parents CUS-ACC-009 and CUS-ACC-015 replaced by SYS-ACC-031 and SYS-ACC-005.
+- from its own domain, with SPF, DKIM and DMARC;
+- through the job queue, with retries (CLOUD-PLT-006);
+- HTML with a plain-text copy, from the language templates (CLOUD-ACC-013);
+- addresses that bounce or report spam are no longer sent to.
+<<<
+COMMENT: >>>
+Open: which mail service.
+
+Changed 2026-12-17: parents CUS-ACC-009 and CUS-ACC-015 replaced by SYS-ACC-031 and SYS-ACC-005. Changed 2026-12-18 (Oleh): was "send email over SMTP"; Gmail is not used for production.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -249,10 +262,14 @@ STATEMENT: >>>
 The cloud shall:
 
 - hash passwords with Argon2id;
-- refuse passwords shorter than 12 characters or on a list of leaked passwords;
+- refuse passwords shorter than 12 characters or found leaked:
+
+  - checked online with the Have I Been Pwned k-anonymity search: only the first 5 characters of the password's SHA-1 hash are sent;
+  - when that service is unreachable, checked against a local list of the most common leaked passwords;
+
 - never write passwords to logs.
 <<<
-COMMENT: Added 2026-12-17 (first draft). Open: leaked-password list (local list or a k-anonymity service).
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): online leak check with local fallback.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-002
@@ -343,8 +360,8 @@ RELATIONS:
 UID: CLOUD-ACC-009
 STATUS: Draft
 TITLE: Security messages
-STATEMENT: The cloud shall send the messages of SYS-ACC-012 when the event happens; a "new device" is a login without a known device cookie.
-COMMENT: Added 2026-12-17 (first draft).
+STATEMENT: The cloud shall send the messages of SYS-ACC-012 when the event happens; a "new device" is a login without a known device cookie. A device cookie is a random ID given to the browser at login and kept for 1 year.
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): device cookie kept for 1 year.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-012
@@ -355,8 +372,8 @@ STATUS: Draft
 TITLE: Account deletion
 STATEMENT: >>>
 - A deletion request needs the password or a new Google login, and freezes the account.
-- A daily job deletes accounts frozen for 30 days: the data of SYS-ACC-015, then tablets whose last OWNER it was are unlinked (CLOUD-OWN-006).
-- Database backups expire within 30 days, so deleted data leaves them too (CLOUD-PLT-008).
+- A daily job deletes accounts frozen for 30 days: the data of SYS-ACC-015, then tablets whose last OWNER it was are unlinked and their backups deleted (CLOUD-OWN-006, CLOUD-SET-001).
+- Backups of the cloud database (CLOUD-PLT-001) are deleted after 30 days, so a deleted account is gone from them within 30 days (CLOUD-PLT-008).
 <<<
 COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
@@ -573,11 +590,11 @@ The cloud shall keep the link state per tablet ID (Unlinked, Linked or Locked), 
 
 - Unlinked to Linked: a valid link code (CLOUD-CLD-003);
 - Linked to Locked: a reset report without the PIN, or a connect with no link state and no report;
-- Linked to Unlinked: a reset with the PIN, the last OWNER leaves (CLOUD-OWN-006), or a release;
+- Linked to Unlinked: a reset with the PIN, the last OWNER leaves (CLOUD-OWN-006), or a release (SYS-SET-013);
 - Locked to Linked: a former OWNER's link code, or the recovery code (CLOUD-CLD-006);
 - Locked to Unlinked: a release by a former OWNER, also while offline, or by the service operator (SYS-ADM-001).
 
-Locked keeps the memberships, suspended; Unlinked removes them.
+Locked keeps the memberships, suspended; Unlinked removes them and the backups (CLOUD-SET-001).
 <<<
 COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
@@ -585,6 +602,8 @@ RELATIONS:
   VALUE: SYS-SET-011
 - TYPE: Parent
   VALUE: SYS-SET-012
+- TYPE: Parent
+  VALUE: SYS-SET-013
 - TYPE: Parent
   VALUE: SYS-ACC-026
 - TYPE: Parent
@@ -631,10 +650,12 @@ STATUS: Draft
 TITLE: Backup storage
 STATEMENT: >>>
 - The cloud accepts backups only from a linked tablet and stores them encrypted at rest, with the key kept outside the database.
+- The storage keeps at least two copies in different places.
 - A backup from an empty or newly set-up tablet never replaces an existing one.
 - The last 7 backups are kept.
+- When the tablet becomes Unlinked, its backups are deleted at once; a restore moves them to the new tablet instead (CLOUD-SET-002).
 <<<
-COMMENT: Added 2026-12-17 (first draft). Open: how many backups to keep (7 proposed). Later: end-to-end encryption.
+COMMENT: Added 2026-12-17 (first draft). Open: how many backups to keep (7 proposed). Later: end-to-end encryption. Changed 2026-12-18 (Oleh): backups of an Unlinked tablet are deleted. Changed 2026-12-18 (Oleh): two copies, since database backups (CLOUD-PLT-008) do not cover these files.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-008
@@ -647,7 +668,7 @@ STATEMENT: >>>
 When an OWNER enters a new tablet's link code and picks a backup (SYS-SET-009), the cloud shall:
 
 1. offer only backups of tablets where the user is OWNER;
-2. move that home's memberships to the new tablet ID;
+2. move that home's memberships and backups to the new tablet ID;
 3. unlink the old tablet ID;
 4. send the backup to the new tablet.
 <<<

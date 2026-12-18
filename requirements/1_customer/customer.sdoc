@@ -2268,7 +2268,7 @@ When the tablet is linked to an account, it shall back up its devices, rooms, ro
 
 An OWNER shall be able to restore a backup onto a new or reset tablet during first setup (CUS-SET-001): enter the code shown on the tablet in the web app (as in CUS-OWN-001), choose the home's backup, and the tablet takes over the devices, rooms, routines, settings and calendar. The new tablet shall take the old tablet's place: all users keep their roles and permissions, and the old tablet is unlinked. The admin PIN set during setup stays. Devices that must be paired again shall be listed with their names and rooms already filled in.
 
-Without an account there is no backup.
+Without an account there is no backup. When the tablet becomes unlinked (factory reset with the PIN, release, or the last OWNER leaves), its backups shall be deleted.
 <<<
 COMMENT: >>>
 Added 2026-12-08: CUS-ACC-003 names backup, which was not described.
@@ -2276,6 +2276,7 @@ Changed 2026-12-08: restore flow added (no separate restore button; it is part o
 Open: whether sensors must be paired again after a restore (depends on the Bluetooth keys); how many backups are kept and for how long.
 Decided 2026-12-09: the history for statistics is not included in the backup, to keep it small.
 Changed 2026-12-17: code from the tablet instead of logging in on it; no new admin PIN (Oleh).
+Changed 2026-12-18: backups of an unlinked tablet are deleted, since nobody can restore them any more (Oleh). To move to a new tablet, restore onto it before resetting the old one.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2291,7 +2292,7 @@ The user shall be able to reset the tablet to factory settings. A reset shall cl
 **With the admin PIN:**
 
 - from the settings screen, a reset shall need the admin PIN;
-- after a reset with the PIN, all memberships shall be removed.
+- after a reset with the PIN, all memberships and cloud backups shall be removed (CUS-SET-009).
 
 **Without the admin PIN:**
 
@@ -2335,7 +2336,7 @@ If the tablet was linked to the cloud and is factory reset without the PIN (CUS-
 - a former OWNER restoring the backup during first setup shall unlock it at once;
 - a GUEST whose access ends while the tablet is locked shall not come back.
 
-**Release:** a former OWNER may instead release the tablet from the web app, also while it is offline. It is then unlinked, all memberships are removed for good, and anyone can link it.
+**Release:** a former OWNER may instead release the tablet from the web app (CUS-SET-015).
 <<<
 COMMENT: >>>
 Added 2026-12-08. Later: makes a stolen tablet useless, like the activation lock on phones.
@@ -2360,7 +2361,7 @@ If no former OWNER can unlock a locked tablet (CUS-SET-011), for example because
 - The owner may also give the code to the service operator as proof of ownership.
 - Without the code, the service operator shall release the tablet only after checking other proof that it belongs to that person, such as the purchase receipt and the serial number on the tablet.
 
-After a release by the service operator, the tablet shall be set up as new; the backup stays with the old account and cannot be restored.
+After a release by the service operator, the tablet shall be set up as new; its backups are deleted.
 <<<
 COMMENT: >>>
 Added 2026-12-08: last resort when the only OWNER forgot the PIN and the password and has lost the email and phone, or has died or cannot be reached. Same approach as phone activation locks and alarm makers' support. Changed 2026-12-08: recovery code added instead of security questions, which are easy to guess or forget (NIST SP 800-63B advises against them). Open: which other proofs are accepted and how long the check takes.
@@ -2369,6 +2370,27 @@ Changed 2026-12-17: the recovery code unlocks the tablet (memberships come back)
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-011
+
+[REQUIREMENT]
+UID: CUS-SET-015
+STATUS: Draft
+TITLE: Release a tablet
+STATEMENT: >>>
+An OWNER, or a former OWNER of a locked tablet, shall be able to release the tablet from the web app, also while it is offline, for example after selling it without a factory reset:
+
+- it needs the OWNER's password and a confirmation;
+- the tablet is then unlinked: all memberships and backups are removed, all users are notified, and anyone can link it;
+- the tablet keeps working at home and learns of the release when it next connects.
+
+To sell the tablet, reset it with the PIN (CUS-SET-010) or release it. To hand over the home with the tablet, make the buyer OWNER and give them the admin PIN instead.
+<<<
+COMMENT: >>>
+Added 2026-12-18 (Oleh): release was described only for a locked tablet (CUS-SET-011). A hard reset without the PIN locks the tablet, which blocks a buyer.
+Open: whether one OWNER may release a tablet that has other OWNERs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SET-010
 
 [TEXT]
 STATEMENT: >>>
@@ -2393,7 +2415,7 @@ This table is only an overview of the rules in CUS-SET-010, CUS-SET-011, CUS-SET
      - Any
      - Any
      - If armed, disarm with the PIN. Reset from settings with the PIN (CUS-SET-010).
-     - No alarm, no lock. A linked tablet can restore its backup (CUS-SET-009).
+     - No alarm, no lock. Set up as new; memberships and cloud backups are removed (CUS-SET-010).
    * - 2
      - Not linked
      - Forgotten
@@ -2425,11 +2447,11 @@ This table is only an overview of the rules in CUS-SET-010, CUS-SET-011, CUS-SET
 
 Armed or disarmed: a reset without the PIN is tampering (CUS-ALM-010). While armed it is an alarm with the siren, while disarmed a warning to review. Sirens are stopped before the reset clears everything, and the reset notification replaces the tampering warning. For a linked tablet the alarm or warning is sent to users if the tablet is online; for a tablet that is not linked it is only recorded on the tablet.
 
-In rows 3 to 5, another OWNER can release the lock from the web app instead, and still has the backup. Unlocking always needs the tablet to be online; until then it can be used without an account.
+In rows 3 to 5, another OWNER can release the tablet from the web app instead (CUS-SET-015); its backups are then deleted. Unlocking always needs the tablet to be online; until then it can be used without an account.
 
 **Tablet link states**
 
-An overview of CUS-SET-010 and CUS-SET-011; it adds no rules of its own. The cloud keeps this state for each tablet ID.
+An overview of CUS-SET-010, CUS-SET-011 and CUS-SET-015; it adds no rules of its own. The cloud keeps this state for each tablet ID.
 
 .. list-table::
    :header-rows: 1
@@ -2443,7 +2465,7 @@ An overview of CUS-SET-010 and CUS-SET-011; it adds no rules of its own. The clo
      - The first OWNER links the tablet at the tablet with the admin PIN.
    * - Linked
      - Unlinked
-     - Factory reset with the PIN, or the last OWNER leaves. All memberships are removed.
+     - Factory reset with the PIN, the last OWNER leaves, or an OWNER releases the tablet in the web app. All memberships and backups are removed.
    * - Linked
      - Locked
      - Factory reset without the PIN. All memberships are kept but suspended.
@@ -2452,7 +2474,7 @@ An overview of CUS-SET-010 and CUS-SET-011; it adds no rules of its own. The clo
      - A former OWNER enters the tablet's code in the web app, or the recovery code is entered on the tablet. Memberships come back; restoring the backup is offered.
    * - Locked
      - Unlinked
-     - A former OWNER releases the tablet in the web app. All memberships are removed.
+     - A former OWNER releases the tablet in the web app. All memberships and backups are removed.
 
 Restarts and crash recovery never change the state.
 <<<
