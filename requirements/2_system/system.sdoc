@@ -2165,14 +2165,14 @@ TITLE: Confirm the first user on the tablet
 STATEMENT: >>>
 The first account shall be linked with the admin PIN, in the setup wizard or later in the settings:
 
-1. at the tablet, after the admin PIN, the tablet shows on its screen its ID and a one-time link code, also as a QR code holding both, valid for 10 minutes and for one use;
-2. in the web app, the user enters the ID and the code, or scans the QR code;
+1. at the tablet, after the admin PIN, the tablet shows on its screen its SN and a one-time link code, also as a QR code holding both, valid for 10 minutes and for one use;
+2. in the web app, the user enters the SN and the code, or scans the QR code;
 3. the cloud links the tablet to that account, which becomes the first OWNER, and the tablet shows which account it is linked to.
 
-The ID or serial number alone shall never be enough to link a tablet. No password shall be typed on the tablet for linking.
+The SN alone shall never be enough to link a tablet. No password shall be typed on the tablet for linking.
 <<<
 COMMENT: >>>
-Changed 2026-12-13: link code shown at the tablet, entered in the web app; the serial number is printed on the box and is not secret (Oleh agreed).
+Changed 2026-12-13: link code shown at the tablet, entered in the web app; the SN is printed on the box and is not secret (Oleh agreed).
 Changed 2026-12-11: admin PIN instead of a tap, as for every further OWNER (SYS-ACC-020, SYS-ACC-021); a tap could be given by anyone standing at the tablet.
 <<<
 RELATIONS:
@@ -2559,7 +2559,7 @@ RELATIONS:
 UID: SYS-SET-006
 STATUS: Draft
 TITLE: About this tablet
-STATEMENT: The tablet shall show its ID, the versions of the tablet software, the bridge and each sensor, its current connection and the end of its security support.
+STATEMENT: The tablet shall show its SN, the versions of the tablet software, the bridge and each sensor, its current connection and the end of its security support.
 COMMENT: Added 2026-12-09 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -2592,7 +2592,7 @@ TITLE: Restore
 STATEMENT: >>>
 During first setup, the local admin shall be able to choose "Restore from backup":
 
-1. the tablet shows its ID and a link code, as in SYS-OWN-005;
+1. the tablet shows its SN and a link code, as in SYS-OWN-005;
 2. an OWNER enters them in the web app and picks a backup of one of their homes;
 3. the cloud moves that home's memberships to the new tablet, unlinks the old one and sends the backup;
 4. the tablet lists the devices that must be paired again, with names and rooms filled in.
@@ -2625,11 +2625,11 @@ UID: SYS-SET-011
 STATUS: Draft
 TITLE: Anti-theft lock
 STATEMENT: >>>
-When a linked tablet is factory reset without the PIN (the physical reset, SYS-SET-010), the cloud shall set its ID to Locked. Restarts, crash recovery and a factory reset with the PIN shall not lock it.
+When a linked tablet is factory reset without the PIN (the physical reset, SYS-SET-010), the cloud shall set its SN to Locked. Restarts, crash recovery and a factory reset with the PIN shall not lock it.
 
 **While locked:**
 
-- the cloud shall keep the lock and the tablet's memberships on the tablet's ID, with all memberships suspended;
+- the cloud shall keep the lock and the tablet's memberships on the tablet's SN, with all memberships suspended;
 - a locked tablet shall be refused linking to any account other than a former OWNER's, and refused backup, restore and remote access;
 - the tablet keeps nothing after the factory reset, so it shall check the lock when it next connects to the cloud;
 - until it is unlocked it shall still work locally without an account, and only the cloud features shall be blocked.
@@ -2639,7 +2639,7 @@ When a linked tablet is factory reset without the PIN (the physical reset, SYS-S
 - a former OWNER entering the tablet's link code in the web app ("Unlock", SYS-SET-012, steps as in SYS-OWN-005), or the recovery code entered on the tablet, shall make it Linked again, with the suspended memberships restored except GUESTs whose access ended meanwhile; restoring the backup is then offered;
 - a former OWNER releasing it in the web app (SYS-SET-013) shall make it Unlinked.
 <<<
-COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: when the lock is checked and what it blocks, as in CUS-SET-011. The lock does not depend on the arming state. Only a factory reset can lock the tablet. Changed 2026-12-11: Locked is a state between Linked and Unlinked; memberships are suspended, not removed, and the lock is kept on the tablet's ID. Changed 2026-12-17: unlock by link code instead of logging in on the tablet (Oleh).
+COMMENT: Added 2026-12-09 (first draft). Changed 2026-12-11: when the lock is checked and what it blocks, as in CUS-SET-011. The lock does not depend on the arming state. Only a factory reset can lock the tablet. Changed 2026-12-11: Locked is a state between Linked and Unlinked; memberships are suspended, not removed, and the lock is kept on the tablet's SN. Changed 2026-12-17: unlock by link code instead of logging in on the tablet (Oleh).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-011
@@ -3057,7 +3057,7 @@ RELATIONS:
 UID: SYS-TAB-012
 STATUS: Draft
 TITLE: Tablet identity key
-STATEMENT: Each tablet shall get a unique identity key in production, kept in secure hardware so that it cannot be read out, and use it to prove its ID to the cloud.
+STATEMENT: Each tablet shall get a unique identity key in production, kept in secure hardware so that it cannot be read out, and use it to prove its SN to the cloud.
 COMMENT: Added 2026-12-11. The anti-theft lock (SYS-SET-011) relies on it.
 RELATIONS:
 - TYPE: Parent

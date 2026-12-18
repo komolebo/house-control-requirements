@@ -543,7 +543,7 @@ STATEMENT: The cloud's half of CORE-CLD: the PROTO.2 server, linking, the link s
 UID: CLOUD-CLD-001
 STATUS: Draft
 TITLE: Tablet register
-STATEMENT: The cloud shall keep a record per tablet ID: public identity key, hardware variant and sales region (from production), link state, last version report (CORE-UPD-003), last heartbeat and flash wear level. Only the production process adds tablets.
+STATEMENT: The cloud shall keep a record per tablet SN: public identity key, hardware variant and sales region (from production), link state, last version report (CORE-UPD-003), last heartbeat and flash wear level. Only the production process adds tablets.
 COMMENT: Added 2026-12-17 (first draft). Open: how production hands over the public keys (for example a signed list).
 RELATIONS:
 - TYPE: Parent
@@ -558,9 +558,9 @@ UID: CLOUD-CLD-002
 STATUS: Draft
 TITLE: Tablet connection
 STATEMENT: >>>
-The cloud shall accept tablet connections over WSS and, before anything else, check the tablet's ID: send a new random challenge and check the signature with the stored public key (CORE-CLD-001).
+The cloud shall accept tablet connections over WSS and, before anything else, check the tablet's SN: send a new random challenge and check the signature with the stored public key (CORE-CLD-001).
 
-- Unknown IDs and bad signatures are closed and logged.
+- Unknown SNs and bad signatures are closed and logged.
 - One connection per tablet: a new one replaces the old.
 - An unlinked or locked tablet gets only linking, the lock check and its version report.
 - No shared PROTO.2 version: the cloud says so and closes; the update server stays reachable (SYS-UPD-002).
@@ -583,11 +583,11 @@ UID: CLOUD-CLD-003
 STATUS: Draft
 TITLE: Link codes
 STATEMENT: >>>
-- A link code is 8 random Crockford Base32 characters, kept with the tablet ID for 10 minutes, valid once; a tablet has at most one.
-- The cloud checks it together with the tablet ID entered in the web app.
-- After 5 wrong codes for a tablet ID, or 20 from one account, further tries are refused for 1 hour.
+- A link code is 8 random Crockford Base32 characters, kept with the tablet's SN for 10 minutes, valid once; a tablet has at most one.
+- The cloud checks it together with the tablet's SN entered in the web app or read from the QR code. The SN is not secret; the code is what proves someone is at the tablet.
+- After 5 wrong codes for a tablet SN, or 20 from one account, each further try waits longer, from 1 minute up to 15 minutes, as for logins (SYS-ACC-010). A new link code shown on the tablet starts the count again for that SN.
 <<<
-COMMENT: Added 2026-12-17 (first draft). Open: code length.
+COMMENT: Added 2026-12-17 (first draft). Open: code length. Changed 2026-12-18 (Oleh): growing wait instead of a 1-hour block.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-005
@@ -597,13 +597,13 @@ UID: CLOUD-CLD-004
 STATUS: Draft
 TITLE: Link state
 STATEMENT: >>>
-The cloud shall keep the link state per tablet ID (Unlinked, Linked or Locked), send it after every connect (CORE-CLD-003), and change it only:
+The cloud shall keep the link state per tablet SN (Unlinked, Linked or Locked), send it after every connect (CORE-CLD-003), and change it only:
 
 - Unlinked to Linked: a valid link code (CLOUD-CLD-003);
 - Linked to Locked: a reset report without the PIN, or a connect with no link state and no report;
 - Linked to Unlinked: a reset with the PIN, the last OWNER leaves (CLOUD-OWN-006), or a release (SYS-SET-013);
-- Locked to Linked: a former OWNER's link code, or the recovery code (CLOUD-CLD-006);
-- Locked to Unlinked: a release by a former OWNER, also while offline, or by the service operator (SYS-ADM-001).
+- Locked to Linked (unlock, memberships come back): a former OWNER, logged in to the web app, enters the link code shown on the tablet; or the recovery code is typed on the tablet (CLOUD-CLD-006);
+- Locked to Unlinked (release, memberships and backups removed): only when a former OWNER releases it in the web app (the tablet may be offline at that moment and learns it at its next connect), or the service operator does (SYS-ADM-001); never by itself.
 
 Locked keeps the memberships, suspended; Unlinked removes them and the backups (CLOUD-SET-001).
 <<<
@@ -624,7 +624,7 @@ RELATIONS:
 UID: CLOUD-CLD-005
 STATUS: Draft
 TITLE: Reset report
-STATEMENT: The cloud shall check a reset report's signature with the tablet's public key, confirm it, act on each report once, and then unlink the tablet (with the PIN) or lock it (without), and notify the users. Alarms kept through the reset are handled first.
+STATEMENT: A reset report is the tablet's signed message, sent just before a factory reset or at the next connect after it, saying whether the reset was with or without the admin PIN (CORE-CLD-007). The cloud shall check a reset report's signature with the tablet's public key, confirm it, act on each report once, and then unlink the tablet (with the PIN) or lock it (without), and notify the users. Alarms kept through the reset are handled first.
 COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:
 - TYPE: Parent
@@ -679,8 +679,8 @@ STATEMENT: >>>
 When an OWNER enters a new tablet's link code and picks a backup (SYS-SET-009), the cloud shall:
 
 1. offer only backups of tablets where the user is OWNER;
-2. move that home's memberships and backups to the new tablet ID;
-3. unlink the old tablet ID;
+2. move that home's memberships and backups to the new tablet's SN;
+3. unlink the old tablet's SN;
 4. send the backup to the new tablet.
 <<<
 COMMENT: Added 2026-12-17 (first draft).
@@ -866,7 +866,7 @@ STATUS: Draft
 TITLE: Web app delivery
 STATEMENT: The cloud shall serve the web app as static files. It shall not serve the tablet front end, which is installed with the tablet software.
 COMMENT: >>>
-Changed 2026-12-17: was "serve the tablet front end from the npm package tablet-front", which would stop the tablet screen working without internet (SYS-CTL-001). The open item about the tablet ID in a public URL no longer applies.
+Changed 2026-12-17: was "serve the tablet front end from the npm package tablet-front", which would stop the tablet screen working without internet (SYS-CTL-001). The open item about the tablet SN in a public URL no longer applies.
 <<<
 RELATIONS:
 - TYPE: Parent

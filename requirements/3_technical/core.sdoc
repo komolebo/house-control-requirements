@@ -1335,9 +1335,9 @@ STATEMENT: >>>
 Core shall keep one outgoing, encrypted PROTO.2 connection to the cloud:
 
 - opened by core at start-up, over whichever network is active (SYS-SET-003); nothing shall connect to the tablet from outside;
-- on every connect, also a reconnect, core proves the tablet's ID with its identity key (SYS-TAB-012):
+- on every connect, also a reconnect, core proves the tablet's SN with its identity key (SYS-TAB-012):
 
-  1. in production, the private key is made in the tablet's secure hardware and never leaves it; the cloud stores the matching public key with the tablet's ID;
+  1. in production, the private key is made in the tablet's secure hardware and never leaves it; the cloud stores the matching public key with the tablet's SN;
   2. the cloud sends a new random challenge;
   3. the secure hardware signs it, and core sends the signature back;
   4. the cloud checks the signature with the stored public key;
@@ -1345,7 +1345,7 @@ Core shall keep one outgoing, encrypted PROTO.2 connection to the cloud:
 - the cloud proves its own identity with its certificate;
 - when the connection is lost, core reconnects by itself, waiting longer between attempts, up to about 5 minutes, with a small random spread.
 
-An unlinked or locked tablet shall connect only for linking and the lock check (CORE-CLD-003). It sends only its ID proof and software version, never home data.
+An unlinked or locked tablet shall connect only for linking and the lock check (CORE-CLD-003). It sends only the proof of its SN and its software version, never home data.
 <<<
 COMMENT: Added 2026-12-13 (first draft).
 RELATIONS:
@@ -1369,10 +1369,10 @@ The first account shall be linked as in SYS-OWN-005, in these steps:
 
 1. At the tablet, the local admin chooses "Link account", in the setup wizard (SYS-SET-001) or in the "Cloud account" settings (SYS-SET-012), and enters the admin PIN.
 2. Core asks the cloud for a link code over the cloud connection (CORE-CLD-001).
-3. The cloud makes a random one-time link code, keeps it with the tablet's ID for 10 minutes, and sends it to core.
-4. The tablet shows on its screen its ID, the link code, a QR code holding both, and the time left.
-5. In the web app, the user enters the tablet's ID and the link code, or scans the QR code.
-6. The cloud checks that the code is valid and belongs to that ID, links the tablet to the user's account as its first OWNER, and deletes the code.
+3. The cloud makes a random one-time link code, keeps it with the tablet's SN for 10 minutes, and sends it to core.
+4. The tablet shows on its screen its SN, the link code, a QR code holding both, and the time left.
+5. In the web app, the user enters the tablet's SN and the link code, or scans the QR code.
+6. The cloud checks that the code is valid and belongs to that SN, links the tablet to the user's account as its first OWNER, and deletes the code.
 7. The cloud sends core the link state Linked and the new OWNER.
 8. Core stores both (CORE-OWN-001), and the tablet shows which account it is linked to.
 
@@ -1403,7 +1403,7 @@ UID: CORE-CLD-003
 STATUS: Draft
 TITLE: Link state on every connect
 STATEMENT: >>>
-After each connect, the cloud shall tell core the tablet's link state, which the cloud keeps on the tablet's ID (not the state of the connection). The cloud is the source of truth for the link state; core keeps only a copy. Core shall follow it:
+After each connect, the cloud shall tell core the tablet's link state, which the cloud keeps on the tablet's SN (not the state of the connection). The cloud is the source of truth for the link state; core keeps only a copy. Core shall follow it:
 
 - Linked: core syncs the memberships (CORE-OWN-001) and sends what is waiting in its outbox (CORE-CLD-006);
 - Locked (anti-theft lock after a reset without the PIN, SYS-SET-011): core keeps working locally and blocks only the cloud features: remote access, backup, restore and linking to a new account (SYS-SET-011);

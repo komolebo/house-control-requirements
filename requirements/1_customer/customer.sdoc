@@ -1832,9 +1832,9 @@ This table is only an overview of the rules in CUS-OWN-002, CUS-OWN-013, CUS-OWN
 UID: CUS-OWN-001
 STATUS: Draft
 TITLE: Add a tablet to my account
-STATEMENT: The user shall be able to add a tablet to their account in the web app, using the tablet's ID (its serial number) and a one-time code that the tablet shows after the admin PIN is entered. The user shall be able to type them in, or scan the QR code shown on the tablet's screen, which holds both.
+STATEMENT: The user shall be able to add a tablet to their account in the web app, using the tablet's SN and a one-time code that the tablet shows after the admin PIN is entered. The user shall be able to type them in, or scan the QR code shown on the tablet's screen, which holds both.
 COMMENT: >>>
-Changed 2026-12-13: the ID alone is not enough, since it is printed on the box (Oleh agreed).
+Changed 2026-12-13: the SN alone is not enough, since it is printed on the box (Oleh agreed).
 Open: showing the tablet's IP address was also proposed, but the cloud cannot use it.
 <<<
 RELATIONS:
@@ -2230,7 +2230,7 @@ RELATIONS:
 UID: CUS-SET-008
 STATUS: Draft
 TITLE: About this tablet
-STATEMENT: The tablet shall show its ID (used to add it to an account, CUS-OWN-001), its software versions and its current connection.
+STATEMENT: The tablet shall show its SN (used to add it to an account, CUS-OWN-001), its software versions and its current connection.
 COMMENT: >>>
 Added 2026-12-08.
 <<<
@@ -2343,7 +2343,7 @@ COMMENT: >>>
 Added 2026-12-08. Later: makes a stolen tablet useless, like the activation lock on phones.
 Changed 2026-12-08: the lock is checked only online and blocks the cloud features, not local use. Blocking local use too would need a mark that survives a reset in protected memory; a stolen tablet that can never go online is of little use (no alerts, remote control or backup). An owner who forgot the PIN resets, logs in with their account and sets a new PIN. Selling the tablet: reset with the PIN, or release it from the web app.
 Changed 2026-12-11: "factory reset" named, so a restart or crash recovery is not mistaken for a reset.
-Changed 2026-12-11: Locked is a state between Linked and Unlinked: the cloud keeps the link and the memberships, suspended, on the tablet's ID, so a former OWNER can still unlock or release it. See the link states table at the end of this section.
+Changed 2026-12-11: Locked is a state between Linked and Unlinked: the cloud keeps the link and the memberships, suspended, on the tablet's SN, so a former OWNER can still unlock or release it. See the link states table at the end of this section.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2360,7 +2360,7 @@ If no former OWNER can unlock a locked tablet (CUS-SET-011), for example because
 - Any OWNER shall be able to create a new code in the web app, which replaces the old one.
 - Entering the code on the locked tablet shall unlock it (CUS-SET-011), once the tablet is online.
 - The owner may also give the code to the service operator as proof of ownership.
-- Without the code, the service operator shall release the tablet only after checking other proof that it belongs to that person, such as the purchase receipt and the serial number on the tablet.
+- Without the code, the service operator shall release the tablet only after checking other proof that it belongs to that person, such as the purchase receipt and the SN on the tablet.
 
 After a release by the service operator, the tablet shall be set up as new; its backups are deleted.
 <<<
@@ -2452,7 +2452,7 @@ In rows 3 to 5, another OWNER can release the tablet from the web app instead (C
 
 **Tablet link states**
 
-An overview of CUS-SET-010, CUS-SET-011 and CUS-SET-015; it adds no rules of its own. The cloud keeps this state for each tablet ID.
+An overview of CUS-SET-010, CUS-SET-011 and CUS-SET-015; it adds no rules of its own. The cloud keeps this state for each tablet SN.
 
 .. list-table::
    :header-rows: 1

@@ -340,7 +340,7 @@ UID: PROTO-LOC-010
 STATUS: Draft
 TITLE: Device record
 STATEMENT: In PROTO.1 messages a device shall be described by: id (given by core, never reused), type, name, room, state, detection on or off, battery (Good, Low or Replace), signal strength, last seen time and firmware version. Fields that a device type does not have shall be left out.
-COMMENT: Added 2026-12-12 (first draft). Core today stores only id, name, on/off status, description and serial number.
+COMMENT: Added 2026-12-12 (first draft). Core today stores only id, name, on/off status, description and SN.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-008
@@ -429,7 +429,7 @@ RELATIONS:
 UID: PROTO-BLE-002
 STATUS: Draft
 TITLE: Services on every sensor
-STATEMENT: Every sensor shall offer: device information (type, hardware variant, serial number, firmware version, protocol version), battery voltage (2 bytes, in millivolts, measured under load), tamper, LED setting, detection on and off, and firmware update (OAD).
+STATEMENT: Every sensor shall offer: device information (type, hardware variant, SN, firmware version, protocol version), battery voltage (2 bytes, in millivolts, measured under load), tamper, LED setting, detection on and off, and firmware update (OAD).
 COMMENT: Added 2026-12-12 (first draft). Changed 2026-12-13: battery as voltage in mV in a HomeNET characteristic instead of the standard Battery Level percentage; core converts it (Oleh).
 RELATIONS:
 - TYPE: Parent
