@@ -661,12 +661,13 @@ STATUS: Draft
 TITLE: Backup storage
 STATEMENT: >>>
 - The cloud accepts backups only from a linked tablet and stores them encrypted at rest, with the key kept outside the database.
-- The storage keeps at least two copies in different places.
-- A backup from an empty or newly set-up tablet never replaces an existing one.
+- The file storage keeps every file in at least two zones (the provider's replication).
+- A backup from an empty or newly set-up tablet is not stored if earlier backups of the tablet exist.
+- A backup larger than 50 MB is refused.
 - The last 7 backups are kept.
 - When the tablet becomes Unlinked, its backups are deleted at once; a restore moves them to the new tablet instead (CLOUD-SET-002).
 <<<
-COMMENT: Added 2026-12-17 (first draft). Open: how many backups to keep (7 proposed). Later: end-to-end encryption. Changed 2026-12-18 (Oleh): backups of an Unlinked tablet are deleted. Changed 2026-12-18 (Oleh): two copies, since database backups (CLOUD-PLT-008) do not cover these files.
+COMMENT: Added 2026-12-17 (first draft). Open: how many backups to keep (7 proposed). Later: end-to-end encryption. Changed 2026-12-18 (Oleh): backups of an Unlinked tablet are deleted. Changed 2026-12-18 (Oleh): two copies, since database backups (CLOUD-PLT-008) do not cover these files. Changed 2026-12-18 (Oleh): empty backups not stored (so they can't push out good ones); size limit added. Open: 50 MB limit.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-008
@@ -680,10 +681,13 @@ When an OWNER enters a new tablet's link code and picks a backup (SYS-SET-009), 
 
 1. offer only backups of tablets where the user is OWNER;
 2. move that home's memberships and backups to the new tablet's SN;
-3. unlink the old tablet's SN;
-4. send the backup to the new tablet.
+3. unlink the old tablet's SN and, if it connects again, tell it that the home was moved to another tablet;
+4. send the backup to the new tablet;
+5. notify all users of the home that it was moved to a new tablet.
+
+Restored memberships, OWNERs included, need no new admin-PIN approval: the new tablet's admin PIN holder approved the restore by showing the link code.
 <<<
-COMMENT: Added 2026-12-17 (first draft).
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): old tablet told the home moved; no re-approval of restored OWNERs; users notified.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-009
@@ -694,10 +698,10 @@ STATUS: Draft
 TITLE: Weather
 STATEMENT: >>>
 - The cloud fetches the forecast from a weather service once an hour per city in use, and answers linked tablets from that copy.
-- It suggests a city from the tablet's internet address with a location database kept in the cloud.
+- It suggests a city from the tablet's internet address with a location database kept in the cloud; the address is used only for this lookup and not stored.
 - The weather service never gets the tablet's address, and its key stays in the cloud.
 <<<
-COMMENT: Added 2026-12-17 (first draft). Open: weather service and location database.
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): internet address not stored. Open: weather service and location database.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-HOM-007
