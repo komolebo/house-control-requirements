@@ -719,8 +719,8 @@ STATEMENT: The cloud only stores update files; each tablet reads the signed rele
 UID: CLOUD-UPD-001
 STATUS: Draft
 TITLE: Update files
-STATEMENT: The update server shall store builds of every part (tablet system, core, bridge and sensor firmware) with the signed release list, and serve them over HTTPS to any tablet, linked or not, with resumable downloads.
-COMMENT: Changed 2026-12-17: was "collect sensor builds"; now every part, and the cloud only stores them.
+STATEMENT: The update server shall store builds of every part (tablet system, core, bridge and sensor firmware) with the signed release list, and serve them over HTTPS, with resumable downloads, only to tablets that prove their SN with the identity key (challenge as in CLOUD-CLD-002), linked or not. This check works without PROTO.2, so a tablet with an old PROTO.2 can still update.
+COMMENT: Changed 2026-12-17: was "collect sensor builds"; now every part, and the cloud only stores them. Changed 2026-12-18 (Oleh): downloads only for genuine tablets.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-005
@@ -731,8 +731,8 @@ RELATIONS:
 UID: CLOUD-UPD-002
 STATUS: Draft
 TITLE: Upload from the build system
-STATEMENT: Jenkins shall upload builds and the release list over SFTP, with its own key-only account that can add files but not change or delete them.
-COMMENT: Changed 2026-12-17: "Connect the build system" and "Get builds over SFTP" merged here; SFTP chosen.
+STATEMENT: The build system shall upload builds and the release list over SFTP, with its own key-only account that can add files but not change or delete them. Builds that no current release list names and whose support period has ended are deleted automatically.
+COMMENT: Changed 2026-12-17: "Connect the build system" and "Get builds over SFTP" merged here; SFTP chosen. Changed 2026-12-18 (Oleh): old builds deleted; tool not named in the statement. Planned: Jenkins; until then, uploads by hand with the same account.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-005
@@ -757,8 +757,8 @@ RELATIONS:
 UID: CLOUD-UPD-004
 STATUS: Draft
 TITLE: Supported tablet versions
-STATEMENT: The cloud shall support the current and previous version of PROTO.2 and PROTO.3, and every tablet version still within its support period.
-COMMENT: Added 2026-12-17 (first draft).
+STATEMENT: The cloud shall support the current and previous version of PROTO.2 and PROTO.3, and also any older PROTO.2 version used by a tablet version still within its support period.
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): the support period wins over "current and previous".
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-002
