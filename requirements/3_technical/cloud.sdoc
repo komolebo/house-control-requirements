@@ -838,10 +838,8 @@ STATEMENT: Servers, databases and connections the component runs on.
 UID: CLOUD-PLT-001
 STATUS: Draft
 TITLE: Database
-STATEMENT: The cloud shall store its data in PostgreSQL, database homenet_db, using its own database user.
-COMMENT: >>>
-Open: the current design uses the postgres superuser.
-<<<
+STATEMENT: The cloud shall store its data in PostgreSQL, database homenet_db, using its own database user, never a superuser.
+COMMENT: Changed 2026-12-18 (Oleh): never a superuser (the current code uses the postgres superuser, to be fixed).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -849,31 +847,11 @@ RELATIONS:
 [REQUIREMENT]
 UID: CLOUD-PLT-002
 STATUS: Draft
-TITLE: HTTPS
-STATEMENT: All cloud web pages and APIs shall use HTTPS.
+TITLE: Encrypted connections
+STATEMENT: All cloud web pages, APIs and WebSocket connections shall use HTTPS or WSS with TLS 1.2 or newer; plain HTTP is redirected to HTTPS, and HSTS is on.
 COMMENT: >>>
+Changed 2026-12-18 (Oleh): CLOUD-PLT-003 (WSS) merged here; TLS 1.2+, redirect and HSTS added.
 Open: the current design uses plain http; homenet.com is someone else's domain, mark it as a placeholder.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-CTL-002
-
-[REQUIREMENT]
-UID: CLOUD-PLT-003
-STATUS: Draft
-TITLE: Secure WebSockets
-STATEMENT: All WebSocket connections shall use WSS.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-CTL-002
-
-[REQUIREMENT]
-UID: CLOUD-PLT-004
-STATUS: Draft
-TITLE: Web app delivery
-STATEMENT: The cloud shall serve the web app as static files. It shall not serve the tablet front end, which is installed with the tablet software.
-COMMENT: >>>
-Changed 2026-12-17: was "serve the tablet front end from the npm package tablet-front", which would stop the tablet screen working without internet (SYS-CTL-001). The open item about the tablet SN in a public URL no longer applies.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -883,7 +861,8 @@ RELATIONS:
 UID: CLOUD-PLT-005
 STATUS: Draft
 TITLE: Web server
-STATEMENT: The cloud shall serve web traffic through Nginx.
+STATEMENT: All internet traffic shall go through Nginx, which decrypts HTTPS and WSS (CLOUD-PLT-002), passes API and WebSocket traffic to the backend, which is not reachable from the internet itself, and limits request rates per address.
+COMMENT: Changed 2026-12-18 (Oleh): says what Nginx does. Test: backend port closed from outside; too many requests get 429.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -892,8 +871,8 @@ RELATIONS:
 UID: CLOUD-PLT-006
 STATUS: Draft
 TITLE: Background jobs
-STATEMENT: Push, SMS, email and timed jobs shall run from a job queue in Redis (for example BullMQ), retried with growing waits. RabbitMQ is not used.
-COMMENT: Changed 2026-12-17: replaces "Message broker" (RabbitMQ): one service less, Redis is already there.
+STATEMENT: Push, SMS and email shall be sent through a job queue in Redis (for example BullMQ), so that a failed send is retried with growing waits and a backend restart loses nothing.
+COMMENT: Changed 2026-12-17: replaces "Message broker" (RabbitMQ): one service less, Redis is already there. Changed 2026-12-18 (Oleh): says why. Test: block the SMS provider, trigger an alarm, unblock: the SMS still arrives.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -901,9 +880,9 @@ RELATIONS:
 [REQUIREMENT]
 UID: CLOUD-PLT-007
 STATUS: Draft
-TITLE: Cache
-STATEMENT: The cloud shall use Redis, not reachable from the internet and with persistence on, for attempt counters, the job queue and the weather copy. Accounts, sessions, codes and memberships stay in PostgreSQL.
-COMMENT: Changed 2026-12-17: says what Redis holds. Open: with several servers, Redis also routes messages to the server that holds a tablet's connection.
+TITLE: Redis
+STATEMENT: The cloud shall use Redis, not reachable from the internet, password required, and with append-only persistence written every second, for attempt counters, the job queue and the weather copy. Accounts, sessions, codes and memberships stay in PostgreSQL. The first release runs one backend server.
+COMMENT: Changed 2026-12-17: says what Redis holds. Changed 2026-12-18 (Oleh): title was "Cache"; password and persistence kind added; one backend server in the first release, several servers Later (house-control-requirements#57).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -912,10 +891,20 @@ RELATIONS:
 UID: CLOUD-PLT-008
 STATUS: Draft
 TITLE: Database backups
-STATEMENT: The cloud's database shall be backed up daily, encrypted, and each backup deleted after 30 days.
-COMMENT: Added 2026-12-17 (first draft).
+STATEMENT: The cloud's database shall be backed up daily, encrypted, stored in another zone than the database, and each backup deleted after 30 days. A restore from a backup is tested once a month.
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): other zone, monthly restore test.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-016
+
+[REQUIREMENT]
+UID: CLOUD-PLT-009
+STATUS: Draft
+TITLE: Monitoring
+STATEMENT: The cloud shall check its own parts (servers, database, Redis, job queue, push and SMS sending) and alert the service operator within 5 minutes when one fails.
+COMMENT: Added 2026-12-18 (Oleh): alarm notifications go through the cloud, so the operator must know first when it is down.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-002
 
 [[/SECTION]]
