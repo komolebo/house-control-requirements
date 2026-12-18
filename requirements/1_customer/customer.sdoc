@@ -1845,9 +1845,10 @@ RELATIONS:
 UID: CUS-OWN-002
 STATUS: Draft
 TITLE: Invite a person
-STATEMENT: An OWNER shall be able to invite a person to the tablet by email, choosing their role and what they may do (CUS-OWN-009). Nobody shall be able to join a tablet that already has OWNERs without an invite.
+STATEMENT: An OWNER shall be able to invite a person to the tablet by email, choosing their role and what they may do (CUS-OWN-009). The person shall get access only after accepting the invite. Nobody shall be able to join a tablet that already has OWNERs without an invite.
 COMMENT: >>>
 Changed 2026-12-08: invites replace join requests. Blocking users was dropped, since strangers can no longer ask to join.
+Changed 2026-12-18: accepting is needed also for people who already have an account, so nobody is added to a home (and its alarms) without agreeing (Oleh).
 <<<
 RELATIONS:
 - TYPE: Parent

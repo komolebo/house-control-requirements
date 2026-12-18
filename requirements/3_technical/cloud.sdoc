@@ -459,11 +459,19 @@ STATUS: Draft
 TITLE: Invites
 STATEMENT: >>>
 - An invite is a random link sent by email, stored only as a hash, valid for 7 days and once.
+- If the email belongs to an account, the invite also appears in that account's web app (Accept, Decline); an account created later with that email sees it too.
+- The OWNER gets the same answer whether or not the email has an account.
 - Any OWNER can see and cancel pending invites.
 - An invite may name a local user it replaces (SYS-OWN-019).
-- On acceptance: a MEMBER or GUEST is added at once; an OWNER waits for approval on the tablet (CLOUD-OWN-004). The OWNERs and the new user are notified.
+- When the invited person accepts, in the web app or through the link:
+
+  1. the cloud notifies the tablet's OWNERs;
+  2. a MEMBER or GUEST: the cloud adds them at once, sends the change to the tablet (CLOUD-OWN-002) and notifies them;
+  3. an OWNER: the tablet shows an approval request, the local admin approves it with the admin PIN, the tablet sends the signed approval (CLOUD-OWN-004), and only then the cloud adds the OWNER and notifies them.
+
+  The approval request waits in the cloud until the tablet is online, then on the tablet until the local admin approves or declines it. A decline cancels the invite, and the OWNERs and the invited person are told.
 <<<
-COMMENT: Added 2026-12-17 (first draft).
+COMMENT: Added 2026-12-17 (first draft). Changed 2026-12-18 (Oleh): steps on acceptance; OWNER approval waits, decline cancels the invite.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-006
@@ -506,7 +514,10 @@ STATUS: Draft
 TITLE: Removal and leaving
 STATEMENT: >>>
 - A removed user loses access at once, including their open web apps, and is notified.
-- When the last OWNER leaves or their account is deleted, the cloud unlinks the tablet, removes all memberships and notifies the former users.
+- The cloud unlinks the tablet, removes all memberships and notifies the former users:
+
+  - right away, when the last OWNER leaves the tablet ("Leave" in the web app, after the warning of SYS-ACC-034);
+  - when the last OWNER's account deletion becomes final, after the 30 frozen days (CLOUD-ACC-010); until then the tablet stays linked.
 <<<
 COMMENT: Added 2026-12-17 (first draft).
 RELATIONS:

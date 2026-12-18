@@ -2183,9 +2183,18 @@ RELATIONS:
 UID: SYS-OWN-006
 STATUS: Draft
 TITLE: Invite by email
-STATEMENT: An invite shall be sent by email with a link. A person without an account shall be able to create one through the link and then accept the invite. When an invite is accepted, the tablet's OWNERs shall be notified.
+STATEMENT: >>>
+An invite shall be sent by email with a link. Access starts only when the invited person accepts.
+
+- A person with an account shall also see the invite in the web app, with Accept and Decline.
+- A person without an account shall be able to create one through the link and then accept the invite.
+- The OWNER shall see the same "Invite sent" in both cases, so an invite never shows whether an email has an account.
+
+When an invite is accepted, the tablet's OWNERs shall be notified.
+<<<
 COMMENT: >>>
 Changed 2026-12-08: invites replace join requests.
+Changed 2026-12-18: invites also shown in the web app for existing accounts; same answer for the OWNER either way (Oleh).
 <<<
 RELATIONS:
 - TYPE: Parent
