@@ -198,7 +198,21 @@ UID: SYS-DVC
 TITLE: Devices and rooms
 
 [TEXT]
-STATEMENT: Adding, showing, organising and removing devices. The sensors are the devices made for this system: motion sensor, contact sensor (for doors and windows), leak sensor, climate sensor (one sensor for temperature and humidity, with a heat alarm), smoke sensor, gas sensor, valve (water shut-off), smart plug and relay; appliances are third-party devices (later). The tablet owns the device register: each device's identity, keys, name, room and state. The bridge only does the radio work; the cloud and the web app see a copy. Adding and removing a device are the security-critical moments, because a wrongly paired device is a way into the home.
+STATEMENT: >>>
+Adding, showing, organising and removing devices. The sensors are the devices made for this system:
+
+- motion sensor;
+- contact sensor (for doors and windows);
+- leak sensor;
+- climate sensor (one sensor for temperature and humidity, with a heat alarm);
+- smoke sensor;
+- gas sensor;
+- valve (water shut-off);
+- smart plug;
+- relay.
+
+Appliances are third-party devices (later). The tablet owns the device register: each device's identity, keys, name, room and state. The bridge only does the radio work; the cloud and the web app see a copy. Adding and removing a device are the security-critical moments, because a wrongly paired device is a way into the home.
+<<<
 
 [REQUIREMENT]
 UID: SYS-DVC-001
@@ -2406,7 +2420,14 @@ RELATIONS:
 UID: SYS-SET-008
 STATUS: Draft
 TITLE: Automatic backup
-STATEMENT: A linked tablet shall send a backup of its devices, rooms, routines, settings and calendar to the cloud at least daily and after changes. The cloud shall store it encrypted at rest. The admin PIN and personal codes shall never be included, and neither shall the history for statistics. An empty or newly set-up tablet shall not overwrite an existing backup. When the tablet becomes Unlinked, the cloud shall delete its backups; a restore moves them to the new tablet (SYS-SET-009).
+STATEMENT: >>>
+A linked tablet shall send a backup of its devices, rooms, routines, settings and calendar to the cloud at least daily and after changes.
+
+- The cloud shall store it encrypted at rest.
+- The admin PIN and personal codes shall never be included, and neither shall the history for statistics.
+- An empty or newly set-up tablet shall not overwrite an existing backup.
+- When the tablet becomes Unlinked, the cloud shall delete its backups; a restore moves them to the new tablet (SYS-SET-009).
+<<<
 COMMENT: Encrypted at rest by the cloud, which can technically read it; end-to-end encryption later.
 RELATIONS:
 - TYPE: Parent
@@ -2528,7 +2549,14 @@ RELATIONS:
 UID: SYS-UPD-003
 STATUS: Draft
 TITLE: Mandatory versions
-STATEMENT: An update shall not skip a mandatory version. A version shall be mandatory when it changes stored data, such as the tablet database or a sensor's settings memory, or when it drops support for a protocol version. The list of mandatory versions shall be part of the signed release information on the update server. An offline update file (SYS-UPD-014) shall include every mandatory version in between. A release may set an "install by" date; after it, the tablet shall install that version in the next night window, even with "ask me first".
+STATEMENT: >>>
+An update shall not skip a mandatory version.
+
+- A version shall be mandatory when it changes stored data, such as the tablet database or a sensor's settings memory, or when it drops support for a protocol version.
+- The list of mandatory versions shall be part of the signed release information on the update server.
+- An offline update file (SYS-UPD-014) shall include every mandatory version in between.
+- A release may set an "install by" date; after it, the tablet shall install that version in the next night window, even with "ask me first".
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001

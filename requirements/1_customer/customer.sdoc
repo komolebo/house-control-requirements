@@ -429,7 +429,15 @@ UID: CUS-INT
 TITLE: Third-party devices
 
 [TEXT]
-STATEMENT: Devices from other makers controlled through the tablet. They come in three kinds: devices that use a common standard, devices with only their maker's own app, and appliances with no interface at all. This is a later phase: the first version covers only sensors (including the smart plug and the relay); adding appliances: CUS-DVC-009. Third-party devices are added in very different ways, so adding them is specified per kind later.
+STATEMENT: >>>
+Devices from other makers controlled through the tablet. They come in three kinds:
+
+- devices that use a common standard;
+- devices with only their maker's own app;
+- appliances with no interface at all.
+
+This is a later phase: the first version covers only sensors (including the smart plug and the relay). Third-party devices are added in very different ways, so adding them is specified per kind later; adding appliances is in CUS-DVC-009.
+<<<
 
 [REQUIREMENT]
 UID: CUS-INT-001

@@ -160,7 +160,25 @@ RELATIONS:
 UID: CORE-DVC-008
 STATUS: Draft
 TITLE: Device record
-STATEMENT: Core shall store for each device: an id it gives (never reused), type, model, name, room, settings, keys, firmware and protocol version, and the time it was added; and shall keep in memory its online state, signal level (1 to 4 bars), last report time, battery level and current state or reading. Records shall be loaded at start.
+STATEMENT: >>>
+Core shall store for each device:
+
+- an id it gives (never reused);
+- type, model, name and room;
+- settings and keys;
+- firmware and protocol version;
+- the time it was added.
+
+Core shall keep in memory only:
+
+- online state;
+- signal level (1 to 4 bars);
+- last report time;
+- battery level;
+- current state or reading.
+
+Records shall be loaded at start.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-008
@@ -247,7 +265,13 @@ RELATIONS:
 UID: CORE-DVC-015
 STATUS: Draft
 TITLE: Remove a device
-STATEMENT: Core shall remove a device only when a person asks for it (admin PIN at the tablet, or an OWNER from the web app). Core shall tell the device to forget its keys and disconnect it; if the device cannot be reached, core shall remove it anyway. Its keys and settings shall be deleted; its history shall be kept.
+STATEMENT: >>>
+Core shall remove a device only when a person asks for it (admin PIN at the tablet, or an OWNER from the web app). Core shall then:
+
+1. tell the device to forget its keys and disconnect it; if the device cannot be reached, remove it anyway;
+2. delete its keys and settings;
+3. keep its history.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-014
@@ -743,7 +767,14 @@ RELATIONS:
 UID: CORE-SNS-013
 STATUS: Draft
 TITLE: Walk test
-STATEMENT: Core shall start a walk test only while the home is disarmed, tell the sensor to report every detection without hold-off and blink on each, and pass each detection live to the screen without recording it or sending notifications. The test shall end after a time limit (for example 3 minutes) or when the user stops it, and core shall then set the sensor back to normal; if that fails, core shall do it at the next reconnect.
+STATEMENT: >>>
+Core shall start a walk test only while the home is disarmed. During the test core shall:
+
+- tell the sensor to report every detection without hold-off and blink on each;
+- pass each detection live to the screen without recording it or sending notifications.
+
+The test shall end after a time limit (for example 3 minutes) or when the user stops it. Core shall then set the sensor back to normal; if that fails, core shall do it at the next reconnect.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-MOT-009
@@ -1013,7 +1044,12 @@ RELATIONS:
 UID: CORE-NTF-003
 STATUS: Draft
 TITLE: Audience
-STATEMENT: When a notification is created, core shall decide who receives it from each user's permissions: alarms, warnings and security events only to users with the home security permission; reminders to their chosen audience (SYS-RMD-001).
+STATEMENT: >>>
+When a notification is created, core shall decide who receives it from each user's permissions:
+
+- alarms, warnings and security events: only users with the home security permission;
+- reminders: their chosen audience (SYS-RMD-001).
+<<<
 COMMENT: Open: the audience rule for security events is not stated at system level yet; GUESTs, who have all permissions off, would get none of them.
 RELATIONS:
 - TYPE: Parent
@@ -1582,7 +1618,14 @@ RELATIONS:
 UID: CORE-UPD-009
 STATUS: Draft
 TITLE: Sensor update
-STATEMENT: Core shall update sensors through the bridge, one at a time, only while the sensor's battery is Good and its signal is at least -80 dBm. A broken transfer shall continue from the last good chunk (PROTO-UPD-004). After 3 failed tries (at once, then the next night windows), core shall stop and show "Sensor update failed" with "Try again"; it clears after a successful update.
+STATEMENT: >>>
+Core shall update sensors through the bridge, one at a time, and only while:
+
+- the sensor's battery is Good;
+- its signal is at least -80 dBm.
+
+A broken transfer shall continue from the last good chunk (PROTO-UPD-004). After 3 failed tries (at once, then the next night windows), core shall stop and show "Sensor update failed" with "Try again"; it clears after a successful update.
+<<<
 COMMENT: One at a time keeps Bluetooth free for detections.
 RELATIONS:
 - TYPE: Parent

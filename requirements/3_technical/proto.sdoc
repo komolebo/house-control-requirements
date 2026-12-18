@@ -162,7 +162,16 @@ RELATIONS:
 UID: PROTO-COM-009
 STATUS: Draft
 TITLE: Shared conventions
-STATEMENT: Times shall be UTC in ISO 8601 with milliseconds; durations in milliseconds; temperature in degrees Celsius and humidity in percent; message ids as UUIDs; devices, rooms, users and routines by stable ids that never change, not by names; all text as UTF-8.
+STATEMENT: >>>
+All messages shall use these conventions:
+
+- times in UTC, ISO 8601 with milliseconds;
+- durations in milliseconds;
+- temperature in degrees Celsius and humidity in percent;
+- message ids as UUIDs;
+- devices, rooms, users and routines by stable ids that never change, not by names;
+- all text as UTF-8.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-001
