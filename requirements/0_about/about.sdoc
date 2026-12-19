@@ -105,7 +105,11 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **Hardware variant**: the build of a device's board, shared by all devices built the same way, for example "leak sensor, board rev B". It decides which firmware fits ([LINK: SYS-UPD-004, SYS-UPD-004]). Not the SN.
 - **Serial number, SN**: a number unique to each single device, for example leak sensor 00451. It identifies the device, for pairing, the anti-theft lock and support. The cloud identifies each tablet by its SN. It is printed on the tablet and its box, so it is not secret and never proves ownership on its own.
 - **Identity key**: a secret key inside each tablet's chip that proves to the cloud which tablet it is. Nobody can read it, and a factory reset does not erase it ([LINK: SYS-TAB-012, SYS-TAB-012]).
-- **Secure boot**: the tablet starts only software signed with the maker's key ([LINK: SYS-TAB-013, SYS-TAB-013]).
+- **Challenge**: a random one-time number that one side sends and the other must sign or include in its answer, so that a copied old answer cannot be used again. Used for the identity key on every connect ([LINK: PROTO-CLD-002, PROTO-CLD-002]) and for codes sent from the web app ([LINK: PROTO-LOC-013, PROTO-LOC-013]).
+- **Secure boot**: the tablet starts only software signed by the maker ([LINK: SYS-TAB-013, SYS-TAB-013]).
+- **Bootloader**: the small first program the tablet's chip starts; it checks and starts the rest of the software.
+- **Root key**: the maker's key that never changes. Its public half is fixed in the tablet's chip; its private half is kept offline. It signs only the bootloader and a change of the update key ([LINK: PROTO-UPD-010, PROTO-UPD-010]).
+- **Update key**: the maker's key that signs every release. It can be replaced with the root key's approval ([LINK: PROTO-UPD-010, PROTO-UPD-010]).
 
 **Protocols and interfaces**
 

@@ -48,7 +48,7 @@ UID: PROTO-COM
 TITLE: Common to all interfaces
 
 [TEXT]
-STATEMENT: Rules every interface follows: specification files, message envelope, patterns, handshake, versions, errors and limits.
+STATEMENT: Rules every interface follows: specification files, message envelope, patterns, handshake, versions and errors.
 
 [REQUIREMENT]
 UID: PROTO-COM-001
@@ -149,16 +149,6 @@ RELATIONS:
   VALUE: SYS-IFC-005
 
 [REQUIREMENT]
-UID: PROTO-COM-008
-STATUS: Draft
-TITLE: Size and rate limits
-STATEMENT: Each interface shall set a maximum message size and a maximum message rate per connection. Larger data, such as backups or firmware, shall be sent in numbered chunks.
-COMMENT: Open: the limits (for example 64 KiB per message on PROTO.1 to PROTO.3).
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-IFC-005
-
-[REQUIREMENT]
 UID: PROTO-COM-009
 STATUS: Draft
 TITLE: Shared conventions
@@ -181,22 +171,17 @@ UID: PROTO-COM-010
 STATUS: Draft
 TITLE: Keep-alive and reconnect
 STATEMENT: >>>
-Each WebSocket interface shall send a ping when nothing else was sent for a set time and treat the connection as lost when no answer comes in twice that time. The side that opened the connection shall reconnect with growing delays (1, 2, 4 seconds and so on, up to a limit, with some randomness) and resend unacknowledged events ([LINK: PROTO-COM-003, PROTO-COM-003]).
+On each WebSocket interface:
+
+- the side that opened the connection (front end, core, web app) shall send a ping when it has sent nothing for the ping interval; on PROTO.2 the heartbeat is the ping ([LINK: PROTO-CLD-012, PROTO-CLD-012]);
+- the other side shall only answer with a pong;
+- each side shall treat the connection as lost when it receives nothing for twice the interval;
+- the opener shall then reconnect with growing delays (1, 2, 4 seconds and so on, up to a limit, with some randomness) and resend unacknowledged events ([LINK: PROTO-COM-003, PROTO-COM-003]); the other side shall close the connection and free its resources.
 <<<
-COMMENT: Open: ping interval (for example 15 s) and the limit (for example 60 s).
+COMMENT: Open: ping interval on PROTO.1 and PROTO.3 (for example 15 s; PROTO.2 uses the 30 s heartbeat) and the reconnect limit (for example 60 s; core to cloud uses about 5 minutes, CORE-CLD-001).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-008
-
-[REQUIREMENT]
-UID: PROTO-COM-011
-STATUS: Draft
-TITLE: Mock server
-STATEMENT: This repository shall provide a mock server for PROTO.1 and PROTO.3, built from the schema files, with example data, so that the tablet front end and the web app can be developed and tested without core or the cloud.
-COMMENT: For the designer working only in house-control-front.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-IFC-001
 
 [[/SECTION]]
 
@@ -226,7 +211,7 @@ UID: PROTO-LOC-002
 STATUS: Draft
 TITLE: Who is at the tablet
 STATEMENT: >>>
-The tablet front end shall keep one PROTO.1 connection to core. On that connection, core shall track who is currently at the tablet:
+Core shall track, separately for each PROTO.1 connection, who is at that screen:
 
 - nobody when the connection opens;
 - then the user who logged in with their name and personal code ([LINK: SYS-OWN-017, SYS-OWN-017]), or the local admin with the admin PIN. A login response shall give that user's role and permissions;
@@ -236,7 +221,7 @@ The tablet front end shall keep one PROTO.1 connection to core. On that connecti
 Without a user, only the messages that the tablet allows to anyone shall be accepted (for example home status and panic).
 <<<
 COMMENT: >>>
-One connection; the user is a state on it.
+The user is a state of the connection.
 Open: which messages are allowed without a user.
 <<<
 RELATIONS:
@@ -304,7 +289,10 @@ TITLE: Several connections
 STATEMENT: >>>
 Core shall accept more than one PROTO.1 connection at a time and send state changes to all of them. Two commands on the same device shall be handled as [LINK: SYS-CTL-005, SYS-CTL-005] states.
 <<<
-COMMENT: Example: the tablet screen and a service tool during development.
+COMMENT: >>>
+Example: the tablet screen and a service tool during development.
+Later: screens other than the tablet itself need PROTO.1 over the network, with TLS and pairing (PROTO-LOC-001).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-005
@@ -401,7 +389,7 @@ TITLE: Codes from the web app
 STATEMENT: >>>
 Before the web app sends a message that needs a personal code (such as disarm or silence) or sets a new code (a personal code or a local user's code, [LINK: SYS-OWN-019, SYS-OWN-019]):
 
-1. it shall ask core for a one-time number (code.challenge), valid for 60 seconds and for one use;
+1. it shall ask core for a one-time number (code.challenge): random, 128 bits, valid for 60 seconds and for one use;
 2. the web app shall then send the code and that number encrypted with the tablet's public identity key ([LINK: SYS-TAB-012, SYS-TAB-012]); the cloud only forwards the encrypted part;
 3. core shall refuse a missing, expired or used number.
 
@@ -422,18 +410,286 @@ RELATIONS:
 [[/SECTION]]
 
 [[SECTION]]
+UID: PROTO-CLD
+TITLE: PROTO.2: core to cloud
+
+[TEXT]
+STATEMENT: >>>
+The tablet's only interface to the cloud. Core's side is [LINK: CORE-CLD, CORE-CLD], the cloud's side [LINK: CLOUD-CLD, CLOUD-CLD].
+<<<
+
+[REQUIREMENT]
+UID: PROTO-CLD-001
+STATUS: Draft
+TITLE: Transport
+STATEMENT: >>>
+PROTO.2 shall run over one WSS connection that core opens to the cloud ([LINK: CORE-CLD-001, CORE-CLD-001]). The cloud shall never open a connection to the tablet.
+<<<
+COMMENT: Open: host, port and path; certificate pinning.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-003
+- TYPE: Parent
+  VALUE: SYS-IFC-004
+- TYPE: Parent
+  VALUE: SYS-CTL-002
+
+[REQUIREMENT]
+UID: PROTO-CLD-002
+STATUS: Draft
+TITLE: Proof of the SN
+STATEMENT: >>>
+Right after the handshake ([LINK: PROTO-COM-004, PROTO-COM-004]), whose hello carries the tablet's SN:
+
+1. the cloud sends auth.challenge with a new random number;
+2. core answers auth.proof: the number signed with the identity key ([LINK: SYS-TAB-012, SYS-TAB-012]);
+3. the cloud answers ok, or auth.failed and closes ([LINK: CLOUD-CLD-002, CLOUD-CLD-002]).
+
+No other message shall be accepted before ok.
+<<<
+COMMENT: Open: signature algorithm and challenge length.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-012
+- TYPE: Parent
+  VALUE: SYS-IFC-003
+
+[REQUIREMENT]
+UID: PROTO-CLD-003
+STATUS: Draft
+TITLE: Link state
+STATEMENT: >>>
+- After the proof, and whenever it changes, the cloud shall send link.state: Unlinked, Linked or Locked, with the reason of the last change (reset, release, last OWNER left, moved to another tablet) ([LINK: CORE-CLD-003, CORE-CLD-003]).
+- link.state is an acknowledged event, cloud to core.
+- While Unlinked or Locked, only the auth, link and update groups shall be accepted ([LINK: PROTO-CLD-004, PROTO-CLD-004]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-011
+- TYPE: Parent
+  VALUE: SYS-SET-013
+- TYPE: Parent
+  VALUE: SYS-ACC-034
+
+[REQUIREMENT]
+UID: PROTO-CLD-004
+STATUS: Draft
+TITLE: Message groups
+STATEMENT: >>>
+PROTO.2 message types shall be grouped as PROTO.1's ([LINK: PROTO-LOC-004, PROTO-LOC-004]). Groups:
+
+- auth: proof of the SN;
+- link: link state, link codes, recovery code, reset report;
+- remote: PROTO.1 requests from the web app;
+- state: live state for the web app;
+- member: memberships and OWNER approvals;
+- notification: notifications and alarms;
+- heartbeat: heartbeat and planned restart;
+- backup: backup and restore;
+- update: version report and update progress;
+- weather: forecast and city.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-001
+
+[REQUIREMENT]
+UID: PROTO-CLD-005
+STATUS: Draft
+TITLE: Linking
+STATEMENT: >>>
+PROTO.2 shall have these messages for linking, restore and unlock ([LINK: CORE-CLD-002, CORE-CLD-002]):
+
+- link.code (request, core to cloud): asks for a link code; the cloud answers with the code and its expiry;
+- link.code.cancel (event, core to cloud): the local admin left the link code screen; the cloud deletes the code;
+- link.recover (request, core to cloud): carries the recovery code typed on the tablet and the chosen action, Unlock or Release ([LINK: CLOUD-CLD-006, CLOUD-CLD-006]).
+
+The cloud shall send the result of linking, restore or unlock as link.state ([LINK: PROTO-CLD-003, PROTO-CLD-003]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-005
+- TYPE: Parent
+  VALUE: SYS-SET-009
+- TYPE: Parent
+  VALUE: SYS-SET-011
+
+[REQUIREMENT]
+UID: PROTO-CLD-006
+STATUS: Draft
+TITLE: Reset report
+STATEMENT: >>>
+- link.reset (acknowledged event, core to cloud) shall carry the SN, the report id, the reset time, with or without the PIN, and sig: the identity key's signature over these four ([LINK: CORE-CLD-007, CORE-CLD-007]).
+- After a reset while offline, core keeps the report and the undelivered alarms through the erase. At the next connect, right after the proof:
+
+  1. core shall send the kept alarms first, so the users learn of them before anything else;
+  2. then link.reset;
+  3. the cloud shall send link.state only after acting on both, so the reset tablet never gets the old state Linked ([LINK: CLOUD-CLD-005, CLOUD-CLD-005]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-010
+- TYPE: Parent
+  VALUE: SYS-IFC-007
+
+[REQUIREMENT]
+UID: PROTO-CLD-007
+STATUS: Draft
+TITLE: Remote messages
+STATEMENT: >>>
+- remote.request (request, cloud to core) shall carry the sender's account ID and the PROTO.1 request, unchanged ([LINK: CORE-CLD-004, CORE-CLD-004]).
+- Core shall answer with the PROTO.1 response, unchanged, as the result.
+- Remote requests shall not be resent after a reconnect ([LINK: CLOUD-CTL-004, CLOUD-CTL-004]).
+<<<
+COMMENT: Covers chart requests (CLOUD-CTL-005) and the code challenge of PROTO-LOC-013.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CAM-001
+- TYPE: Parent
+  VALUE: SYS-CTL-002
+- TYPE: Parent
+  VALUE: SYS-IFC-006
+
+[REQUIREMENT]
+UID: PROTO-CLD-008
+STATUS: Draft
+TITLE: Live state
+STATEMENT: >>>
+Core shall send the cloud the PROTO.1 live state ([LINK: PROTO-LOC-005, PROTO-LOC-005]) as state.full after link.state Linked, and then state.changed events with the same numbering. The cloud shall ask core for state.full when a number is missing.
+<<<
+COMMENT: Open: send changes always, or only while a web app of the tablet is open.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-003
+
+[REQUIREMENT]
+UID: PROTO-CLD-009
+STATUS: Draft
+TITLE: Memberships
+STATEMENT: >>>
+- After link.state Linked, core shall send the cloud member.sync with its membership version; the cloud shall answer with member.list when the version differs.
+- Each change shall come as member.changed (acknowledged event, cloud to core) with the new version ([LINK: CLOUD-OWN-002, CLOUD-OWN-002]).
+- Core shall apply changes in version order and send member.sync again when one is missing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-023
+- TYPE: Parent
+  VALUE: SYS-ACC-025
+- TYPE: Parent
+  VALUE: SYS-IFC-007
+
+[REQUIREMENT]
+UID: PROTO-CLD-010
+STATUS: Draft
+TITLE: OWNER approval
+STATEMENT: >>>
+- member.approval.request (acknowledged event, cloud to core): an OWNER to add, remove or change.
+- member.approval (acknowledged event, core to cloud): approve or decline, signed with the identity key ([LINK: CORE-OWN-005, CORE-OWN-005], [LINK: CLOUD-OWN-004, CLOUD-OWN-004]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-021
+- TYPE: Parent
+  VALUE: SYS-OWN-004
+
+[REQUIREMENT]
+UID: PROTO-CLD-011
+STATUS: Draft
+TITLE: Notifications and alarms
+STATEMENT: >>>
+Core shall send the cloud notifications, alarms and their changes (read, resolved, action taken) as acknowledged events from the outbox ([LINK: CORE-CLD-006, CORE-CLD-006]):
+
+- each names its receivers by account ID ([LINK: CORE-NTF-003, CORE-NTF-003]);
+- the cloud shall acknowledge only after storing it ([LINK: CLOUD-NTF-001, CLOUD-NTF-001]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-007
+- TYPE: Parent
+  VALUE: SYS-ALM-010
+- TYPE: Parent
+  VALUE: SYS-NTF-007
+
+[REQUIREMENT]
+UID: PROTO-CLD-012
+STATUS: Draft
+TITLE: Heartbeat
+STATEMENT: >>>
+- heartbeat (event, core to cloud) every 30 seconds, with the arming mode and the flash wear level ([LINK: CORE-CLD-005, CORE-CLD-005]). It is PROTO.2's keep-alive ([LINK: PROTO-COM-010, PROTO-COM-010]).
+- heartbeat.restart (event, core to cloud): a planned restart and its expected length.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-012
+- TYPE: Parent
+  VALUE: SYS-UPD-008
+- TYPE: Parent
+  VALUE: SYS-IFC-008
+
+[REQUIREMENT]
+UID: PROTO-CLD-013
+STATUS: Draft
+TITLE: Backup and restore
+STATEMENT: >>>
+- backup.upload (core to cloud): the backup in numbered chunks of at most 32 KiB with its size, SHA-256 and database schema version; the cloud confirms after storing the last chunk ([LINK: CLOUD-SET-001, CLOUD-SET-001]).
+- backup.restore (cloud to core): the chosen backup to the new tablet in the same form; core confirms after the import ([LINK: CORE-CLD-009, CORE-CLD-009]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-008
+- TYPE: Parent
+  VALUE: SYS-SET-009
+
+[REQUIREMENT]
+UID: PROTO-CLD-014
+STATUS: Draft
+TITLE: Versions and update progress
+STATEMENT: >>>
+- update.versions (acknowledged event, core to cloud): the version report ([LINK: CORE-UPD-003, CORE-UPD-003]) after each connect and after each change.
+- update.progress (acknowledged event, core to cloud): as in [LINK: PROTO-UPD-005, PROTO-UPD-005].
+
+Update files shall not go over PROTO.2; core downloads them from the update server ([LINK: CLOUD-UPD-001, CLOUD-UPD-001]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-005
+- TYPE: Parent
+  VALUE: SYS-UPD-002
+
+[REQUIREMENT]
+UID: PROTO-CLD-015
+STATUS: Draft
+TITLE: Weather
+STATEMENT: >>>
+- weather.get (request, core to cloud): the city; answered with the forecast ([LINK: CLOUD-SET-003, CLOUD-SET-003]).
+- weather.city (request, core to cloud): answered with the city suggested from the tablet's internet address.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HOM-007
+
+[[/SECTION]]
+
+[[SECTION]]
 UID: PROTO-BLE
 TITLE: PROTO.5: bridge to sensors
 
 [TEXT]
-STATEMENT: The Bluetooth Low Energy (GATT) interface between the bridge and the sensors: services, pairing advertising and reports.
+STATEMENT: The Bluetooth Low Energy (GATT) interface between the bridge and the sensors: services, pairing advertising and reports. Core is the Bluetooth host: it keeps the pairing keys and handles every message; the bridge is only its radio and passes data on.
 
 [REQUIREMENT]
 UID: PROTO-BLE-001
 STATUS: Draft
 TITLE: UUID table
 STATEMENT: >>>
-All HomeNET services and characteristics shall use one HomeNET 128-bit base UUID; the standard Device Information service (0x180A) shall use its official UUID. The standard Battery service (0x180F) shall not be used: battery voltage is a HomeNET characteristic ([LINK: PROTO-BLE-002, PROTO-BLE-002]). Every UUID shall be unique. The table of services and characteristics for each sensor type shall be kept in this repository.
+UUIDs shall follow these rules:
+
+- HomeNET services and characteristics use one HomeNET 128-bit base UUID;
+- the standard Device Information service (0x180A) uses its official UUID;
+- the standard Battery service (0x180F) is not used: battery voltage is a HomeNET characteristic ([LINK: PROTO-BLE-002, PROTO-BLE-002]);
+- every UUID is unique;
+- the table of services and characteristics for each sensor type is kept in this repository.
 <<<
 COMMENT: Today's firmware uses 16-bit UUIDs 0x1110 to 0x1151, which belong to the Bluetooth SIG, and DS_STATE and DS_STRING share 0x1131; the firmware already has a BASE128_FROM_UINT16 macro. Battery is a voltage in mV in a HomeNET characteristic, not the standard Battery Level percentage; core converts it.
 RELATIONS:
@@ -443,9 +699,26 @@ RELATIONS:
 [REQUIREMENT]
 UID: PROTO-BLE-002
 STATUS: Draft
-TITLE: Services on every sensor
-STATEMENT: Every sensor shall offer: device information (type, hardware variant, SN, firmware version, protocol version), battery voltage (2 bytes, in millivolts, measured under load), tamper, LED setting, detection on and off, and firmware update (OAD).
-COMMENT: Battery is a voltage in mV in a HomeNET characteristic, not the standard Battery Level percentage; core converts it.
+TITLE: Services per sensor type
+STATEMENT: >>>
+Every sensor shall offer the common services: device information (type, hardware variant, SN, firmware version, protocol version), LED setting and firmware update (OAD). In addition, each sensor type shall offer:
+
+- motion: battery, tamper, detection on and off, motion state, sensitivity (3 to 7 m), pet immunity;
+- contact: battery, tamper, detection on and off, open or closed;
+- leak: battery, tamper, detection on and off, wet or dry;
+- climate: battery, tamper, temperature, humidity;
+- smoke: battery, tamper, smoke state;
+- gas: tamper, gas state;
+- smart plug: tamper, switching;
+- relay: switching;
+- valve: battery (backup to mains power), tamper, switching.
+
+Battery is the voltage, 2 bytes, in millivolts, measured under load. Switching is the command and the real state, which the device reports after switching.
+<<<
+COMMENT: >>>
+Battery is a voltage in mV in a HomeNET characteristic, not the standard Battery Level percentage; core converts it.
+Open: whether smoke and gas sensors may have detection turned off; whether gas sensors run on battery or mains; power measurement for the smart plug.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-010
@@ -459,14 +732,6 @@ RELATIONS:
   VALUE: SYS-SNS-011
 - TYPE: Parent
   VALUE: SYS-UPD-006
-
-[REQUIREMENT]
-UID: PROTO-BLE-003
-STATUS: Draft
-TITLE: Services per sensor type
-STATEMENT: Each sensor type shall add its own service: motion (motion state, sensitivity 3 to 7 m, pet immunity), contact (open or closed), leak (wet or dry), climate (temperature, humidity), smoke, gas, and switching for smart plug, relay and valve (command and the real state, which the sensor reports after switching).
-COMMENT: Open: power measurement for the smart plug.
-RELATIONS:
 - TYPE: Parent
   VALUE: SYS-MOT-001
 - TYPE: Parent
@@ -480,7 +745,11 @@ RELATIONS:
 UID: PROTO-BLE-004
 STATUS: Draft
 TITLE: Pairing advertising
-STATEMENT: A sensor shall advertise for pairing only during its pairing window (after a short button press, or on first power-up after the pull-tab is removed), and the advertisement shall include its type and protocol version, so the tablet can show what was found before connecting. Outside the pairing window a paired sensor shall talk only to its bonded bridge.
+STATEMENT: >>>
+- A sensor shall advertise for pairing only during its pairing window: after a short button press, or on first power-up after the pull-tab is removed.
+- The advertisement shall include its type and protocol version, so the tablet can show what was found before connecting.
+- Outside the pairing window, a paired sensor shall talk only to the tablet it is bonded with.
+<<<
 COMMENT: Today's firmware advertises all the time, every 100 ms, which drains the battery.
 RELATIONS:
 - TYPE: Parent
@@ -496,10 +765,13 @@ RELATIONS:
 UID: PROTO-BLE-005
 STATUS: Draft
 TITLE: Check-in
-STATEMENT: Every sensor shall report to the bridge at least once within a set check-in period, even when nothing happens, so that core can tell when a sensor is missing.
+STATEMENT: >>>
+- Every sensor shall send a check-in to core at least once every 60 minutes, even when nothing happens. It may carry the battery voltage.
+- Core shall mark a sensor missing ([LINK: SYS-SNS-016, SYS-SNS-016]) when its link has been lost for 2 minutes, or after 2 missed check-ins.
+<<<
 COMMENT: >>>
 Core already has lost-communication handling (LostCommHandler).
-Open: the period per sensor type.
+The link loss covers a dead or destroyed sensor within minutes; the check-in covers a sensor whose link stays up but whose firmware hangs. 2 minutes filters out short radio drops.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -511,15 +783,111 @@ STATUS: Draft
 TITLE: Event reports
 STATEMENT: >>>
 - A sensor shall send a state change as a notification at once.
-- Each report shall carry a counter that goes up by one, so the bridge notices a lost report and asks for the current state.
+- Each report shall carry a counter that goes up by one, so core notices a lost report and asks for the current state.
 - Reports made while the sensor was disconnected shall be kept in a small buffer in RAM (at least the last 16 reports; when it is full, the oldest is dropped) and sent after it reconnects.
-- The buffer shall not be written to flash; reports lost when the battery is removed are accepted, because the counter shows the gap and the bridge then reads the current state.
+- The buffer shall not be written to flash; reports lost when the battery is removed are accepted, because the counter shows the gap and core then reads the current state.
+- Each kept report shall carry its age, the milliseconds since the event, so that core can set the real event time ([LINK: SYS-NTF-003, SYS-NTF-003]).
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-003
 - TYPE: Parent
   VALUE: SYS-IFC-007
+- TYPE: Parent
+  VALUE: SYS-NTF-003
+
+[REQUIREMENT]
+UID: PROTO-BLE-007
+STATUS: Draft
+TITLE: Link security
+STATEMENT: >>>
+- Pairing shall use LE Secure Connections with bonding, authenticated by a key printed on the sensor's label and entered or scanned at the tablet ([LINK: SYS-DVC-004, SYS-DVC-004]).
+- Every HomeNET characteristic shall need an encrypted, authenticated link.
+- A paired sensor shall accept connections only from the tablet it is bonded with.
+<<<
+COMMENT: >>>
+Sensors have no screen or keypad, so the default "Just Works" pairing could be intercepted by anyone nearby during the pairing window.
+Open: passkey (6 digits on the label) or out-of-band key (QR code).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-004
+
+[REQUIREMENT]
+UID: PROTO-BLE-008
+STATUS: Draft
+TITLE: Connection and response time
+STATEMENT: >>>
+Each paired sensor shall keep a connection to the bridge. Its connection settings (interval, peripheral latency, supervision timeout), set per sensor type in the UUID table ([LINK: PROTO-BLE-001, PROTO-BLE-001]), shall let:
+
+- a report reach the bridge within 300 ms;
+- a command reach a mains-powered device (smart plug, relay, valve) within 300 ms;
+- a battery sensor reach its expected battery life ([LINK: SYS-SNS-015, SYS-SNS-015]).
+<<<
+COMMENT: >>>
+300 ms leaves room within the 1 s of SYS-CTL-007.
+Open: the settings per sensor type; reports by advertising only, if the bridge cannot hold enough connections (PROTO-BLE-009).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-007
+- TYPE: Parent
+  VALUE: SYS-SNS-015
+
+[REQUIREMENT]
+UID: PROTO-BLE-009
+STATUS: Draft
+TITLE: Sensors per bridge
+STATEMENT: >>>
+The bridge shall hold connections to at least 32 sensors at once. This number shall be the device limit of [LINK: SYS-DVC-006, SYS-DVC-006] for sensors.
+<<<
+COMMENT: Open: the number, to be confirmed on the real bridge; the TI BLE stack allows up to 32 connections, limited by RAM and connection intervals.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-006
+
+[REQUIREMENT]
+UID: PROTO-BLE-010
+STATUS: Draft
+TITLE: Unpairing and reset
+STATEMENT: >>>
+- Unpairing ([LINK: SYS-DVC-014, SYS-DVC-014]): core shall send the sensor a forget command; the sensor confirms, then deletes its keys and settings. If the sensor cannot be reached, core deletes the bond anyway.
+- Reset by long press ([LINK: SYS-SNS-012, SYS-SNS-012]): a paired sensor shall send a reset report to core before it deletes its keys and settings.
+- After either, the sensor shall advertise for pairing only after a short button press ([LINK: PROTO-BLE-004, PROTO-BLE-004]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-014
+- TYPE: Parent
+  VALUE: SYS-SNS-012
+
+[REQUIREMENT]
+UID: PROTO-BLE-011
+STATUS: Draft
+TITLE: Value formats
+STATEMENT: >>>
+Every characteristic value shall be:
+
+- binary, little-endian, with fixed-size types;
+- described in the UUID table ([LINK: PROTO-BLE-001, PROTO-BLE-001]) with its type, size, unit and scale, in the units of [LINK: PROTO-COM-009, PROTO-COM-009] (for example temperature as int16 in 0.01 °C).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-001
+
+[REQUIREMENT]
+UID: PROTO-BLE-012
+STATUS: Draft
+TITLE: Unsupported protocol version
+STATEMENT: >>>
+Core shall read a sensor's PROTO.5 version from its advertisement or device information ([LINK: SYS-UPD-002, SYS-UPD-002]):
+
+- a new sensor with a version core does not support shall not be paired, and the tablet shall say so;
+- a paired sensor with such a version shall be shown as "Needs update" and get only the firmware update service.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-002
 
 [[/SECTION]]
 
@@ -534,10 +902,12 @@ STATEMENT: Software updates for every part of the system.
 UID: PROTO-UPD-001
 STATUS: Draft
 TITLE: Update error codes
-STATEMENT: The update messages of every interface shall use one shared list of update error codes, at least: bad signature, wrong hardware variant, version not allowed (skips a mandatory version or goes back), battery too low, not enough space, transfer broken, checksum wrong, install failed and rolled back.
+STATEMENT: The update messages of every interface shall use one shared list of update error codes, at least: bad signature, wrong hardware variant, version not allowed (skips a mandatory version or goes back), battery too low, not enough space, transfer broken, checksum wrong, install failed and rolled back, not now (alarm, entry or exit delay), cancelled, timeout.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-006
+- TYPE: Parent
+  VALUE: SYS-UPD-008
 
 [REQUIREMENT]
 UID: PROTO-UPD-002
@@ -555,10 +925,15 @@ RELATIONS:
 [REQUIREMENT]
 UID: PROTO-UPD-003
 STATUS: Draft
-TITLE: Signature check before install
+TITLE: Checks before install
 STATEMENT: >>>
-The tablet, the bridge and each sensor shall check the signature, the checksum and the hardware variant of an update before installing it, and shall refuse it with an error code ([LINK: PROTO-UPD-001, PROTO-UPD-001]) if any check fails.
+An update shall be checked before it is installed, and refused with an error code ([LINK: PROTO-UPD-001, PROTO-UPD-001]) if any check fails:
+
+- core checks the signature, the checksum and the hardware variant of every update, including the bridge's and the sensors', before installing it or passing it on ([LINK: CORE-UPD-005, CORE-UPD-005]);
+- each sensor accepts firmware only from the tablet it is bonded with, over the encrypted link, and checks its checksum and hardware variant;
+- the bridge only passes data on and checks nothing.
 <<<
+COMMENT: Sensors do not check the signature: it would need signing keys and key changes on every sensor, and whoever controls the tablet already controls the alarm.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-004
@@ -570,7 +945,7 @@ UID: PROTO-UPD-004
 STATUS: Draft
 TITLE: Transfer in chunks that can resume
 STATEMENT: >>>
-Update images shall be sent in numbered chunks ([LINK: PROTO-COM-008, PROTO-COM-008]). After a broken transfer, the receiver shall report the last good chunk and the transfer shall continue from there instead of starting over.
+Update images shall be sent in numbered chunks. After a broken transfer, the receiver shall report the last good chunk and the transfer shall continue from there instead of starting over.
 <<<
 COMMENT: For sensors this is the OAD block transfer.
 RELATIONS:
@@ -587,5 +962,106 @@ RELATIONS:
   VALUE: SYS-UPD-005
 - TYPE: Parent
   VALUE: SYS-UPD-009
+
+[REQUIREMENT]
+UID: PROTO-UPD-006
+STATUS: Draft
+TITLE: Version numbers
+STATEMENT: >>>
+Every part's software version shall be major.minor.patch with a build number. Versions shall be compared number by number, in that order, with the build number last. A version lower than the installed one counts as going back ([LINK: PROTO-UPD-001, PROTO-UPD-001]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-005
+- TYPE: Parent
+  VALUE: SYS-UPD-003
+
+[REQUIREMENT]
+UID: PROTO-UPD-007
+STATUS: Draft
+TITLE: Release list
+STATEMENT: >>>
+The release list shall be one JSON file, signed with the update key ([LINK: PROTO-UPD-010, PROTO-UPD-010]), with:
+
+- a list number that only goes up;
+- every package: its description ([LINK: PROTO-UPD-002, PROTO-UPD-002]) and download path;
+- the mandatory versions of each part, and any "install by" date ([LINK: SYS-UPD-003, SYS-UPD-003]);
+- the end of security support per tablet model ([LINK: SYS-UPD-013, SYS-UPD-013]);
+- release notes in every product language ([LINK: SYS-UPD-012, SYS-UPD-012]).
+
+Core shall refuse a list with a bad signature, and ignore one whose number is not higher than the last list it accepted.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-003
+- TYPE: Parent
+  VALUE: SYS-UPD-012
+- TYPE: Parent
+  VALUE: SYS-UPD-013
+
+[REQUIREMENT]
+UID: PROTO-UPD-008
+STATUS: Draft
+TITLE: Offline update file
+STATEMENT: >>>
+The offline update file ([LINK: SYS-UPD-014, SYS-UPD-014]) shall be one archive, signed by the maker, holding a release list ([LINK: PROTO-UPD-007, PROTO-UPD-007]) and every package it needs, including every mandatory version in between. The tablet shall check the archive's signature first, then each package as in [LINK: PROTO-UPD-003, PROTO-UPD-003].
+<<<
+COMMENT: Later: not in the first release, as SYS-UPD-014.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-014
+
+[REQUIREMENT]
+UID: PROTO-UPD-009
+STATUS: Draft
+TITLE: Download from the update server
+STATEMENT: >>>
+- Core shall get a download token from the update server by proving its SN with the identity key, by challenge as on PROTO.2 ([LINK: PROTO-CLD-002, PROTO-CLD-002]), linked or not.
+- Core shall download the release list and packages over HTTPS with that token.
+- After a broken download, core shall continue from the last byte received (HTTP range request) ([LINK: PROTO-UPD-004, PROTO-UPD-004]).
+<<<
+COMMENT: Open: token lifetime (for example 1 hour).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-011
+- TYPE: Parent
+  VALUE: SYS-UPD-005
+
+[REQUIREMENT]
+UID: PROTO-UPD-010
+STATUS: Draft
+TITLE: Signing keys
+STATEMENT: >>>
+- The root key shall sign only the bootloader and the approval of an update key. It shall be used only on an offline computer and kept in two copies in two safe places.
+- The update key shall sign the release list and every package.
+- Production tablets shall accept only production keys; test keys are separate ([LINK: CLOUD-UPD-003, CLOUD-UPD-003]).
+
+A stolen or lost update key shall be replaceable on tablets already sold:
+
+- the tablet accepts a new update key only with the root key's approval, and only together with a new tablet release;
+- if that release fails, the tablet can still start the previous version ([LINK: SYS-UPD-009, SYS-UPD-009]);
+- once core has confirmed its self-check, the tablet refuses the old key for good, also after a restart or a factory reset.
+<<<
+COMMENT: >>>
+The key change must work in the first release sold; it cannot be added after a key is stolen. After it, the previous version cannot start until the next update overwrites it.
+Open, to decide with the tablet's board: the format of the approval (a standard certificate, which RAUC supports, or an own file); where the bootloader keeps its update keys (U-Boot keeps them inside itself, so a key per partition would need own code; a built-in reserve key is an alternative); how the old key is blocked; signature algorithm (for example Ed25519 or ECDSA P-256).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-010
+- TYPE: Parent
+  VALUE: SYS-TAB-013
+
+[REQUIREMENT]
+UID: PROTO-UPD-011
+STATUS: Draft
+TITLE: Battery before a sensor update
+STATEMENT: >>>
+- Core shall start a sensor firmware update only when the sensor's battery level is Good ([LINK: CORE-SNS-006, CORE-SNS-006]).
+- The sensor shall refuse with "battery too low" when its voltage under load is below the minimum for its type, set in the UUID table ([LINK: PROTO-BLE-001, PROTO-BLE-001]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-006
 
 [[/SECTION]]

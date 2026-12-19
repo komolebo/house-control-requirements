@@ -233,4 +233,17 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
 
+[REQUIREMENT]
+UID: DEV-PCB-010
+STATUS: Draft
+TITLE: Locked debug access
+STATEMENT: In production sensors, JTAG and the chip's ROM bootloader shall be locked, so that the memory cannot be read. The only way to unlock them shall be to erase the whole chip, including its keys.
+COMMENT: >>>
+Otherwise a thief could copy the pairing keys and pretend to be the sensor. On TI CC26xx chips this is set in the firmware image (CCFG).
+Open: confirm the settings in the chip's reference manual and test them on a spare board; wrong settings can lock the chip for good.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-004
+
 [[/SECTION]]

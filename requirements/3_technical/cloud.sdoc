@@ -915,4 +915,20 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
 
+[REQUIREMENT]
+UID: CLOUD-PLT-010
+STATUS: Draft
+TITLE: PROTO.3 message limits
+STATEMENT: >>>
+The cloud shall limit each PROTO.3 connection:
+
+- a message larger than 64 KiB is refused with validation.failed;
+- requests above 20 per second are refused with busy;
+- a connection that stays above twice that rate for 10 seconds is closed.
+<<<
+COMMENT: Only PROTO.3 faces the internet; PROTO.1 and PROTO.2 connect only parts of the system to each other.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-005
+
 [[/SECTION]]

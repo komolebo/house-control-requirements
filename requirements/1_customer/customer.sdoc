@@ -81,10 +81,20 @@ RELATIONS:
 UID: CUS-HOM-004
 STATUS: Draft
 TITLE: Tablet status bar
-STATEMENT: The tablet shall always show how it is connected (Ethernet, Wi-Fi or mobile network), whether the cloud is reachable, and its battery level when running on battery.
+STATEMENT: >>>
+The tablet shall always show:
+
+- how it is connected (Ethernet, Wi-Fi or mobile network);
+- whether the cloud is reachable;
+- its battery level when running on battery;
+- a warning icon while something is wrong in the home, such as a sensor that is offline. It goes away only when the problem is solved, not when someone has read about it.
+<<<
+COMMENT: The warning icon shows what is wrong now, like a warning light in a car; the notification list (CUS-NTF-004) shows what happened.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-NTF-001
 
 [REQUIREMENT]
 UID: CUS-HOM-005

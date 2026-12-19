@@ -168,9 +168,24 @@ UID: SYS-HOM-005
 STATUS: Draft
 TITLE: Status bar
 STATEMENT: >>>
-On every screen the tablet shall show its active connection (Ethernet, Wi-Fi or mobile network, [LINK: SYS-SET-003, SYS-SET-003]), whether its connection to the cloud is up, and its battery level when running on battery.
+On every screen the tablet shall show:
+
+- its active connection (Ethernet, Wi-Fi or mobile network, [LINK: SYS-SET-003, SYS-SET-003]);
+- whether its connection to the cloud is up;
+- its battery level when running on battery;
+- a warning icon while an alarm, a warning to review or a condition is open ([LINK: SYS-NTF-001, SYS-NTF-001]).
+
+The warning icon shall:
+
+- be red while an alarm or a warning to review is open, otherwise yellow;
+- show the number of open problems;
+- open the list of open problems when tapped;
+- disappear only when all of them are resolved ([LINK: SYS-NTF-007, SYS-NTF-007]), not when they are read or deleted from the notification list.
 <<<
-COMMENT: The cloud state comes from the tablet's own connection to the cloud, not from a separate internet check.
+COMMENT: >>>
+The cloud state comes from the tablet's own connection to the cloud, not from a separate internet check.
+Requests and information do not light the icon, so that people do not learn to ignore it.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-HOM-004
@@ -2668,7 +2683,7 @@ UID: SYS-UPD-006
 STATUS: Draft
 TITLE: Retry failed sensor updates
 STATEMENT: >>>
-A sensor shall keep running its current firmware until the new image has been received completely and checked (checksum and signature); a failed or interrupted update shall never leave a sensor without working firmware.
+A sensor shall keep running its current firmware until the new image has been received completely and its checksum checked (the tablet checks the signature before sending it); a failed or interrupted update shall never leave a sensor without working firmware.
 
 - A failed sensor update shall be retried up to 3 times: at once, then in the next update windows ([LINK: SYS-UPD-007, SYS-UPD-007]), and only while the sensor's battery is Good and its signal is good enough.
 - If the update method allows it, a broken-off transfer shall continue where it stopped instead of starting over.
@@ -2760,7 +2775,7 @@ RELATIONS:
 UID: SYS-UPD-014
 STATUS: Draft
 TITLE: Offline update file
-STATEMENT: The tablet shall accept an update file from a USB stick, with the admin PIN, only if the file is signed by the service operator.
+STATEMENT: The tablet shall accept an update file from a USB stick, with the admin PIN, only if the file is signed by the maker.
 COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
@@ -2992,8 +3007,14 @@ RELATIONS:
 UID: SYS-TAB-013
 STATUS: Draft
 TITLE: Secure boot
-STATEMENT: The tablet shall start only software signed with the maker's key (secure boot). Updates for the tablet, the bridge and the sensors shall be signed the same way and checked before they are installed.
-COMMENT: The maker's private key stays on the build machine; devices hold only the public key. Together with the identity key (SYS-TAB-012) it stops a reflashed stolen tablet from getting around the lock.
+STATEMENT: >>>
+- The tablet shall start only software signed by the maker: the chip checks the bootloader with the root key, and the bootloader checks the rest with the update key.
+- Updates for the tablet, the bridge and the sensors shall be signed with the update key and checked before they are installed.
+<<<
+COMMENT: >>>
+The private keys are never on a device; the tablet holds only the public keys. Together with the identity key (SYS-TAB-012) it stops a reflashed stolen tablet from getting around the lock.
+Open: check that the tablet's chip supports this.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-004
