@@ -150,7 +150,7 @@ When a sensor in pairing mode is close to the tablet, the tablet shall show a hi
 
 - Tapping the hint shall start adding that device, with the same rules as [LINK: CUS-DVC-001, CUS-DVC-001] (admin PIN or OWNER approval).
 - The user shall be able to answer "Not mine" to hide the hint.
-- OWNERs shall also see the hint in the web app's notification list, without a phone alert, so they know a sensor is being set up at home.
+- OWNERs shall also see the hint in the web app's notification list, without a pop-up, so they know a sensor is being set up at home.
 - Nothing shall ever be added without the user.
 - No hints shall be shown while the home is armed.
 <<<
@@ -1208,11 +1208,16 @@ UID: CUS-NTF-005
 STATUS: Draft
 TITLE: Choose how to be notified
 STATEMENT: >>>
-Every notification shall appear in the user's notification list ([LINK: CUS-NTF-004, CUS-NTF-004]). A user with a verified phone number ([LINK: CUS-ACC-010, CUS-ACC-010]) shall be able to get alarm notifications by SMS. It shall be on by default for OWNERs and off by default for MEMBERs and GUESTs, and each user shall be able to turn it on or off for themselves. No other notifications shall be sent by SMS, except the security alert to the old number when the phone number changes ([LINK: CUS-ACC-018, CUS-ACC-018]).
+Every notification shall appear in the user's notification list ([LINK: CUS-NTF-004, CUS-NTF-004]).
+
+A user who allows it in their browser shall also get a pop-up for new notifications while the web app is closed, until they log out there.
+
+A user with a verified phone number ([LINK: CUS-ACC-010, CUS-ACC-010]) shall be able to get alarm notifications by SMS. It shall be on by default for OWNERs and off by default for MEMBERs and GUESTs, and each user shall be able to turn it on or off for themselves. No other notifications shall be sent by SMS, except the security alert to the old number when the phone number changes ([LINK: CUS-ACC-018, CUS-ACC-018]).
 <<<
 COMMENT: >>>
 SMS costs money, and alarms are what must reach the user without internet.
-Later: phone push, once a phone app exists (CLOUD-NTF-003).
+Pop-ups have no switch of their own: the user turns them off in the browser or phone.
+Later: pop-ups from a phone app, once one exists (CLOUD-NTF-003).
 <<<
 
 [REQUIREMENT]
@@ -1232,7 +1237,7 @@ An action shall be offered only to users with the permission it needs ([LINK: CU
 <<<
 COMMENT: >>>
 Term: notification action (see the glossary).
-Later: which actions work from phone push.
+Later: which actions work from a pop-up.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1245,7 +1250,7 @@ TITLE: Notifications that clear themselves
 STATEMENT: >>>
 How a notification ends depends on its kind ([LINK: CUS-NTF-001, CUS-NTF-001]):
 
-- a condition or a request shall stop asking for attention once the reason is gone: another user acted or decided, the situation fixed itself, or the request expired. It shall then stay in the list as resolved, showing who or what resolved it, and be removed from phone lock screens;
+- a condition or a request shall stop asking for attention once the reason is gone: another user acted or decided, the situation fixed itself, or the request expired. It shall then stay in the list as resolved, showing who or what resolved it, and its pop-up shall be removed;
 - alarms and warnings to review never clear themselves: they end only when someone acknowledges them;
 - information stays in the list as history.
 <<<
@@ -1262,7 +1267,7 @@ STATEMENT: >>>
 Repeats of the same information notification or alarm notification ([LINK: CUS-NTF-001, CUS-NTF-001]) from the same device shall be shown as one entry with a count and the time of the latest one, for example "Motion in the hall, 12 times, last at 14:35".
 
 - Opening the entry shall show every occurrence.
-- Only the first occurrence shall alert by phone or SMS; later ones update the entry quietly.
+- Only the first occurrence shall send a pop-up or SMS; later ones update the entry quietly.
 - Once the user has seen the entry, the next occurrence starts a new one.
 - Alarms are the exception: every new alarm shall alert again, even if it is grouped in the list.
 <<<

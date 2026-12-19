@@ -295,7 +295,7 @@ STATEMENT: >>>
 While not searching, the bridge shall report to the tablet any supported device that advertises in pairing mode with a signal above a set threshold.
 
 - The tablet shall show an information notification, one per device, removed when the device stops advertising.
-- When the tablet is linked, the same notification shall also appear quietly in the web app's notification list for OWNERs only: without a push to phones and without an Add action, since adding needs someone at the tablet.
+- When the tablet is linked, the same notification shall also appear quietly in the web app's notification list for OWNERs only: without a pop-up and without an Add action, since adding needs someone at the tablet.
 - Tapping it shall open adding with that device already selected; the admin PIN or OWNER approval ([LINK: SYS-DVC-001, SYS-DVC-001]) and the usual pairing ([LINK: SYS-DVC-002, SYS-DVC-002], [LINK: SYS-DVC-004, SYS-DVC-004]) still apply.
 - "Not mine" shall hide the hint for that device for a set time.
 - No hints shall be shown while the home is armed.
@@ -1511,7 +1511,7 @@ RELATIONS:
 UID: SYS-NTF-007
 STATUS: Draft
 TITLE: Resolving notifications
-STATEMENT: A condition or request shall be marked resolved when its reason is gone (another user acted, the cause fixed itself or it expired), with who or what resolved it. Resolved notifications shall be removed from phone lock screens. Alarms and warnings to review shall be resolved only by acknowledgement.
+STATEMENT: A condition or request shall be marked resolved when its reason is gone (another user acted, the cause fixed itself or it expired), with who or what resolved it. The pop-up of a resolved notification shall be removed. Alarms and warnings to review shall be resolved only by acknowledgement.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-007
@@ -1520,10 +1520,20 @@ RELATIONS:
 UID: SYS-NTF-008
 STATUS: Draft
 TITLE: Grouping
-STATEMENT: Repeats of the same information or alarm notification from the same device shall be grouped into one entry with a count and the latest time, until the user has seen it. Only the first of a group shall alert by phone or SMS, except alarms, which shall alert every time.
+STATEMENT: Repeats of the same information or alarm notification from the same device shall be grouped into one entry with a count and the latest time, until the user has seen it. Only the first of a group shall send a pop-up or SMS, except alarms, which shall send them every time.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-008
+
+[REQUIREMENT]
+UID: SYS-NTF-009
+STATUS: Draft
+TITLE: Pop-up delivery
+STATEMENT: The cloud shall send a pop-up for each new notification to every browser where the user is logged in and has allowed pop-ups. It shall stop when the session in that browser ends.
+COMMENT: Not every notification sends one: repeats (SYS-NTF-008) and stale ones (CORE-NTF-008) do not.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-005
 
 [[/SECTION]]
 
@@ -1637,7 +1647,7 @@ RELATIONS:
 UID: SYS-ACC-004
 STATUS: Draft
 TITLE: Confirm with the current password
-STATEMENT: Changing the password, email or phone shall require the user's current password.
+STATEMENT: Changing the password, email or phone shall require the user's current password, or a new Google login for Google accounts.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-016
@@ -1709,7 +1719,8 @@ Failed logins shall be limited, but the account shall never be locked completely
 - after that, each further attempt shall be delayed, with the delay growing up to at most 15 minutes;
 - failed logins from a device that the user logged in from before shall count separately from other devices, so that an attacker cannot lock the user out;
 - resetting the password shall always stay possible;
-- the same limits shall apply to reset requests and verification codes.
+- the same limits shall apply to reset requests and verification codes;
+- after 5 wrong passwords in a row in a fresh confirmation ([LINK: PROTO-WEB-012, PROTO-WEB-012]), the cloud shall end that session and send the user a security email; their other sessions stay.
 <<<
 COMMENT: >>>
 Growing delays instead of a lockout, so an owner in a hurry is not locked out and an attacker cannot lock the owner out on purpose (NIST SP 800-63B allows up to 100 failures).
@@ -1999,7 +2010,7 @@ Before the last OWNER leaves a tablet or asks to delete their account, the web a
 - cloud backups of the tablet stop;
 - the tablet keeps working at home and can be linked again.
 
-It shall suggest making another person OWNER first, and ask for confirmation.
+It shall suggest making another person OWNER first, and ask for the password or a new Google login to confirm.
 <<<
 COMMENT: For account deletion the warning is shown before the 30-day grace period starts (SYS-ACC-014).
 RELATIONS:
@@ -2536,7 +2547,7 @@ STATEMENT: >>>
 During first setup, the local admin shall be able to choose "Restore from backup":
 
 1. the tablet shows its SN and a link code, as in [LINK: SYS-OWN-005, SYS-OWN-005];
-2. an OWNER enters them in the web app and picks a backup of one of their homes;
+2. an OWNER enters them in the web app, confirms with their password or a new Google login, and picks a backup of one of their homes;
 3. the cloud moves that home's memberships to the new tablet, unlinks the old one and sends the backup;
 4. the tablet lists the devices that must be paired again, with names and rooms filled in.
 

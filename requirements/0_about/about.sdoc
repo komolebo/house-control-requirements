@@ -89,6 +89,8 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **Notification**: a message to a user about anything: an alarm, a chosen detection, or a change to their account or tablets. It needs no acknowledgment. Not to be confused with BLE GATT notifications and indications, which are technical terms of the bridge and sensors.
 - **Notification kinds**: alarm, warning to review, condition, request and information. They differ in how they end: an alarm and a warning to review end only when acknowledged; a condition clears itself when the reason is gone; a request ends when someone decides or it expires; information needs nothing and stays as history ([LINK: CUS-NTF-001, CUS-NTF-001]).
 - **Notification action**: a button in a notification that performs an action directly, such as "Approve" or "Disarm", without opening the app first. Offered only to users with the needed permission ([LINK: CUS-NTF-006, CUS-NTF-006]).
+- **Pop-up**: a short message that the browser or phone shows outside the web app, to tell the user about a new notification. It is not a notification itself. See also Dialog ([LINK: CUS-NTF-005, CUS-NTF-005], [LINK: SYS-NTF-009, SYS-NTF-009]).
+- **Dialog**: a window inside the web app or on the tablet that opens over the current screen and waits for the user's answer, such as "Remove this device?". It is neither a notification nor a pop-up.
 - **Tamper**: someone opening or interfering with a sensor, reported by the sensor's tamper switch.
 - **Calibration**: the time after a sensor starts when it measures its surroundings before it begins detecting.
 - **Detection state**: whether a sensor currently detects (for example, motion seen or not).
@@ -114,7 +116,7 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 **Protocols and interfaces**
 
 - **Interface**: a named connection between two parts of the system, such as the tablet front end and core, with its own protocol (PROTO.1 to PROTO.5). Not to be confused with Linked, which means a tablet tied to a cloud account.
-- **PROTO.1 to PROTO.5**: the named protocols between the parts of the system, defined in house-control-proto. PROTO.1: tablet front end to core (local WebSocket); remote control from the web app uses the same messages. PROTO.2: core to cloud, over the tablet's outgoing encrypted connection; carries PROTO.1 messages, membership updates, notifications, backups and updates. PROTO.3: web app to cloud backend. PROTO.4: core to bridge, over UART using HCI. PROTO.5: bridge to sensors, over BLE (GATT): values, settings and firmware updates.
+- **PROTO.1 to PROTO.5**: the named protocols between the parts of the system, defined in house-control-proto. PROTO.1: tablet front end to core (local WebSocket); remote control from the web app uses the same messages. PROTO.2: core to cloud, over the tablet's outgoing encrypted connection; carries PROTO.1 messages, membership updates, notifications, backups and updates. PROTO.3: web app to cloud backend, over HTTPS and an encrypted WebSocket. PROTO.4: core to bridge, over UART using HCI. PROTO.5: bridge to sensors, over BLE (GATT): values, settings and firmware updates.
 
 **Abbreviations**
 

@@ -1131,7 +1131,9 @@ RELATIONS:
 UID: CORE-NTF-004
 STATUS: Draft
 TITLE: Read state
-STATEMENT: Core shall store the new or read state of each notification per user. The web app shall read and change it through core, so the tablet and the web app always show the same state.
+STATEMENT: >>>
+Core shall store for each user whether a notification is new, read or deleted from their list. It shall send changes made at the tablet to the cloud and take over changes made in the web app ([LINK: PROTO-CLD-011, PROTO-CLD-011]), so that the tablet and the web app show the same state. While the tablet is offline, they may differ until the next connect.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-002
@@ -1183,8 +1185,8 @@ RELATIONS:
 [REQUIREMENT]
 UID: CORE-NTF-008
 STATUS: Draft
-TITLE: No stale phone alerts
-STATEMENT: After an offline period, information notifications older than 1 hour (a setting) shall reach the notification list but shall not send a push notification or SMS. Alarms shall always send them.
+TITLE: No stale pop-ups or SMS
+STATEMENT: After an offline period, information notifications older than 1 hour (a setting) shall reach the notification list but shall not send a pop-up or SMS. Alarms shall always send them.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-008
