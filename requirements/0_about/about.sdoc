@@ -42,46 +42,53 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 
 **System parts**
 
-- **Tablet**: the touch-screen device in the home. It runs the front end and the core, on Linux. One home has exactly one tablet. Users add a tablet to their account by its ID and a one-time code shown on it, and are given a role on it (OWNER, MEMBER or GUEST); the tablet holds the admin PIN.
+- **Tablet**: the touch-screen device in the home. It runs the front end and the core, on Linux. One home has exactly one tablet. Users add a tablet to their account by its SN and a one-time code shown on it, and are given a role on it (OWNER, MEMBER or GUEST); the tablet holds the admin PIN.
 - **Front end**: the tablet's user interface (house-control-front).
 - **Core**: the tablet's back end, which talks to the sensors and the cloud (house-control-core).
 - **Bridge**: the Bluetooth Low Energy chip that connects the tablet to the sensors over UART, using HCI (house-control-bridge).
 - **Cloud**: the servers that provide accounts, remote access and updates (house-control-cloud).
 - **Device**: anything connected to the tablet that the user can see or control: a sensor (made for this system) or an appliance (made by another maker).
-- **Sensor**: a device made for this system that talks to the tablet over Bluetooth Low Energy (house-control-devices). The sensors are: motion sensor, contact sensor (for doors and windows), leak sensor, climate sensor (one sensor for temperature and humidity, with a heat alarm), smoke sensor, gas sensor, valve (water shut-off), smart plug and relay. Most of them measure or detect something; the valve, the smart plug and the relay are sensors too, although they switch things. A camera is not a sensor (CUS-CAM). All sensors are added the same way (CUS-DVC-001).
+- **Sensor**: a device made for this system that talks to the tablet over Bluetooth Low Energy (house-control-devices). The sensors are: motion sensor, contact sensor (for doors and windows), leak sensor, climate sensor (one sensor for temperature and humidity, with a heat alarm), smoke sensor, gas sensor, valve (water shut-off), smart plug and relay. Most of them measure or detect something; the valve, the smart plug and the relay are sensors too, although they switch things. A camera is not a sensor ([LINK: CUS-CAM, CUS-CAM]). All sensors are added the same way ([LINK: CUS-DVC-001, CUS-DVC-001]).
 - **Smart plug**: a sensor in its own case that plugs into a wall socket and switches the appliance plugged into it, by cutting its power. Anyone can install it, without tools.
 - **Relay**: a sensor module without a case of its own, built into the wiring by an installer, for example behind a wall switch, in the electrical panel or on a boiler's control input. It switches things that have no plug, such as ceiling lights or a gate motor, or closes a dry contact to signal a device.
-- **Appliance**: a third-party device: made by another maker, not developed for this system, and only controlled by it, such as a boiler, a washing machine or an air conditioner. The tablet reaches it through a common standard, its maker's app, an infrared transmitter or the relay (CUS-INT). Its hardware and firmware are outside this system, so its behaviour can be relied on only as far as its interface allows. Adding appliances comes in a later release (CUS-DVC-009).
+- **Appliance**: a third-party device: made by another maker, not developed for this system, and only controlled by it, such as a boiler, a washing machine or an air conditioner. The tablet reaches it through a common standard, its maker's app, an infrared transmitter or the relay ([LINK: CUS-INT, CUS-INT]). Its hardware and firmware are outside this system, so its behaviour can be relied on only as far as its interface allows. Adding appliances comes in a later release ([LINK: CUS-DVC-009, CUS-DVC-009]).
 - **Mobile app**: **TBD**. The phone app for remote access and video calls; no repository yet. [VoIP task]
 
 **Users and rights**
 
 - **User**: a person who uses the home, with or without a cloud account.
-- **Account**: a person's identity in the cloud, used for remote control, notifications away from home and sharing (CUS-ACC-003).
-- **Admin PIN**: the PIN set on the tablet at first setup; it protects security, devices, network, cloud linking and factory reset. Stored only on the tablet (CUS-ACC-002, SYS-ACC-022).
-- **Local admin**: whoever holds the tablet's admin PIN; needs no account. Separate from the cloud OWNER: the cloud never learns who holds the PIN (SYS-ACC-020).
-- **Personal code**: a 4 to 6 digit code of one user (OWNER, MEMBER or GUEST) for the tablet's keypad. The user sets it in the web app while the tablet is online, or at the tablet after the local admin enters the admin PIN. The cloud only passes it on and never stores it; the tablet keeps only a hash. It allows only what that user's permissions allow, and the history shows who used it (CUS-OWN-013, SYS-OWN-017).
-- **Local user**: a person at home without an account, added by the local admin at the tablet or by an OWNER in the web app. Has only a name and a code. The code allows only arming, disarming and silencing, and the history shows the name. Not a cloud user: no role, permissions or remote access (CUS-OWN-014, SYS-OWN-019).
+- **Account**: a person's identity in the cloud, used for remote control, notifications away from home and sharing ([LINK: CUS-ACC-003, CUS-ACC-003]).
+- **Admin PIN**: the PIN set on the tablet at first setup; it protects security, devices, network, cloud linking and factory reset. Stored only on the tablet ([LINK: CUS-ACC-002, CUS-ACC-002], [LINK: SYS-ACC-022, SYS-ACC-022]).
+- **Local admin**: whoever holds the tablet's admin PIN; needs no account. Separate from the cloud OWNER: the cloud never learns who holds the PIN ([LINK: SYS-ACC-020, SYS-ACC-020]).
+- **Personal code**: a 4 to 6 digit code of one user (OWNER, MEMBER or GUEST) for the tablet's keypad. The user sets it in the web app while the tablet is online, or at the tablet after the local admin enters the admin PIN. The cloud only passes it on and never stores it; the tablet keeps only a hash. It allows only what that user's permissions allow, and the history shows who used it ([LINK: CUS-OWN-013, CUS-OWN-013], [LINK: SYS-OWN-017, SYS-OWN-017]).
+- **Local user**: a person at home without an account, added by the local admin at the tablet or by an OWNER in the web app. Has only a name and a code. The code allows only arming, disarming and silencing, and the history shows the name. Not a cloud user: no role, permissions or remote access ([LINK: CUS-OWN-014, CUS-OWN-014], [LINK: SYS-OWN-019, SYS-OWN-019]).
 - **Linked**: a tablet tied to a cloud account (its OWNERs). It stays linked while offline. Without a link the tablet still works at home, but has no remote access, notifications or backup. See also Locked and Unlinked.
-- **Locked**: the state between Linked and Unlinked: a linked tablet that was factory reset without the admin PIN. The cloud keeps its link and its users' memberships, but suspends them, and refuses to link it to a new account, back it up, restore it or reach it. A former OWNER entering its code in the web app, or the recovery code, makes it Linked again; a former OWNER releasing it in the web app, or the service operator, makes it Unlinked (CUS-SET-011, CUS-SET-012). It protects against stolen tablets.
-- **Unlinked**: a tablet not tied to any cloud account. The cloud keeps no users for it, and anyone can link it. A tablet is unlinked when new, after a factory reset with the admin PIN, when its last OWNER leaves, or when a locked tablet is released.
-- **Recovery code**: a 16-character code shown once to the OWNER when the tablet is first linked, to release a locked tablet when no OWNER can log in (CUS-SET-012, SYS-ACC-035).
-- **OWNER**: a user with full control of a tablet, including its users. The first user added to a tablet becomes its OWNER (SYS-OWN-002, SYS-OWN-004).
-- **MEMBER**: a lasting user of a tablet, such as a family member. Uses the tablet's devices; an OWNER allows or denies each MEMBER's permissions separately (CUS-OWN-007, SYS-OWN-012).
-- **GUEST**: a temporary user of a tablet, such as a visitor, a cleaner or a babysitter. Has the rights of a MEMBER with every permission off by default; access ends at a time the OWNER sets (CUS-OWN-008, SYS-OWN-013).
-- **Permission**: a right an OWNER grants or denies to a MEMBER or GUEST: home security, remote control, and editing devices and rooms (CUS-OWN-010..012).
+- **Link code**: a one-time code the tablet shows after the admin PIN, also as a QR code with the tablet's SN, valid for 10 minutes. Entering it in the web app links the tablet to the account, or unlocks or restores it ([LINK: SYS-OWN-005, SYS-OWN-005], [LINK: SYS-SET-009, SYS-SET-009], [LINK: SYS-SET-011, SYS-SET-011]). The SN alone is never enough, since it is printed on the tablet and not secret.
+- **Locked**: a linked tablet that was factory reset without the admin PIN. It protects against theft.
+
+  - The cloud keeps its memberships, suspended, and blocks its cloud features.
+  - A former OWNER, logged in to the web app, unlocks it by entering the link code shown on the tablet.
+  - The recovery code, typed on the tablet, unlocks it, or releases it for a fresh start, when no former OWNER can log in.
+  - A release by a former OWNER or the service operator makes it Unlinked ([LINK: CUS-SET-011, CUS-SET-011], [LINK: CUS-SET-012, CUS-SET-012]).
+
+- **Unlinked**: a tablet not tied to any cloud account. The cloud keeps no users for it, and anyone can link it. A tablet is unlinked when new, after a factory reset with the admin PIN, when its last OWNER leaves, or when it is released ([LINK: CUS-SET-015, CUS-SET-015]).
+- **Recovery code**: a 16-character code shown once to the OWNER when the tablet is first linked, to unlock a locked tablet, or release it for a fresh start, when no OWNER can log in; the service operator also accepts it as proof of ownership ([LINK: CUS-SET-012, CUS-SET-012], [LINK: SYS-ACC-035, SYS-ACC-035]).
+- **OWNER**: a user with full control of a tablet, including its users. The first user added to a tablet becomes its OWNER ([LINK: SYS-OWN-002, SYS-OWN-002], [LINK: SYS-OWN-004, SYS-OWN-004]).
+- **MEMBER**: a lasting user of a tablet, such as a family member. Uses the tablet's devices; an OWNER allows or denies each MEMBER's permissions separately ([LINK: CUS-OWN-007, CUS-OWN-007], [LINK: SYS-OWN-012, SYS-OWN-012]).
+- **GUEST**: a temporary user of a tablet, such as a visitor, a cleaner or a babysitter. Has the rights of a MEMBER with every permission off by default; access ends at a time the OWNER sets ([LINK: CUS-OWN-008, CUS-OWN-008], [LINK: SYS-OWN-013, SYS-OWN-013]).
+- **Permission**: a right an OWNER grants or denies to a MEMBER or GUEST: home security, remote control, and editing devices and rooms ([LINK: CUS-OWN-010, CUS-OWN-010]..012).
 - **Service operator**: the person who runs the cloud service. Has no rights on any tablet unless invited to it like any other user.
 
 **Events**
 
-- **Detection**: a sensor noticed something, such as motion, a water leak or an opened door. Most detections are harmless and are not alarms (CUS-NTF-002).
-- **Alarm**: a detection the system treats as danger, such as motion while the home is armed or any water leak (CUS-ALM-004). The siren sounds, and the alarm must be acknowledged.
-- **Armed / disarmed**: whether the home is protected against intruders. Armed means nobody should be home: motion or an opened door causes an alarm after the entry delay. Disarmed means people are home: motion is only a detection. Danger sensors such as the leak sensor cause an alarm in both states (CUS-ALM-001, CUS-ALM-004). The interface may call it "away mode". Night mode is a partial arming for when people are at home: doors and windows are watched, motion is not (CUS-ALM-006).
-- **Exit delay / entry delay**: the time after arming to leave the home, and the time after coming in to disarm before the siren sounds (CUS-ALM-002).
-- **Entry path**: the sensors a person passes on the way in to the tablet, such as the front door and the hallway motion sensor. Only they start the entry delay; any other sensor sounds the alarm at once while armed (CORE-ALM-004).
+- **Detection**: a sensor noticed something, such as motion, a water leak or an opened door. Most detections are harmless and are not alarms ([LINK: CUS-NTF-002, CUS-NTF-002]).
+- **Alarm**: a detection the system treats as danger, such as motion while the home is armed or any water leak ([LINK: CUS-ALM-004, CUS-ALM-004]). The siren sounds, and the alarm must be acknowledged.
+- **Armed / disarmed**: whether the home is protected against intruders. Armed means nobody should be home: motion or an opened door causes an alarm after the entry delay. Disarmed means people are home: motion is only a detection. Danger sensors such as the leak sensor cause an alarm in both states ([LINK: CUS-ALM-001, CUS-ALM-001], [LINK: CUS-ALM-004, CUS-ALM-004]). The interface may call it "away mode". Night mode is a partial arming for when people are at home: doors and windows are watched, motion is not ([LINK: CUS-ALM-006, CUS-ALM-006]).
+- **Exit delay / entry delay**: the time after arming to leave the home, and the time after coming in to disarm before the siren sounds ([LINK: CUS-ALM-002, CUS-ALM-002]).
+- **Entry path**: the sensors a person passes on the way in to the tablet, such as the front door and the hallway motion sensor. Only they start the entry delay; any other sensor sounds the alarm at once while armed ([LINK: CORE-ALM-004, CORE-ALM-004]).
 - **Notification**: a message to a user about anything: an alarm, a chosen detection, or a change to their account or tablets. It needs no acknowledgment. Not to be confused with BLE GATT notifications and indications, which are technical terms of the bridge and sensors.
-- **Notification kinds**: alarm, warning to review, condition, request and information. They differ in how they end: an alarm and a warning to review end only when acknowledged; a condition clears itself when the reason is gone; a request ends when someone decides or it expires; information needs nothing and stays as history (CUS-NTF-001).
-- **Notification action**: a button in a notification that performs an action directly, such as "Approve" or "Disarm", without opening the app first. Offered only to users with the needed permission (CUS-NTF-006).
+- **Notification kinds**: alarm, warning to review, condition, request and information. They differ in how they end: an alarm and a warning to review end only when acknowledged; a condition clears itself when the reason is gone; a request ends when someone decides or it expires; information needs nothing and stays as history ([LINK: CUS-NTF-001, CUS-NTF-001]).
+- **Notification action**: a button in a notification that performs an action directly, such as "Approve" or "Disarm", without opening the app first. Offered only to users with the needed permission ([LINK: CUS-NTF-006, CUS-NTF-006]).
 - **Tamper**: someone opening or interfering with a sensor, reported by the sensor's tamper switch.
 - **Calibration**: the time after a sensor starts when it measures its surroundings before it begins detecting.
 - **Detection state**: whether a sensor currently detects (for example, motion seen or not).
@@ -90,15 +97,19 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 **Updates**
 
 - **OAD** (Over-the-Air Download): TI's method of updating sensor firmware over Bluetooth.
-- **Mandatory version**: a software version that every update must pass through, so that no update skips it (SYS-UPD-003). A version is mandatory when it changes stored data or drops an old protocol version.
+- **Mandatory version**: a software version that every update must pass through, so that no update skips it ([LINK: SYS-UPD-003, SYS-UPD-003]). A version is mandatory when it changes stored data or drops an old protocol version.
 - **Update server**: the part of the cloud that only stores update packages and the release list. Builds come in from the build system over SFTP; tablets download over HTTPS.
-- **Release list**: the maker-signed list of released packages and their descriptions (PROTO-UPD-002), such as mandatory or security updates.
+- **Release list**: the maker-signed list of released packages and their descriptions ([LINK: PROTO-UPD-002, PROTO-UPD-002]), such as mandatory or security updates.
 - **Updater**: a standard tool on the tablet, separate from core, that installs a tablet update into the unused partition and boots back into the previous one if it fails.
-- **Sales region**: the country or region a tablet is sold for, set in production and unchangeable. It decides which updates the home gets (SYS-UPD-004).
-- **Hardware variant**: the build of a device's board, shared by all devices built the same way, for example "leak sensor, board rev B". It decides which firmware fits (SYS-UPD-004). Not the serial number.
-- **Serial number**: a number unique to each single device, for example leak sensor 00451. It identifies the device, for pairing, the anti-theft lock and support. A tablet's serial number is also its ID. It is printed on the tablet and its box, so it is not secret and never proves ownership on its own.
-- **Identity key**: a secret key inside each tablet's chip that proves to the cloud which tablet it is. Nobody can read it, and a factory reset does not erase it (SYS-TAB-012).
-- **Secure boot**: the tablet starts only software signed with the maker's key (SYS-TAB-013).
+- **Sales region**: the country or region a tablet is sold for, set in production and unchangeable. It decides which updates the home gets ([LINK: SYS-UPD-004, SYS-UPD-004]).
+- **Hardware variant**: the build of a device's board, shared by all devices built the same way, for example "leak sensor, board rev B". It decides which firmware fits ([LINK: SYS-UPD-004, SYS-UPD-004]). Not the SN.
+- **Serial number, SN**: a number unique to each single device, for example leak sensor 00451. It identifies the device, for pairing, the anti-theft lock and support. The cloud identifies each tablet by its SN. It is printed on the tablet and its box, so it is not secret and never proves ownership on its own.
+- **Identity key**: a secret key inside each tablet's chip that proves to the cloud which tablet it is. Nobody can read it, and a factory reset does not erase it ([LINK: SYS-TAB-012, SYS-TAB-012]).
+- **Challenge**: a random one-time number that one side sends and the other must sign or include in its answer, so that a copied old answer cannot be used again. Used for the identity key on every connect ([LINK: PROTO-CLD-002, PROTO-CLD-002]) and for codes sent from the web app ([LINK: PROTO-LOC-013, PROTO-LOC-013]).
+- **Secure boot**: the tablet starts only software signed by the maker ([LINK: SYS-TAB-013, SYS-TAB-013]).
+- **Bootloader**: the small first program the tablet's chip starts; it checks and starts the rest of the software.
+- **Root key**: the maker's key that never changes. Its public half is fixed in the tablet's chip; its private half is kept offline. It signs only the bootloader and a change of the update key ([LINK: PROTO-UPD-010, PROTO-UPD-010]).
+- **Update key**: the maker's key that signs every release. It can be replaced with the root key's approval ([LINK: PROTO-UPD-010, PROTO-UPD-010]).
 
 **Protocols and interfaces**
 
