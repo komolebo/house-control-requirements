@@ -28,7 +28,9 @@ STATEMENT: The user shall be able to see and control home devices from the table
 UID: CUS-CTL-002
 STATUS: Draft
 TITLE: Control the home remotely
-STATEMENT: The user shall be able to see and control home devices when away from home, including a device's own web page, such as a router or a camera.
+STATEMENT: >>>
+The user shall be able to see and control home devices when away from home, including the picture of the home's cameras ([LINK: CUS-CAM-001, CUS-CAM-001]).
+<<<
 COMMENT: Who may do it: CUS-OWN-011.
 
 [[/SECTION]]
@@ -71,7 +73,7 @@ UID: CUS-HOM-003
 STATUS: Draft
 TITLE: Recent events
 STATEMENT: >>>
-The home screen shall show the latest notifications, with a way to open the full list ([LINK: CUS-NTF-004, CUS-NTF-004]).
+The home screen shall show the latest notifications, with a way to open the full list ([LINK: CUS-NTF-004, CUS-NTF-004]). While nobody is logged in at the tablet, it shall show only the open alarms, warnings to review and conditions of the home, and the full list shall need a code.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -150,7 +152,7 @@ When a sensor in pairing mode is close to the tablet, the tablet shall show a hi
 
 - Tapping the hint shall start adding that device, with the same rules as [LINK: CUS-DVC-001, CUS-DVC-001] (admin PIN or OWNER approval).
 - The user shall be able to answer "Not mine" to hide the hint.
-- OWNERs shall also see the hint in the web app's notification list, without a phone alert, so they know a sensor is being set up at home.
+- OWNERs shall also see the hint in the web app's notification list, without a pop-up, so they know a sensor is being set up at home.
 - Nothing shall ever be added without the user.
 - No hints shall be shown while the home is armed.
 <<<
@@ -569,10 +571,13 @@ STATUS: Draft
 TITLE: Warn when a sensor stops reporting
 STATEMENT: >>>
 The user shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) when a sensor has not been heard from for a set time, for example because its battery is dead, it is out of range or its signal is jammed.
+
+If the tablet loses contact with all its sensors for 2 minutes while the home is armed, also in night mode, it shall be an alarm ([LINK: CUS-ALM-004, CUS-ALM-004]).
 <<<
 COMMENT: >>>
 A silent sensor is the worst failure for a security system.
-Open: how long without contact (depends on how often sensors report); whether it causes an alarm while the home is armed.
+One silent sensor is usually a dead battery, so it causes no alarm. All of them at once means jamming or a fault in the tablet, and the home is no longer guarded.
+Open: how long without contact for a single sensor (depends on how often sensors report).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -619,13 +624,14 @@ STATEMENT: >>>
 The user shall be able to pause a sensor's detection, either until it is resumed or for a chosen time after which it resumes by itself.
 
 - Only people with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]), or anyone at the tablet with the admin PIN ([LINK: CUS-ACC-002, CUS-ACC-002]), shall be able to pause and resume sensors.
-- A sensor shall not be paused while the home is armed.
+- While the home is armed, also in night mode, pausing a sensor from the web app shall need the person's personal code ([LINK: CUS-OWN-013, CUS-OWN-013]), and everyone with the home security permission shall be told who paused which sensor. While it is disarmed, the web app shall ask for no code. Resuming from the web app shall never need one.
+- Pausing a sensor shall not stop an alarm or an entry delay that has already started.
 - A leak sensor shall only be paused for a limited time.
 - If a sensor stays paused for 24 hours, the user shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]).
 - A paused sensor causes no alarm ([LINK: CUS-ALM-004, CUS-ALM-004]) and is shown on the home screen ([LINK: CUS-HOM-001, CUS-HOM-001]).
 <<<
 COMMENT: >>>
-Main uses: a faulty sensor giving false alarms; a pet in a room. Pause is the way to stop a working sensor from detecting; the sensor's button (CUS-SNS-008) is not. Leak sensors have a limited pause, since a leak causes an alarm even when disarmed.
+Main uses: a faulty sensor giving false alarms, also while the home is armed and nobody is there, so that the whole home need not be disarmed; a pet in a room. Pause is the way to stop a working sensor from detecting; the sensor's button (CUS-SNS-008) is not. Leak sensors have a limited pause, since a leak causes an alarm even when disarmed.
 Open: the longest pause for a leak sensor (proposal: 1 hour).
 <<<
 
@@ -1012,7 +1018,7 @@ TITLE: What causes an alarm
 STATEMENT: >>>
 An alarm shall be caused:
 
-- only while the home is armed: by motion, a door or window being opened ([LINK: CUS-OSN-006, CUS-OSN-006]), tampering with a sensor (including resetting it with its button) or tampering with the tablet ([LINK: CUS-SNS-001, CUS-SNS-001], [LINK: CUS-SNS-008, CUS-SNS-008], [LINK: CUS-ALM-010, CUS-ALM-010]);
+- only while the home is armed: by motion, a door or window being opened ([LINK: CUS-OSN-006, CUS-OSN-006]), tampering with a sensor (including resetting it with its button) or tampering with the tablet ([LINK: CUS-SNS-001, CUS-SNS-001], [LINK: CUS-SNS-008, CUS-SNS-008], [LINK: CUS-ALM-010, CUS-ALM-010]), or the tablet losing contact with all its sensors for 2 minutes ([LINK: CUS-SNS-003, CUS-SNS-003]);
 - whether the home is armed or not: by a water leak, smoke ([LINK: CUS-OSN-007, CUS-OSN-007]), high heat ([LINK: CUS-OSN-008, CUS-OSN-008]) or gas ([LINK: CUS-OSN-009, CUS-OSN-009]).
 
 A paused sensor ([LINK: CUS-SNS-007, CUS-SNS-007]) shall cause no alarm.
@@ -1208,11 +1214,16 @@ UID: CUS-NTF-005
 STATUS: Draft
 TITLE: Choose how to be notified
 STATEMENT: >>>
-Every notification shall appear in the user's notification list ([LINK: CUS-NTF-004, CUS-NTF-004]). A user with a verified phone number ([LINK: CUS-ACC-010, CUS-ACC-010]) shall be able to get alarm notifications by SMS. It shall be on by default for OWNERs and off by default for MEMBERs and GUESTs, and each user shall be able to turn it on or off for themselves. No other notifications shall be sent by SMS, except the security alert to the old number when the phone number changes ([LINK: CUS-ACC-018, CUS-ACC-018]).
+Every notification shall appear in the user's notification list ([LINK: CUS-NTF-004, CUS-NTF-004]).
+
+A user who allows it in their browser shall also get a pop-up for new notifications while the web app is closed, until they log out there.
+
+A user with a verified phone number ([LINK: CUS-ACC-010, CUS-ACC-010]) shall be able to get alarm notifications by SMS. It shall be on by default for OWNERs and off by default for MEMBERs and GUESTs, and each user shall be able to turn it on or off for themselves. No other notifications shall be sent by SMS, except the security alert to the old number when the phone number changes ([LINK: CUS-ACC-018, CUS-ACC-018]).
 <<<
 COMMENT: >>>
 SMS costs money, and alarms are what must reach the user without internet.
-Later: phone push, once a phone app exists (CLOUD-NTF-003).
+Pop-ups have no switch of their own: the user turns them off in the browser or phone.
+Later: pop-ups from a phone app, once one exists (CLOUD-NTF-003).
 <<<
 
 [REQUIREMENT]
@@ -1232,7 +1243,7 @@ An action shall be offered only to users with the permission it needs ([LINK: CU
 <<<
 COMMENT: >>>
 Term: notification action (see the glossary).
-Later: which actions work from phone push.
+Later: which actions work from a pop-up.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1245,7 +1256,7 @@ TITLE: Notifications that clear themselves
 STATEMENT: >>>
 How a notification ends depends on its kind ([LINK: CUS-NTF-001, CUS-NTF-001]):
 
-- a condition or a request shall stop asking for attention once the reason is gone: another user acted or decided, the situation fixed itself, or the request expired. It shall then stay in the list as resolved, showing who or what resolved it, and be removed from phone lock screens;
+- a condition or a request shall stop asking for attention once the reason is gone: another user acted or decided, the situation fixed itself, or the request expired. It shall then stay in the list as resolved, showing who or what resolved it, and its pop-up shall be removed;
 - alarms and warnings to review never clear themselves: they end only when someone acknowledges them;
 - information stays in the list as history.
 <<<
@@ -1262,7 +1273,7 @@ STATEMENT: >>>
 Repeats of the same information notification or alarm notification ([LINK: CUS-NTF-001, CUS-NTF-001]) from the same device shall be shown as one entry with a count and the time of the latest one, for example "Motion in the hall, 12 times, last at 14:35".
 
 - Opening the entry shall show every occurrence.
-- Only the first occurrence shall alert by phone or SMS; later ones update the entry quietly.
+- Only the first occurrence shall send a pop-up or SMS; later ones update the entry quietly.
 - Once the user has seen the entry, the next occurrence starts a new one.
 - Alarms are the exception: every new alarm shall alert again, even if it is grouped in the list.
 <<<
@@ -1700,6 +1711,8 @@ STATUS: Draft
 TITLE: See who has access
 STATEMENT: >>>
 An OWNER shall be able to see every user who has access to the tablet. Local users ([LINK: CUS-OWN-014, CUS-OWN-014]) shall appear in the same list, marked as local users.
+
+A MEMBER shall see only the names, pictures and roles of the other users. A GUEST shall not see the list.
 <<<
 
 [REQUIREMENT]
@@ -1769,7 +1782,7 @@ RELATIONS:
 UID: CUS-OWN-011
 STATUS: Draft
 TITLE: Permission: remote control
-STATEMENT: A person with the remote control permission shall be able to do from away everything they may do at home, including opening a home device's web page. Without it, they shall still get notifications but shall not be able to control the home from away.
+STATEMENT: A person with the remote control permission shall be able to do from away everything they may do at home, including watching the home's cameras. Without it, they shall still get notifications but shall not be able to control the home from away.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-009
@@ -2067,15 +2080,19 @@ UID: CUS-SET-009
 STATUS: Draft
 TITLE: Backup and restore
 STATEMENT: >>>
-When the tablet is linked to an account, it shall back up its devices, rooms, routines, settings and calendar to the cloud automatically, at least daily and after changes. The admin PIN shall never be backed up.
+When the tablet is linked to an account, it shall back up its devices, rooms, routines, settings and calendar to the cloud automatically, at least daily and after changes. The admin PIN, codes and stored passwords shall never be backed up.
 
-An OWNER shall be able to restore a backup onto a new or reset tablet during first setup ([LINK: CUS-SET-001, CUS-SET-001]): enter the code shown on the tablet in the web app (as in [LINK: CUS-OWN-001, CUS-OWN-001]), choose the home's backup, and the tablet takes over the devices, rooms, routines, settings and calendar. The new tablet shall take the old tablet's place: all users keep their roles and permissions, and the old tablet is unlinked. The admin PIN set during setup stays. Devices that must be paired again shall be listed with their names and rooms already filled in.
+An OWNER shall be able to restore a backup onto a new or reset tablet during first setup ([LINK: CUS-SET-001, CUS-SET-001]): enter the code shown on the tablet in the web app (as in [LINK: CUS-OWN-001, CUS-OWN-001]), choose the home's backup, and the tablet takes over the devices, rooms, routines, settings and calendar. The new tablet shall take the old tablet's place: all users keep their roles and permissions, and the old tablet is unlinked. The admin PIN set during setup stays.
+
+Some data does not move: the sensors' pairing, personal codes, local users, the history and camera passwords. The user shall be told so twice:
+
+- before the restore, in the web app, when the OWNER picks the backup: what will not move, and the advice to keep the old tablet until everything is set up. The OWNER can still cancel;
+- after the restore, on the new tablet, as a to-do list: sensors to pair again and cameras that need their password, with names and rooms already filled in, and a reminder to set personal codes and add local users again.
 
 Without an account there is no backup. When the tablet becomes unlinked (factory reset with the PIN, release, or the last OWNER leaves), its backups shall be deleted.
 <<<
 COMMENT: >>>
 The tablet is the working copy; the cloud only keeps a backup copy. The history for statistics is not backed up, to keep it small. Backups of an unlinked tablet are deleted, since nobody can restore them; to move to a new tablet, restore onto it before resetting the old one.
-Open: whether sensors must be paired again after a restore (depends on the Bluetooth keys).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2146,6 +2163,7 @@ STATEMENT: >>>
 If no former OWNER can unlock a locked tablet ([LINK: CUS-SET-011, CUS-SET-011]), for example because the only OWNER lost access to their password, email and phone, the owner shall be able to unlock it with a recovery code.
 
 - When the tablet is first linked to the cloud, the OWNER shall be shown a recovery code once, with a printable sheet, and asked to keep it safe.
+- Until an OWNER confirms that the code is saved, the web app shall keep telling the OWNERs so and offer to make a new one; the same after each new code.
 - Any OWNER shall be able to create a new code in the web app, which replaces the old one.
 - Entering the code on the locked tablet, once it is online, shall offer two choices: "Unlock" ([LINK: CUS-SET-011, CUS-SET-011], memberships come back), or "Release and start fresh" (memberships and backups are removed, the person at the tablet links a new account as first OWNER, and sensors, rooms and routines stay on the tablet). All former OWNERs are notified.
 - The owner may also give the code to the service operator as proof of ownership.

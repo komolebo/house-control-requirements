@@ -66,7 +66,9 @@ RELATIONS:
 UID: CLOUD-CTL-003
 STATUS: Draft
 TITLE: Live state
-STATEMENT: The cloud shall forward each state change from a tablet to every open web app of that tablet's users, and keep only the latest state of each device with its time.
+STATEMENT: >>>
+The cloud shall forward each state change from a tablet to every open web app of that tablet's users, and keep only the latest state of each device with its time. It shall ask the tablet for changes only while at least one such web app is open ([LINK: PROTO-CLD-008, PROTO-CLD-008]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-003
@@ -140,7 +142,7 @@ UID: CLOUD-NTF-001
 STATUS: Draft
 TITLE: Receiving from the tablet
 STATEMENT: >>>
-The cloud shall take notifications and their changes (new, read, resolved, action taken) from the tablet's outbox ([LINK: CORE-CLD-006, CORE-CLD-006]):
+The cloud shall take notifications and their changes (new, read, deleted, resolved, action taken) from the tablet's outbox ([LINK: CORE-CLD-006, CORE-CLD-006]):
 
 - confirm each message only after storing it;
 - act on each message ID once;
@@ -171,18 +173,21 @@ RELATIONS:
 [REQUIREMENT]
 UID: CLOUD-NTF-003
 STATUS: Draft
-TITLE: Push notifications
+TITLE: Pop-ups
 STATEMENT: >>>
-The cloud shall send push notifications with Web Push to every browser and phone where the user allowed them, through one sender per push service, so that native phone push can be added later:
+The cloud shall send pop-ups ([LINK: SYS-NTF-009, SYS-NTF-009]) with the browser technology Web Push to each address the web app registered ([LINK: PROTO-WEB-011, PROTO-WEB-011]), through one sender per pop-up service, so that a phone app can be added later:
 
 - alarms with the highest priority;
-- the push holds only the title and the tablet's name; the web app loads the rest over PROTO.3;
-- no push for a notification the tablet marked as stale ([LINK: CORE-NTF-008, CORE-NTF-008]) or already resolved.
+- the pop-up holds only the title and the tablet's name; the web app loads the rest over PROTO.3;
+- no pop-up for a notification the tablet marked as stale ([LINK: CORE-NTF-008, CORE-NTF-008]) or already resolved;
+- the address is deleted when its session ends or the service reports it as no longer valid.
 <<<
-COMMENT: Later: a phone app with native push (Firebase, Apple), which can get alarms past silent mode.
+COMMENT: Later: a phone app with its own pop-ups (Firebase, Apple), which can get alarms past silent mode.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-001
+- TYPE: Parent
+  VALUE: SYS-NTF-009
 
 [REQUIREMENT]
 UID: CLOUD-NTF-004
@@ -407,7 +412,7 @@ RELATIONS:
 UID: CLOUD-ACC-013
 STATUS: Draft
 TITLE: Message languages
-STATEMENT: The cloud shall keep each email, SMS and push text as a template per language and use the account language, falling back to Ukrainian.
+STATEMENT: The cloud shall keep each email, SMS and pop-up text as a template per language and use the account language, falling back to English.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-037
@@ -513,7 +518,7 @@ STATEMENT: >>>
 - A removed user loses access at once, including their open web apps, and is notified.
 - The cloud unlinks the tablet, removes all memberships and notifies the former users:
 
-  - right away, when the last OWNER leaves the tablet ("Leave" in the web app, after the warning of [LINK: SYS-ACC-034, SYS-ACC-034]);
+  - right away, when the last OWNER leaves the tablet ("Leave" in the web app, after the warning and the password of [LINK: SYS-ACC-034, SYS-ACC-034]);
   - when the last OWNER's account deletion becomes final, after the 30 frozen days ([LINK: CLOUD-ACC-010, CLOUD-ACC-010]); until then the tablet stays linked.
 <<<
 RELATIONS:
@@ -684,7 +689,7 @@ UID: CLOUD-SET-002
 STATUS: Draft
 TITLE: Restore
 STATEMENT: >>>
-When an OWNER enters a new tablet's link code and picks a backup ([LINK: SYS-SET-009, SYS-SET-009]), the cloud shall:
+When an OWNER enters a new tablet's link code, confirms with their password or a new Google login ([LINK: PROTO-WEB-012, PROTO-WEB-012]) and picks a backup ([LINK: SYS-SET-009, SYS-SET-009]), the cloud shall:
 
 1. offer only backups of tablets where the user is OWNER;
 2. move that home's memberships and backups to the new tablet's SN;
@@ -880,7 +885,7 @@ RELATIONS:
 UID: CLOUD-PLT-006
 STATUS: Draft
 TITLE: Background jobs
-STATEMENT: Push, SMS and email shall be sent through a job queue in Redis (for example BullMQ), so that a failed send is retried with growing waits and a backend restart loses nothing.
+STATEMENT: Pop-ups, SMS and email shall be sent through a job queue in Redis (for example BullMQ), so that a failed send is retried with growing waits and a backend restart loses nothing.
 COMMENT: Replaces RabbitMQ: one service less, Redis is already there. Test: block the SMS provider, trigger an alarm, unblock: the SMS still arrives.
 RELATIONS:
 - TYPE: Parent
@@ -909,7 +914,7 @@ RELATIONS:
 UID: CLOUD-PLT-009
 STATUS: Draft
 TITLE: Monitoring
-STATEMENT: The cloud shall check its own parts (servers, database, Redis, job queue, push and SMS sending) and alert the service operator within 5 minutes when one fails.
+STATEMENT: The cloud shall check its own parts (servers, database, Redis, job queue, pop-up and SMS sending) and alert the service operator within 5 minutes when one fails.
 COMMENT: Alarm notifications go through the cloud, so the operator must know first when it is down.
 RELATIONS:
 - TYPE: Parent
