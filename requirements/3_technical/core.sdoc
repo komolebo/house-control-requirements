@@ -683,7 +683,7 @@ UID: CORE-SNS-004
 STATUS: Draft
 TITLE: Pause detection
 STATEMENT: >>>
-Core shall pause or resume a sensor's detection only with the home security permission or the admin PIN, never while the home is armed, and shall record who did it and when. A paused sensor shall never start an alarm and shall be listed in the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]). Pausing shall not change the sensor's LED setting.
+Core shall pause or resume a sensor's detection only with the home security permission or the admin PIN, and shall record who did it and when. Unless the home is disarmed, core shall refuse a pause from the web app without the user's personal code, with error pin.required, and shall notify the users with the home security permission. A paused sensor shall never start an alarm and shall be listed in the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]). Pausing shall not change the sensor's LED setting.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1035,7 +1035,7 @@ UID: CORE-ALM-009
 STATUS: Draft
 TITLE: Codes checked in core
 STATEMENT: >>>
-Core shall check the admin PIN and personal codes against their slow hashes and never store a code itself; the front end and the web app shall only pass the code on. A code from the web app shall arrive encrypted for the tablet's identity key ([LINK: SYS-TAB-012, SYS-TAB-012]) with a one-time number issued by core ([LINK: PROTO-LOC-013, PROTO-LOC-013]), so that the cloud cannot read it and a recorded message cannot be replayed. Core shall count wrong entries and apply [LINK: SYS-ALM-009, SYS-ALM-009] and [LINK: SYS-OWN-017, SYS-OWN-017].
+Core shall check the admin PIN and personal codes against their slow hashes and never store a code itself; the front end and the web app shall only pass the code on. A code from the web app arrives as in [LINK: PROTO-LOC-013, PROTO-LOC-013]. Core shall count wrong entries and apply [LINK: SYS-ALM-009, SYS-ALM-009] and [LINK: SYS-OWN-017, SYS-OWN-017].
 <<<
 COMMENT: Hashing in the app would not help: the hash would become the password.
 RELATIONS:
@@ -1284,7 +1284,7 @@ When core learns that a user was removed, it shall at once:
 
 - end their login at the tablet;
 - disable their personal code;
-- refuse their pending commands and code challenges ([LINK: PROTO-LOC-013, PROTO-LOC-013]).
+- refuse their pending commands.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1562,7 +1562,7 @@ UID: CORE-CLD-008
 STATUS: Draft
 TITLE: Backup
 STATEMENT: >>>
-Core shall build the backup from the config database: devices, rooms, routines, settings and calendar. It shall never include the admin PIN, any code, local users or the history ([LINK: SYS-SET-008, SYS-SET-008], [LINK: SYS-OWN-019, SYS-OWN-019]). Core shall send it:
+Core shall build the backup from the config database: devices, rooms, routines, settings and calendar. It shall never include the admin PIN, any code, stored passwords, local users or the history ([LINK: SYS-SET-008, SYS-SET-008], [LINK: SYS-OWN-019, SYS-OWN-019]). Core shall send it:
 
 - at least once a day, and about 10 minutes after the last change;
 - only when its content changed since the last backup;
@@ -1584,8 +1584,9 @@ When an OWNER picks a backup during first setup ([LINK: SYS-SET-009, SYS-SET-009
 
 1. check the backup's database schema version and convert it if it is older;
 2. import it into the config database;
-3. mark every device as "pair again", with its name and room kept;
-4. keep the admin PIN set in the setup wizard.
+3. mark every sensor and other paired device as "pair again" and every camera as "password needed", with its name and room kept;
+4. keep the admin PIN set in the setup wizard;
+5. keep the to-do list ([LINK: SYS-SET-009, SYS-SET-009]) until each item is done or dismissed.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1843,5 +1844,16 @@ RELATIONS:
   VALUE: SYS-TAB-007
 - TYPE: Parent
   VALUE: SYS-SET-004
+
+[REQUIREMENT]
+UID: CORE-PLT-007
+STATUS: Draft
+TITLE: Stored passwords
+STATEMENT: >>>
+Core shall accept a new Wi-Fi or camera password but never return one: answers shall only say whether a password is set. Core shall leave passwords out of its logs, error messages and backups ([LINK: CORE-CLD-008, CORE-CLD-008]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-014
 
 [[/SECTION]]

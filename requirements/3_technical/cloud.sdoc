@@ -66,7 +66,9 @@ RELATIONS:
 UID: CLOUD-CTL-003
 STATUS: Draft
 TITLE: Live state
-STATEMENT: The cloud shall forward each state change from a tablet to every open web app of that tablet's users, and keep only the latest state of each device with its time.
+STATEMENT: >>>
+The cloud shall forward each state change from a tablet to every open web app of that tablet's users, and keep only the latest state of each device with its time. It shall ask the tablet for changes only while at least one such web app is open ([LINK: PROTO-CLD-008, PROTO-CLD-008]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-003
@@ -410,7 +412,7 @@ RELATIONS:
 UID: CLOUD-ACC-013
 STATUS: Draft
 TITLE: Message languages
-STATEMENT: The cloud shall keep each email, SMS and pop-up text as a template per language and use the account language, falling back to Ukrainian.
+STATEMENT: The cloud shall keep each email, SMS and pop-up text as a template per language and use the account language, falling back to English.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-037

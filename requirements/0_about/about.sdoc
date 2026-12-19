@@ -107,7 +107,7 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **Hardware variant**: the build of a device's board, shared by all devices built the same way, for example "leak sensor, board rev B". It decides which firmware fits ([LINK: SYS-UPD-004, SYS-UPD-004]). Not the SN.
 - **Serial number, SN**: a number unique to each single device, for example leak sensor 00451. It identifies the device, for pairing, the anti-theft lock and support. The cloud identifies each tablet by its SN. It is printed on the tablet and its box, so it is not secret and never proves ownership on its own.
 - **Identity key**: a secret key inside each tablet's chip that proves to the cloud which tablet it is. Nobody can read it, and a factory reset does not erase it ([LINK: SYS-TAB-012, SYS-TAB-012]).
-- **Challenge**: a random one-time number that one side sends and the other must sign or include in its answer, so that a copied old answer cannot be used again. Used for the identity key on every connect ([LINK: PROTO-CLD-002, PROTO-CLD-002]) and for codes sent from the web app ([LINK: PROTO-LOC-013, PROTO-LOC-013]).
+- **Challenge**: a random one-time number that one side sends and the other must sign or include in its answer, so that a copied old answer cannot be used again. Used for the identity key on every connect ([LINK: PROTO-CLD-002, PROTO-CLD-002]).
 - **Secure boot**: the tablet starts only software signed by the maker ([LINK: SYS-TAB-013, SYS-TAB-013]).
 - **Bootloader**: the small first program the tablet's chip starts; it checks and starts the rest of the software.
 - **Root key**: the maker's key that never changes. Its public half is fixed in the tablet's chip; its private half is kept offline. It signs only the bootloader and a change of the update key ([LINK: PROTO-UPD-010, PROTO-UPD-010]).
@@ -117,6 +117,8 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 
 - **Interface**: a named connection between two parts of the system, such as the tablet front end and core, with its own protocol (PROTO.1 to PROTO.5). Not to be confused with Linked, which means a tablet tied to a cloud account.
 - **PROTO.1 to PROTO.5**: the named protocols between the parts of the system, defined in house-control-proto. PROTO.1: tablet front end to core (local WebSocket); remote control from the web app uses the same messages. PROTO.2: core to cloud, over the tablet's outgoing encrypted connection; carries PROTO.1 messages, membership updates, notifications, backups and updates. PROTO.3: web app to cloud backend, over HTTPS and an encrypted WebSocket. PROTO.4: core to bridge, over UART using HCI. PROTO.5: bridge to sensors, over BLE (GATT): values, settings and firmware updates.
+- **Ping**: an empty message that only asks "is this connection still alive?". The side that opened the connection sends it (the tablet's screen on PROTO.1, the web app on PROTO.3); the other side only answers with a pong ([LINK: PROTO-COM-010, PROTO-COM-010]).
+- **Heartbeat**: the message a linked tablet sends to the cloud every 30 seconds on PROTO.2, with its arming mode. It also does the ping's job. When heartbeats stop, the cloud tells the users ([LINK: SYS-ALM-012, SYS-ALM-012], [LINK: PROTO-CLD-012, PROTO-CLD-012]).
 
 **Abbreviations**
 

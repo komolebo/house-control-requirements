@@ -157,6 +157,8 @@ STATUS: Draft
 TITLE: Latest notifications
 STATEMENT: >>>
 The home screen shall show the latest notifications, newest first and including resolved ones, and open the full list. The home status ([LINK: SYS-HOM-001, SYS-HOM-001]) shows what is open now; this list shows what happened.
+
+While nobody is logged in at the tablet ([LINK: SYS-OWN-018, SYS-OWN-018]), the home screen shall show only open alarms, warnings to review and conditions that concern the whole home. Information, requests, resolved notifications, reminders for chosen people, anything about a person's account and the full list shall need a login.
 <<<
 COMMENT: Open: how many are shown (for example 3).
 RELATIONS:
@@ -850,7 +852,7 @@ UID: SYS-SNS-009
 STATUS: Draft
 TITLE: Detection on and off
 STATEMENT: >>>
-A sensor's detection shall be paused and resumed by a configuration setting from the tablet, with the limits of [LINK: CUS-SNS-007, CUS-SNS-007]: only by a person with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]) or with the admin PIN at the tablet, and never while the home is armed. The tablet shall record who paused or resumed the sensor and when.
+A sensor's detection shall be paused and resumed by a configuration setting from the tablet, with the limits of [LINK: CUS-SNS-007, CUS-SNS-007]: only by a person with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]) or with the admin PIN at the tablet. In any mode other than disarmed, pausing from the web app shall also need the user's personal code ([LINK: PROTO-LOC-013, PROTO-LOC-013]), and the tablet shall send an information notification to all users with the home security permission. Pausing shall not stop a running entry delay or alarm. The tablet shall record who paused or resumed the sensor and when.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1278,12 +1280,12 @@ The tablet shall keep the home in one of three modes: disarmed, armed (away) or 
 
 - Arming and disarming shall be possible on the tablet with the admin PIN or a personal code, and from the web app by a user with the home security and remote control permissions.
 - Arming from the web app shall need no extra step.
-- Disarming and silencing from the web app shall need a quick confirmation: the user's personal code or the device's biometric unlock (such as a fingerprint or face, through a passkey).
+- Disarming and silencing from the web app shall need the user's personal code. A user without one shall be told to set it first ([LINK: SYS-OWN-017, SYS-OWN-017]).
 - Every change shall be recorded with who made it and how.
 <<<
 COMMENT: >>>
-Quick confirmation for remote disarming and silencing, so a logged-in phone in the wrong hands cannot disarm with one tap.
-Open: personal codes (CUS-OWN-013) may be dropped; then biometric unlock or the account password.
+The code is asked so that a logged-in phone in the wrong hands cannot disarm with one tap.
+Later: fingerprint or face instead of the code, checked by the tablet (passkey).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2056,7 +2058,7 @@ RELATIONS:
 UID: SYS-ACC-037
 STATUS: Draft
 TITLE: Interface languages
-STATEMENT: The tablet and the web app shall support English, Ukrainian, Russian, Polish, German and French. Each shall default to the device or browser language, falling back to Ukrainian. The cloud shall send emails and SMS in the account language.
+STATEMENT: The tablet and the web app shall support English, Ukrainian, Russian, Polish, German and French. Each shall default to the device or browser language, falling back to English. The cloud shall send emails and SMS in the account language.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-021
@@ -2278,6 +2280,7 @@ The tablet shall store a personal code for each user who sets one, as a salted h
 **Setting the code:**
 
 - a user shall normally set their code in the web app, in their settings for that home; the cloud shall pass it to the tablet over the encrypted connection without storing it;
+- setting or changing a code in the web app shall need a fresh confirmation ([LINK: PROTO-WEB-012, PROTO-WEB-012]);
 - setting a code in the web app shall work only while the tablet is online; otherwise the web app shall say so and save nothing;
 - at the tablet, setting a user's first code or resetting a forgotten code shall need the admin PIN; the user then types their own new code, so the local admin does not see it;
 - a user shall be able to change their own code at the tablet without the admin PIN by selecting their name, entering their current code and then the new code twice.
@@ -2334,7 +2337,7 @@ The tablet shall support up to 10 local users for people without an account:
 - a local user has only a name (1 to 32 characters) and a code;
 - they shall be added, renamed, given a new code or deleted at the tablet with the admin PIN, or by an OWNER in the web app while the tablet is online;
 - the tablet keeps the list; the web app reads it from the tablet when opened, and the cloud shall not store it;
-- a code set in the web app shall be encrypted end to end for the tablet ([LINK: PROTO-LOC-013, PROTO-LOC-013]), so the cloud never sees it;
+- a code set in the web app shall need a fresh confirmation ([LINK: PROTO-WEB-012, PROTO-WEB-012]) and be passed on by the cloud without storing or logging it ([LINK: PROTO-LOC-013, PROTO-LOC-013]);
 - the code shall follow the rules for personal codes: 4 to 6 digits, no obvious codes, not equal to the admin PIN, and the same waiting after wrong entries ([LINK: SYS-OWN-017, SYS-OWN-017]);
 - at the tablet they shall appear in the list of names, marked as local;
 - a local user shall be able to change their own code at the tablet with their current code, as in [LINK: SYS-OWN-017, SYS-OWN-017];
@@ -2530,7 +2533,7 @@ STATEMENT: >>>
 A linked tablet shall send a backup of its devices, rooms, routines, settings and calendar to the cloud at least daily and after changes.
 
 - The cloud shall store it encrypted at rest.
-- The admin PIN and personal codes shall never be included, and neither shall the history for statistics.
+- The admin PIN, all codes, local users, stored passwords ([LINK: SYS-SET-014, SYS-SET-014]) and the history for statistics shall never be included.
 - An empty or newly set-up tablet shall not overwrite an existing backup.
 - When the tablet becomes Unlinked, the cloud shall delete its backups; a restore moves them to the new tablet ([LINK: SYS-SET-009, SYS-SET-009]).
 <<<
@@ -2548,14 +2551,39 @@ During first setup, the local admin shall be able to choose "Restore from backup
 
 1. the tablet shows its SN and a link code, as in [LINK: SYS-OWN-005, SYS-OWN-005];
 2. an OWNER enters them in the web app, confirms with their password or a new Google login, and picks a backup of one of their homes;
-3. the cloud moves that home's memberships to the new tablet, unlinks the old one and sends the backup;
-4. the tablet lists the devices that must be paired again, with names and rooms filled in.
+3. the web app tells the OWNER what will not move (sensor pairing, personal codes, local users, history, camera passwords) and to keep the old tablet until everything is set up; nothing changes until the OWNER continues;
+4. the cloud moves that home's memberships to the new tablet, unlinks the old one and sends the backup;
+5. the tablet shows a to-do list: the devices to pair again and the cameras that need their password, with names and rooms filled in, and a reminder to set personal codes and add local users again.
 
 The admin PIN set in the wizard stays.
 <<<
+COMMENT: The tablet cannot list the local users: the cloud never had them.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-009
+
+[REQUIREMENT]
+UID: SYS-SET-014
+STATUS: Draft
+TITLE: Stored passwords
+STATEMENT: >>>
+Passwords that the tablet stores to connect to other devices and networks (such as Wi-Fi and cameras) shall:
+
+- never be shown again or sent to the web app or the cloud; they can only be replaced;
+- never be written to a log;
+- never be in a backup ([LINK: SYS-SET-008, SYS-SET-008]).
+<<<
+COMMENT: >>>
+They cannot be hashed like the codes, since the tablet must send the real password.
+Open: encrypted storage, so that a thief cannot read them from the memory (depends on the tablet's board).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SET-003
+- TYPE: Parent
+  VALUE: CUS-SET-009
+- TYPE: Parent
+  VALUE: CUS-CAM-004
 
 [REQUIREMENT]
 UID: SYS-SET-010
@@ -3159,10 +3187,7 @@ UID: SYS-IFC-008
 STATUS: Draft
 TITLE: Lost connection and reconnect
 STATEMENT: Each long-lived connection shall notice a dead connection within a set time, using keep-alive messages when nothing else is sent. The side that opened the connection shall then reconnect by itself, waiting longer between attempts up to a set limit.
-COMMENT: >>>
-The heartbeat in SYS-ALM-012 also tells the cloud the tablet is offline.
-Open: keep-alive interval and reconnect delays.
-<<<
+COMMENT: The heartbeat in SYS-ALM-012 also tells the cloud the tablet is offline. Times per interface: PROTO-COM-010.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002

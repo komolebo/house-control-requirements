@@ -28,7 +28,9 @@ STATEMENT: The user shall be able to see and control home devices from the table
 UID: CUS-CTL-002
 STATUS: Draft
 TITLE: Control the home remotely
-STATEMENT: The user shall be able to see and control home devices when away from home, including a device's own web page, such as a router or a camera.
+STATEMENT: >>>
+The user shall be able to see and control home devices when away from home, including the picture of the home's cameras ([LINK: CUS-CAM-001, CUS-CAM-001]).
+<<<
 COMMENT: Who may do it: CUS-OWN-011.
 
 [[/SECTION]]
@@ -71,7 +73,7 @@ UID: CUS-HOM-003
 STATUS: Draft
 TITLE: Recent events
 STATEMENT: >>>
-The home screen shall show the latest notifications, with a way to open the full list ([LINK: CUS-NTF-004, CUS-NTF-004]).
+The home screen shall show the latest notifications, with a way to open the full list ([LINK: CUS-NTF-004, CUS-NTF-004]). While nobody is logged in at the tablet, it shall show only the open alarms, warnings to review and conditions of the home, and the full list shall need a code.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -619,13 +621,14 @@ STATEMENT: >>>
 The user shall be able to pause a sensor's detection, either until it is resumed or for a chosen time after which it resumes by itself.
 
 - Only people with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]), or anyone at the tablet with the admin PIN ([LINK: CUS-ACC-002, CUS-ACC-002]), shall be able to pause and resume sensors.
-- A sensor shall not be paused while the home is armed.
+- While the home is armed, also in night mode, pausing a sensor from the web app shall need the person's personal code ([LINK: CUS-OWN-013, CUS-OWN-013]), and everyone with the home security permission shall be told who paused which sensor. While it is disarmed, the web app shall ask for no code. Resuming from the web app shall never need one.
+- Pausing a sensor shall not stop an alarm or an entry delay that has already started.
 - A leak sensor shall only be paused for a limited time.
 - If a sensor stays paused for 24 hours, the user shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]).
 - A paused sensor causes no alarm ([LINK: CUS-ALM-004, CUS-ALM-004]) and is shown on the home screen ([LINK: CUS-HOM-001, CUS-HOM-001]).
 <<<
 COMMENT: >>>
-Main uses: a faulty sensor giving false alarms; a pet in a room. Pause is the way to stop a working sensor from detecting; the sensor's button (CUS-SNS-008) is not. Leak sensors have a limited pause, since a leak causes an alarm even when disarmed.
+Main uses: a faulty sensor giving false alarms, also while the home is armed and nobody is there, so that the whole home need not be disarmed; a pet in a room. Pause is the way to stop a working sensor from detecting; the sensor's button (CUS-SNS-008) is not. Leak sensors have a limited pause, since a leak causes an alarm even when disarmed.
 Open: the longest pause for a leak sensor (proposal: 1 hour).
 <<<
 
@@ -1705,6 +1708,8 @@ STATUS: Draft
 TITLE: See who has access
 STATEMENT: >>>
 An OWNER shall be able to see every user who has access to the tablet. Local users ([LINK: CUS-OWN-014, CUS-OWN-014]) shall appear in the same list, marked as local users.
+
+A MEMBER shall see only the names, pictures and roles of the other users. A GUEST shall not see the list.
 <<<
 
 [REQUIREMENT]
@@ -1774,7 +1779,7 @@ RELATIONS:
 UID: CUS-OWN-011
 STATUS: Draft
 TITLE: Permission: remote control
-STATEMENT: A person with the remote control permission shall be able to do from away everything they may do at home, including opening a home device's web page. Without it, they shall still get notifications but shall not be able to control the home from away.
+STATEMENT: A person with the remote control permission shall be able to do from away everything they may do at home, including watching the home's cameras. Without it, they shall still get notifications but shall not be able to control the home from away.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-009
@@ -2072,15 +2077,19 @@ UID: CUS-SET-009
 STATUS: Draft
 TITLE: Backup and restore
 STATEMENT: >>>
-When the tablet is linked to an account, it shall back up its devices, rooms, routines, settings and calendar to the cloud automatically, at least daily and after changes. The admin PIN shall never be backed up.
+When the tablet is linked to an account, it shall back up its devices, rooms, routines, settings and calendar to the cloud automatically, at least daily and after changes. The admin PIN, codes and stored passwords shall never be backed up.
 
-An OWNER shall be able to restore a backup onto a new or reset tablet during first setup ([LINK: CUS-SET-001, CUS-SET-001]): enter the code shown on the tablet in the web app (as in [LINK: CUS-OWN-001, CUS-OWN-001]), choose the home's backup, and the tablet takes over the devices, rooms, routines, settings and calendar. The new tablet shall take the old tablet's place: all users keep their roles and permissions, and the old tablet is unlinked. The admin PIN set during setup stays. Devices that must be paired again shall be listed with their names and rooms already filled in.
+An OWNER shall be able to restore a backup onto a new or reset tablet during first setup ([LINK: CUS-SET-001, CUS-SET-001]): enter the code shown on the tablet in the web app (as in [LINK: CUS-OWN-001, CUS-OWN-001]), choose the home's backup, and the tablet takes over the devices, rooms, routines, settings and calendar. The new tablet shall take the old tablet's place: all users keep their roles and permissions, and the old tablet is unlinked. The admin PIN set during setup stays.
+
+Some data does not move: the sensors' pairing, personal codes, local users, the history and camera passwords. The user shall be told so twice:
+
+- before the restore, in the web app, when the OWNER picks the backup: what will not move, and the advice to keep the old tablet until everything is set up. The OWNER can still cancel;
+- after the restore, on the new tablet, as a to-do list: sensors to pair again and cameras that need their password, with names and rooms already filled in, and a reminder to set personal codes and add local users again.
 
 Without an account there is no backup. When the tablet becomes unlinked (factory reset with the PIN, release, or the last OWNER leaves), its backups shall be deleted.
 <<<
 COMMENT: >>>
 The tablet is the working copy; the cloud only keeps a backup copy. The history for statistics is not backed up, to keep it small. Backups of an unlinked tablet are deleted, since nobody can restore them; to move to a new tablet, restore onto it before resetting the old one.
-Open: whether sensors must be paired again after a restore (depends on the Bluetooth keys).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2151,6 +2160,7 @@ STATEMENT: >>>
 If no former OWNER can unlock a locked tablet ([LINK: CUS-SET-011, CUS-SET-011]), for example because the only OWNER lost access to their password, email and phone, the owner shall be able to unlock it with a recovery code.
 
 - When the tablet is first linked to the cloud, the OWNER shall be shown a recovery code once, with a printable sheet, and asked to keep it safe.
+- Until an OWNER confirms that the code is saved, the web app shall keep telling the OWNERs so and offer to make a new one; the same after each new code.
 - Any OWNER shall be able to create a new code in the web app, which replaces the old one.
 - Entering the code on the locked tablet, once it is online, shall offer two choices: "Unlock" ([LINK: CUS-SET-011, CUS-SET-011], memberships come back), or "Release and start fresh" (memberships and backups are removed, the person at the tablet links a new account as first OWNER, and sensors, rooms and routines stay on the tablet). All former OWNERs are notified.
 - The owner may also give the code to the service operator as proof of ownership.

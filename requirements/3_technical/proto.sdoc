@@ -54,8 +54,16 @@ STATEMENT: Rules every interface follows: specification files, message envelope,
 UID: PROTO-COM-001
 STATUS: Draft
 TITLE: Specification files
-STATEMENT: Each interface shall be specified in machine-readable schema files in this repository: AsyncAPI with JSON Schema for the WebSocket interfaces (PROTO.1 to PROTO.3), OpenAPI for the HTTPS requests of PROTO.3, and a written table of services, characteristics and commands for PROTO.4 and PROTO.5. The human-readable description and the Python and TypeScript message types shall be generated from these files, not written by hand.
-COMMENT: Open: AsyncAPI or plain JSON Schema.
+STATEMENT: >>>
+Each interface shall be specified in machine-readable files in this repository:
+
+- WebSocket interfaces (PROTO.1 to PROTO.3): one JSON Schema file per message group, the only place where fields are defined, and one AsyncAPI file per interface, which lists the messages and points to those schemas;
+- HTTPS requests of PROTO.3: OpenAPI;
+- PROTO.4 and PROTO.5: a written table of services, characteristics and commands.
+
+The human-readable description and the Python and TypeScript message types shall be generated from these files, not written by hand.
+<<<
+COMMENT: Open: confirm AsyncAPI when the first schemas are written; it can be dropped without losing any message definition.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-001
@@ -93,9 +101,9 @@ Each message type shall follow one of three patterns, stated in its schema:
 - an event, which gets no answer;
 - an acknowledged event, which the receiver confirms with an ack.
 
-The sender shall resend an unacknowledged event after a timeout, also after a reconnect, with the same id, and the receiver shall act on each id only once.
+The sender shall resend an unacknowledged event with the same id: after 10 seconds, and at once after a reconnect. The receiver shall act on each id only once and remember the ids for 90 days.
 <<<
-COMMENT: Open: resend timeout and how long ids are remembered.
+COMMENT: 90 days because the tablet may be offline for weeks before it resends; the cloud keeps notifications as long (CLOUD-NTF-001).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-006
@@ -142,8 +150,14 @@ RELATIONS:
 UID: PROTO-COM-007
 STATUS: Draft
 TITLE: Validation
-STATEMENT: Every received message shall be checked against its schema before it is handled. A message that fails shall get error validation.failed and be logged. A connection that keeps sending invalid messages shall be closed.
-COMMENT: Open: the limit (for example 10 invalid messages in a minute).
+STATEMENT: >>>
+Every received message shall be checked against its schema before it is handled.
+
+- A message that fails shall be refused with error validation.failed and logged.
+- An event refused this way shall not be resent ([LINK: PROTO-COM-003, PROTO-COM-003]); the sender shall log it as an error.
+- On PROTO.3, the cloud shall close a connection that sends 10 invalid messages within a minute. PROTO.1 and PROTO.2 connections shall stay open.
+<<<
+COMMENT: On PROTO.1 and PROTO.2 both sides are our own software, so an invalid message is a bug; closing the connection would also cut off alarms.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-005
@@ -175,10 +189,32 @@ On each WebSocket interface:
 
 - the side that opened the connection (front end, core, web app) shall send a ping when it has sent nothing for the ping interval; on PROTO.2 the heartbeat is the ping ([LINK: PROTO-CLD-012, PROTO-CLD-012]);
 - the other side shall only answer with a pong;
-- each side shall treat the connection as lost when it receives nothing for twice the interval;
-- the opener shall then reconnect with growing delays (1, 2, 4 seconds and so on, up to a limit, with some randomness) and resend unacknowledged events ([LINK: PROTO-COM-003, PROTO-COM-003]); the other side shall close the connection and free its resources.
+- each side shall treat the connection as lost when it is closed, or when it receives nothing for the lost time;
+- the opener shall then reconnect: the first try within 1 second, then with growing delays (1, 2, 4 seconds and so on, up to the longest wait, with some randomness), and resend unacknowledged events ([LINK: PROTO-COM-003, PROTO-COM-003]); the other side shall close the connection and free its resources;
+- the web app shall also try at once when its page is opened again or the device is back online.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 22 22 22
+
+   * - Connection
+     - Ping interval
+     - Lost time
+     - Longest wait
+   * - PROTO.1
+     - 5 seconds
+     - 10 seconds
+     - 5 seconds
+   * - PROTO.2
+     - 30 seconds (heartbeat)
+     - 60 seconds
+     - 5 minutes
+   * - PROTO.3
+     - 15 seconds
+     - 30 seconds
+     - 60 seconds
 <<<
-COMMENT: Open: ping interval on PROTO.1 and PROTO.3 (for example 15 s; PROTO.2 uses the 30 s heartbeat) and the reconnect limit (for example 60 s; core to cloud uses about 5 minutes, CORE-CLD-001).
+COMMENT: A connection that goes silent (Wi-Fi lost, power cut, a frozen program) gives no close event, so the ping is needed. Both sides of PROTO.1 are in the tablet, so a short interval costs nothing.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-008
@@ -198,8 +234,14 @@ The local interface between the tablet screens and core. Remote control from the
 UID: PROTO-LOC-001
 STATUS: Draft
 TITLE: Transport
-STATEMENT: PROTO.1 shall run over a WebSocket served by core and reachable only on the tablet itself (bound to the local address). Because the connection never leaves the tablet, it shall not need TLS.
-COMMENT: Open: port and path. Core today listens on ws://<ip>:8000/ws/sensors, reachable from the network; to be changed.
+STATEMENT: >>>
+- PROTO.1 shall run over a WebSocket served by core at ws://127.0.0.1:8000/proto1, reachable only on the tablet itself. Because the connection never leaves the tablet, it shall not need TLS.
+- Core shall accept a connection only from the front end's own page (the Origin header).
+<<<
+COMMENT: >>>
+The Origin check stops any other web page opened on the tablet from talking to core.
+Core today listens on ws://<ip>:8000/ws/sensors, reachable from the network; to be changed.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-003
@@ -218,12 +260,18 @@ Core shall track, separately for each PROTO.1 connection, who is at that screen:
 - a new login shall replace the current user;
 - logout, screen lock or the timeouts of [LINK: SYS-OWN-018, SYS-OWN-018] shall set it back to nobody.
 
-Without a user, only the messages that the tablet allows to anyone shall be accepted (for example home status and panic).
+Without a user, core shall accept only messages to:
+
+- see the home status, the devices and the open notifications of [LINK: SYS-HOM-004, SYS-HOM-004];
+- switch lights, plugs and other appliances;
+- start a routine by its button ([LINK: SYS-RTN-002, SYS-RTN-002]);
+- see the statistics ([LINK: SYS-STA-004, SYS-STA-004]);
+- press the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]);
+- log in.
+
+Everything else shall need a personal code or the admin PIN: for example arming, disarming, silencing an alarm, pausing sensors, adding or removing devices, editing routines and rooms, settings and the notification list.
 <<<
-COMMENT: >>>
-The user is a state of the connection.
-Open: which messages are allowed without a user.
-<<<
+COMMENT: The user is a state of the connection.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-017
@@ -387,23 +435,17 @@ UID: PROTO-LOC-013
 STATUS: Draft
 TITLE: Codes from the web app
 STATEMENT: >>>
-Before the web app sends a message that needs a personal code (such as disarm or silence) or sets a new code (a personal code or a local user's code, [LINK: SYS-OWN-019, SYS-OWN-019]):
-
-1. it shall ask core for a one-time number (code.challenge): random, 128 bits, valid for 60 seconds and for one use;
-2. the web app shall then send the code and that number encrypted with the tablet's public identity key ([LINK: SYS-TAB-012, SYS-TAB-012]); the cloud only forwards the encrypted part;
-3. core shall refuse a missing, expired or used number.
-
-Codes entered at the tablet itself stay on the tablet and need no challenge.
+A message from the web app that needs a personal code (disarm, silence, or pause a sensor while the home is not disarmed) or sets a new code (a personal code or a local user's code, [LINK: SYS-OWN-019, SYS-OWN-019]) shall carry the code in a field of its own, marked as secret in its schema. The code travels over the encrypted connections of PROTO.3 and PROTO.2. The cloud shall only pass it on and never store or log it; core shall check it.
 <<<
 COMMENT: >>>
-Biometric confirmation by passkey (SYS-ALM-003) is a separate path.
-Open: encryption scheme (for example HPKE).
+Protects against an unlocked phone in the wrong hands, not against someone who controls the cloud; that would need much more than encrypting the code.
+Later: encrypt the code so that the cloud cannot read it.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-003
 - TYPE: Parent
-  VALUE: SYS-TAB-012
+  VALUE: SYS-OWN-017
 - TYPE: Parent
   VALUE: SYS-OWN-019
 
@@ -424,8 +466,14 @@ STATUS: Draft
 TITLE: Transport
 STATEMENT: >>>
 PROTO.2 shall run over one WSS connection that core opens to the cloud ([LINK: CORE-CLD-001, CORE-CLD-001]). The cloud shall never open a connection to the tablet.
+
+- The cloud's address for tablets shall be wss://device-api.<domain>/proto2, on port 443.
+- Core shall connect only if the cloud's certificate is valid, issued for this address and by a trusted authority. It shall not be tied to one exact certificate or key (no pinning).
 <<<
-COMMENT: Open: host, port and path; certificate pinning.
+COMMENT: >>>
+Own host name, so that the tablets' part of the cloud can move to another server without touching the web app. No pinning: if a pinned key were lost or changed, tablets already sold could not connect any more.
+Open: the domain (CLOUD-PLT-002); it must be chosen before the first tablet is sold and kept for good.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-003
@@ -441,13 +489,15 @@ TITLE: Proof of the SN
 STATEMENT: >>>
 Right after the handshake ([LINK: PROTO-COM-004, PROTO-COM-004]), whose hello carries the tablet's SN:
 
-1. the cloud sends auth.challenge with a new random number;
-2. core answers auth.proof: the number signed with the identity key ([LINK: SYS-TAB-012, SYS-TAB-012]);
+1. the cloud sends auth.challenge with a new random number of 32 bytes;
+2. core answers auth.proof: the text "PROTO.2 login", the SN and the number, signed together with the identity key ([LINK: SYS-TAB-012, SYS-TAB-012]);
 3. the cloud answers ok, or auth.failed and closes ([LINK: CLOUD-CLD-002, CLOUD-CLD-002]).
 
 No other message shall be accepted before ok.
+
+The identity key shall sign with ECDSA P-256 and SHA-256.
 <<<
-COMMENT: Open: signature algorithm and challenge length.
+COMMENT: The fixed text stops a login signature from being passed off as an OWNER approval or a reset report, which the same key signs. ECDSA P-256 because most security chips support it; Ed25519 would limit the choice of board.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-TAB-012
@@ -541,7 +591,7 @@ STATEMENT: >>>
 - Core shall answer with the PROTO.1 response, unchanged, as the result.
 - Remote requests shall not be resent after a reconnect ([LINK: CLOUD-CTL-004, CLOUD-CTL-004]).
 <<<
-COMMENT: Covers chart requests (CLOUD-CTL-005) and the code challenge of PROTO-LOC-013.
+COMMENT: Covers chart requests (CLOUD-CTL-005) and codes from the web app (PROTO-LOC-013).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CAM-001
@@ -555,9 +605,15 @@ UID: PROTO-CLD-008
 STATUS: Draft
 TITLE: Live state
 STATEMENT: >>>
-Core shall send the cloud the PROTO.1 live state ([LINK: PROTO-LOC-005, PROTO-LOC-005]) as state.full after link.state Linked, and then state.changed events with the same numbering. The cloud shall ask core for state.full when a number is missing.
+Core shall send the cloud the PROTO.1 live state ([LINK: PROTO-LOC-005, PROTO-LOC-005]):
+
+- state.full once after link.state Linked;
+- state.changed events, with the same numbering, only while a web app of one of the tablet's users is open. The cloud shall tell core with state.watch (on when the first one opens, off when the last one closes);
+- state.full again each time state.watch turns on, and when the cloud asks for it because a number is missing.
+
+After each connect state.watch shall be off until the cloud turns it on. Alarms, notifications and the heartbeat shall not depend on it.
 <<<
-COMMENT: Open: send changes always, or only while a web app of the tablet is open.
+COMMENT: Saves traffic, and the cloud learns less about the home. If the tablet goes offline while no web app is open, the last known state (SYS-CTL-004) is as old as its time shows; the arming mode stays current through the heartbeat.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-003
@@ -694,9 +750,11 @@ PROTO.3 shall have two parts, both encrypted ([LINK: CLOUD-PLT-002, CLOUD-PLT-00
 - HTTPS requests for what a browser can do only that way: login, registration, email links, Google sign-in and uploading a picture ([LINK: PROTO-WEB-002, PROTO-WEB-002]);
 - one WSS connection, opened by the web app after login, for everything else.
 
+The cloud's addresses for the web app, on port 443, shall be https://app.<domain>/api for the requests and wss://app.<domain>/proto3 for the connection.
+
 The admin console shall not use PROTO.3 ([LINK: CLOUD-ADM-001, CLOUD-ADM-001]).
 <<<
-COMMENT: Open: host and paths.
+COMMENT: Open: the domain, as in PROTO-CLD-001.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-003
@@ -856,12 +914,16 @@ Requests from the web app, who may send them, and whether they need the password
      - A new recovery code ([LINK: CLOUD-CLD-006, CLOUD-CLD-006]).
      - OWNER
      - Yes
+   * - tablet.recovery.saved
+     - The OWNER has saved the current recovery code ([LINK: CUS-SET-012, CUS-SET-012]).
+     - OWNER
+     - No
 
-The recovery code shall be sent only once, in the answer to the request that created it.
+The recovery code shall be sent only once, in the answer to the request that created it. Until tablet.recovery.saved arrives, tablet.list shall tell the OWNERs that the code is not saved.
 
 Event from the cloud: tablet.changed, when a tablet is added, removed, locked, unlocked, or goes online or offline.
 <<<
-COMMENT: Open: the web app loses the recovery code if the answer is lost; the OWNER then renews it.
+COMMENT: If the answer with the recovery code is lost, the OWNER sees that it is not saved and makes a new one.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-005
@@ -883,10 +945,10 @@ TITLE: Remote messages
 STATEMENT: >>>
 - remote.request shall carry the tablet's SN and a PROTO.1 request; the cloud passes it on unchanged ([LINK: CLOUD-CTL-001, CLOUD-CTL-001], [LINK: PROTO-CLD-007, PROTO-CLD-007]) and answers with core's PROTO.1 response, unchanged.
 - When the tablet is offline, the cloud shall answer tablet.offline at once ([LINK: CLOUD-CTL-004, CLOUD-CTL-004]).
-- When the tablet does not answer in time, the cloud shall answer timeout.
+- When the tablet does not answer within 10 seconds, the cloud shall answer timeout.
 - Neither the web app nor the cloud shall resend a remote request by itself.
 <<<
-COMMENT: After a timeout the command may still have been done; the live state shows it. Open: the time limit (for example 10 s).
+COMMENT: After a timeout the command may still have been done; the live state shows it.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CAM-001
@@ -902,7 +964,7 @@ UID: PROTO-WEB-009
 STATUS: Draft
 TITLE: Live state
 STATEMENT: >>>
-- After session.open, the cloud shall send state.full for each of the user's tablets: the latest state it has, with its time, limited to what the user may see.
+- After session.open, the cloud shall send state.full for each of the user's tablets: the latest state it has, with its time, limited to what the user may see. When a newer one arrives from the tablet ([LINK: PROTO-CLD-008, PROTO-CLD-008]), the cloud shall send it too.
 - After that it shall send state.changed events. The cloud shall number them itself for each connection and tablet, going up by one.
 - If the web app finds a number missing, it shall ask for the full state with state.get.
 - When the user's permissions on a tablet change, the cloud shall send its state.full again.
@@ -930,8 +992,8 @@ Requests from the web app, who may send them, and whether they need the admin PI
      - Who may send it
      - Approval on the tablet
    * - member.list
-     - Members with name, picture, role, permissions and end of access.
-     - OWNER
+     - Members with name, picture, role, permissions and end of access; a MEMBER gets only name, picture and role.
+     - OWNER or MEMBER
      - No
    * - member.change
      - Role, permissions or end of access.
@@ -967,17 +1029,14 @@ The last OWNER shall not be able to give themselves another role; they can only 
 When a request needs the approval:
 
 - the cloud shall answer at once with the status "waiting for approval" and change nothing yet;
-- member.list and invite.list shall show this status until the tablet answers;
+- member.list (for an OWNER) and invite.list shall show this status until the tablet answers;
 - the cloud shall then send the result, approved or declined, in member.changed or invite.changed.
 
 The cloud shall send member.changed and invite.changed to the users they concern, also for changes without an approval.
 
 Local users are not in these messages: the web app reads and changes them on the tablet with remote messages ([LINK: SYS-OWN-019, SYS-OWN-019]).
 <<<
-COMMENT: >>>
-The confirmation stops someone with an OWNER's unlocked phone from inviting themselves and then disarming the home.
-Open: whether a MEMBER or GUEST may see who else has access (CUS-OWN-003 names only the OWNER).
-<<<
+COMMENT: The confirmation stops someone with an OWNER's unlocked phone from inviting themselves and then disarming the home.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-003
@@ -999,10 +1058,10 @@ TITLE: Notifications
 STATEMENT: >>>
 Requests from the web app, sent by any logged-in user for their own notifications:
 
-- notification.list: in pages, newest first, for one tablet or all, and only the open ones if asked;
+- notification.list: in pages of 50, newest first, for one tablet or all, and only the open ones if asked;
 - notification.seen: the list was opened;
 - notification.delete: one or all, only from this user's list;
-- notification.action: the user takes an action in the web app, only if their permissions allow it, with a personal code or passkey where needed ([LINK: PROTO-LOC-013, PROTO-LOC-013]); the cloud passes it to the tablet ([LINK: CLOUD-NTF-005, CLOUD-NTF-005]);
+- notification.action: the user takes an action in the web app, only if their permissions allow it, with a personal code where needed ([LINK: PROTO-LOC-013, PROTO-LOC-013]); the cloud passes it to the tablet ([LINK: CLOUD-NTF-005, CLOUD-NTF-005]);
 - popup.register: this browser's address for pop-ups, sent after each login and whenever it changes, once the user allows pop-ups in the browser ([LINK: CLOUD-NTF-003, CLOUD-NTF-003]).
 
 Events from the cloud: notification.new and notification.changed (seen, deleted, resolved or action taken, in the web app or on the tablet).
@@ -1013,7 +1072,6 @@ The cloud shall not resend these events. After a reconnect the web app shall loa
 
 When a session ends, the cloud shall delete that browser's address, so its pop-ups stop.
 <<<
-COMMENT: Open: page size (for example 50).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-009
@@ -1047,13 +1105,14 @@ These shall need a fresh confirmation:
 - changing contacts, the password or the second login step;
 - deleting the account;
 - restoring a home onto a new tablet, releasing a tablet, leaving it as the last OWNER and renewing its recovery code ([LINK: PROTO-WEB-007, PROTO-WEB-007]);
-- inviting a person and giving someone more rights ([LINK: PROTO-WEB-010, PROTO-WEB-010]).
+- inviting a person and giving someone more rights ([LINK: PROTO-WEB-010, PROTO-WEB-010]);
+- setting a personal code or a local user's code ([LINK: PROTO-LOC-013, PROTO-LOC-013]); the cloud checks the confirmation before it passes the message on.
 
 A fresh confirmation is the password, or a new Google login, sent over HTTPS ([LINK: PROTO-WEB-002, PROTO-WEB-002]) and valid for this session for 5 minutes. Without it the cloud shall answer confirm.required. After 5 wrong passwords in a row the cloud shall end the session ([LINK: SYS-ACC-010, SYS-ACC-010]).
 
 A frozen account shall accept only account.get and account.delete.cancel ([LINK: SYS-ACC-014, SYS-ACC-014]).
 <<<
-COMMENT: The fresh confirmation stops someone with an unlocked phone or browser from taking over the account or moving the home to their own tablet. Open: its length (5 minutes).
+COMMENT: The fresh confirmation stops someone with an unlocked phone or browser from taking over the account or moving the home to their own tablet.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-004
@@ -1434,10 +1493,10 @@ STATUS: Draft
 TITLE: Download from the update server
 STATEMENT: >>>
 - Core shall get a download token from the update server by proving its SN with the identity key, by challenge as on PROTO.2 ([LINK: PROTO-CLD-002, PROTO-CLD-002]), linked or not.
+- The token shall be valid for 1 hour; when it expires, core shall get a new one and continue.
 - Core shall download the release list and packages over HTTPS with that token.
 - After a broken download, core shall continue from the last byte received (HTTP range request) ([LINK: PROTO-UPD-004, PROTO-UPD-004]).
 <<<
-COMMENT: Open: token lifetime (for example 1 hour).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-011
