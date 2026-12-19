@@ -571,10 +571,13 @@ STATUS: Draft
 TITLE: Warn when a sensor stops reporting
 STATEMENT: >>>
 The user shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) when a sensor has not been heard from for a set time, for example because its battery is dead, it is out of range or its signal is jammed.
+
+If the tablet loses contact with all its sensors for 2 minutes while the home is armed, also in night mode, it shall be an alarm ([LINK: CUS-ALM-004, CUS-ALM-004]).
 <<<
 COMMENT: >>>
 A silent sensor is the worst failure for a security system.
-Open: how long without contact (depends on how often sensors report); whether it causes an alarm while the home is armed.
+One silent sensor is usually a dead battery, so it causes no alarm. All of them at once means jamming or a fault in the tablet, and the home is no longer guarded.
+Open: how long without contact for a single sensor (depends on how often sensors report).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1015,7 +1018,7 @@ TITLE: What causes an alarm
 STATEMENT: >>>
 An alarm shall be caused:
 
-- only while the home is armed: by motion, a door or window being opened ([LINK: CUS-OSN-006, CUS-OSN-006]), tampering with a sensor (including resetting it with its button) or tampering with the tablet ([LINK: CUS-SNS-001, CUS-SNS-001], [LINK: CUS-SNS-008, CUS-SNS-008], [LINK: CUS-ALM-010, CUS-ALM-010]);
+- only while the home is armed: by motion, a door or window being opened ([LINK: CUS-OSN-006, CUS-OSN-006]), tampering with a sensor (including resetting it with its button) or tampering with the tablet ([LINK: CUS-SNS-001, CUS-SNS-001], [LINK: CUS-SNS-008, CUS-SNS-008], [LINK: CUS-ALM-010, CUS-ALM-010]), or the tablet losing contact with all its sensors for 2 minutes ([LINK: CUS-SNS-003, CUS-SNS-003]);
 - whether the home is armed or not: by a water leak, smoke ([LINK: CUS-OSN-007, CUS-OSN-007]), high heat ([LINK: CUS-OSN-008, CUS-OSN-008]) or gas ([LINK: CUS-OSN-009, CUS-OSN-009]).
 
 A paused sensor ([LINK: CUS-SNS-007, CUS-SNS-007]) shall cause no alarm.

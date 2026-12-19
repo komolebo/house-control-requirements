@@ -164,8 +164,8 @@ RELATIONS:
 UID: CORE-DVC-007
 STATUS: Draft
 TITLE: Device limit
-STATEMENT: Core shall refuse to pair more than a set number of devices, with the reason "too many devices".
-COMMENT: Open: the number; depends on how many connections the bridge can keep.
+STATEMENT: Core shall refuse to pair more than 20 Bluetooth devices, with the reason "too many devices".
+COMMENT: The number is the bridge's limit (PROTO-BLE-009); keep it in one setting.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-006
@@ -179,7 +179,7 @@ Core shall store for each device:
 
 - an id it gives (never reused);
 - type, model, name and room;
-- settings and keys;
+- Bluetooth address and settings;
 - firmware and protocol version;
 - the time it was added.
 
@@ -287,7 +287,7 @@ STATEMENT: >>>
 Core shall remove a device only when a person asks for it (admin PIN at the tablet, or an OWNER from the web app). Core shall then:
 
 1. tell the device to forget its keys and disconnect it; if the device cannot be reached, remove it anyway;
-2. delete its keys and settings;
+2. delete its settings, and its keys from BlueZ's storage ([LINK: PROTO-BRG-005, PROTO-BRG-005]);
 3. keep its history.
 <<<
 RELATIONS:
@@ -645,6 +645,8 @@ STATUS: Draft
 TITLE: Missing sensor
 STATEMENT: >>>
 Core shall expect a report from every paired sensor within its check-in interval ([LINK: PROTO-BLE-005, PROTO-BLE-005]). When a sensor misses its check-ins for a set time, core shall mark it offline and raise a condition notification, and clear it when the sensor reports again. A sensor in maintenance mode shall be shown as "In maintenance" instead.
+
+When core has had no connection to any counted sensor for 2 minutes ([LINK: SYS-SNS-016, SYS-SNS-016]), it shall pass one "all sensors lost" event to the alarm rules ([LINK: CORE-ALM-003, CORE-ALM-003]).
 <<<
 COMMENT: >>>
 Core already has LostCommHandler.

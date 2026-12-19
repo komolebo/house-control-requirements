@@ -6,7 +6,7 @@ IMPORT_FROM_FILE: requirements.sgra
 
 [TEXT]
 STATEMENT: >>>
-Bluetooth Low Energy bridge firmware (TI CC2640R2).
+Bluetooth Low Energy bridge firmware (Nordic nRF52840, Zephyr).
 
 Code repository: house-control-bridge
 
@@ -49,8 +49,8 @@ STATEMENT: Servers, databases and connections the component runs on.
 UID: BRIDGE-PLT-001
 STATUS: Draft
 TITLE: Bluetooth chip
-STATEMENT: The bridge shall use a TI CC2640R2 Bluetooth Low Energy chip.
-COMMENT: Open: the chip is not decided yet.
+STATEMENT: The bridge shall use a Nordic nRF52840 Bluetooth Low Energy chip with Zephyr's controller-only firmware (hci_uart; hci_usb on a development dongle).
+COMMENT: Documented with BlueZ on Linux. Parts and the TI alternative: bom/parts.csv.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001

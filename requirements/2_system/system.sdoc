@@ -333,8 +333,8 @@ RELATIONS:
 UID: SYS-DVC-006
 STATUS: Draft
 TITLE: Device limit
-STATEMENT: The tablet shall support up to a set number of devices and refuse to pair more, with a clear message.
-COMMENT: Open: the number; it depends on how many devices the bridge can serve at once over BLE.
+STATEMENT: The tablet shall support up to 20 Bluetooth devices and refuse to pair more, with a clear message.
+COMMENT: The number comes from the bridge (PROTO-BLE-009) and may go up after a test.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-DVC-001
@@ -931,8 +931,10 @@ STATUS: Draft
 TITLE: Missing sensor
 STATEMENT: >>>
 The tablet shall expect a report from every paired sensor at least once per check-in interval. If a sensor misses its check-ins for a set time, the tablet shall mark it offline and send a condition notification; the condition clears when the sensor reports again. A sensor in maintenance mode ([LINK: SYS-SNS-018, SYS-SNS-018]) shall be shown as "In maintenance" instead, with no notification.
+
+If contact with all sensors is lost for 2 minutes, whether by jamming or because the bridge does not work, the tablet shall treat it as one event for the alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]). Sensors that are paused, excluded, in maintenance or were already offline shall not count.
 <<<
-COMMENT: Open: check-in interval and offline time per sensor type; jamming detection on the bridge.
+COMMENT: Open: check-in interval and offline time per sensor type.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SNS-003
@@ -1330,6 +1332,7 @@ The tablet shall decide whether an event starts an alarm from the event type and
 - Door or window opened: when armed or in night mode.
 - Leak, smoke, high heat and gas: always.
 - Sensor tamper, sensor reset and tablet tamper: when armed or in night mode.
+- Contact lost with all sensors for 2 minutes ([LINK: SYS-SNS-016, SYS-SNS-016]): when armed or in night mode.
 - Paused or excluded sensor: never.
 
 The rules shall run on the tablet only. They are fixed in the tablet software and cannot be changed by users. Users influence them only through:
@@ -3127,7 +3130,7 @@ Every connection that leaves a device shall be encrypted, and each end shall pro
 
 The interface between the tablet front end and core shall be reachable only on the tablet itself.
 <<<
-COMMENT: Open: whether the bridge UART interface (PROTO.4) needs protection, since it stays inside the tablet.
+COMMENT: The cable to the bridge (PROTO.4) is not encrypted, because it stays inside the tablet (PROTO-BRG-009).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001

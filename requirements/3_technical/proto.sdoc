@@ -1148,6 +1148,178 @@ RELATIONS:
 [[/SECTION]]
 
 [[SECTION]]
+UID: PROTO-BRG
+TITLE: PROTO.4: core to bridge
+
+[TEXT]
+STATEMENT: >>>
+The cable inside the tablet between core and the Bluetooth chip. The bridge is only a radio: core decides everything, keeps all keys and sends every command; the bridge carries it out and reports what it receives. What the sensors say is in [LINK: PROTO-BLE, PROTO-BLE].
+<<<
+
+[REQUIREMENT]
+UID: PROTO-BRG-001
+STATUS: Draft
+TITLE: Transport
+STATEMENT: >>>
+- PROTO.4 shall run over UART ([LINK: BRIDGE-PLT-002, BRIDGE-PLT-002]) with the standard Bluetooth HCI packets (UART transport, H4), at 1 Mbit/s with hardware flow control (RTS/CTS).
+- Core, with the Linux Bluetooth stack BlueZ, shall be the Bluetooth host and the bridge only the controller ([LINK: BRIDGE-PLT-003, BRIDGE-PLT-003]).
+- Standard HCI commands shall be used wherever one exists. Own (vendor-specific) commands shall be used only for the bridge's version and its update, and shall be listed in this repository.
+<<<
+COMMENT: >>>
+Standard HCI makes the chip replaceable: during development a USB dongle or another standard Bluetooth controller, with the same HCI over USB, can take the bridge's place. 1 Mbit/s with RTS/CTS is the default of Zephyr's hci_uart firmware.
+In this section "core" includes BlueZ.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-001
+- TYPE: Parent
+  VALUE: SYS-IFC-001
+
+[REQUIREMENT]
+UID: PROTO-BRG-002
+STATUS: Draft
+TITLE: Start and version
+STATEMENT: >>>
+After the tablet starts or the bridge was reset, core shall:
+
+1. reset the bridge's Bluetooth state;
+2. read its firmware version, hardware variant and PROTO.4 version;
+3. set up listening ([LINK: PROTO-BRG-004, PROTO-BRG-004]) and connect to all paired sensors ([LINK: PROTO-BRG-006, PROTO-BRG-006]).
+
+If core does not support the bridge's PROTO.4 version, it shall only update the bridge ([LINK: PROTO-BRG-008, PROTO-BRG-008]).
+
+All sensors in range shall be connected again within 30 seconds after a reset of the bridge.
+<<<
+COMMENT: Well below the 2 minutes after which lost sensors cause an alarm (SYS-SNS-016). Open: the 30 seconds, to be tested on the real bridge with 20 sensors.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-002
+- TYPE: Parent
+  VALUE: SYS-UPD-002
+
+[REQUIREMENT]
+UID: PROTO-BRG-003
+STATUS: Draft
+TITLE: Bridge does not answer
+STATEMENT: >>>
+- The bridge shall answer every command within 1 second.
+- When core has received nothing for 5 seconds, it shall send a harmless command as a check.
+- After 2 commands in a row without an answer, or when the bridge reports a hardware error, core shall reset the bridge through its reset pin and start it again ([LINK: PROTO-BRG-002, PROTO-BRG-002]).
+- After 3 failed resets in a row, core shall send a condition notification that the tablet cannot reach its sensors, and keep trying once a minute. While the home is armed, the lost sensors cause an alarm after 2 minutes ([LINK: SYS-SNS-016, SYS-SNS-016]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-006
+- TYPE: Parent
+  VALUE: SYS-IFC-008
+
+[REQUIREMENT]
+UID: PROTO-BRG-004
+STATUS: Draft
+TITLE: Finding sensors
+STATEMENT: >>>
+- Core shall start and stop listening, and set how much of the time the bridge listens ([LINK: CORE-DVC-002, CORE-DVC-002], [LINK: CORE-DVC-003, CORE-DVC-003]).
+- The bridge shall pass on each advertisement with the sensor's address, its data and the signal strength.
+- Core shall recognise HomeNET sensors and ignore the rest.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-002
+- TYPE: Parent
+  VALUE: SYS-DVC-003
+
+[REQUIREMENT]
+UID: PROTO-BRG-005
+STATUS: Draft
+TITLE: Pairing and keys
+STATEMENT: >>>
+- Core shall do the pairing and keep the pairing keys ([LINK: CORE-DVC-004, CORE-DVC-004], [LINK: PROTO-BLE-007, PROTO-BLE-007]).
+- For each connection, core shall give the bridge the key it needs to encrypt the radio.
+- The bridge shall keep keys only in RAM and lose them at a reset.
+- On the tablet, the keys shall be kept only in BlueZ's storage. Removing a sensor ([LINK: CORE-DVC-015, CORE-DVC-015]) and a factory reset ([LINK: SYS-SET-010, SYS-SET-010]) shall delete them there.
+<<<
+COMMENT: >>>
+So a removed or replaced bridge chip holds no keys.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-004
+
+[REQUIREMENT]
+UID: PROTO-BRG-006
+STATUS: Draft
+TITLE: Connections
+STATEMENT: >>>
+- Core shall give the bridge the addresses of the paired sensors; the bridge shall connect only to these, and to a sensor that core is pairing.
+- Core shall set each connection's settings ([LINK: PROTO-BLE-008, PROTO-BLE-008]).
+- The bridge shall report every new and lost connection at once, with the reason for a loss. Core shall then have it connect again as soon as the sensor is heard.
+- Core shall read the signal strength of a connection from the bridge.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-004
+- TYPE: Parent
+  VALUE: SYS-SNS-016
+- TYPE: Parent
+  VALUE: SYS-DVC-006
+
+[REQUIREMENT]
+UID: PROTO-BRG-007
+STATUS: Draft
+TITLE: Passing data on
+STATEMENT: >>>
+- The bridge shall pass sensor data on in both directions, unchanged and in order, with the connection it belongs to.
+- It shall not drop data: when its buffers are full, it shall make the sender wait.
+- It shall add at most 20 ms.
+<<<
+COMMENT: >>>
+Open: the 20 ms, to be measured on the real bridge.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-003
+- TYPE: Parent
+  VALUE: SYS-CTL-007
+
+[REQUIREMENT]
+UID: PROTO-BRG-008
+STATUS: Draft
+TITLE: Bridge update
+STATEMENT: >>>
+- Core shall check the bridge's package ([LINK: PROTO-UPD-003, PROTO-UPD-003]) and write it to the bridge over the UART through the bridge's bootloader, in chunks with a checksum ([LINK: PROTO-UPD-004, PROTO-UPD-004]).
+- Core shall keep the last working bridge firmware. If the new one does not start or answer, core shall write the old one back and report the update as failed ([LINK: PROTO-UPD-005, PROTO-UPD-005]).
+- An update shall never overwrite the bootloader, so a power cut during the update cannot break the bridge: core shall write the firmware again at the next start.
+- Core shall not update the bridge while the home is armed, and shall not report sensors as missing because of the update.
+<<<
+COMMENT: >>>
+The bridge has no signature check of its own (PROTO-UPD-003).
+Open: the bootloader (for example MCUboot, which Zephyr uses) and how core starts it (pin or command); the longest time without sensors during the update (for example 2 minutes).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-005
+- TYPE: Parent
+  VALUE: SYS-UPD-009
+- TYPE: Parent
+  VALUE: SYS-UPD-008
+
+[REQUIREMENT]
+UID: PROTO-BRG-009
+STATUS: Draft
+TITLE: No encryption on the cable
+STATEMENT: >>>
+PROTO.4 shall not be encrypted: it stays inside the tablet, whose case is protected against tampering ([LINK: CUS-ALM-010, CUS-ALM-010]). No connector or test point for it shall be reachable without opening the case.
+<<<
+COMMENT: >>>
+Pairing keys pass over this cable. Someone who opens the tablet and listens there has already raised the tamper alarm or warning.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-003
+
+[[/SECTION]]
+
+[[SECTION]]
 UID: PROTO-BLE
 TITLE: PROTO.5: bridge to sensors
 
@@ -1315,9 +1487,9 @@ UID: PROTO-BLE-009
 STATUS: Draft
 TITLE: Sensors per bridge
 STATEMENT: >>>
-The bridge shall hold connections to at least 32 sensors at once. This number shall be the device limit of [LINK: SYS-DVC-006, SYS-DVC-006] for sensors.
+The bridge shall hold connections to at least 20 sensors at once. This number shall be the device limit of [LINK: SYS-DVC-006, SYS-DVC-006] for sensors.
 <<<
-COMMENT: Open: the number, to be confirmed on the real bridge; the TI BLE stack allows up to 32 connections, limited by RAM and connection intervals.
+COMMENT: 20 is certain with Nordic's controller. Later: more (about 40 may be possible with Zephyr's open controller), after a test on the real bridge.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-006

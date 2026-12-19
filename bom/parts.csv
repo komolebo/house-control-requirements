@@ -1,0 +1,6 @@
+Part,Chip,Board,Firmware,Firmware version,SDK / stack,Status,Notes
+Bridge,nRF52840,nRF52840 Dongle,"Zephyr hci_usb (controller only, standard HCI)",Zephyr v4.5.1,Zephyr (open-source BLE controller),To buy,"Chosen 2026-12-19 over TI CC2755: documented with BlueZ, no extra daemon, ~GBP 13. Nordic's own controller max 20 links; Zephyr's open controller may reach ~40 (to test). Product board: hci_uart over UART. Alternative: TI CC2755R10 + rcp_ble_controller (TI-tested with BlueZ, 32 links on paper)."
+Bridge (TI alternative),CC2755R10,LP-EM-CC2755R10-BG + LP-XDS110,"TI rcp_ble_controller (BLE HCI + Thread, TI-tested with BlueZ)",ot-ti branch thread-v1.4-ti,TI SimpleLink F3 / OpenThread,Not chosen,"Kept in case Nordic falls short. TI lists 32 links. Needs spinel_bridge.py on Linux. Other TI option: simplelink-zephyr hci_uart v3.7.0-1.00.02 (BLE only, no public BlueZ test)."
+Bridge (old),CC2640R2F,CC2640R2 LaunchPad,TI host_test (host + controller on chip),SDK example,"SimpleLink CC2640R2 SDK 4.10.00.10, BLE5-Stack",Replaced,Cannot work with BlueZ; set to 3 links. Source stays in house-control-bridge git history.
+Sensors,CC2640R2F,CC2640R2 LaunchPad,house-control-devices (motion),0.1.0,"SimpleLink CC2640R2 SDK 4.10.00.10, BLE-Stack",In use,2 samples.
+Tablet (dev),RK3399,ROCKPro64,,,,In use,Tablet simulation.
