@@ -46,7 +46,7 @@ STATEMENT: The screen the tablet shows first. It answers at a glance: is my home
 UID: CUS-HOM-001
 STATUS: Draft
 TITLE: Home status
-STATEMENT: The home screen shall show whether the home is armed or disarmed, any active alarm, and the sensors that need attention: low battery, offline, tampered or paused.
+STATEMENT: The home screen shall show whether the home is armed or disarmed, any active alarm, and the sensors that need attention: low battery, offline, tampered, faulty or paused.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -205,7 +205,7 @@ UID: CUS-DVC-004
 STATUS: Draft
 TITLE: Device details
 STATEMENT: >>>
-The user shall be able to open a device to see its full state, its recent events, its own charts from Statistics ([LINK: CUS-STA, CUS-STA]) and its settings, such as the LED ([LINK: CUS-SNS-006, CUS-SNS-006]), pause ([LINK: CUS-SNS-007, CUS-SNS-007]) and notifications ([LINK: CUS-MOT-002, CUS-MOT-002]). It shall also offer help for that device type: how to pair, mount and reset it, and how to replace the battery ([LINK: CUS-SNS-004, CUS-SNS-004]). Help shall work without internet.
+The user shall be able to open a device to see its full state, its recent events, its own charts from Statistics ([LINK: CUS-STA, CUS-STA]) and its settings, such as pause ([LINK: CUS-SNS-007, CUS-SNS-007]) and notifications ([LINK: CUS-MOT-002, CUS-MOT-002]). It shall also offer help for that device type: how to pair, mount and reset it, and how to replace the battery ([LINK: CUS-SNS-004, CUS-SNS-004]). Help shall work without internet.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -534,19 +534,19 @@ UID: CUS-SNS
 TITLE: Sensor basics
 
 [TEXT]
-STATEMENT: Behaviour shared by every sensor, in three groups: warnings (tamper, low battery, stops reporting), battery maintenance (replacement guide, maintenance mode), and per-sensor controls (LED, pause, button).
+STATEMENT: Behaviour shared by every sensor, in three groups: warnings (tamper, low battery, stops reporting), battery maintenance (replacement guide, maintenance mode), and per-sensor controls (pause, button).
 
 [REQUIREMENT]
 UID: CUS-SNS-001
 STATUS: Draft
 TITLE: Warn when a sensor is opened
 STATEMENT: >>>
-The user shall be warned when someone opens or tampers with a sensor.
+The user shall be warned when someone opens a sensor or tampers with it. Taking a motion, contact, smoke or gas sensor out of its mount counts as tampering too.
 
 - While the home is armed, tampering shall cause an alarm ([LINK: CUS-ALM-004, CUS-ALM-004]). A sensor in maintenance mode ([LINK: CUS-SNS-005, CUS-SNS-005]) is the exception.
-- When the case is closed again, the sensor's status shall return to normal, but the warning shall stay, showing when the case was opened and closed, until someone with the home security permission acknowledges it (a warning to review, [LINK: CUS-NTF-001, CUS-NTF-001]).
+- When the case is closed and the sensor is back in its mount, its status shall return to normal by itself, but the warning shall stay, showing when the tampering started and ended, until someone with the home security permission acknowledges it (a warning to review, [LINK: CUS-NTF-001, CUS-NTF-001]).
 <<<
-COMMENT: Detected by the sensor's tamper switch (see the glossary).
+COMMENT: Detected by the sensor's tamper switch (see the glossary). A sensor may also stand on a shelf in its mount; moving both together is then not noticed, and the help says so.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-002
@@ -599,22 +599,17 @@ UID: CUS-SNS-005
 STATUS: Draft
 TITLE: Maintenance mode
 STATEMENT: >>>
-Starting the battery replacement guide shall put that sensor into maintenance mode: opening its case or taking out its battery causes no warning or alarm for a short time, and the sensor is shown as "In maintenance". Maintenance mode shall end by itself when the sensor reports a new battery or when the time runs out. Only people with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]) shall be able to start it.
+Starting the battery replacement guide or "Move sensor" shall put that sensor into maintenance mode: opening its case, taking it out of its mount or taking out its battery causes no warning or alarm for a short time, and the sensor is shown as "In maintenance". Maintenance mode shall end by itself when the work is done (a new battery, or the sensor back in its mount) or when the time runs out. It shall not be possible while the home is armed. Only people with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]), or anyone at the tablet with the admin PIN, shall be able to start it.
+
+After a move, the tablet shall offer to change the sensor's room and, for a motion sensor, to start a walk test ([LINK: CUS-MOT-008, CUS-MOT-008]).
 <<<
 COMMENT: >>>
-Otherwise every battery change would be reported as tampering.
-Open: how long (proposal: 10 minutes); whether it is also used for other maintenance.
+Otherwise every battery change or move would be reported as tampering.
+Open: how long (proposal: 15 minutes).
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SNS-001
-
-[REQUIREMENT]
-UID: CUS-SNS-006
-STATUS: Draft
-TITLE: Turn the sensor LED off
-STATEMENT: The user shall be able to turn the LED off and on for each sensor separately.
-COMMENT: Open: whether there is also one switch for all sensors at once.
 
 [REQUIREMENT]
 UID: CUS-SNS-007
@@ -626,13 +621,12 @@ The user shall be able to pause a sensor's detection, either until it is resumed
 - Only people with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]), or anyone at the tablet with the admin PIN ([LINK: CUS-ACC-002, CUS-ACC-002]), shall be able to pause and resume sensors.
 - While the home is armed, also in night mode, pausing a sensor from the web app shall need the person's personal code ([LINK: CUS-OWN-013, CUS-OWN-013]), and everyone with the home security permission shall be told who paused which sensor. While it is disarmed, the web app shall ask for no code. Resuming from the web app shall never need one.
 - Pausing a sensor shall not stop an alarm or an entry delay that has already started.
-- A leak sensor shall only be paused for a limited time.
+- Smoke and gas sensors cannot be paused; they are always on. Any other sensor can be paused, and only the user decides when it resumes; the system shall never resume it on its own.
 - If a sensor stays paused for 24 hours, the user shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]).
 - A paused sensor causes no alarm ([LINK: CUS-ALM-004, CUS-ALM-004]) and is shown on the home screen ([LINK: CUS-HOM-001, CUS-HOM-001]).
 <<<
 COMMENT: >>>
-Main uses: a faulty sensor giving false alarms, also while the home is armed and nobody is there, so that the whole home need not be disarmed; a pet in a room. Pause is the way to stop a working sensor from detecting; the sensor's button (CUS-SNS-008) is not. Leak sensors have a limited pause, since a leak causes an alarm even when disarmed.
-Open: the longest pause for a leak sensor (proposal: 1 hour).
+Main uses: a faulty sensor giving false alarms, also while the home is armed and nobody is there, so that the whole home need not be disarmed. For a pet in a room: CUS-MOT-005. Pause is the way to stop a working sensor from detecting; the sensor's button (CUS-SNS-008) is not. A leak sensor can be paused, for example during cleaning. Smoke and gas sensors cannot, because lives depend on them; for a false alarm they have a hush button.
 <<<
 
 [REQUIREMENT]
@@ -644,18 +638,30 @@ Each sensor shall be delivered with a battery pull-tab, so that it stays off unt
 
 Each sensor shall have one button, reachable only with the case open:
 
-- a short press starts pairing mode;
-- a long press resets the sensor to its factory settings, so that it forgets its keys and settings. Resetting a sensor that is paired and in use shall be treated as tampering ([LINK: CUS-SNS-001, CUS-SNS-001]).
+- a short press starts pairing mode; on a sensor that is already paired it does nothing;
+- a long press (10 seconds) resets the sensor to its factory settings, so that it forgets its keys and settings. Opening the case to reach the button already counts as tampering ([LINK: CUS-SNS-001, CUS-SNS-001]); the reset itself is not reported.
 
-Smoke and gas sensors also have a second button on the outside, to test them and to mute them ([LINK: CUS-OSN-007, CUS-OSN-007], [LINK: CUS-OSN-009, CUS-OSN-009]).
+Smoke and gas sensors also have a second button on the outside, to test them and to mute them ([LINK: CUS-OSN-007, CUS-OSN-007], [LINK: CUS-OSN-009, CUS-OSN-009]). A smart plug also has a second button on the outside, to switch it ([LINK: CUS-OSN-001, CUS-OSN-001]).
 
 There shall be no off switch. To take a sensor out of use, the user:
 
-- pauses it ([LINK: CUS-SNS-007, CUS-SNS-007]);
+- pauses it ([LINK: CUS-SNS-007, CUS-SNS-007]), except a smoke or gas sensor;
 - changes its battery through the battery guide ([LINK: CUS-SNS-004, CUS-SNS-004]);
 - or removes it on the tablet ([LINK: CUS-DVC-007, CUS-DVC-007]) and then takes out the battery.
 <<<
 COMMENT: No off function: a security sensor with an off switch is an easy target and a source of false alarms, and anyone at the sensor could bypass pause (CUS-SNS-007). Storage and shipping use a battery pull-tab. Power off may stay as a debug function in development firmware only.
+
+[REQUIREMENT]
+UID: CUS-SNS-009
+STATUS: Draft
+TITLE: Warn when a sensor is broken
+STATEMENT: >>>
+The user shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) when a sensor finds that it can no longer detect properly, with advice to restart it by taking out its battery or to replace it. A fault shall cause no alarm.
+<<<
+COMMENT: Not every fault can be found, for example a contact sensor's stuck switch looks like a closed door. For motion sensors the walk test (CUS-MOT-008) is the full check.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-002
 
 [[/SECTION]]
 
@@ -712,12 +718,15 @@ RELATIONS:
 [REQUIREMENT]
 UID: CUS-MOT-005
 STATUS: Draft
-TITLE: Pet immunity
-STATEMENT: The user shall be able to set a motion sensor to ignore pets up to a certain weight.
-COMMENT: >>>
-False alarms from pets are the main complaint about motion alarms.
-Open: whether the hardware supports it, and the weight (often up to 20 to 25 kg).
+TITLE: Pets in this room
+STATEMENT: >>>
+The user shall be able to turn on "Pets in this room" for a motion sensor. It shall be off by default.
+
+- While it is on, motion seen by this sensor shall cause no alarm. The sensor shall still detect, for example for routines ([LINK: CUS-RTN, CUS-RTN]), and tampering with it shall still count ([LINK: CUS-SNS-001, CUS-SNS-001]).
+- When the user turns it on, the tablet shall explain that an intruder in this room causes no alarm by motion, and that the room then depends on its door and window sensors.
+- Changing it shall need the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]) or the admin PIN at the tablet ([LINK: CUS-ACC-002, CUS-ACC-002]).
 <<<
+COMMENT: False alarms from pets are the main complaint about motion alarms, and a sensor cannot reliably tell a pet from a person.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -726,11 +735,8 @@ RELATIONS:
 UID: CUS-MOT-006
 STATUS: Draft
 TITLE: Motion state
-STATEMENT: The tablet shall show a motion sensor as "Motion" when it detects movement and return to "No motion" after a set time without movement.
-COMMENT: >>>
-The customer-facing side of the hold-off (DEV-MOT-006): continuous movement is not reported every second.
-Open: the time.
-<<<
+STATEMENT: The tablet shall show a motion sensor as "Motion" when it detects movement and return to "No motion" after 90 seconds without movement.
+COMMENT: The customer-facing side of the hold-off (DEV-MOT-006): continuous movement is not reported every second.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -738,8 +744,8 @@ RELATIONS:
 [REQUIREMENT]
 UID: CUS-MOT-007
 STATUS: Draft
-TITLE: Warming up
-STATEMENT: After a motion sensor is switched on or gets a new battery, the tablet shall show it as "Warming up" until it is ready to detect.
+TITLE: Calibrating
+STATEMENT: After a motion sensor is switched on or gets a new battery, the tablet shall show it as "Calibrating" until it is ready to detect.
 COMMENT: The customer-facing side of the calibration time (DEV-MOT-002), so the user does not think the sensor is broken.
 RELATIONS:
 - TYPE: Parent
@@ -749,11 +755,8 @@ RELATIONS:
 UID: CUS-MOT-008
 STATUS: Draft
 TITLE: Walk test
-STATEMENT: The user shall be able to start a walk test for a motion sensor: during the test, the sensor's LED blinks on every detection and the tablet shows each detection live, without the usual wait between detections. The test shall end by itself after a few minutes.
-COMMENT: >>>
-To check the coverage while placing the sensor.
-Open: how long the test lasts.
-<<<
+STATEMENT: The user shall be able to start a walk test for a motion sensor: during the test, the sensor's LED blinks on every detection and the tablet shows each detection live, without the usual wait between detections. The test shall end by itself after 3 minutes. Outside the test, the LED shall not show detections.
+COMMENT: To check the coverage while placing the sensor.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -796,7 +799,11 @@ STATEMENT: Devices planned after the motion sensor. A sensor gets its own sectio
 UID: CUS-OSN-001
 STATUS: Draft
 TITLE: Smart plug
-STATEMENT: The user shall be able to switch appliances on and off with a smart plug.
+STATEMENT: >>>
+The user shall be able to switch appliances on and off with a smart plug, also by hand with a button on the plug, without the tablet.
+
+The user shall be able to choose what a smart plug or a relay ([LINK: CUS-OSN-011, CUS-OSN-011]) does when the power comes back after a power cut: stay off, switch on, or return to its last state. By default a smart plug shall return to its last state and a relay shall stay off. When a smart plug is added, the tablet shall advise "stay off" for appliances that can be dangerous when nobody is watching, such as an iron or a heater.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -806,7 +813,7 @@ UID: CUS-OSN-011
 STATUS: Draft
 TITLE: Relay
 STATEMENT: >>>
-The user shall be able to switch wired equipment without a plug, such as ceiling lights or a gate motor, on and off with a relay built into the wiring, and see whether it is on or off. A relay can also close a dry contact to signal a device, such as a boiler's control input. A relay is installed by an electrician; the help ([LINK: CUS-DVC-004, CUS-DVC-004]) shall say so.
+The user shall be able to switch wired equipment without a plug, such as ceiling lights or a gate motor, on and off with a relay built into the wiring, and see whether it is on or off. An ordinary wall switch connected to the relay shall switch it too, also without the tablet. A relay can also close a dry contact to signal a device, such as a boiler's control input. A relay is installed by an electrician; the help ([LINK: CUS-DVC-004, CUS-DVC-004]) shall say so.
 <<<
 COMMENT: See the glossary for the difference from the smart plug.
 RELATIONS:
@@ -820,7 +827,7 @@ TITLE: Climate sensor
 STATEMENT: >>>
 The system shall measure room temperature and humidity and show the current values, in degrees Celsius or Fahrenheit as the user chooses. The climate sensor's values are used by Statistics ([LINK: CUS-STA-002, CUS-STA-002]) and Routines ([LINK: CUS-RTN-002, CUS-RTN-002]).
 <<<
-COMMENT: Open: how often the values are updated (for example every few minutes).
+COMMENT: How often the values are updated: SYS-OSN-003.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -860,7 +867,7 @@ RELATIONS:
 UID: CUS-OSN-010
 STATUS: Draft
 TITLE: Valve
-STATEMENT: The system shall support a motorised valve on the main water pipe that can shut off the water for the whole home. The user shall be able to open and close it on the tablet and remotely, and see whether it is open or closed. The tablet shall warn the user if the valve gets stuck or cannot reach the tablet.
+STATEMENT: The system shall support a motorised valve on the main water pipe that can shut off the water for the whole home. The user shall be able to open and close it on the tablet, remotely and by hand at the valve, also without power, and see whether it is open or closed. The tablet shall warn the user if the valve gets stuck or cannot reach the tablet.
 COMMENT: The valve is a sensor made for this system. Water only; a gas valve is not planned.
 RELATIONS:
 - TYPE: Parent
@@ -908,7 +915,8 @@ STATEMENT: >>>
 The system shall detect smoke.
 
 - Smoke shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself.
-- A button on the sensor shall mute it for a few minutes; it sounds again if smoke is still there.
+- The smoke sensor shall always be on: it cannot be paused, and it works without the tablet.
+- A button on the sensor shall mute it for a few minutes; it sounds again if smoke is still there. When there is no alarm, the same button tests the sensor.
 - The device help ([LINK: CUS-DVC-004, CUS-DVC-004]) shall explain where to mount smoke sensors and where not to, and how to test them.
 - When a smoke sensor is added, the user shall get a monthly test reminder and a reminder to replace the sensor after 10 years ([LINK: CUS-RMD-002, CUS-RMD-002]).
 
@@ -916,7 +924,7 @@ High heat is detected by the climate sensor ([LINK: CUS-OSN-008, CUS-OSN-008]) a
 <<<
 COMMENT: >>>
 The mounting rules (EN 14676) belong in the user guide.
-Open: whether it must meet a fire alarm standard. Idea for later: glass break.
+Standard for selling: EN 14604 (SYS-OSN-009). Later: glass break.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -928,11 +936,8 @@ RELATIONS:
 UID: CUS-OSN-008
 STATUS: Draft
 TITLE: Heat alarm
-STATEMENT: The climate sensor shall also raise an alarm when the temperature is dangerously high or rises very fast, as a sign of fire, whether the home is armed or not. The help shall say to mount it high on the wall in kitchens and boiler rooms, and that it does not replace a certified heat detector.
-COMMENT: >>>
-Unlike the climate limits (CUS-OSN-003), which only send a condition, this is an alarm.
-Open: the limits (for example 57 degrees Celsius, or a rise of 8 degrees within a minute).
-<<<
+STATEMENT: The climate sensor shall also raise an alarm when the temperature is dangerously high or rises very fast, as a sign of fire, whether the home is armed or not. The help shall say to mount it high on the wall in kitchens and boiler rooms, but not close to an oven or a shower, and that it does not replace a smoke sensor or a certified heat detector.
+COMMENT: Unlike the climate limits (CUS-OSN-003), which only send a condition, this is an alarm. The limits: SYS-OSN-010.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-002
@@ -944,14 +949,15 @@ UID: CUS-OSN-009
 STATUS: Draft
 TITLE: Gas sensor
 STATEMENT: >>>
-The system shall detect leaking flammable gas, such as natural gas or propane, with a gas sensor separate from the smoke sensor.
+The system shall detect leaking natural gas with a gas sensor separate from the smoke sensor.
 
 - A gas leak shall always cause an alarm, whether the home is armed or not, and the sensor shall sound by itself.
-- A button on the sensor shall mute it for a few minutes; it sounds again if gas is still there.
+- The gas sensor shall always be on: it cannot be paused, and it works without the tablet.
+- A button on the sensor shall mute it for a few minutes; it sounds again if gas is still there. When there is no alarm, the same button tests the sensor.
 - The alarm shall tell people what to do: do not switch lights or appliances, open the windows, leave the home and call the gas emergency service.
 <<<
 COMMENT: >>>
-Smoke and gas sensors detect different things, so they stay separate devices. Battery or mains power is open (SYS-OSN-011). The help shall say where to mount it: near the ceiling for natural gas, near the floor for propane.
+Smoke and gas sensors detect different things, so they stay separate devices. The help shall say where to mount it: near the ceiling for natural gas. Later: propane, mounted near the floor.
 Open: whether it also detects carbon monoxide, or a separate sensor does. Later: automatic gas shut-off valve.
 <<<
 RELATIONS:
@@ -994,7 +1000,7 @@ UID: CUS-ALM-003
 STATUS: Draft
 TITLE: Check before arming
 STATEMENT: >>>
-When the user arms the home, the tablet shall first list any sensors that are tampered, offline or paused. The user shall then either:
+When the user arms the home, the tablet shall first list any sensors that are tampered, offline, faulty, paused or updating. The user shall then either:
 
 - fix them and arm;
 - or arm anyway: the listed sensors are left out of this arming, and the home screen shows that the home is armed with sensors left out.
@@ -1018,10 +1024,10 @@ TITLE: What causes an alarm
 STATEMENT: >>>
 An alarm shall be caused:
 
-- only while the home is armed: by motion, a door or window being opened ([LINK: CUS-OSN-006, CUS-OSN-006]), tampering with a sensor (including resetting it with its button) or tampering with the tablet ([LINK: CUS-SNS-001, CUS-SNS-001], [LINK: CUS-SNS-008, CUS-SNS-008], [LINK: CUS-ALM-010, CUS-ALM-010]), or the tablet losing contact with all its sensors for 2 minutes ([LINK: CUS-SNS-003, CUS-SNS-003]);
+- only while the home is armed: by motion, a door or window being opened ([LINK: CUS-OSN-006, CUS-OSN-006]), tampering with a sensor or tampering with the tablet ([LINK: CUS-SNS-001, CUS-SNS-001], [LINK: CUS-SNS-008, CUS-SNS-008], [LINK: CUS-ALM-010, CUS-ALM-010]), or the tablet losing contact with all its sensors for 2 minutes ([LINK: CUS-SNS-003, CUS-SNS-003]);
 - whether the home is armed or not: by a water leak, smoke ([LINK: CUS-OSN-007, CUS-OSN-007]), high heat ([LINK: CUS-OSN-008, CUS-OSN-008]) or gas ([LINK: CUS-OSN-009, CUS-OSN-009]).
 
-A paused sensor ([LINK: CUS-SNS-007, CUS-SNS-007]) shall cause no alarm.
+A paused sensor ([LINK: CUS-SNS-007, CUS-SNS-007]) shall cause no alarm, and neither shall motion in a room with "Pets in this room" turned on ([LINK: CUS-MOT-005, CUS-MOT-005]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1166,9 +1172,9 @@ TITLE: Kinds of notification
 STATEMENT: >>>
 Every notification shall be of one of these kinds:
 
-- Alarm: danger, such as motion while armed, a water leak, or tampering with or resetting a sensor while armed ([LINK: CUS-ALM-004, CUS-ALM-004]). The siren sounds, every new alarm alerts again, and it ends only when someone acknowledges it.
+- Alarm: danger, such as motion while armed, a water leak, or tampering with a sensor while armed ([LINK: CUS-ALM-004, CUS-ALM-004]). The siren sounds, every new alarm alerts again, and it ends only when someone acknowledges it.
 - Warning to review: something suspicious that may already be over, such as tampering while disarmed ([LINK: CUS-SNS-001, CUS-SNS-001]). It ends only when someone with the home security permission acknowledges it, even if the cause is gone.
-- Condition: something that needs doing, such as a low battery, a sensor that is offline or stops reporting, a sensor paused for 24 hours, or a home armed with sensors left out. It clears itself when the reason is gone ([LINK: CUS-NTF-007, CUS-NTF-007]).
+- Condition: something that needs doing, such as a low battery, a sensor that is offline, faulty or stops reporting, a sensor paused for 24 hours, or a home armed with sensors left out. It clears itself when the reason is gone ([LINK: CUS-NTF-007, CUS-NTF-007]).
 - Request: a question waiting for a decision, such as an OWNER approval to add or remove a device ([LINK: CUS-DVC-001, CUS-DVC-001]). It ends when someone decides or when it expires.
 - Information: something that happened and needs nothing, such as a chosen detection, a security alert about the account, or a routine's message. It stays as history; repeats are grouped ([LINK: CUS-NTF-008, CUS-NTF-008]).
 <<<
@@ -1772,7 +1778,7 @@ RELATIONS:
 UID: CUS-OWN-010
 STATUS: Draft
 TITLE: Permission: home security
-STATEMENT: A person with the home security permission shall be able to arm and disarm the alarm and to pause and resume sensors.
+STATEMENT: A person with the home security permission shall be able to arm and disarm the alarm, to pause and resume sensors and to change "Pets in this room" for a motion sensor.
 COMMENT: The permissions apply to what a person does through their account. At the tablet itself, security actions are protected by the admin PIN (CUS-ACC-002).
 RELATIONS:
 - TYPE: Parent
@@ -2304,7 +2310,7 @@ STATEMENT: Every part of the system shall be able to receive software updates.
 UID: CUS-UPD-002
 STATUS: Draft
 TITLE: Automatic updates
-STATEMENT: Updates for the tablet, the bridge and the sensors shall be installed automatically by default, at night within a quiet time window. The local admin or an OWNER shall be able to choose "ask me first" instead, and to change the time window. The web app shall update itself without any action from the user.
+STATEMENT: Updates for the tablet, the bridge and the sensors shall be installed automatically by default, at night within a quiet time window. Sensors have extra rules, so that the home stays protected (CUS-UPD-005). The local admin or an OWNER shall be able to choose "ask me first" instead, and to change the time window. The web app shall update itself without any action from the user.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001
@@ -2336,9 +2342,14 @@ UID: CUS-UPD-005
 STATUS: Draft
 TITLE: Sensor updates
 STATEMENT: >>>
-Sensors shall be updated in the background, one at a time, and only when their battery is Good ([LINK: CUS-DVC-002, CUS-DVC-002]). A sensor shall keep protecting the home during its update, except for a short moment when it restarts.
+Sensors shall be updated in the background, one at a time, and only when their battery is Good ([LINK: CUS-DVC-002, CUS-DVC-002]). A sensor detects nothing during its own update, so the update shall be as short as possible and all other sensors shall keep working.
+
+- A sensor that is needed for the alarm at that moment shall not be updated: no motion or contact sensor while the home is armed, and no contact sensor in night mode.
+- Smoke, gas and leak sensors shall be updated only when a person starts it, because they matter at any time.
+- The tablet shall show the sensor as "Updating" meanwhile.
+- If a sensor is not working again after 5 minutes, the user shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) that it is not protecting the home.
 <<<
-COMMENT: Failed sensor updates are retried (SYS-UPD-006).
+COMMENT: The sensor's memory is too small for two firmware versions, so the new one replaces the old one while it arrives. Retries: SYS-UPD-006.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001

@@ -3,4 +3,7 @@ Bridge,nRF52840,nRF52840 Dongle,"Zephyr hci_usb (controller only, standard HCI)"
 Bridge (TI alternative),CC2755R10,LP-EM-CC2755R10-BG + LP-XDS110,"TI rcp_ble_controller (BLE HCI + Thread, TI-tested with BlueZ)",ot-ti branch thread-v1.4-ti,TI SimpleLink F3 / OpenThread,Not chosen,"Kept in case Nordic falls short. TI lists 32 links. Needs spinel_bridge.py on Linux. Other TI option: simplelink-zephyr hci_uart v3.7.0-1.00.02 (BLE only, no public BlueZ test)."
 Bridge (old),CC2640R2F,CC2640R2 LaunchPad,TI host_test (host + controller on chip),SDK example,"SimpleLink CC2640R2 SDK 4.10.00.10, BLE5-Stack",Replaced,Cannot work with BlueZ; set to 3 links. Source stays in house-control-bridge git history.
 Sensors,CC2640R2F,CC2640R2 LaunchPad,house-control-devices (motion),0.1.0,"SimpleLink CC2640R2 SDK 4.10.00.10, BLE-Stack",In use,2 samples.
+Motion element,PYD 1598,,house-control-devices (motion),,,To buy,"Chosen 2026-12-20 for the product: digital, wakes the chip on movement, about 3 uA, from 1.8 V, about USD 5. Needs a separate Fresnel lens (to choose: standard, about 10 m and 100 degrees, not pet-immune). Check the datasheet before buying."
+Motion element (alternative),EKMB1303112K,,,,,Not chosen,"Panasonic PaPIRs: digital, lens built in (12 m), 6 uA, 2.3 to 4 V, about GBP 19."
+Motion element (development),HC-SR501,HC-SR501 module,house-control-devices (motion),,,In use,"Development only: needs 5 V and about 65 uA. Not usable for tests of battery life, sensitivity, self-check or range."
 Tablet (dev),RK3399,ROCKPro64,,,,In use,Tablet simulation.

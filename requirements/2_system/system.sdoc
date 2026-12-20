@@ -88,8 +88,8 @@ RELATIONS:
 UID: SYS-CTL-007
 STATUS: Draft
 TITLE: Response times
-STATEMENT: In at least 95% of cases, a command on the tablet shall reach a confirmed state within 1 second, a remote command from the web app within 3 seconds, and a state change shall be visible in the web app within 3 seconds.
-COMMENT: The failure timeout in SYS-DVC-009 shall stay above the remote target.
+STATEMENT: In at least 95% of cases, a command on the tablet shall reach a confirmed state within 1 second, a remote command from the web app within 3 seconds, and a state change shall be visible in the web app within 3 seconds. A setting or command for a battery sensor, such as pause or start walk test, may take up to 10 seconds.
+COMMENT: Battery sensors listen only every 5 seconds to save their battery (PROTO-BLE-008). The failure timeout in SYS-DVC-009 shall stay above the remote target.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -112,7 +112,7 @@ TITLE: Home status
 STATEMENT: >>>
 The home screen shall show, from the tablet's own data and without the cloud, the arming mode and then the open notifications ([LINK: SYS-NTF-001, SYS-NTF-001], [LINK: SYS-NTF-007, SYS-NTF-007]) in this order: alarms, warnings to review, conditions, requests. When nothing is open, it shall show "All OK".
 <<<
-COMMENT: Built from the notification kinds; sensor problems (low battery, offline, tampered, paused) appear here as warnings or conditions.
+COMMENT: Built from the notification kinds; sensor problems (low battery, offline, tampered, faulty, paused) appear here as warnings or conditions.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-HOM-001
@@ -273,15 +273,15 @@ TITLE: Pairing window and identity
 STATEMENT: >>>
 To pair, the tablet shall:
 
-- show the general steps from the built-in help ([LINK: SYS-SET-007, SYS-SET-007]) for putting a sensor into pairing mode (with a short press of its button, [LINK: CUS-SNS-008, CUS-SNS-008]);
+- show the general steps from the built-in help ([LINK: SYS-SET-007, SYS-SET-007]) for putting a sensor into pairing mode (with a short press of its button, [LINK: CUS-SNS-008, CUS-SNS-008]), and say that a used sensor must first be removed from its old tablet or reset with a long press;
 - start the search only when the user starts it at the tablet, never by itself after a remote approval; the search shall last a set time;
 - search through the bridge and recognise each device found automatically, from the model and type it sends in its advertisement;
 - show the devices found with their type and model, accept only supported models, and then show the help for that type (for example mounting);
 - record for each paired device its unique ID, model and firmware version.
 <<<
 COMMENT: >>>
-The short search keeps the home's radio closed to unknown devices unless someone is at the tablet. A sensor in pairing mode stops advertising after a while to save its battery (for example 10 minutes; to be added in the sensor section); one press of its button starts it again.
-Open: search time (for example 60 seconds); how pairing mode is entered on appliances; whether a code on the device label or a QR code is used.
+The short search keeps the home's radio closed to unknown devices unless someone is at the tablet. A sensor in pairing mode stops advertising after 10 minutes to save its battery; one press of its button or taking the battery out and in starts it again (DEV-DVC-001).
+Open: search time (for example 60 seconds); how pairing mode is entered on appliances.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -315,7 +315,7 @@ UID: SYS-DVC-004
 STATUS: Draft
 TITLE: Secure pairing
 STATEMENT: During pairing the tablet and the device shall exchange keys, so that afterwards the tablet accepts reports and the device accepts commands only from each other, and the radio traffic between them is encrypted. Reports from devices that are not paired shall be ignored.
-COMMENT: Open: pairing method (for example BLE LE Secure Connections with a code from the device label).
+COMMENT: Method: Bluetooth LE Secure Connections with the 6-digit code on the sensor's label (PROTO-BLE-007).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-DVC-001
@@ -772,7 +772,7 @@ STATEMENT: Behaviour shared by every sensor: tamper, LED, button, battery.
 UID: SYS-SNS-001
 STATUS: Draft
 TITLE: Tamper report
-STATEMENT: Each sensor shall tell the tablet when its tamper switch is pressed or released.
+STATEMENT: Each sensor shall tell the tablet when its tamper switch is pressed or released. On motion, contact, smoke and gas sensors the switch shall be pressed only while the case is closed and the sensor sits in its mount.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SNS-001
@@ -792,22 +792,12 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-SNS-003
 STATUS: Draft
-TITLE: Keep events while disconnected
-STATEMENT: A sensor shall keep its events while it is disconnected from the tablet and send them after it reconnects.
-COMMENT: Buffer size and limits: PROTO-BLE-006.
+TITLE: Keep events until confirmed
+STATEMENT: A sensor shall keep each event until the tablet has confirmed it, also while disconnected, and send it again until then.
+COMMENT: Buffer size, limits and repeat times: PROTO-BLE-006.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-002
-
-[REQUIREMENT]
-UID: SYS-SNS-004
-STATUS: Draft
-TITLE: LED on and off
-STATEMENT: A sensor's LED shall be turned on and off by a configuration setting.
-COMMENT: Open: which wins when it conflicts with the blink rules SYS-SNS-005 to 008.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-SNS-006
 
 [REQUIREMENT]
 UID: SYS-SNS-005
@@ -832,7 +822,7 @@ UID: SYS-SNS-007
 STATUS: Draft
 TITLE: Blink during calibration
 STATEMENT: A sensor shall blink fast during calibration.
-COMMENT: Open: the blink frequency.
+COMMENT: The blink period: DEV-SNS-006.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -841,11 +831,15 @@ RELATIONS:
 UID: SYS-SNS-008
 STATUS: Draft
 TITLE: Blink on detection
-STATEMENT: A sensor shall blink fast when it detects.
-COMMENT: Open: the blink frequency.
+STATEMENT: >>>
+A motion sensor shall blink once on each detection during a walk test ([LINK: SYS-MOT-009, SYS-MOT-009]). Outside a walk test, no sensor's LED shall show detections.
+<<<
+COMMENT: >>>
+A blink in daily use disturbs people at night, uses battery and shows an intruder that they were seen.
+<<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-MOT-002
+  VALUE: CUS-MOT-008
 
 [REQUIREMENT]
 UID: SYS-SNS-009
@@ -853,6 +847,10 @@ STATUS: Draft
 TITLE: Detection on and off
 STATEMENT: >>>
 A sensor's detection shall be paused and resumed by a configuration setting from the tablet, with the limits of [LINK: CUS-SNS-007, CUS-SNS-007]: only by a person with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]) or with the admin PIN at the tablet. In any mode other than disarmed, pausing from the web app shall also need the user's personal code ([LINK: PROTO-LOC-013, PROTO-LOC-013]), and the tablet shall send an information notification to all users with the home security permission. Pausing shall not stop a running entry delay or alarm. The tablet shall record who paused or resumed the sensor and when.
+
+- Smoke and gas sensors shall have no such setting, and neither the tablet nor the web app shall offer to pause them.
+- The user shall pause a sensor until it is resumed, or for a chosen time, after which the tablet resumes it.
+- When a sensor has been paused for 24 hours, the tablet shall send a condition notification with a "Resume" action; it clears when the sensor is resumed.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -862,10 +860,12 @@ RELATIONS:
 UID: SYS-SNS-010
 STATUS: Draft
 TITLE: Calibration report
-STATEMENT: A sensor shall tell the tablet when calibration starts and ends.
+STATEMENT: >>>
+A sensor shall tell the tablet when calibration starts and ends. The tablet shall show it as "Calibrating" meanwhile and list it in the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]).
+<<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-MOT-001
+  VALUE: CUS-MOT-007
 
 [REQUIREMENT]
 UID: SYS-SNS-011
@@ -884,14 +884,13 @@ TITLE: Button: pairing and reset
 STATEMENT: >>>
 The button shall be reachable only with the case open, behind the tamper switch.
 
-- A short press of a sensor's button shall start pairing mode.
-- A long press shall reset the sensor to its factory settings: it forgets its keys and settings. A paired sensor shall first report the reset to the tablet, which shall treat it as tampering ([LINK: CUS-SNS-001, CUS-SNS-001], [LINK: CUS-SNS-008, CUS-SNS-008]): a warning to review while the home is disarmed and an alarm while it is armed, except while the sensor is in maintenance mode ([LINK: SYS-SNS-018, SYS-SNS-018]).
+- A short press of a sensor's button shall start pairing mode. The LED shall blink slowly while it lasts. On a sensor that is already paired, a short press shall do nothing.
+- A long press of 10 seconds shall reset the sensor to its factory settings: it forgets its keys and settings. It does not report the reset: opening the case already reports tamper ([LINK: SYS-SNS-001, SYS-SNS-001]), and the tablet then shows the sensor as offline ([LINK: SYS-SNS-016, SYS-SNS-016]).
 
 The product firmware shall have no off function. Smoke and gas sensors shall also have a second button on the outside for test and hush ([LINK: SYS-OSN-009, SYS-OSN-009], [LINK: SYS-OSN-011, SYS-OSN-011]); it shall not start pairing or reset.
 <<<
 COMMENT: >>>
 No off function, so an intruder cannot silently switch off a security sensor; an off function may stay in development firmware for debugging.
-Open: long press time (for example 10 seconds).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -930,7 +929,7 @@ UID: SYS-SNS-016
 STATUS: Draft
 TITLE: Missing sensor
 STATEMENT: >>>
-The tablet shall expect a report from every paired sensor at least once per check-in interval. If a sensor misses its check-ins for a set time, the tablet shall mark it offline and send a condition notification; the condition clears when the sensor reports again. A sensor in maintenance mode ([LINK: SYS-SNS-018, SYS-SNS-018]) shall be shown as "In maintenance" instead, with no notification.
+The tablet shall expect a report from every paired sensor at least once per check-in interval. If a sensor misses its check-ins for a set time, the tablet shall mark it offline and send a condition notification; the condition clears when the sensor reports again. A sensor in maintenance mode ([LINK: SYS-SNS-018, SYS-SNS-018]) shall be shown as "In maintenance" instead, and a sensor being updated as "Updating" ([LINK: SYS-UPD-006, SYS-UPD-006]), with no notification.
 
 If contact with all sensors is lost for 2 minutes, whether by jamming or because the bridge does not work, the tablet shall treat it as one event for the alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]). Sensors that are paused, excluded, in maintenance or were already offline shall not count.
 <<<
@@ -943,7 +942,7 @@ RELATIONS:
 UID: SYS-SNS-017
 STATUS: Draft
 TITLE: Battery guide content
-STATEMENT: The tablet shall store a battery replacement guide for each sensor type: battery type, how to open the case, and a final check that waits for the sensor to report a new battery. The guide shall work without internet.
+STATEMENT: The tablet shall store a battery replacement guide for each sensor type: battery type and kind (alkaline or lithium), to change both batteries together, how to open the case, and a final check that waits for the sensor to report a new battery. The guide shall work without internet.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SNS-004
@@ -952,11 +951,22 @@ RELATIONS:
 UID: SYS-SNS-018
 STATUS: Draft
 TITLE: Maintenance mode
-STATEMENT: Starting the battery guide shall put the sensor into maintenance mode on the tablet: tamper reports, reset reports and missed check-ins from that sensor cause no warning or alarm, and the tablet shows the sensor as "In maintenance". Maintenance mode shall end when the sensor reports a new battery or after a time limit, and shall need the home security permission or the admin PIN. The tablet shall record who started it.
+STATEMENT: Starting the battery guide or "Move sensor", at the tablet or in the web app, shall put the sensor into maintenance mode on the tablet: tamper reports and missed check-ins from that sensor cause no warning or alarm, and the tablet shows the sensor as "In maintenance". Maintenance mode shall end when the sensor reports a new battery, when a moved sensor is back in its mount, when the user taps "Done", or after a time limit. It shall be refused while the home is armed, and shall need the home security permission or the admin PIN. The tablet shall record who started it. After a move, the tablet shall offer to change the room and, for a motion sensor, to start a walk test.
 COMMENT: Open: time limit (for example 15 minutes).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SNS-005
+
+[REQUIREMENT]
+UID: SYS-SNS-019
+STATUS: Draft
+TITLE: Self-check
+STATEMENT: >>>
+Each sensor shall check its detecting part after start-up and once a day, and tell the tablet when it finds a fault and when the fault is gone. A sensor that restarted because its firmware hung shall tell the tablet so; 3 such restarts within 24 hours count as a fault. The tablet shall show the sensor as "Faulty" and send a condition notification, which clears when the fault is gone.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-SNS-009
 
 [[/SECTION]]
 
@@ -986,9 +996,8 @@ UID: SYS-MOT-002
 STATUS: Draft
 TITLE: Hold-off time
 STATEMENT: >>>
-After reporting a detection, the motion sensor shall not report again until a set hold-off time has passed, to save battery. A walk test ([LINK: SYS-MOT-009, SYS-MOT-009]) turns the hold-off off.
+After reporting a detection, the motion sensor shall not report again for 1 minute (the hold-off time), to save battery. The hold-off is the same in every mode. A walk test ([LINK: SYS-MOT-009, SYS-MOT-009]) turns the hold-off off.
 <<<
-COMMENT: Open: the hold-off time (for example 2 minutes).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -1027,9 +1036,10 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-MOT-006
 STATUS: Draft
-TITLE: Pet immunity setting
-STATEMENT: The tablet shall send a pet immunity setting to a motion sensor that supports it, and the sensor shall ignore movement of animals up to the set weight.
-COMMENT: Open: which sensor models support it, and the weight steps.
+TITLE: Pets in this room
+STATEMENT: >>>
+The tablet shall keep a "Pets in this room" setting for each motion sensor, off by default, and use it in the alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]). It shall not send the setting to the sensor, which detects and reports as usual.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-005
@@ -1038,27 +1048,17 @@ RELATIONS:
 UID: SYS-MOT-007
 STATUS: Draft
 TITLE: Motion state timeout
-STATEMENT: The tablet shall show a motion sensor as "Motion" when it reports a detection, and as "No motion" after a set time without a new detection.
-COMMENT: Open: the timeout (for example 30 seconds).
+STATEMENT: The tablet shall show a motion sensor as "Motion" when it reports a detection, and as "No motion" after 90 seconds without a new detection.
+COMMENT: Longer than the hold-off (SYS-MOT-002), so that continuous movement stays "Motion".
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-006
 
 [REQUIREMENT]
-UID: SYS-MOT-008
-STATUS: Draft
-TITLE: Warm-up report
-STATEMENT: A motion sensor shall report "warming up" after power-on or a new battery, and "ready" when it can detect. The tablet shall show the state and shall not use the sensor for arming checks while it warms up.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-MOT-007
-
-[REQUIREMENT]
 UID: SYS-MOT-009
 STATUS: Draft
 TITLE: Walk test
-STATEMENT: During a walk test the tablet shall tell the motion sensor to report every detection at once, without its hold-off time, and to blink its LED on each detection. The tablet shall show each detection live and end the test after a time limit or when the user stops it.
-COMMENT: Open: time limit (for example 3 minutes).
+STATEMENT: During a walk test the tablet shall tell the motion sensor to report every detection at once, without its hold-off time, and to blink its LED on each detection. The tablet shall show each detection live and end the test after 3 minutes or when the user stops it. The sensor shall also end the test by itself after 3 minutes, so that a lost connection cannot keep it running.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-008
@@ -1095,7 +1095,11 @@ STATEMENT: Smart plug, relay, climate (with heat alarm), leak, valve, contact, s
 UID: SYS-OSN-001
 STATUS: Draft
 TITLE: Smart plug control
-STATEMENT: The tablet shall switch a smart plug on and off through the bridge and read back its state.
+STATEMENT: >>>
+The tablet shall switch a smart plug on and off through the bridge and read back its state. After a power cut, a smart plug shall return to the state set for it: off, on or its last state (default: last state).
+
+A button on the outside of the plug shall switch it by hand, without the tablet. The plug shall report its new state, and the tablet shall show it.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-001
@@ -1105,9 +1109,11 @@ UID: SYS-OSN-002
 STATUS: Draft
 TITLE: Relay control
 STATEMENT: >>>
-The tablet shall switch a relay on and off through the bridge and read back its state, like a smart plug ([LINK: SYS-DVC-009, SYS-DVC-009]). After a power cut, a relay shall return to the state set for it: off, on or its last state.
+The tablet shall switch a relay on and off through the bridge and read back its state, like a smart plug ([LINK: SYS-DVC-009, SYS-DVC-009]). After a power cut, a relay shall return to the state set for it: off, on or its last state (default: off).
+
+A relay shall have an input for an ordinary wall switch, which shall switch it by hand, without the tablet. The relay shall report its new state, and the tablet shall show it.
 <<<
-COMMENT: Open: default state after a power cut (for example off); a timed pulse mode for gates and dry contacts.
+COMMENT: Off by default, because a gate motor or a heater must not start unexpectedly. Open: a timed pulse mode for gates and dry contacts.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-011
@@ -1116,8 +1122,8 @@ RELATIONS:
 UID: SYS-OSN-003
 STATUS: Draft
 TITLE: Climate readings
-STATEMENT: A climate sensor shall report temperature and humidity at a set interval and when a value changes by more than a set step. The tablet shall store values in degrees Celsius and show them in Celsius or Fahrenheit.
-COMMENT: Open: report interval and step.
+STATEMENT: A climate sensor shall report temperature and humidity every 10 minutes, and earlier when the temperature changes by 0.3 °C or the humidity by 2 %, but at most once a minute. The tablet shall store values in degrees Celsius and show them in Celsius or Fahrenheit.
+COMMENT: Open: the values, to be checked with a battery measurement.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-002
@@ -1136,7 +1142,7 @@ UID: SYS-OSN-005
 STATUS: Draft
 TITLE: Leak sensor
 STATEMENT: >>>
-A leak sensor shall report a leak at once and sound its own buzzer until it is dry or the alarm is silenced from the tablet or web app ([LINK: SYS-ALM-007, SYS-ALM-007]). The tablet shall treat a leak as an alarm in every mode and show the sensor as "Dry" again when it reports dry. When a sensor reports dry after a leak, the tablet shall show a tip to clean and check the sensor, with a link to that help page.
+A leak sensor shall report a leak at once and sound its own buzzer until it is dry or the alarm is silenced from the tablet or web app ([LINK: SYS-ALM-007, SYS-ALM-007]). After the first 3 minutes the buzzer shall only beep every 30 seconds, to save the battery. The tablet shall treat a leak as an alarm in every mode and show the sensor as "Dry" again when it reports dry. When a sensor reports dry after a leak, the tablet shall show a tip to clean and check the sensor, with a link to that help page.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1150,11 +1156,12 @@ STATEMENT: >>>
 A valve shall open and close on a command from the tablet and report its state: Open, Closed, Moving or Stuck.
 
 - The tablet and the web app shall send these commands like a switching device ([LINK: SYS-DVC-009, SYS-DVC-009]), with the same permissions.
-- If the valve does not reach the commanded position within a time limit, it shall report Stuck and the tablet shall send a warning to review.
-- The valve shall run on mains power with a battery backup, so it can still close during a power cut.
+- If the valve does not reach the commanded position within 30 seconds, it shall try once more. If that fails too, it shall report Stuck and the tablet shall send a warning to review.
+- The valve shall run on mains power with a battery backup, so it can still close during a power cut. It shall stay in its position when the power goes or comes back. The battery shall last to report the power cut and to close the valve at least once 24 hours after the power went out.
+- The valve shall also open and close by hand without power, and report its new position.
 - Once a month the valve shall move a short way and back, so it does not seize; it shall skip this while a leak alarm is active.
 <<<
-COMMENT: Open: time limit (for example 30 seconds); backup battery life.
+COMMENT: Open: the 30 seconds and the 24 hours, which depend on the chosen motor and battery.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-010
@@ -1184,15 +1191,14 @@ UID: SYS-OSN-009
 STATUS: Draft
 TITLE: Smoke
 STATEMENT: >>>
-A smoke sensor shall sound its own siren and report at once. The tablet shall treat it as an alarm in every mode.
+A smoke sensor shall run on a battery, sound its own siren and report at once. The tablet shall treat it as an alarm in every mode.
 
-- A hush button on the outside of the sensor, which is also its test button, shall mute its siren for a set time; the siren shall sound again if smoke is still there.
-- The siren shall not be muted remotely.
+- The sensor shall work on its own and have a hush and test button ([LINK: SYS-OSN-013, SYS-OSN-013]).
+- The sensor is our own device and shall pass the EN 14604 tests before it is sold.
 - When a smoke sensor is added, the tablet shall create two maintenance reminders for it ([LINK: SYS-RMD-003, SYS-RMD-003]): a monthly test and a replacement 10 years after it was added; removing the sensor shall remove them.
 <<<
 COMMENT: >>>
 EN 14604 allows a time-limited silence at the sensor.
-Open: certified third-party detector or own sensor (EN 14604 in the EU); hush time (for example 10 minutes).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1203,11 +1209,12 @@ UID: SYS-OSN-010
 STATUS: Draft
 TITLE: Heat alarm
 STATEMENT: >>>
-A climate sensor shall measure the temperature every few seconds. When the temperature passes a fixed limit or rises faster than a set rate, the sensor shall send a heat alarm to the tablet immediately, without waiting for its next regular climate report ([LINK: SYS-OSN-003, SYS-OSN-003]). The tablet shall treat this as an alarm in every mode.
+A climate sensor shall measure the temperature every 10 seconds. When the temperature reaches 57 °C, or rises by 8 °C or more within a minute, and the next measurement confirms it, the sensor shall send a heat alarm to the tablet immediately, without waiting for its next regular climate report ([LINK: SYS-OSN-003, SYS-OSN-003]). The tablet shall treat this as an alarm in every mode.
 <<<
 COMMENT: >>>
 Checking locally costs little battery; only the report uses the radio.
-Open: limit and rate (for example 57 degrees Celsius, 8 degrees per minute); check interval.
+The sensor has no siren, so without the tablet a heat alarm stays silent; it does not replace a smoke sensor.
+Open: the check interval, to be checked with a battery measurement.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1218,17 +1225,38 @@ UID: SYS-OSN-011
 STATUS: Draft
 TITLE: Gas sensor
 STATEMENT: >>>
-A gas sensor shall run on a long-life battery or on mains power, report a gas leak at once and sound its own siren. The tablet shall treat it as an alarm in every mode and show what to do.
+A gas sensor shall run on a battery, detect natural gas (methane), report a gas leak at once and sound its own siren. The tablet shall treat it as an alarm in every mode and show what to do.
 
 - While a gas alarm is active, the tablet shall not switch any smart plug or relay, including from routines and the web app, because switching can make a spark.
-- A hush button on the sensor shall mute its siren for a set time; the siren shall sound again if gas is still there.
-- The siren shall not be muted remotely.
+- The sensor shall work on its own and have a hush and test button ([LINK: SYS-OSN-013, SYS-OSN-013]).
+- The sensor is our own device and shall pass the EN 50194 tests before it is sold.
 <<<
 COMMENT: >>>
-A battery with a low-power MEMS sensor (for example Figaro TGS8410, about 5 years) is preferred, as it also works during power cuts; with mains power, a backup battery for power cuts.
-Open: battery or mains; propane support and EN 50194 certification; carbon monoxide; hush time (for example 10 minutes).
+On a battery it also works during power cuts and can be mounted where no socket is.
+Open: the gas element (candidate: Figaro TGS8410, about 5 years on a 2400 mAh battery for the element alone; ask Figaro about EN 50194); the battery life of the whole sensor; carbon monoxide. Later: propane.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OSN-009
+
+[REQUIREMENT]
+UID: SYS-OSN-013
+STATUS: Draft
+TITLE: Smoke and gas sensors work on their own
+STATEMENT: >>>
+Smoke and gas sensors shall detect and sound their own siren without the tablet, without Bluetooth and before they are paired. They cannot be paused ([LINK: SYS-SNS-009, SYS-SNS-009]).
+
+Each shall have one button on the outside:
+
+- During an alarm, a press shall mute the sensor's own siren for 10 minutes. The siren shall sound again if the danger is still there. The alarm on the tablet shall go on until it is silenced there.
+- At any other time, a press shall test the sensor with a short siren sound. The tablet shall show "Test passed" or "Test failed", with no alarm and no notification.
+
+The siren shall not be muted remotely. A firmware update shall never run during an alarm.
+<<<
+COMMENT: Open: check the 10 minutes against EN 14604 and EN 50194 before selling.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OSN-007
 - TYPE: Parent
   VALUE: CUS-OSN-009
 
@@ -1316,7 +1344,7 @@ RELATIONS:
 UID: SYS-ALM-005
 STATUS: Draft
 TITLE: Check before arming
-STATEMENT: Before arming, the tablet shall list sensors that are tampered, offline, paused or warming up. With "arm anyway" those sensors shall be excluded from this arming only, and the exclusion recorded. An excluded sensor shall be included again as soon as it returns to normal; any later change shall be handled like any other sensor's event. When a routine arms the home, it shall arm anyway and send a condition notification listing the excluded sensors.
+STATEMENT: Before arming, the tablet shall list sensors that are tampered, offline, faulty, paused, calibrating or updating. With "arm anyway" those sensors shall be excluded from this arming only, and the exclusion recorded. An excluded sensor shall be included again as soon as it returns to normal; any later change shall be handled like any other sensor's event. When a routine arms the home, it shall arm anyway and send a condition notification listing the excluded sensors.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-003
@@ -1328,10 +1356,10 @@ TITLE: Alarm rules
 STATEMENT: >>>
 The tablet shall decide whether an event starts an alarm from the event type and the mode:
 
-- Motion: only when armed.
+- Motion: only when armed, and not from a sensor with "Pets in this room" turned on ([LINK: SYS-MOT-006, SYS-MOT-006]).
 - Door or window opened: when armed or in night mode.
 - Leak, smoke, high heat and gas: always.
-- Sensor tamper, sensor reset and tablet tamper: when armed or in night mode.
+- Sensor tamper and tablet tamper: when armed or in night mode.
 - Contact lost with all sensors for 2 minutes ([LINK: SYS-SNS-016, SYS-SNS-016]): when armed or in night mode.
 - Paused or excluded sensor: never.
 
@@ -1339,6 +1367,7 @@ The rules shall run on the tablet only. They are fixed in the tablet software an
 
 - the mode;
 - paused and excluded sensors;
+- "Pets in this room" for a motion sensor;
 - the delays ([LINK: SYS-ALM-004, SYS-ALM-004]).
 <<<
 RELATIONS:
@@ -2250,7 +2279,7 @@ RELATIONS:
 UID: SYS-OWN-014
 STATUS: Draft
 TITLE: Home security permission
-STATEMENT: The tablet and the cloud shall allow arming, disarming, pausing and resuming sensors only to users with the home security permission, or at the tablet with the admin PIN.
+STATEMENT: The tablet and the cloud shall allow arming, disarming, pausing and resuming sensors, and changing "Pets in this room", only to users with the home security permission, or at the tablet with the admin PIN.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-010
@@ -2723,15 +2752,18 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-UPD-006
 STATUS: Draft
-TITLE: Retry failed sensor updates
+TITLE: Sensor update
 STATEMENT: >>>
-A sensor shall keep running its current firmware until the new image has been received completely and its checksum checked (the tablet checks the signature before sending it); a failed or interrupted update shall never leave a sensor without working firmware.
+A sensor detects nothing while its new firmware arrives, because it replaces the old one. The tablet shall therefore:
 
-- A failed sensor update shall be retried up to 3 times: at once, then in the next update windows ([LINK: SYS-UPD-007, SYS-UPD-007]), and only while the sensor's battery is Good and its signal is good enough.
-- If the update method allows it, a broken-off transfer shall continue where it stopped instead of starting over.
-- After the last failed attempt, the tablet shall stop trying, keep the sensor on its current version and show a condition notification "Sensor update failed" for that sensor with a "Try again" action; it shall clear after a successful update.
+- start a sensor update only while the sensor's battery is Good and its signal is good enough; otherwise the sensor keeps its current firmware, and the tablet tries again in the next update window ([LINK: SYS-UPD-007, SYS-UPD-007]);
+- update one sensor at a time, aiming for less than 1 minute per sensor;
+- continue a broken-off transfer at once where it stopped, and again every time the sensor can be reached, until the update is complete;
+- show a condition notification "Sensor is not protecting the home: update not finished" when the sensor is not working again 5 minutes after the start. It clears when the sensor works.
+
+A broken-off update shall never make a sensor unreachable: it shall always be able to receive firmware again, also after a battery change.
 <<<
-COMMENT: Standard TI OAD restarts a transfer from the beginning; resuming needs support in the sensor firmware.
+COMMENT: The old version cannot come back by itself; a bad firmware is fixed with another update, so each release is first tested on a real sensor. Open: the 1 minute, to be measured.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001
@@ -2750,6 +2782,13 @@ With "ask me first":
 - the tablet shall show an "Update available" information notification as soon as an update is found, with the actions "Install now" and "Tonight";
 - it shall install nothing until one is chosen;
 - security updates still install automatically ([LINK: SYS-UPD-010, SYS-UPD-010]).
+
+A sensor shall be updated only when the alarm does not need it:
+
+- a motion sensor while the home is disarmed or in night mode;
+- a contact sensor only while the home is disarmed. If the home is in night mode or armed during the whole window, the tablet shall update it the next time the home is disarmed, also outside the window;
+- a smoke, gas or leak sensor never automatically, also not for a security update: the tablet shall show "Update available" with "Install now" and repeat it once a week until it is installed;
+- any other sensor in the window.
 
 The web app shall be updated by the service operator with no user action.
 <<<

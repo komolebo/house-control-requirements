@@ -82,16 +82,18 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 **Events**
 
 - **Detection**: a sensor noticed something, such as motion, a water leak or an opened door. Most detections are harmless and are not alarms ([LINK: CUS-NTF-002, CUS-NTF-002]).
+- **Sensor event**: a sensor's report that something happened, such as motion, a door opening, tamper, a leak or a fault. Core confirms each one ([LINK: PROTO-BLE-006, PROTO-BLE-006]).
+- **Sensor reading**: a value a sensor measured, such as temperature, humidity or battery voltage. It needs no confirmation, because a newer value soon replaces it.
 - **Alarm**: a detection the system treats as danger, such as motion while the home is armed or any water leak ([LINK: CUS-ALM-004, CUS-ALM-004]). The siren sounds, and the alarm must be acknowledged.
 - **Armed / disarmed**: whether the home is protected against intruders. Armed means nobody should be home: motion or an opened door causes an alarm after the entry delay. Disarmed means people are home: motion is only a detection. Danger sensors such as the leak sensor cause an alarm in both states ([LINK: CUS-ALM-001, CUS-ALM-001], [LINK: CUS-ALM-004, CUS-ALM-004]). The interface may call it "away mode". Night mode is a partial arming for when people are at home: doors and windows are watched, motion is not ([LINK: CUS-ALM-006, CUS-ALM-006]).
 - **Exit delay / entry delay**: the time after arming to leave the home, and the time after coming in to disarm before the siren sounds ([LINK: CUS-ALM-002, CUS-ALM-002]).
 - **Entry path**: the sensors a person passes on the way in to the tablet, such as the front door and the hallway motion sensor. Only they start the entry delay; any other sensor sounds the alarm at once while armed ([LINK: CORE-ALM-004, CORE-ALM-004]).
-- **Notification**: a message to a user about anything: an alarm, a chosen detection, or a change to their account or tablets. It needs no acknowledgment. Not to be confused with BLE GATT notifications and indications, which are technical terms of the bridge and sensors.
+- **Notification**: a message to a user about anything: an alarm, a chosen detection, or a change to their account or tablets. It needs no acknowledgment. Not to be confused with a BLE notification.
 - **Notification kinds**: alarm, warning to review, condition, request and information. They differ in how they end: an alarm and a warning to review end only when acknowledged; a condition clears itself when the reason is gone; a request ends when someone decides or it expires; information needs nothing and stays as history ([LINK: CUS-NTF-001, CUS-NTF-001]).
 - **Notification action**: a button in a notification that performs an action directly, such as "Approve" or "Disarm", without opening the app first. Offered only to users with the needed permission ([LINK: CUS-NTF-006, CUS-NTF-006]).
 - **Pop-up**: a short message that the browser or phone shows outside the web app, to tell the user about a new notification. It is not a notification itself. See also Dialog ([LINK: CUS-NTF-005, CUS-NTF-005], [LINK: SYS-NTF-009, SYS-NTF-009]).
 - **Dialog**: a window inside the web app or on the tablet that opens over the current screen and waits for the user's answer, such as "Remove this device?". It is neither a notification nor a pop-up.
-- **Tamper**: someone opening or interfering with a sensor, reported by the sensor's tamper switch.
+- **Tamper**: someone opening a sensor, taking it out of its mount or interfering with it, reported by the sensor's tamper switch.
 - **Calibration**: the time after a sensor starts when it measures its surroundings before it begins detecting.
 - **Detection state**: whether a sensor currently detects (for example, motion seen or not).
 - **Hold-off**: the time after a detection during which the sensor does not detect again.
@@ -119,6 +121,9 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **PROTO.1 to PROTO.5**: the named protocols between the parts of the system, defined in house-control-proto. PROTO.1: tablet front end to core (local WebSocket); remote control from the web app uses the same messages. PROTO.2: core to cloud, over the tablet's outgoing encrypted connection; carries PROTO.1 messages, membership updates, notifications, backups and updates. PROTO.3: web app to cloud backend, over HTTPS and an encrypted WebSocket. PROTO.4: core to bridge, over UART using HCI. PROTO.5: bridge to sensors, over BLE (GATT): values, settings and firmware updates.
 - **Ping**: an empty message that only asks "is this connection still alive?". The side that opened the connection sends it (the tablet's screen on PROTO.1, the web app on PROTO.3); the other side only answers with a pong ([LINK: PROTO-COM-010, PROTO-COM-010]).
 - **Heartbeat**: the message a linked tablet sends to the cloud every 30 seconds on PROTO.2, with its arming mode. It also does the ping's job. When heartbeats stop, the cloud tells the users ([LINK: SYS-ALM-012, SYS-ALM-012], [LINK: PROTO-CLD-012, PROTO-CLD-012]).
+- **BLE notification**: a Bluetooth message that a sensor sends by itself, without an answer. Not a message to the user; see Notification.
+- **BLE indication**: like a BLE notification, but the tablet's Bluetooth software answers that it arrived. That answer does not prove that core has handled it, so sensor events use an event confirmation instead.
+- **Event confirmation**: core's message to a sensor that it has handled a sensor event. Until then the sensor keeps the event and sends it again ([LINK: PROTO-BLE-006, PROTO-BLE-006]).
 
 **Abbreviations**
 
