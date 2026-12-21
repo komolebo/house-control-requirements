@@ -1394,7 +1394,7 @@ UID: PROTO-BLE-004
 STATUS: Draft
 TITLE: Pairing advertising
 STATEMENT: >>>
-- A sensor that is not paired shall advertise for pairing only during its pairing window: after a short button press, or after power-on (pull-tab removed, or battery taken out and in).
+- A sensor that is not paired shall advertise for pairing only during its pairing window: after a short button press, after power-on (pull-tab removed, or battery taken out and in), or after a factory reset.
 - The advertisement shall include its type and protocol version, so the tablet can show what was found before connecting.
 - Outside the pairing window, a paired sensor shall talk only to the tablet it is bonded with.
 <<<
@@ -1527,8 +1527,8 @@ STATUS: Draft
 TITLE: Unpairing and reset
 STATEMENT: >>>
 - Unpairing ([LINK: SYS-DVC-014, SYS-DVC-014]): core shall send the sensor a forget command; the sensor confirms, then deletes its keys and settings. If the sensor cannot be reached, core deletes the bond anyway.
-- Reset by long press ([LINK: SYS-SNS-012, SYS-SNS-012]): the sensor deletes its keys and settings at once, without telling core.
-- After either, the sensor shall advertise for pairing only once its pairing window is opened again ([LINK: PROTO-BLE-004, PROTO-BLE-004]).
+- Reset by long press ([LINK: SYS-SNS-012, SYS-SNS-012]): the sensor deletes its keys and settings at once, without telling core, and opens its pairing window ([LINK: PROTO-BLE-004, PROTO-BLE-004]).
+- After a forget command, the sensor shall advertise for pairing only once its pairing window is opened again, so that the tablet does not at once offer the sensor the user has just removed.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1577,7 +1577,21 @@ STATEMENT: Software updates for every part of the system.
 UID: PROTO-UPD-001
 STATUS: Draft
 TITLE: Update error codes
-STATEMENT: The update messages of every interface shall use one shared list of update error codes, at least: bad signature, wrong hardware variant, version not allowed (skips a mandatory version or goes back), battery too low, not enough space, transfer broken, checksum wrong, install failed and rolled back, not now (alarm, entry or exit delay), cancelled, timeout.
+STATEMENT: >>>
+The update messages of every interface shall use one shared list of update error codes, at least:
+
+- bad signature;
+- wrong hardware variant;
+- version not allowed (skips a mandatory version or goes back);
+- battery too low;
+- not enough space;
+- transfer broken;
+- checksum wrong;
+- install failed and rolled back;
+- not now (alarm, entry or exit delay);
+- cancelled;
+- timeout.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-006

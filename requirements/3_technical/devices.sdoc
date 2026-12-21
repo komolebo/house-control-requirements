@@ -29,7 +29,13 @@ UID: DEV-DVC-001
 STATUS: Draft
 TITLE: Pairing window
 STATEMENT: >>>
-A sensor that is not paired shall open its pairing window for 10 minutes after a short button press and after every power-on (pull-tab removed, or battery taken out and in). Each of these shall start the 10 minutes again. The window shall close early when the sensor is paired. A watchdog restart or a factory reset shall not open it.
+A sensor that is not paired shall open its pairing window for 10 minutes after:
+
+- a short button press;
+- every power-on (pull-tab removed, or battery taken out and in);
+- a factory reset ([LINK: DEV-SNS-008, DEV-SNS-008]).
+
+Each of these shall start the 10 minutes again. The window shall close early when the sensor is paired. A watchdog restart or a forget command ([LINK: DEV-DVC-008, DEV-DVC-008]) shall not open it.
 
 A paired sensor shall ignore a short press; only a factory reset or a forget command makes it free to pair again.
 <<<
@@ -273,7 +279,7 @@ On a factory reset the sensor shall, in this order:
 
 1. blink ([LINK: DEV-SNS-006, DEV-SNS-006]);
 2. delete its keys, settings and kept reports;
-3. restart.
+3. restart and open the pairing window ([LINK: DEV-DVC-001, DEV-DVC-001]).
 <<<
 COMMENT: No report to the tablet, so the user never waits: opening the case to reach the button has already reported tamper.
 RELATIONS:
@@ -550,7 +556,7 @@ The climate sensor shall report a heat alarm at once, as an event ([LINK: DEV-SN
 - 57 °C or more;
 - a rise of 8 °C or more within the last minute.
 
-The once-a-minute limit of [LINK: DEV-OSN-005, DEV-OSN-005] shall not apply to it. The sensor shall report "heat over" when the temperature has stayed below 50 °C, without such a rise, for 5 minutes.
+The heat alarm shall be sent at once, also within a minute of the last reading ([LINK: DEV-OSN-005, DEV-OSN-005]). The sensor shall report "heat over" when the temperature has stayed below 50 °C, without such a rise, for 5 minutes.
 <<<
 COMMENT: Two measurements, so that one wrong reading causes no alarm. "Heat over" does not end the alarm; a person acknowledges it.
 RELATIONS:
@@ -640,7 +646,7 @@ The sensor shall update its firmware over Bluetooth with TI's on-chip update (OA
 
 1. Check the request while the old firmware still runs: battery ([LINK: PROTO-UPD-011, PROTO-UPD-011]), hardware variant and size. If a check fails, refuse and keep the old firmware.
 2. Restart into the small update program and receive the new firmware over the fast connection ([LINK: PROTO-BLE-008, PROTO-BLE-008]), with the largest data blocks the connection allows.
-3. Check the checksum of the whole firmware. Start it only if the checksum is right; otherwise ask for it again.
+3. Check the checksum of the whole firmware: the CRC32 in the firmware's image header. Start it only if the checksum is right; otherwise ask for it again.
 4. After the start, report the new version and the current state ([LINK: DEV-SNS-004, DEV-SNS-004]).
 <<<
 COMMENT: The current code skips the check when an update is requested (verifyStatus is always success); step 1 replaces this.

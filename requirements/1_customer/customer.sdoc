@@ -639,7 +639,7 @@ Each sensor shall be delivered with a battery pull-tab, so that it stays off unt
 Each sensor shall have one button, reachable only with the case open:
 
 - a short press starts pairing mode; on a sensor that is already paired it does nothing;
-- a long press (10 seconds) resets the sensor to its factory settings, so that it forgets its keys and settings. Opening the case to reach the button already counts as tampering ([LINK: CUS-SNS-001, CUS-SNS-001]); the reset itself is not reported.
+- a long press (10 seconds) resets the sensor to its factory settings, so that it forgets its keys and settings, and then starts pairing mode. Opening the case to reach the button already counts as tampering ([LINK: CUS-SNS-001, CUS-SNS-001]); the reset itself is not reported.
 
 Smoke and gas sensors also have a second button on the outside, to test them and to mute them ([LINK: CUS-OSN-007, CUS-OSN-007], [LINK: CUS-OSN-009, CUS-OSN-009]). A smart plug also has a second button on the outside, to switch it ([LINK: CUS-OSN-001, CUS-OSN-001]).
 

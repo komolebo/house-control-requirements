@@ -885,7 +885,7 @@ STATEMENT: >>>
 The button shall be reachable only with the case open, behind the tamper switch.
 
 - A short press of a sensor's button shall start pairing mode. The LED shall blink slowly while it lasts. On a sensor that is already paired, a short press shall do nothing.
-- A long press of 10 seconds shall reset the sensor to its factory settings: it forgets its keys and settings. It does not report the reset: opening the case already reports tamper ([LINK: SYS-SNS-001, SYS-SNS-001]), and the tablet then shows the sensor as offline ([LINK: SYS-SNS-016, SYS-SNS-016]).
+- A long press of 10 seconds shall reset the sensor to its factory settings: it forgets its keys and settings, and then starts pairing mode. It does not report the reset: opening the case already reports tamper ([LINK: SYS-SNS-001, SYS-SNS-001]), and the tablet then shows the sensor as offline ([LINK: SYS-SNS-016, SYS-SNS-016]).
 
 The product firmware shall have no off function. Smoke and gas sensors shall also have a second button on the outside for test and hush ([LINK: SYS-OSN-009, SYS-OSN-009], [LINK: SYS-OSN-011, SYS-OSN-011]); it shall not start pairing or reset.
 <<<
