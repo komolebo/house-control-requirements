@@ -93,6 +93,19 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-001
 
+[REQUIREMENT]
+UID: CLOUD-CTL-006
+STATUS: Draft
+TITLE: Alarm over every page
+STATEMENT: >>>
+On every page, the web app shall keep its PROTO.3 connection and the live state. While any of the user's tablets has an active alarm that the user may see ([LINK: SYS-OWN-014, SYS-OWN-014]), the web app shall show the front end's alarm page ([LINK: FRONT-HOM-002, FRONT-HOM-002]) over every page.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-003
+- TYPE: Parent
+  VALUE: SYS-ALM-007
+
 [[/SECTION]]
 
 [[SECTION]]
