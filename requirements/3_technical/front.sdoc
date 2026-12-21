@@ -257,9 +257,11 @@ RELATIONS:
 [REQUIREMENT]
 UID: FRONT-PLT-003
 STATUS: Draft
-TITLE: React and TypeScript
-STATEMENT: The front end shall be written in TypeScript with strict checks, using React.
-COMMENT: Today: React 18, MUI, webpack.
+TITLE: React, TypeScript and Vite
+STATEMENT: >>>
+The front end shall be written in TypeScript with strict checks, using React, and built with Vite. One Vite configuration shall build both the tablet app and the package for the web app. Components shall come from MUI, styled only through the design tokens ([LINK: FRONT-ACC-002, FRONT-ACC-002]).
+<<<
+COMMENT: Today: Create React App (no longer maintained) and a webpack configuration for the package; the move to Vite is house-control-front#3.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
@@ -286,7 +288,9 @@ The pages shall be made for touch:
 
 - designed for the tablet's 10.1 inch screen, 1920 × 1200, landscape, shown at a scale of 1.5 (1280 × 800 CSS pixels);
 - also usable in the web app down to a phone width of 360 CSS pixels ([LINK: FRONT-CTL-002, FRONT-CTL-002]);
-- no fixed-pixel layouts: icons as vector graphics, images at least 2× size;
+- layouts shall adapt to the width, not be fixed in pixels;
+- icons shall be vector graphics (SVG);
+- photos and other non-vector images shall be stored at twice the width and height they take on the page, so they stay sharp on the 1.5 scale;
 - no hover, and every control at least 48 by 48 CSS pixels.
 <<<
 COMMENT: 1920 × 1200 matches newer and premium panels. The scale keeps text and controls the same physical size as on a 1280 × 800 panel.
