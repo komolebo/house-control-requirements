@@ -28,13 +28,47 @@ The bridge's part of finding and pairing sensors ([LINK: SYS-DVC, SYS-DVC]). As 
 UID: BRIDGE-DVC-001
 STATUS: Draft
 TITLE: Listening next to connections
-STATEMENT: The bridge shall be able to listen for advertisements (scan) while it keeps its connections to all paired sensors, with the scan duty cycle that core sets. Connection events with paired sensors shall have priority over scanning.
+STATEMENT: The bridge shall scan while it keeps its connections to all paired sensors, with the duty cycle core sets. Connections shall have priority over scanning.
 COMMENT: Power is no concern on the bridge (mains-powered tablet); the limit is radio time. Core sets the duty cycle (CORE-DVC-003).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-003
 - TYPE: Parent
   VALUE: SYS-DVC-002
+
+[REQUIREMENT]
+UID: BRIDGE-DVC-002
+STATUS: Draft
+TITLE: Connections at once
+STATEMENT: >>>
+The bridge shall hold connections to at least 20 sensors at once ([LINK: PROTO-BLE-009, PROTO-BLE-009]), including one being paired.
+<<<
+COMMENT: Core pairs only while fewer than 20 sensors are paired (CORE-DVC-007), so 20 connections are always enough.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-006
+
+[REQUIREMENT]
+UID: BRIDGE-DVC-003
+STATUS: Draft
+TITLE: Sensor security features
+STATEMENT: The bridge shall support the controller features the sensors need: link encryption and P-256 key generation for LE Secure Connections.
+COMMENT: The sensors are BLE 4.2 (CC2640R2F). Zephyr's controller has these features only when they are enabled in its build.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-004
+
+[REQUIREMENT]
+UID: BRIDGE-DVC-004
+STATUS: Draft
+TITLE: Keys only in RAM
+STATEMENT: >>>
+The bridge shall keep link keys only in RAM and lose them at a reset ([LINK: PROTO-BRG-005, PROTO-BRG-005]).
+<<<
+COMMENT: So a removed or replaced bridge chip holds no keys.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-004
 
 [[/SECTION]]
 
@@ -43,7 +77,7 @@ UID: BRIDGE-PLT
 TITLE: Platform and infrastructure
 
 [TEXT]
-STATEMENT: Servers, databases and connections the component runs on.
+STATEMENT: Chip, firmware and the connection to core.
 
 [REQUIREMENT]
 UID: BRIDGE-PLT-001
@@ -53,7 +87,7 @@ STATEMENT: The bridge shall use a Nordic nRF52840 Bluetooth Low Energy chip with
 COMMENT: Documented with BlueZ on Linux. Parts and the TI alternative: bom/parts.csv.
 RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-CTL-001
+  VALUE: SYS-TAB-001
 
 [REQUIREMENT]
 UID: BRIDGE-PLT-002
@@ -62,7 +96,7 @@ TITLE: UART link
 STATEMENT: The bridge shall connect to the tablet over UART.
 RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-CTL-001
+  VALUE: SYS-TAB-001
 
 [REQUIREMENT]
 UID: BRIDGE-PLT-003
@@ -71,6 +105,101 @@ TITLE: HCI
 STATEMENT: The bridge shall expose the Bluetooth controller to the tablet through HCI.
 RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-CTL-001
+  VALUE: SYS-TAB-001
+
+[REQUIREMENT]
+UID: BRIDGE-PLT-004
+STATUS: Draft
+TITLE: Version
+STATEMENT: >>>
+The bridge shall report its firmware version, hardware variant and PROTO.4 version through an own HCI command ([LINK: PROTO-BRG-002, PROTO-BRG-002]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-002
+- TYPE: Parent
+  VALUE: SYS-UPD-005
+
+[REQUIREMENT]
+UID: BRIDGE-PLT-005
+STATUS: Draft
+TITLE: Answer and watchdog
+STATEMENT: >>>
+- The bridge shall answer every HCI command within 1 second ([LINK: PROTO-BRG-003, PROTO-BRG-003]).
+- A watchdog shall restart the bridge when its firmware hangs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-006
+- TYPE: Parent
+  VALUE: SYS-IFC-008
+
+[REQUIREMENT]
+UID: BRIDGE-PLT-006
+STATUS: Draft
+TITLE: Reset and boot pins
+STATEMENT: The bridge's reset pin and boot pin shall be wired to the tablet, so core can reset the bridge and start its bootloader.
+COMMENT: Core resets the bridge when it stops answering (PROTO-BRG-003) and holds the boot pin during a reset to update it (BRIDGE-UPD-001).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-008
+
+[REQUIREMENT]
+UID: BRIDGE-PLT-007
+STATUS: Draft
+TITLE: No lost data
+STATEMENT: >>>
+The bridge shall not drop sensor data:
+
+- Core to sensor: when the bridge's buffers are full, core shall wait (HCI buffer count, RTS/CTS).
+- Sensor to core: when the UART to core is busy, the bridge shall keep received packets in its buffers; when they are full, it shall stop confirming new packets on the radio, so the sensor keeps and resends them. The connection stays up.
+- When a connection is lost, the bridge shall discard that connection's waiting data and report the loss; core resends.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-003
+- TYPE: Parent
+  VALUE: SYS-IFC-006
+
+[REQUIREMENT]
+UID: BRIDGE-PLT-008
+STATUS: Draft
+TITLE: Debug port locked
+STATEMENT: The bridge chip's debug port (SWD) shall be locked in production units.
+COMMENT: Stops reading or replacing the firmware with a probe (nRF52840 APPROTECT). Updates go over the UART.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-003
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: BRIDGE-UPD
+TITLE: Updates and versions
+
+[TEXT]
+STATEMENT: >>>
+The bridge's part of firmware updates ([LINK: PROTO-BRG-008, PROTO-BRG-008]).
+<<<
+
+[REQUIREMENT]
+UID: BRIDGE-UPD-001
+STATUS: Draft
+TITLE: Bootloader
+STATEMENT: The bridge shall use MCUboot with serial recovery: when the boot pin is held during a reset, it shall take new firmware from core over the UART. An update shall never overwrite the bootloader.
+COMMENT: A pin works even when the firmware is broken, so core can always write firmware again.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-009
+
+[REQUIREMENT]
+UID: BRIDGE-UPD-002
+STATUS: Draft
+TITLE: Failed start
+STATEMENT: When new firmware does not start, the bridge shall stay in the bootloader and wait for core.
+COMMENT: Core then writes the last working firmware back (PROTO-BRG-008). Also covers a power cut during an update.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-009
 
 [[/SECTION]]
