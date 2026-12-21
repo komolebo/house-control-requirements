@@ -1349,23 +1349,23 @@ UID: PROTO-BLE-002
 STATUS: Draft
 TITLE: Services per sensor type
 STATEMENT: >>>
-Every sensor shall offer the common services: device information (type, hardware variant, SN, firmware version, protocol version), LED setting and firmware update (OAD). In addition, each sensor type shall offer:
+Every sensor shall offer the common services: device information (type, hardware variant, SN, firmware version, protocol version), fault state, event confirmation and firmware update (OAD). In addition, each sensor type shall offer:
 
-- motion: battery, tamper, detection on and off, motion state, sensitivity (3 to 7 m), pet immunity;
+- motion: battery, tamper, detection on and off, motion state, sensitivity (Low, Normal, High), walk test on and off;
 - contact: battery, tamper, detection on and off, open or closed;
-- leak: battery, tamper, detection on and off, wet or dry;
+- leak: battery, tamper, detection on and off, wet or dry, silence buzzer;
 - climate: battery, tamper, temperature, humidity;
-- smoke: battery, tamper, smoke state;
-- gas: tamper, gas state;
-- smart plug: tamper, switching;
-- relay: switching;
-- valve: battery (backup to mains power), tamper, switching.
+- smoke: battery, tamper, smoke state, test result;
+- gas: battery, tamper, gas state, test result;
+- smart plug: tamper, switching, state after a power cut;
+- relay: switching, state after a power cut;
+- valve: battery (backup to mains power), mains power on or off, tamper, switching, position (Open, Closed, Moving or Stuck).
 
 Battery is the voltage, 2 bytes, in millivolts, measured under load. Switching is the command and the real state, which the device reports after switching.
 <<<
 COMMENT: >>>
 Battery is a voltage in mV in a HomeNET characteristic, not the standard Battery Level percentage; core converts it.
-Open: whether smoke and gas sensors may have detection turned off; whether gas sensors run on battery or mains; power measurement for the smart plug.
+Open: power measurement for the smart plug.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1373,19 +1373,19 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-001
 - TYPE: Parent
-  VALUE: SYS-SNS-004
+  VALUE: SYS-MOT-009
 - TYPE: Parent
   VALUE: SYS-SNS-009
 - TYPE: Parent
   VALUE: SYS-SNS-011
+- TYPE: Parent
+  VALUE: SYS-SNS-019
 - TYPE: Parent
   VALUE: SYS-UPD-006
 - TYPE: Parent
   VALUE: SYS-MOT-001
 - TYPE: Parent
   VALUE: SYS-MOT-005
-- TYPE: Parent
-  VALUE: SYS-MOT-006
 - TYPE: Parent
   VALUE: SYS-DVC-009
 
@@ -1394,7 +1394,7 @@ UID: PROTO-BLE-004
 STATUS: Draft
 TITLE: Pairing advertising
 STATEMENT: >>>
-- A sensor shall advertise for pairing only during its pairing window: after a short button press, or on first power-up after the pull-tab is removed.
+- A sensor that is not paired shall advertise for pairing only during its pairing window: after a short button press, after power-on (pull-tab removed, or battery taken out and in), or after a factory reset.
 - The advertisement shall include its type and protocol version, so the tablet can show what was found before connecting.
 - Outside the pairing window, a paired sensor shall talk only to the tablet it is bonded with.
 <<<
@@ -1430,11 +1430,28 @@ UID: PROTO-BLE-006
 STATUS: Draft
 TITLE: Event reports
 STATEMENT: >>>
-- A sensor shall send a state change as a notification at once.
+- A sensor shall send a state change as a BLE notification at once.
 - Each report shall carry a counter that goes up by one, so core notices a lost report and asks for the current state.
-- Reports made while the sensor was disconnected shall be kept in a small buffer in RAM (at least the last 16 reports; when it is full, the oldest is dropped) and sent after it reconnects.
+- Reports made while the sensor was disconnected shall be kept in a small buffer in RAM (at least 16 reports) and sent after it reconnects.
 - The buffer shall not be written to flash; reports lost when the battery is removed are accepted, because the counter shows the gap and core then reads the current state.
-- Each kept report shall carry its age, the milliseconds since the event, so that core can set the real event time ([LINK: SYS-NTF-003, SYS-NTF-003]).
+- Each report sent late or again shall carry its age, the milliseconds since the event, so that core can set the real event time ([LINK: SYS-NTF-003, SYS-NTF-003]).
+
+**Full buffer.** When the buffer is full, the sensor shall drop reports in this order, the oldest first within each group:
+
+1. sensor readings: temperature, humidity, battery voltage;
+2. everyday events: motion, door or window opened or closed, plug, relay or valve switched;
+3. security and danger events: tamper, fault, restart, critical battery, leak, smoke, gas, heat alarm.
+
+**Confirmation.** Every report except sensor readings and check-ins is a sensor event, and core shall confirm it:
+
+- Core confirms by writing the event's number to the sensor, which confirms all events up to that number.
+- The sensor keeps an event in the buffer until it is confirmed. It sends it again after 10, 20 and 40 seconds, then every 60 seconds, and at once after a reconnect.
+- After a restart of core or a reconnect, core writes the number of the last event it has; the sensor then sends all newer events at once.
+- After a restart, a sensor's counter starts again. Its first report, a sensor event, shall say so and give the reason (power-on, firmware update, factory reset or watchdog), so that core does not take the new numbers for old ones.
+<<<
+COMMENT: >>>
+A BLE indication is not enough: BlueZ answers it, so an event that arrives while core restarts would be lost. When core confirms: CORE-DVC-009.
+The drop order keeps what core cannot find out later: after a reconnect it reads the current state, but a case opened and closed again leaves no other trace.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1443,19 +1460,21 @@ RELATIONS:
   VALUE: SYS-IFC-007
 - TYPE: Parent
   VALUE: SYS-NTF-003
+- TYPE: Parent
+  VALUE: SYS-UPD-008
 
 [REQUIREMENT]
 UID: PROTO-BLE-007
 STATUS: Draft
 TITLE: Link security
 STATEMENT: >>>
-- Pairing shall use LE Secure Connections with bonding, authenticated by a key printed on the sensor's label and entered or scanned at the tablet ([LINK: SYS-DVC-004, SYS-DVC-004]).
+- Pairing shall use LE Secure Connections with bonding, authenticated by the 6-digit code (passkey) printed on the sensor's label and typed at the tablet ([LINK: SYS-DVC-004, SYS-DVC-004]).
 - Every HomeNET characteristic shall need an encrypted, authenticated link.
 - A paired sensor shall accept connections only from the tablet it is bonded with.
 <<<
 COMMENT: >>>
 Sensors have no screen or keypad, so the default "Just Works" pairing could be intercepted by anyone nearby during the pairing window.
-Open: passkey (6 digits on the label) or out-of-band key (QR code).
+Later: a QR code with a longer key for new sensors; the tablet then supports both, and needs a camera.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1471,10 +1490,18 @@ Each paired sensor shall keep a connection to the bridge. Its connection setting
 - a report reach the bridge within 300 ms;
 - a command reach a mains-powered device (smart plug, relay, valve) within 300 ms;
 - a battery sensor reach its expected battery life ([LINK: SYS-SNS-015, SYS-SNS-015]).
+
+The settings shall be:
+
+- battery sensors: interval 250 ms, peripheral latency 19 (the sensor may listen only every 5 seconds), supervision timeout 15 seconds;
+- mains-powered devices: interval 125 ms, no latency, supervision timeout 15 seconds;
+- any sensor during its firmware update: interval 15 ms, no latency.
+
+A command to a battery sensor, such as pause or start walk test, may therefore take up to about 5 seconds.
 <<<
 COMMENT: >>>
 300 ms leaves room within the 1 s of SYS-CTL-007.
-Open: the settings per sensor type; reports by advertising only, if the bridge cannot hold enough connections (PROTO-BLE-009).
+Open: the settings are calculated, to be tested with 20 devices on the real bridge and a battery measurement; reports by advertising only, if the bridge cannot hold enough connections (PROTO-BLE-009).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1500,8 +1527,8 @@ STATUS: Draft
 TITLE: Unpairing and reset
 STATEMENT: >>>
 - Unpairing ([LINK: SYS-DVC-014, SYS-DVC-014]): core shall send the sensor a forget command; the sensor confirms, then deletes its keys and settings. If the sensor cannot be reached, core deletes the bond anyway.
-- Reset by long press ([LINK: SYS-SNS-012, SYS-SNS-012]): a paired sensor shall send a reset report to core before it deletes its keys and settings.
-- After either, the sensor shall advertise for pairing only after a short button press ([LINK: PROTO-BLE-004, PROTO-BLE-004]).
+- Reset by long press ([LINK: SYS-SNS-012, SYS-SNS-012]): the sensor deletes its keys and settings at once, without telling core, and opens its pairing window ([LINK: PROTO-BLE-004, PROTO-BLE-004]).
+- After a forget command, the sensor shall advertise for pairing only once its pairing window is opened again, so that the tablet does not at once offer the sensor the user has just removed.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1550,7 +1577,21 @@ STATEMENT: Software updates for every part of the system.
 UID: PROTO-UPD-001
 STATUS: Draft
 TITLE: Update error codes
-STATEMENT: The update messages of every interface shall use one shared list of update error codes, at least: bad signature, wrong hardware variant, version not allowed (skips a mandatory version or goes back), battery too low, not enough space, transfer broken, checksum wrong, install failed and rolled back, not now (alarm, entry or exit delay), cancelled, timeout.
+STATEMENT: >>>
+The update messages of every interface shall use one shared list of update error codes, at least:
+
+- bad signature;
+- wrong hardware variant;
+- version not allowed (skips a mandatory version or goes back);
+- battery too low;
+- not enough space;
+- transfer broken;
+- checksum wrong;
+- install failed and rolled back;
+- not now (alarm, entry or exit delay);
+- cancelled;
+- timeout.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-006

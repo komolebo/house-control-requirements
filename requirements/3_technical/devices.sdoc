@@ -16,6 +16,147 @@ Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feat
 <<<
 
 [[SECTION]]
+UID: DEV-DVC
+TITLE: Devices and rooms
+
+[TEXT]
+STATEMENT: >>>
+The sensor's part of pairing, connecting and removal ([LINK: SYS-DVC, SYS-DVC]).
+<<<
+
+[REQUIREMENT]
+UID: DEV-DVC-001
+STATUS: Draft
+TITLE: Pairing window
+STATEMENT: >>>
+A sensor that is not paired shall open its pairing window for 10 minutes after:
+
+- a short button press;
+- every power-on (pull-tab removed, or battery taken out and in);
+- a factory reset ([LINK: DEV-SNS-008, DEV-SNS-008]).
+
+Each of these shall start the 10 minutes again. The window shall close early when the sensor is paired. A watchdog restart or a forget command ([LINK: DEV-DVC-008, DEV-DVC-008]) shall not open it.
+
+A paired sensor shall ignore a short press; only a factory reset or a forget command makes it free to pair again.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-002
+- TYPE: Parent
+  VALUE: SYS-SNS-012
+- TYPE: Parent
+  VALUE: SYS-SNS-013
+
+[REQUIREMENT]
+UID: DEV-DVC-002
+STATUS: Draft
+TITLE: Pairing advertisement
+STATEMENT: >>>
+During the pairing window the sensor shall advertise every 250 ms its pairing-mode mark, type, model and protocol version ([LINK: PROTO-BLE-004, PROTO-BLE-004]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-002
+- TYPE: Parent
+  VALUE: SYS-DVC-003
+
+[REQUIREMENT]
+UID: DEV-DVC-003
+STATUS: Draft
+TITLE: Pairing code
+STATEMENT: >>>
+Each sensor shall have its own random 6-digit pairing code, stored in production and printed on its label. It shall survive a factory reset and a firmware update.
+
+- The sensor shall pair only with LE Secure Connections, authenticated with this code ([LINK: PROTO-BLE-007, PROTO-BLE-007]), and refuse any weaker pairing.
+- After 5 failed tries it shall close the pairing window.
+<<<
+COMMENT: Later: a QR code, as in PROTO-BLE-007.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-004
+
+[REQUIREMENT]
+UID: DEV-DVC-004
+STATUS: Draft
+TITLE: One tablet only
+STATEMENT: >>>
+The sensor shall be paired with one tablet at a time and accept connections only from it. Every HomeNET characteristic shall refuse to be read or written without an encrypted, authenticated link.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-004
+
+[REQUIREMENT]
+UID: DEV-DVC-005
+STATUS: Draft
+TITLE: Failed pairing
+STATEMENT: >>>
+If pairing fails or breaks off, the sensor shall delete the new keys and stay in the pairing window until it closes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-005
+
+[REQUIREMENT]
+UID: DEV-DVC-006
+STATUS: Draft
+TITLE: Reconnect
+STATEMENT: >>>
+After losing its connection, a paired sensor shall advertise to its tablet only, without the pairing-mode mark:
+
+- every 100 ms for the first 30 seconds;
+- then every 2 seconds until it is connected;
+- after a new sensor event ([LINK: DEV-SNS-005, DEV-SNS-005]), every 100 ms again for 30 seconds.
+<<<
+COMMENT: Open: the times, to be checked with a battery measurement on a real sensor.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-003
+- TYPE: Parent
+  VALUE: SYS-SNS-016
+
+[REQUIREMENT]
+UID: DEV-DVC-007
+STATUS: Draft
+TITLE: Connection settings
+STATEMENT: >>>
+The sensor shall use the connection settings for its type ([LINK: PROTO-BLE-008, PROTO-BLE-008]). Between its connection events and measurements it shall sleep. While a sensor event waits for core's confirmation, it shall listen at every interval for up to 2 seconds, so that the confirmation arrives quickly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-007
+- TYPE: Parent
+  VALUE: SYS-SNS-015
+
+[REQUIREMENT]
+UID: DEV-DVC-008
+STATUS: Draft
+TITLE: Forget command
+STATEMENT: >>>
+On a forget command from its tablet ([LINK: PROTO-BLE-010, PROTO-BLE-010]), the sensor shall confirm it, then delete its keys, settings and kept events. It shall not advertise until its pairing window is opened again ([LINK: DEV-DVC-001, DEV-DVC-001]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-014
+
+[REQUIREMENT]
+UID: DEV-DVC-009
+STATUS: Draft
+TITLE: Device information
+STATEMENT: >>>
+The sensor shall report its type, model, hardware variant, SN, firmware version and protocol versions. All except the two versions shall be stored in production and survive a factory reset and a firmware update.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-002
+- TYPE: Parent
+  VALUE: SYS-UPD-002
+- TYPE: Parent
+  VALUE: SYS-UPD-004
+
+[[/SECTION]]
+
+[[SECTION]]
 UID: DEV-SNS
 TITLE: Sensor basics
 
@@ -34,6 +175,188 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-014
 
+[REQUIREMENT]
+UID: DEV-SNS-002
+STATUS: Draft
+TITLE: Critical battery
+STATEMENT: >>>
+When the voltage measured under load ([LINK: DEV-SNS-001, DEV-SNS-001]) falls below the critical limit for the sensor's battery type, the sensor shall report a critically low battery at once.
+<<<
+COMMENT: Open: the limit per battery type.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-011
+
+[REQUIREMENT]
+UID: DEV-SNS-003
+STATUS: Draft
+TITLE: Tamper switch
+STATEMENT: >>>
+The sensor shall report the tamper switch as pressed or released when its state has been stable for 50 ms. It shall also read the switch after start-up and report its state, so that an open case or a sensor out of its mount is not missed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-001
+
+[REQUIREMENT]
+UID: DEV-SNS-004
+STATUS: Draft
+TITLE: Start-up
+STATEMENT: >>>
+After power-on, the sensor shall send no detection or tamper report until its inputs have settled. It shall then report its current state ([LINK: DEV-SNS-003, DEV-SNS-003]) and, as soon as it is connected, its battery voltage ([LINK: DEV-SNS-001, DEV-SNS-001]), so that core notices a new battery at once ([LINK: CORE-SNS-008, CORE-SNS-008]).
+<<<
+COMMENT: Open: the settle time per sensor type. The motion sensor also calibrates (DEV-MOT-002).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-002
+- TYPE: Parent
+  VALUE: SYS-SNS-014
+- TYPE: Parent
+  VALUE: SYS-SNS-017
+
+[REQUIREMENT]
+UID: DEV-SNS-005
+STATUS: Draft
+TITLE: Events until confirmed
+STATEMENT: >>>
+The sensor shall keep each sensor event in RAM until core confirms it, and send it again as in [LINK: PROTO-BLE-006, PROTO-BLE-006]. When the memory is full, it shall drop reports in the order given there. While it waits, or has no connection, it shall keep detecting and shall still sleep between its tasks.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-003
+- TYPE: Parent
+  VALUE: SYS-UPD-008
+
+[REQUIREMENT]
+UID: DEV-SNS-006
+STATUS: Draft
+TITLE: LED
+STATEMENT: >>>
+The sensor shall blink its LED:
+
+- 2 times at power-on;
+- 3 times before a factory reset;
+- every 300 ms during calibration;
+- once per second during the pairing window;
+- once for 100 ms on each detection, only during a walk test.
+
+At all other times the LED shall stay dark.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-005
+- TYPE: Parent
+  VALUE: SYS-SNS-006
+- TYPE: Parent
+  VALUE: SYS-SNS-007
+- TYPE: Parent
+  VALUE: SYS-SNS-008
+- TYPE: Parent
+  VALUE: SYS-SNS-012
+
+[REQUIREMENT]
+UID: DEV-SNS-007
+STATUS: Draft
+TITLE: Button
+STATEMENT: >>>
+The sensor shall debounce its button for 50 ms, then:
+
+- a short press shall start the pairing window, if the sensor is not paired ([LINK: DEV-DVC-001, DEV-DVC-001]);
+- a press of 10 seconds shall start a factory reset ([LINK: DEV-SNS-008, DEV-SNS-008]).
+
+The product firmware shall have no power-off function.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-012
+
+[REQUIREMENT]
+UID: DEV-SNS-008
+STATUS: Draft
+TITLE: Factory reset
+STATEMENT: >>>
+On a factory reset the sensor shall, in this order:
+
+1. blink ([LINK: DEV-SNS-006, DEV-SNS-006]);
+2. delete its keys, settings and kept reports;
+3. restart and open the pairing window ([LINK: DEV-DVC-001, DEV-DVC-001]).
+<<<
+COMMENT: No report to the tablet, so the user never waits: opening the case to reach the button has already reported tamper.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-012
+- TYPE: Parent
+  VALUE: SYS-SNS-006
+
+[REQUIREMENT]
+UID: DEV-SNS-009
+STATUS: Draft
+TITLE: Pause detection
+STATEMENT: >>>
+This applies to every sensor except smoke and gas, which have no pause ([LINK: DEV-OSN-001, DEV-OSN-001]).
+
+While its detection is paused, the sensor shall not measure for detections or report them. It shall still report tamper, battery and check-ins. The sensor shall never resume by itself, also not after a restart or a battery change.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-009
+
+[REQUIREMENT]
+UID: DEV-SNS-010
+STATUS: Draft
+TITLE: Stored settings
+STATEMENT: >>>
+The sensor shall keep its settings and pairing keys in flash, so that they survive a restart and a battery change. It shall write a setting only when its value changes, and confirm it to core only after it is stored.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-010
+
+[REQUIREMENT]
+UID: DEV-SNS-011
+STATUS: Draft
+TITLE: Check-in
+STATEMENT: >>>
+The sensor shall send a check-in with its battery voltage when it has sent nothing else for 60 minutes ([LINK: PROTO-BLE-005, PROTO-BLE-005]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-016
+
+[REQUIREMENT]
+UID: DEV-SNS-012
+STATUS: Draft
+TITLE: Watchdog
+STATEMENT: >>>
+A hardware watchdog shall restart the sensor when its firmware hangs. After the restart the sensor shall:
+
+- read the reason for the restart from the chip and report it to core ([LINK: PROTO-BLE-006, PROTO-BLE-006]);
+- not blink as at power-on;
+- reconnect and work with its stored settings.
+<<<
+COMMENT: Core counts the restarts (CORE-SNS-020). Open: how the chip reports a watchdog restart, to be checked in its reference manual.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-016
+- TYPE: Parent
+  VALUE: SYS-SNS-019
+
+[REQUIREMENT]
+UID: DEV-SNS-013
+STATUS: Draft
+TITLE: Self-check
+STATEMENT: >>>
+The sensor shall check its detecting part after start-up and once every 24 hours:
+
+- when the check fails, it shall repeat it at once, and after 3 failures in a row report a fault as an event ([LINK: DEV-SNS-005, DEV-SNS-005]);
+- when a later check passes, it shall report that the fault is gone;
+- a failed check shall not stop the firmware: tamper, battery and check-ins shall go on.
+<<<
+COMMENT: Open: the check per sensor type, for example whether the motion element's signal is within its normal range.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-019
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -46,70 +369,264 @@ STATEMENT: The motion sensor.
 [REQUIREMENT]
 UID: DEV-MOT-001
 STATUS: Draft
-TITLE: Sensor part
-STATEMENT: The motion sensor shall use a pyroelectric infrared sensor: HC-SR501, IRS-B210ST01-R1 or IML-0669.
-COMMENT: Open: HC-SR501 is a 5 V module with a digital output; it does not fit a 3 V battery sensor or ADC sampling. The Murata IRS-B210ST01 (analog) does.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-MOT-001
+TITLE: Motion element
+STATEMENT: >>>
+The motion sensor shall use the digital pyroelectric infrared element Excelitas PYD 1598 with a separate Fresnel lens ([LINK: DEV-MOT-007, DEV-MOT-007]).
 
-[REQUIREMENT]
-UID: DEV-MOT-002
-STATUS: Draft
-TITLE: Calibration time
-STATEMENT: The motion sensor shall calibrate for X seconds after it starts.
-COMMENT: Open: the value of X.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-SNS-010
-
-[REQUIREMENT]
-UID: DEV-MOT-003
-STATUS: Draft
-TITLE: Periodic ADC reading
-STATEMENT: The motion sensor shall wake up periodically to read the ADC.
-COMMENT: Open: the period.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-MOT-001
-
-[REQUIREMENT]
-UID: DEV-MOT-004
-STATUS: Draft
-TITLE: Averaging
-STATEMENT: The motion sensor shall average X ADC samples.
-COMMENT: Open: the value of X.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-MOT-001
-
-[REQUIREMENT]
-UID: DEV-MOT-005
-STATUS: Draft
-TITLE: Detection threshold
-STATEMENT: The motion sensor shall detect when the averaged ADC value passes a threshold.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-MOT-001
-
-[REQUIREMENT]
-UID: DEV-MOT-006
-STATUS: Draft
-TITLE: Hold-off
-STATEMENT: After a detection, the motion sensor shall wait X seconds before detecting again.
-COMMENT: Open: the value of X.
+The firmware shall read the motion element in one separate module, so that development boards can use an HC-SR501 module instead. The HC-SR501 shall not be used in the product.
+<<<
+COMMENT: Chosen for its low current and because it wakes the chip on movement. Alternative and reasons: bom/parts.csv.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-MOT-001
 
 [REQUIREMENT]
+UID: DEV-MOT-002
+STATUS: Draft
+TITLE: Calibration time
+STATEMENT: >>>
+The motion sensor shall calibrate for 60 seconds after every start, including a restart by the watchdog ([LINK: DEV-SNS-012, DEV-SNS-012]). During this time it shall not report motion; its other reports, such as tamper and battery, shall work as after any start ([LINK: DEV-SNS-004, DEV-SNS-004]).
+<<<
+COMMENT: The motion element gives false detections until it has settled. Open: check the 60 seconds in the PYD 1598 datasheet.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-010
+
+[REQUIREMENT]
+UID: DEV-MOT-008
+STATUS: Draft
+TITLE: Wake on motion
+STATEMENT: >>>
+The chip shall sleep until the motion element signals movement, and shall then report a detection at once, subject to the hold-off ([LINK: DEV-MOT-006, DEV-MOT-006]). It shall not read the motion element periodically to look for motion.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-MOT-001
+- TYPE: Parent
+  VALUE: SYS-SNS-015
+
+[REQUIREMENT]
+UID: DEV-MOT-009
+STATUS: Draft
+TITLE: Sensitivity
+STATEMENT: >>>
+For each sensitivity level (Low, Normal, High), the firmware shall set a fixed threshold in the motion element. It shall set it again after every restart and whenever the level changes.
+<<<
+COMMENT: Open: the threshold per level, to be tested with the chosen lens. The HC-SR501 used in development ignores this setting.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-MOT-005
+
+[REQUIREMENT]
+UID: DEV-MOT-006
+STATUS: Draft
+TITLE: Hold-off
+STATEMENT: >>>
+After reporting a detection, the motion sensor shall ignore the motion element for 1 minute ([LINK: SYS-MOT-002, SYS-MOT-002]), so that the chip can sleep. If there is movement after that, it shall report again. During a walk test there is no hold-off.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-MOT-002
+
+[REQUIREMENT]
+UID: DEV-MOT-010
+STATUS: Draft
+TITLE: Walk test
+STATEMENT: >>>
+During a walk test the motion sensor shall report every detection at once, without the hold-off ([LINK: DEV-MOT-006, DEV-MOT-006]), and blink on each ([LINK: DEV-SNS-006, DEV-SNS-006]).
+
+The test shall end when core ends it, after 3 minutes, or at a restart, whichever comes first. The sensor shall end it by itself also without a connection.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-MOT-009
+
+[REQUIREMENT]
 UID: DEV-MOT-007
 STATUS: Draft
 TITLE: Fresnel lens
-STATEMENT: The motion sensor shall have a Fresnel lens.
+STATEMENT: The motion sensor shall have a standard Fresnel lens that also covers the area near the floor. It shall detect a walking person up to about 10 m away and over about 100 degrees.
+COMMENT: No pet-immune lens, because it would weaken detection in every home; pets are handled by the tablet (CUS-MOT-005). Open: the lens part; check the range and angle with a walking person.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-MOT-001
+  VALUE: SYS-MOT-001
+- TYPE: Parent
+  VALUE: SYS-MOT-004
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: DEV-OSN
+TITLE: Other sensors
+
+[TEXT]
+STATEMENT: >>>
+The sensors other than motion: the sensor's part of [LINK: SYS-OSN, SYS-OSN].
+<<<
+
+[REQUIREMENT]
+UID: DEV-OSN-001
+STATUS: Draft
+TITLE: Smoke and gas: alarm first
+STATEMENT: >>>
+On smoke or gas, the sensor shall sound its own siren first and then report to core. The siren shall never wait for a connection or a confirmation.
+
+- Detection and siren shall also work when the sensor is not paired or not connected.
+- Bluetooth work shall never delay detection or the siren.
+- The firmware shall have no setting that turns detection off ([LINK: SYS-SNS-009, SYS-SNS-009]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-009
+- TYPE: Parent
+  VALUE: SYS-OSN-011
+- TYPE: Parent
+  VALUE: SYS-OSN-013
+
+[REQUIREMENT]
+UID: DEV-OSN-002
+STATUS: Draft
+TITLE: Smoke and gas: hush and test button
+STATEMENT: >>>
+The outside button of a smoke or gas sensor shall be debounced for 50 ms. A press shall:
+
+- during an alarm, mute the siren for 10 minutes (hush time), while the sensor goes on measuring and reporting; the siren shall sound again after that time if the danger is still there;
+- at any other time, run the self-check ([LINK: DEV-SNS-013, DEV-SNS-013]) with a short siren sound and send the test result to core.
+
+It shall never start pairing or a factory reset.
+<<<
+COMMENT: Open: check the 10 minutes against EN 14604 and EN 50194 before selling.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-013
+- TYPE: Parent
+  VALUE: SYS-SNS-012
+
+[REQUIREMENT]
+UID: DEV-OSN-003
+STATUS: Draft
+TITLE: Smoke and gas: no update during an alarm
+STATEMENT: >>>
+A smoke or gas sensor shall refuse to start a firmware update while it detects smoke or gas or its siren sounds.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-013
+
+[REQUIREMENT]
+UID: DEV-OSN-004
+STATUS: Draft
+TITLE: Leak: detection and buzzer
+STATEMENT: >>>
+The leak sensor shall report "wet" at once when it gets wet, and "dry" when it has been dry for 10 seconds. While it is wet, its buzzer shall:
+
+- sound continuously for the first 3 minutes;
+- then beep once every 30 seconds;
+- stop when the sensor reports dry, or when core silences it ([LINK: PROTO-BLE-002, PROTO-BLE-002]). Once silenced, it shall stay silent until the sensor has been dry and gets wet again.
+
+The buzzer shall also work without a connection to the tablet.
+<<<
+COMMENT: Open: the times, to be checked with a battery measurement.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-005
+
+[REQUIREMENT]
+UID: DEV-OSN-005
+STATUS: Draft
+TITLE: Climate: measuring and reporting
+STATEMENT: >>>
+The climate sensor shall measure temperature and humidity every 10 seconds and sleep in between. It shall report both values:
+
+- when the temperature differs from the last reported value by 0.3 °C or more, or the humidity by 2 % or more, but at most once a minute;
+- otherwise every 10 minutes.
+<<<
+COMMENT: Open: the values, to be checked with a battery measurement.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-003
+
+[REQUIREMENT]
+UID: DEV-OSN-006
+STATUS: Draft
+TITLE: Climate: heat alarm
+STATEMENT: >>>
+The climate sensor shall report a heat alarm at once, as an event ([LINK: DEV-SNS-005, DEV-SNS-005]), when two measurements in a row show one of these:
+
+- 57 °C or more;
+- a rise of 8 °C or more within the last minute.
+
+The heat alarm shall be sent at once, also within a minute of the last reading ([LINK: DEV-OSN-005, DEV-OSN-005]). The sensor shall report "heat over" when the temperature has stayed below 50 °C, without such a rise, for 5 minutes.
+<<<
+COMMENT: Two measurements, so that one wrong reading causes no alarm. "Heat over" does not end the alarm; a person acknowledges it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-010
+
+[REQUIREMENT]
+UID: DEV-OSN-007
+STATUS: Draft
+TITLE: Contact: open and closed
+STATEMENT: >>>
+The contact sensor shall detect open and closed with a magnetic switch. The chip shall sleep until the switch changes, wait 100 ms for it to settle, and then report the new state at once, with no hold-off.
+
+It shall also report its current state after every start and every reconnect.
+<<<
+COMMENT: Later: detecting a second magnet held against the sensor to keep it "closed"; this needs extra hardware.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-008
+
+[REQUIREMENT]
+UID: DEV-OSN-008
+STATUS: Draft
+TITLE: Smart plug and relay: after a power cut
+STATEMENT: >>>
+When the power comes back, a smart plug or relay shall go to the state of its setting at once, without waiting for core: off, on or its last state. It shall then report its real state as soon as it is connected.
+
+- The default shall be last state for a smart plug and off for a relay.
+- Until it has read its setting, the output shall stay off.
+- The last state shall be stored so that it survives a power cut.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-001
+- TYPE: Parent
+  VALUE: SYS-OSN-002
+
+[REQUIREMENT]
+UID: DEV-OSN-009
+STATUS: Draft
+TITLE: Smart plug and relay: switching by hand
+STATEMENT: >>>
+A press of the smart plug's outside button, or a change of the relay's wall switch input, shall switch the output to the other state at once, also without a connection.
+
+- Both inputs shall be debounced for 50 ms.
+- After every switching, by hand or by command, the device shall report its real state to core as an event ([LINK: DEV-SNS-005, DEV-SNS-005]).
+- The outside button shall never start pairing or a factory reset.
+<<<
+COMMENT: A gas alarm blocks only commands from the tablet (CORE-SNS-016), not switching by hand. The gas alarm tells people not to switch anything.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-001
+- TYPE: Parent
+  VALUE: SYS-OSN-002
+
+[REQUIREMENT]
+UID: DEV-OSN-010
+STATUS: Draft
+TITLE: Valve: moving and position
+STATEMENT: >>>
+The valve shall read its position from a switch at each end, not from the motor's running time, and report every change of position.
+
+- If it has not reached the commanded position after 30 seconds, it shall try once more. If that fails too, it shall stop the motor and report "Stuck".
+- When it is moved by hand, it shall report the new position and not move back by itself.
+- When mains power goes or comes back, it shall report this, stay in its position and go on working on its battery.
+<<<
+COMMENT: Opening by hand is allowed during a leak, because the person there sees the water. Open: the 30 seconds, depending on the motor.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-006
 
 [[/SECTION]]
 
@@ -123,11 +640,35 @@ STATEMENT: Software updates for every part of the system.
 [REQUIREMENT]
 UID: DEV-UPD-001
 STATUS: Draft
-TITLE: Update state machine
-STATEMENT: The sensor firmware shall run the firmware update (OAD) as a state machine.
+TITLE: Update steps
+STATEMENT: >>>
+The sensor shall update its firmware over Bluetooth with TI's on-chip update (OAD), in these steps:
+
+1. Check the request while the old firmware still runs: battery ([LINK: PROTO-UPD-011, PROTO-UPD-011]), hardware variant and size. If a check fails, refuse and keep the old firmware.
+2. Restart into the small update program and receive the new firmware over the fast connection ([LINK: PROTO-BLE-008, PROTO-BLE-008]), with the largest data blocks the connection allows.
+3. Check the checksum of the whole firmware: the CRC32 in the firmware's image header. Start it only if the checksum is right; otherwise ask for it again.
+4. After the start, report the new version and the current state ([LINK: DEV-SNS-004, DEV-SNS-004]).
+<<<
+COMMENT: The current code skips the check when an update is requested (verifyStatus is always success); step 1 replaces this.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-001
+- TYPE: Parent
+  VALUE: SYS-UPD-006
+
+[REQUIREMENT]
+UID: DEV-UPD-003
+STATUS: Draft
+TITLE: Broken-off update
+STATEMENT: >>>
+An update shall never overwrite the update program. While there is no complete firmware, for example after a broken connection, a restart or a battery change, the update program shall run, reconnect to its tablet and report the last good block, so that the transfer continues there ([LINK: PROTO-UPD-004, PROTO-UPD-004]).
+
+It shall accept firmware only from the tablet the sensor is paired with, over the encrypted connection. The pairing keys and settings shall survive the update.
+<<<
+COMMENT: Open: TI's on-chip update starts a transfer from the beginning by default; continuing it needs own code in the update program.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-006
 
 [REQUIREMENT]
 UID: DEV-UPD-002
@@ -150,64 +691,88 @@ TITLE: Sensor hardware
 STATEMENT: The sensor's printed circuit board.
 
 [REQUIREMENT]
+UID: DEV-PCB-012
+STATUS: Draft
+TITLE: One shared design, one board per type
+STATEMENT: >>>
+Each sensor type shall have its own PCB. All of them shall use the same shared design for the MCU, crystals, antenna, power supply, LED, inner button and debug access. Each type shall add only its own part, such as the motion element or the magnetic switch.
+
+The smart plug, relay and valve shall add a mains power supply to the shared design.
+<<<
+COMMENT: The shared part is designed and tested once. Mains voltage is dangerous: a specialist shall check the design of these boards.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-MOT-001
+- TYPE: Parent
+  VALUE: SYS-OSN-001
+- TYPE: Parent
+  VALUE: SYS-OSN-002
+- TYPE: Parent
+  VALUE: SYS-OSN-003
+- TYPE: Parent
+  VALUE: SYS-OSN-005
+- TYPE: Parent
+  VALUE: SYS-OSN-006
+- TYPE: Parent
+  VALUE: SYS-OSN-008
+- TYPE: Parent
+  VALUE: SYS-OSN-009
+- TYPE: Parent
+  VALUE: SYS-OSN-011
+
+[REQUIREMENT]
 UID: DEV-PCB-001
 STATUS: Draft
 TITLE: Crystals
-STATEMENT: The sensor PCB shall have a high-speed and a low-speed crystal oscillator.
+STATEMENT: Every sensor PCB shall have a fast and a slow crystal oscillator.
+COMMENT: The slow one keeps the Bluetooth timing while the chip sleeps.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-MOT-001
+  VALUE: SYS-SNS-015
 
 [REQUIREMENT]
 UID: DEV-PCB-002
 STATUS: Draft
-TITLE: Supply rails
-STATEMENT: The sensor PCB shall supply VDDR, VDDS and VDDS2.
+TITLE: Power supply
+STATEMENT: On every battery sensor, the chip shall run directly from the battery and use its own DC-DC converter. The PCB shall supply VDDS, VDDS2 and VDDR as TI requires for this.
+COMMENT: The DC-DC converter saves battery.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-MOT-001
-
-[REQUIREMENT]
-UID: DEV-PCB-003
-STATUS: Draft
-TITLE: DC-DC converter
-STATEMENT: The sensor PCB shall use the chip's DC-DC converter.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-MOT-001
+  VALUE: SYS-SNS-015
 
 [REQUIREMENT]
 UID: DEV-PCB-004
 STATUS: Draft
-TITLE: Battery connectors
-STATEMENT: The sensor PCB shall have battery connectors.
+TITLE: Battery holder
+STATEMENT: >>>
+Every battery sensor PCB shall have a battery holder, in which the user can change the batteries without tools:
+
+- motion, contact, leak and climate: two AAA alkaline batteries;
+- smoke and gas: two AA lithium batteries.
+<<<
+COMMENT: >>>
+Smoke and gas need more energy for the siren and the gas element. One fixed kind per sensor, because the remaining life is estimated from the voltage, which falls differently for alkaline and lithium. Not on the smart plug and relay, which run on mains power; the valve has a backup battery (SYS-OSN-006).
+Open: the real battery life, to be measured (estimate: 4 to 5 years).
+<<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-MOT-001
+  VALUE: SYS-SNS-017
 
 [REQUIREMENT]
 UID: DEV-PCB-005
 STATUS: Draft
-TITLE: JTAG connector
-STATEMENT: The sensor PCB shall have a JTAG connector.
+TITLE: Debug access
+STATEMENT: Every sensor PCB shall have small JTAG test pads for programming and testing in production. Only development boards shall have a JTAG connector.
+COMMENT: Locked in production sensors: DEV-PCB-010.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-MOT-001
-
-[REQUIREMENT]
-UID: DEV-PCB-006
-STATUS: Draft
-TITLE: ADC connectors
-STATEMENT: The sensor PCB shall have ADC connectors.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-MOT-001
+  VALUE: SYS-UPD-005
 
 [REQUIREMENT]
 UID: DEV-PCB-007
 STATUS: Draft
 TITLE: Buttons
-STATEMENT: The sensor PCB shall have one push-button, read by the MCU, reachable only with the case open, behind the tamper switch. It shall have no hardware power switch; a battery pull-tab is used for storage and shipping. The smoke and gas sensor PCBs shall have a second push-button, reachable from the outside, for test and hush.
+STATEMENT: The sensor PCB shall have one push-button, read by the MCU, reachable only with the case open, behind the tamper switch. It shall have no hardware power switch; a battery pull-tab is used for storage and shipping. The smoke and gas sensor PCBs shall have a second push-button, reachable from the outside, for test and hush, and the smart plug PCB one for switching by hand.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-012
@@ -217,8 +782,9 @@ RELATIONS:
 [REQUIREMENT]
 UID: DEV-PCB-008
 STATUS: Draft
-TITLE: LEDs
-STATEMENT: The sensor PCB shall have LEDs.
+TITLE: LED
+STATEMENT: Every sensor PCB shall have one LED.
+COMMENT: One is enough: the signals differ only in how it blinks (DEV-SNS-006).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-005
@@ -227,11 +793,23 @@ RELATIONS:
 UID: DEV-PCB-009
 STATUS: Draft
 TITLE: Antenna
-STATEMENT: The sensor antenna shall reach a signal strength (RSSI) of TBD dBm at TBD m from the tablet.
-COMMENT: Open: no target value; the architecture still says "Clarify BLE chip version".
+STATEMENT: The signal between every sensor and the tablet shall be at least -80 dBm at 10 m through two inner walls.
+COMMENT: Core needs -80 dBm for updates (CORE-UPD-009). Open: measure it with two development boards and the bridge.
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-MOT-001
+  VALUE: SYS-CTL-007
+- TYPE: Parent
+  VALUE: SYS-UPD-006
+
+[REQUIREMENT]
+UID: DEV-PCB-011
+STATUS: Draft
+TITLE: Tamper switch
+STATEMENT: The sensor PCB shall have a tamper switch. On motion, contact, smoke and gas sensors, the closed case and the mount together shall press it; it shall be released when the case is opened or the sensor is taken out of its mount. The mount shall be fixable to a wall or ceiling with screws, and on motion sensors also able to stand on a shelf.
+COMMENT: Open: the design of the case and the mount, and whether pulling the mount itself off the wall is detected (for example with a screw through a break-off part).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-001
 
 [REQUIREMENT]
 UID: DEV-PCB-010
