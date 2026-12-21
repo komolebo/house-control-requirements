@@ -293,7 +293,10 @@ The pages shall be made for touch:
 - photos and other non-vector images shall be stored at twice the width and height they take on the page, so they stay sharp on the 1.5 scale;
 - no hover, and every control at least 48 by 48 CSS pixels.
 <<<
-COMMENT: 1920 × 1200 matches newer and premium panels. The scale keeps text and controls the same physical size as on a 1280 × 800 panel.
+COMMENT: >>>
+1920 × 1200 matches newer and premium panels. The scale keeps text and controls the same physical size as on a 1280 × 800 panel.
+The pages are used with fingers, not a mouse: a finger cannot hover, so tooltips and menus that open on hover never appear, and 48 CSS pixels (about 8 mm on this screen) is about a fingertip wide, so taps do not hit the wrong control.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
