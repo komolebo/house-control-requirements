@@ -171,7 +171,12 @@ STATUS: Draft
 TITLE: Translation files
 STATEMENT: >>>
 All text on the pages shall come from translation files, one per language of [LINK: SYS-ACC-037, SYS-ACC-037]. No text shall be written in the code. A text missing in a language shall be shown in English.
+
+The tablet shall use one language for everyone, set in its settings; a login shall not change it. The web app shall use the account language.
+
+Dates, times, numbers and temperatures shall be written as the language does, by one shared formatting module using the browser's own formatting. English shall use British style: 24-hour clock, day before month, °C.
 <<<
+COMMENT: Later: a setting for the clock or °F, as a change to the formatting module only.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-037
@@ -181,8 +186,21 @@ UID: FRONT-ACC-002
 STATUS: Draft
 TITLE: Themes
 STATEMENT: >>>
-Colours, fonts and sizes shall come from named design tokens, the same as in Figma. The light and dark themes of [LINK: SYS-ACC-038, SYS-ACC-038] shall be two sets of values for the same tokens.
+Colours, fonts, sizes and spacing shall come from named design tokens:
+
+- the designer shall define them as variables in Figma, with a light and a dark mode for the themes of [LINK: SYS-ACC-038, SYS-ACC-038];
+- the repository shall keep a tokens file exported from these variables;
+- the code shall use only the token names, never a colour or size of its own.
+
+On the tablet the theme choices shall be:
+
+- Automatic: dark during the night dimming hours ([LINK: SYS-SET-005, SYS-SET-005]), light otherwise;
+- Light;
+- Dark.
+
+In the web app, Automatic shall follow the phone's or computer's own setting.
 <<<
+COMMENT: Figma is the source, so a design change is a token change and the code and the design do not drift apart.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-038
@@ -194,7 +212,7 @@ TITLE: Session token in memory only
 STATEMENT: >>>
 The front end shall keep the session token of a login ([LINK: PROTO-LOC-002, PROTO-LOC-002]) only in memory, never in browser storage. Codes and PINs shall be sent to core and then forgotten.
 <<<
-COMMENT: After a browser reload the user logs in again; a reconnect without reload keeps the login (PROTO-LOC-008).
+COMMENT: After a browser restart or reload the user logs in again; a reconnect without reload keeps the login (PROTO-LOC-008). A token on disk could be read from a stolen tablet, and tablet logins are short anyway (SYS-OWN-018).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-018
