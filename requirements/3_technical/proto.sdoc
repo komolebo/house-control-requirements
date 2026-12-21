@@ -1235,11 +1235,8 @@ TITLE: Pairing and keys
 STATEMENT: >>>
 - Core shall do the pairing and keep the pairing keys ([LINK: CORE-DVC-004, CORE-DVC-004], [LINK: PROTO-BLE-007, PROTO-BLE-007]).
 - For each connection, core shall give the bridge the key it needs to encrypt the radio.
-- The bridge shall keep keys only in RAM and lose them at a reset.
+- The bridge shall not store keys ([LINK: BRIDGE-DVC-004, BRIDGE-DVC-004]).
 - On the tablet, the keys shall be kept only in BlueZ's storage. Removing a sensor ([LINK: CORE-DVC-015, CORE-DVC-015]) and a factory reset ([LINK: SYS-SET-010, SYS-SET-010]) shall delete them there.
-<<<
-COMMENT: >>>
-So a removed or replaced bridge chip holds no keys.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1270,16 +1267,10 @@ TITLE: Passing data on
 STATEMENT: >>>
 - The bridge shall pass sensor data on in both directions, unchanged and in order, with the connection it belongs to.
 - It shall not drop data: when its buffers are full, it shall make the sender wait.
-- It shall add at most 20 ms.
-<<<
-COMMENT: >>>
-Open: the 20 ms, to be measured on the real bridge.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-003
-- TYPE: Parent
-  VALUE: SYS-CTL-007
 
 [REQUIREMENT]
 UID: PROTO-BRG-008
@@ -1293,7 +1284,8 @@ STATEMENT: >>>
 <<<
 COMMENT: >>>
 The bridge has no signature check of its own (PROTO-UPD-003).
-Open: the bootloader (for example MCUboot, which Zephyr uses) and how core starts it (pin or command); the longest time without sensors during the update (for example 2 minutes).
+Bootloader and boot pin: BRIDGE-UPD-001.
+Open: the longest time without sensors during the update (for example 2 minutes).
 <<<
 RELATIONS:
 - TYPE: Parent
