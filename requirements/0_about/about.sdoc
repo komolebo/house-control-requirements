@@ -44,6 +44,7 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 
 - **Tablet**: the touch-screen device in the home. It runs the front end and the core, on Linux. One home has exactly one tablet. Users add a tablet to their account by its SN and a one-time code shown on it, and are given a role on it (OWNER, MEMBER or GUEST); the tablet holds the admin PIN.
 - **Front end**: the tablet's user interface (house-control-front).
+- **Page**: one view of the front end, such as the home page or the device list, shown on the tablet and in the web app. The customer and system requirements call the home page the home screen. "Screen" alone means the tablet's physical display.
 - **Core**: the tablet's back end, which talks to the sensors and the cloud (house-control-core).
 - **Bridge**: the Bluetooth Low Energy chip that connects the tablet to the sensors over UART, using HCI (house-control-bridge).
 - **Cloud**: the servers that provide accounts, remote access and updates (house-control-cloud).
@@ -92,7 +93,7 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **Notification kinds**: alarm, warning to review, condition, request and information. They differ in how they end: an alarm and a warning to review end only when acknowledged; a condition clears itself when the reason is gone; a request ends when someone decides or it expires; information needs nothing and stays as history ([LINK: CUS-NTF-001, CUS-NTF-001]).
 - **Notification action**: a button in a notification that performs an action directly, such as "Approve" or "Disarm", without opening the app first. Offered only to users with the needed permission ([LINK: CUS-NTF-006, CUS-NTF-006]).
 - **Pop-up**: a short message that the browser or phone shows outside the web app, to tell the user about a new notification. It is not a notification itself. See also Dialog ([LINK: CUS-NTF-005, CUS-NTF-005], [LINK: SYS-NTF-009, SYS-NTF-009]).
-- **Dialog**: a window inside the web app or on the tablet that opens over the current screen and waits for the user's answer, such as "Remove this device?". It is neither a notification nor a pop-up.
+- **Dialog**: a window inside the web app or on the tablet that opens over the current page and waits for the user's answer, such as "Remove this device?". It is neither a notification nor a pop-up.
 - **Tamper**: someone opening a sensor, taking it out of its mount or interfering with it, reported by the sensor's tamper switch.
 - **Calibration**: the time after a sensor starts when it measures its surroundings before it begins detecting.
 - **Detection state**: whether a sensor currently detects (for example, motion seen or not).

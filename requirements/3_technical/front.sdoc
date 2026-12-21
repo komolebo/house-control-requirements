@@ -6,95 +6,200 @@ IMPORT_FROM_FILE: requirements.sgra
 
 [TEXT]
 STATEMENT: >>>
-Tablet frontend (React).
+The front end is the tablet's user interface: a React app in TypeScript, shown full screen in a browser on the tablet. It shows what core sends and passes the user's commands to core over PROTO.1; it decides nothing on its own. The web app shows the same pages remotely ([LINK: FRONT-CTL-002, FRONT-CTL-002]).
 
-Code repository: house-control-front
+How the pages behave is in the customer and system requirements; this document covers only the front end's technical parts. The designs are in the Figma file "HomeNET Tab".
 
-Requirement IDs: <LEVEL>-<FEATURE>-<NNN>, for example CUS-MOT-001. The same feature code is used at every level, so CUS-MOT, SYS-MOT and DEV-MOT are the customer, system and technical parts of motion detection.
+Code repository: house-control-front. It is separate from core so that a designer can work on the pages without access to the rest of the system.
 
-"Open:" in a comment marks an open question; those found in the first review are also tasks in the HomeNET GitHub project.
+Requirement IDs: FRONT-<FEATURE>-<NNN>, for example FRONT-CTL-001. The feature code is the same as in the system requirements, so FRONT-HOM is the front end's part of SYS-HOM. FRONT-BLD (build and development) has no system part.
+
+"Open:" in a comment marks an open question.
 <<<
+
+[[SECTION]]
+UID: FRONT-CTL
+TITLE: Core connection
+
+[TEXT]
+STATEMENT: How the front end talks to core and keeps the pages up to date.
+
+[REQUIREMENT]
+UID: FRONT-CTL-001
+STATUS: Draft
+TITLE: One connection module
+STATEMENT: The front end shall open one connection to core when it starts and keep it open. All pages shall send and receive messages through this connection; no page shall open a connection of its own.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-001
+- TYPE: Parent
+  VALUE: SYS-CTL-001
+
+[REQUIREMENT]
+UID: FRONT-CTL-002
+STATUS: Draft
+TITLE: Same pages in the web app
+STATEMENT: >>>
+The front end shall be built both as the tablet app and as a package that the web app shows. The connection module shall reach core in one of two ways, behind the same interface:
+
+- on the tablet: PROTO.1 directly ([LINK: PROTO-LOC-001, PROTO-LOC-001]);
+- in the web app: PROTO.1 requests carried in remote.request over PROTO.3 ([LINK: PROTO-WEB-008, PROTO-WEB-008]), and the live state from [LINK: PROTO-WEB-009, PROTO-WEB-009].
+
+Pages shall not know which one is used. Requests that are local only ([LINK: PROTO-LOC-006, PROTO-LOC-006]) shall be hidden in the web app.
+<<<
+COMMENT: One set of pages and one place for the designer to work. The web app already shows the tablet-front npm package (TunnelMirror in house-control-cloud).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-002
+- TYPE: Parent
+  VALUE: SYS-CAM-001
+
+[REQUIREMENT]
+UID: FRONT-CTL-003
+STATUS: Draft
+TITLE: Message types from the schemas
+STATEMENT: >>>
+The TypeScript types of all PROTO.1 messages shall be generated from the PROTO.1 schema files ([LINK: PROTO-COM-001, PROTO-COM-001]), not written by hand. The build shall fail when the code does not match them.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-005
+
+[REQUIREMENT]
+UID: FRONT-CTL-004
+STATUS: Draft
+TITLE: Handshake and version
+STATEMENT: >>>
+The front end shall open each connection with hello ([LINK: PROTO-COM-004, PROTO-COM-004]), giving the PROTO.1 versions it supports and its own version. When core refuses with version.unsupported, the front end shall show a full-screen "Update needed" message instead of the pages.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-002
+
+[REQUIREMENT]
+UID: FRONT-CTL-005
+STATUS: Draft
+TITLE: One state store
+STATEMENT: >>>
+The front end shall keep the state from core ([LINK: PROTO-LOC-005, PROTO-LOC-005]) in one store:
+
+- pages shall read the state only from this store;
+- the store shall check the change numbers and ask for the full state when one is missing;
+- the store shall be replaced as a whole after each full state.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-003
+
+[REQUIREMENT]
+UID: FRONT-CTL-006
+STATUS: Draft
+TITLE: Core decides
+STATEMENT: >>>
+After a command, the front end shall show that it is waiting and change the shown state only when core answers or sends the change. Error codes ([LINK: PROTO-COM-006, PROTO-COM-006]) shall be shown as plain text from the translation files ([LINK: FRONT-ACC-001, FRONT-ACC-001]).
+<<<
+COMMENT: No guessed ("optimistic") state: a switch that failed must not look switched.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-006
+
+[REQUIREMENT]
+UID: FRONT-CTL-007
+STATUS: Draft
+TITLE: Lost connection
+STATEMENT: >>>
+When the connection is lost ([LINK: PROTO-COM-010, PROTO-COM-010]), the front end shall:
+
+- show a "Reconnecting" bar;
+- keep showing the last state, greyed out, and disable control;
+- reconnect and resume the session as [LINK: PROTO-LOC-008, PROTO-LOC-008] states.
+
+In the web app, a tablet that is offline shall be shown as [LINK: SYS-CTL-004, SYS-CTL-004] states.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-008
+- TYPE: Parent
+  VALUE: SYS-CTL-004
+
+[[/SECTION]]
 
 [[SECTION]]
 UID: FRONT-HOM
-TITLE: Home screen
+TITLE: Home page
 
 [TEXT]
+STATEMENT: Parts of the home page behaviour that only the front end can do.
+
+[REQUIREMENT]
+UID: FRONT-HOM-001
+STATUS: Draft
+TITLE: Idle timer
 STATEMENT: >>>
-The screen the tablet shows first. Front-end requirements for the new home screen ([LINK: CUS-HOM-001, CUS-HOM-001]..005) are still to be written.
+On the tablet, the front end shall run the idle timer of [LINK: SYS-HOM-006, SYS-HOM-006]. Every touch shall restart it. When it ends, the front end shall close open dialogs, drop unsaved changes and show the home page. The web app shall have no idle timer.
 <<<
+COMMENT: A phone user who looks away must not lose a half-done change; the tablet is on the wall for everyone.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HOM-006
+
+[REQUIREMENT]
+UID: FRONT-HOM-002
+STATUS: Draft
+TITLE: Alarm page
+STATEMENT: >>>
+While the state has an active alarm, the front end shall show the alarm page over every other page and dialog. It shall close only when core reports the alarm ended ([LINK: SYS-HOM-006, SYS-HOM-006]).
+
+The alarm page shall also be part of the package for the web app ([LINK: FRONT-CTL-002, FRONT-CTL-002]), so that the web app can show it over all of its own pages. In the web app it shall name the tablet that has the alarm.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HOM-006
 
 [[/SECTION]]
 
 [[SECTION]]
-UID: FRONT-DVC
-TITLE: Devices and rooms
+UID: FRONT-ACC
+TITLE: Languages, themes and login
 
 [TEXT]
-STATEMENT: Finding, adding and showing sensors and appliances.
+STATEMENT: Translations, colours and the login at the tablet.
 
 [REQUIREMENT]
-UID: FRONT-DVC-001
+UID: FRONT-ACC-001
 STATUS: Draft
-TITLE: Sensors page
-STATEMENT: The front end shall have a page listing all sensors.
+TITLE: Translation files
+STATEMENT: >>>
+All text on the pages shall come from translation files, one per language of [LINK: SYS-ACC-037, SYS-ACC-037]. No text shall be written in the code. A text missing in a language shall be shown in English.
+<<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-DVC-002
+  VALUE: SYS-ACC-037
 
 [REQUIREMENT]
-UID: FRONT-DVC-002
+UID: FRONT-ACC-002
 STATUS: Draft
-TITLE: Appliance cards
-STATEMENT: Each appliance shall have a card showing whether it is connected, its functions, signal strength (RSSI), name and protocol.
+TITLE: Themes
+STATEMENT: >>>
+Colours, fonts and sizes shall come from named design tokens, the same as in Figma. The light and dark themes of [LINK: SYS-ACC-038, SYS-ACC-038] shall be two sets of values for the same tokens.
+<<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-DVC-003
-
-[[/SECTION]]
-
-[[SECTION]]
-UID: FRONT-SET
-TITLE: Network and settings
-
-[TEXT]
-STATEMENT: Tablet connection settings and factory reset.
+  VALUE: SYS-ACC-038
 
 [REQUIREMENT]
-UID: FRONT-SET-001
+UID: FRONT-ACC-003
 STATUS: Draft
-TITLE: Ethernet settings
-STATEMENT: The settings shall let the user set up the Ethernet interface.
+TITLE: Session token in memory only
+STATEMENT: >>>
+The front end shall keep the session token of a login ([LINK: PROTO-LOC-002, PROTO-LOC-002]) only in memory, never in browser storage. Codes and PINs shall be sent to core and then forgotten.
+<<<
+COMMENT: After a browser reload the user logs in again; a reconnect without reload keeps the login (PROTO-LOC-008).
 RELATIONS:
 - TYPE: Parent
-  VALUE: CUS-SET-002
-
-[REQUIREMENT]
-UID: FRONT-SET-002
-STATUS: Draft
-TITLE: Wi-Fi settings
-STATEMENT: The settings shall let the user set up the Wi-Fi interface.
-RELATIONS:
+  VALUE: SYS-OWN-018
 - TYPE: Parent
-  VALUE: CUS-SET-003
-
-[REQUIREMENT]
-UID: FRONT-SET-003
-STATUS: Draft
-TITLE: Mobile network settings
-STATEMENT: The settings shall let the user set up the mobile network.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-SET-004
-
-[REQUIREMENT]
-UID: FRONT-SET-004
-STATUS: Draft
-TITLE: Factory reset
-STATEMENT: The settings shall offer a factory reset.
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-SET-010
+  VALUE: SYS-ACC-022
 
 [[/SECTION]]
 
@@ -103,16 +208,149 @@ UID: FRONT-PLT
 TITLE: Platform and infrastructure
 
 [TEXT]
-STATEMENT: Servers, databases and connections the component runs on.
+STATEMENT: What the front end is built with and how it runs on the tablet.
 
 [REQUIREMENT]
 UID: FRONT-PLT-001
 STATUS: Draft
-TITLE: Tablet browser
-STATEMENT: The tablet shall show the front end in a lightweight browser.
-COMMENT: Open: which browser or kiosk mode is not decided.
+TITLE: Kiosk browser
+STATEMENT: The tablet shall show the front end full screen in Chromium in kiosk mode, with no address bar and no way to open other web pages. Chromium shall be started at boot as a system service and restarted if it stops.
+COMMENT: Same engine as Chrome, where the front end is developed and tested, so layout bugs do not show up only on the tablet.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
+- TYPE: Parent
+  VALUE: SYS-TAB-015
+
+[REQUIREMENT]
+UID: FRONT-PLT-002
+STATUS: Draft
+TITLE: Served by core
+STATEMENT: >>>
+Core shall serve the built front end at http://127.0.0.1:8000/, from the same address as PROTO.1 ([LINK: PROTO-LOC-001, PROTO-LOC-001]). For any path that is not a file, core shall return index.html, so that the front end's own page addresses work after a reload.
+<<<
+COMMENT: Same address keeps the Origin check simple and needs no second server.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-001
+- TYPE: Parent
+  VALUE: SYS-TAB-015
+
+[REQUIREMENT]
+UID: FRONT-PLT-003
+STATUS: Draft
+TITLE: React and TypeScript
+STATEMENT: The front end shall be written in TypeScript with strict checks, using React.
+COMMENT: Today: React 18, MUI, webpack.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-001
+
+[REQUIREMENT]
+UID: FRONT-PLT-004
+STATUS: Draft
+TITLE: Works without internet
+STATEMENT: >>>
+All fonts, icons, images and help pages ([LINK: SYS-SET-007, SYS-SET-007]) shall be part of the build. On the tablet the front end shall make no request to the internet.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-001
+- TYPE: Parent
+  VALUE: SYS-SET-007
+
+[REQUIREMENT]
+UID: FRONT-PLT-005
+STATUS: Draft
+TITLE: Touch screen
+STATEMENT: >>>
+The pages shall be made for touch:
+
+- designed for the tablet's 10.1 inch screen, 1920 × 1200, landscape, shown at a scale of 1.5 (1280 × 800 CSS pixels);
+- also usable in the web app down to a phone width of 360 CSS pixels ([LINK: FRONT-CTL-002, FRONT-CTL-002]);
+- no fixed-pixel layouts: icons as vector graphics, images at least 2× size;
+- no hover, and every control at least 48 by 48 CSS pixels.
+<<<
+COMMENT: 1920 × 1200 matches newer and premium panels. The scale keeps text and controls the same physical size as on a 1280 × 800 panel.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-001
+
+[REQUIREMENT]
+UID: FRONT-PLT-006
+STATUS: Draft
+TITLE: Start time
+STATEMENT: The home page shall be ready to tap within 3 seconds after Chromium starts. It shall appear before the first data from core arrives and fill in when the data comes.
+COMMENT: The time does not include the Linux boot.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-015
+
+[REQUIREMENT]
+UID: FRONT-PLT-007
+STATUS: Draft
+TITLE: Version and update
+STATEMENT: >>>
+Each build shall have a version number. The front end shall be updated as part of the tablet software, and its version shall be shown in About this tablet ([LINK: SYS-SET-006, SYS-SET-006]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-005
+- TYPE: Parent
+  VALUE: SYS-SET-006
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: FRONT-BLD
+TITLE: Build and development
+
+[TEXT]
+STATEMENT: How the front end is developed, so that a designer can work on it without the tablet or the rest of the system.
+
+[REQUIREMENT]
+UID: FRONT-BLD-001
+STATUS: Draft
+TITLE: PROTO.1 mock server
+STATEMENT: >>>
+The repository shall have a mock core that speaks PROTO.1 from the same schema files ([LINK: FRONT-CTL-003, FRONT-CTL-003]), with sample homes: empty, typical, alarm and lost connection. One command shall start the front end against it, with no tablet and no other repository.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-001
+
+[REQUIREMENT]
+UID: FRONT-BLD-002
+STATUS: Draft
+TITLE: Fixed PROTO.1 version
+STATEMENT: >>>
+The front end shall use a fixed version of the PROTO.1 schemas from house-control-proto. Moving to another version shall be a change of its own.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-002
+
+[REQUIREMENT]
+UID: FRONT-BLD-003
+STATUS: Draft
+TITLE: Access to the repository
+STATEMENT: A designer shall get write access only to house-control-front, not to the other repositories.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-001
+
+[REQUIREMENT]
+UID: FRONT-BLD-004
+STATUS: Draft
+TITLE: Protected main branch
+STATEMENT: >>>
+Changes shall reach the main branch only through pull requests. A pull request shall be merged only when:
+
+- the checks pass: type check, lint, tests and build;
+- the repository owner has approved it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-005
 
 [[/SECTION]]
