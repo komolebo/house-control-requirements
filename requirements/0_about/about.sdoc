@@ -45,9 +45,14 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **Tablet**: the touch-screen device in the home. It runs the front end and the core, on Linux. One home has exactly one tablet. Users add a tablet to their account by its SN and a one-time code shown on it, and are given a role on it (OWNER, MEMBER or GUEST); the tablet holds the admin PIN.
 - **Front end**: the tablet's user interface (house-control-front).
 - **Page**: one view of the front end, such as the home page or the device list, shown on the tablet and in the web app. The customer and system requirements call the home page the home screen. "Screen" alone means the tablet's physical display.
+- **Theme**: the set of colours of the pages: light, dark or automatic. The tablet and each account have their own choice ([LINK: SYS-ACC-038, SYS-ACC-038]).
+- **Design tokens**: the named colours, fonts, sizes and spacing that all pages use, defined as variables in Figma ([LINK: FRONT-ACC-002, FRONT-ACC-002]).
+- **Translation files**: the files with all the text of the pages, one per language ([LINK: FRONT-ACC-001, FRONT-ACC-001], [LINK: WEB-UI-001, WEB-UI-001]).
 - **Core**: the tablet's back end, which talks to the sensors and the cloud (house-control-core).
 - **Bridge**: the Bluetooth Low Energy chip that connects the tablet to the sensors over UART, using HCI (house-control-bridge).
 - **Cloud**: the servers that provide accounts, remote access and updates (house-control-cloud).
+- **Web app**: the website where users log in to their account, manage their homes and control their tablets from a phone or computer (house-control-cloud). It shows the tablet's pages from the front end's package.
+- **Front end's package**: the tablet's pages, packed so that the web app can show the same ones instead of having copies ([LINK: FRONT-CTL-002, FRONT-CTL-002]). Not an update package.
 - **Device**: anything connected to the tablet that the user can see or control: a sensor (made for this system) or an appliance (made by another maker).
 - **Sensor**: a device made for this system that talks to the tablet over Bluetooth Low Energy (house-control-devices). The sensors are: motion sensor, contact sensor (for doors and windows), leak sensor, climate sensor (one sensor for temperature and humidity, with a heat alarm), smoke sensor, gas sensor, valve (water shut-off), smart plug and relay. Most of them measure or detect something; the valve, the smart plug and the relay are sensors too, although they switch things. A camera is not a sensor ([LINK: CUS-CAM, CUS-CAM]). All sensors are added the same way ([LINK: CUS-DVC-001, CUS-DVC-001]).
 - **Smart plug**: a sensor in its own case that plugs into a wall socket and switches the appliance plugged into it, by cutting its power. Anyone can install it, without tools.

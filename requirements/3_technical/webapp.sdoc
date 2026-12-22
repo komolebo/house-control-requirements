@@ -12,7 +12,7 @@ How the pages behave is in the customer and system requirements; this document c
 
 Code repository: house-control-cloud, folder frontend. The same repository holds the back end.
 
-Requirement IDs: WEB-<FEATURE>-<NNN>, for example WEB-ACC-001. The feature code is the same as in the system requirements, so WEB-ACC is the web app's part of SYS-ACC. WEB-TAB (tablets) is the web app's part of CLOUD-CLD, not of SYS-TAB (the tablet's hardware). WEB-CTL (remote control) covers SYS-CTL and SYS-CAM. WEB-CON (cloud connection), WEB-PLT (platform) and WEB-BLD (build and development) have no system part of their own.
+Requirement IDs: WEB-<FEATURE>-<NNN>, for example WEB-ACC-001. The feature code is the same as in the system requirements, so WEB-ACC is the web app's part of SYS-ACC. WEB-TAB (tablets) is the web app's part of CLOUD-CLD, not of SYS-TAB (the tablet's hardware). WEB-CTL (remote control) covers SYS-CTL and SYS-CAM. WEB-UI (languages and themes) is also part of SYS-ACC. WEB-CON (cloud connection), WEB-PLT (platform) and WEB-BLD (build and development) have no system part of their own.
 
 "Open:" in a comment marks an open question.
 <<<
@@ -83,7 +83,7 @@ UID: WEB-CON-005
 STATUS: Draft
 TITLE: Results of requests
 STATEMENT: >>>
-After a request, the web app shall show that it is waiting, and change what it shows only when the answer or the change arrives. Error codes ([LINK: PROTO-COM-006, PROTO-COM-006]) shall be shown as plain text from the translation files ([LINK: WEB-ACC-012, WEB-ACC-012]).
+After a request, the web app shall show that it is waiting, and change what it shows only when the answer or the change arrives. Error codes ([LINK: PROTO-COM-006, PROTO-COM-006]) shall be shown as plain text from the translation files ([LINK: WEB-UI-001, WEB-UI-001]).
 
 When a request to a tablet ends with timeout, the web app shall say that the tablet did not answer and that the command may still have been done. It shall not send the request again by itself ([LINK: PROTO-WEB-008, PROTO-WEB-008]).
 <<<
@@ -617,7 +617,7 @@ UID: WEB-NTF-002
 STATUS: Draft
 TITLE: Notification text
 STATEMENT: >>>
-The web app shall build the text of a notification from its event type, device, room and values ([LINK: SYS-NTF-004, SYS-NTF-004]) with the translation files ([LINK: WEB-ACC-012, WEB-ACC-012]). An event type it does not know shall be shown with a general text, the tablet's name and the time, never left out.
+The web app shall build the text of a notification from its event type, device, room and values ([LINK: SYS-NTF-004, SYS-NTF-004]) with the translation files ([LINK: WEB-UI-001, WEB-UI-001]). An event type it does not know shall be shown with a general text, the tablet's name and the time, never left out.
 <<<
 COMMENT: The tablet can be newer than an open web app.
 RELATIONS:
@@ -681,13 +681,14 @@ RELATIONS:
 [[/SECTION]]
 
 [[SECTION]]
+UID: WEB-UI
 TITLE: Languages and themes
 
 [TEXT]
-STATEMENT: Text and colours. The requirement IDs continue those of WEB-ACC, since both belong to SYS-ACC.
+STATEMENT: The languages and the light and dark themes of the web app.
 
 [REQUIREMENT]
-UID: WEB-ACC-012
+UID: WEB-UI-001
 STATUS: Draft
 TITLE: Translation files
 STATEMENT: >>>
@@ -700,13 +701,13 @@ RELATIONS:
   VALUE: SYS-ACC-037
 
 [REQUIREMENT]
-UID: WEB-ACC-013
+UID: WEB-UI-002
 STATUS: Draft
 TITLE: Themes
 STATEMENT: >>>
 The web app shall use the front end's design tokens ([LINK: FRONT-ACC-002, FRONT-ACC-002]), so that its own pages and the tablet's pages look the same. The theme shall be Automatic, Light or Dark, stored in the account; Automatic follows the phone's or computer's own setting. Before login it shall be Automatic.
 <<<
-COMMENT: Open: whether the Figma file "HomeNet Cloud" uses the same variables as "HomeNET Tab".
+COMMENT: The variables are defined once, in the Figma file "HomeNET Tab"; the file "HomeNet Cloud" uses the same names and values.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-038
