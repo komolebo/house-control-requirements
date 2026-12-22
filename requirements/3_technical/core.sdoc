@@ -1219,7 +1219,8 @@ TITLE: Audience
 STATEMENT: >>>
 When a notification is created, core shall decide who receives it from each user's permissions:
 
-- alarms, warnings and security events: only users with the home security permission;
+- alarms: every user of the home, whatever their role and permissions ([LINK: CUS-NTF-002, CUS-NTF-002]);
+- warnings to review and security events: only users with the home security permission;
 - reminders: their chosen audience ([LINK: SYS-RMD-001, SYS-RMD-001]).
 <<<
 COMMENT: Open: the audience rule for security events is not stated at system level yet; GUESTs, who have all permissions off, would get none of them.
