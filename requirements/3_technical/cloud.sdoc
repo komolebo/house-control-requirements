@@ -34,7 +34,7 @@ STATEMENT: >>>
 The cloud shall pass a command from the web app to the tablet in these steps:
 
 1. check the user's session ([LINK: SYS-ACC-009, SYS-ACC-009]) and the message ([LINK: SYS-IFC-005, SYS-IFC-005]);
-2. check that the user is an active member of that tablet with the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]);
+2. check that the user is an active member of that tablet with the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]); setting the user's own personal code needs only the membership;
 3. wrap the PROTO.1 message, unchanged, in a PROTO.2 message with the user's account ID, and send it on the tablet's connection;
 4. pass the tablet's result back to that web app ([LINK: SYS-IFC-006, SYS-IFC-006]).
 <<<

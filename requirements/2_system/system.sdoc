@@ -2297,7 +2297,10 @@ RELATIONS:
 UID: SYS-OWN-015
 STATUS: Draft
 TITLE: Remote control permission
-STATEMENT: The cloud shall accept control commands for a tablet from outside the home only from users with the remote control permission. Users without it shall still receive notifications.
+STATEMENT: >>>
+The cloud shall accept control commands for a tablet from outside the home only from users with the remote control permission. Users without it shall still receive notifications, and shall still be able to set and change their own personal code in the web app ([LINK: SYS-OWN-017, SYS-OWN-017]).
+<<<
+COMMENT: Setting one's own code does not control the home.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-011

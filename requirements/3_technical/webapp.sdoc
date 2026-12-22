@@ -539,7 +539,8 @@ A user without the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]) 
 
 - see the tablet's pages with the live state, but with all controls disabled;
 - see a short text that says why, such as "You can control this home only at the tablet";
-- still get notifications.
+- still get notifications;
+- still be able to set and change their own personal code ([LINK: WEB-OWN-006, WEB-OWN-006]).
 <<<
 RELATIONS:
 - TYPE: Parent
