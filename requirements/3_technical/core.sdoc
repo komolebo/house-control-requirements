@@ -1259,6 +1259,8 @@ STATUS: Draft
 TITLE: Notification storage
 STATEMENT: >>>
 Active notifications shall be kept in the config database; alarms and warnings shall be tier 1 writes ([LINK: CORE-HST-002, CORE-HST-002]). Resolved notifications shall move to the history database and expire with it.
+
+Core shall give the notification list in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]), newest first, with active and resolved notifications in one list and only those the current user may see.
 <<<
 RELATIONS:
 - TYPE: Parent

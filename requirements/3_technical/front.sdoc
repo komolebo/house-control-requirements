@@ -156,6 +156,17 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-HOM-006
 
+[REQUIREMENT]
+UID: FRONT-HOM-003
+STATUS: Draft
+TITLE: Loading more notifications
+STATEMENT: >>>
+The home page shall load the first batch of notifications when it opens. When the user scrolls to the end of the list, the front end shall ask core for the next batch ([LINK: PROTO-LOC-014, PROTO-LOC-014]) and add it below, until core says that none are left. The batch size is set in [LINK: SYS-HOM-004, SYS-HOM-004].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HOM-004
+
 [[/SECTION]]
 
 [[SECTION]]

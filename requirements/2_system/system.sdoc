@@ -157,9 +157,11 @@ TITLE: Latest notifications
 STATEMENT: >>>
 The home screen shall show the latest notifications, newest first and including resolved ones, and open the full list. The home status ([LINK: SYS-HOM-001, SYS-HOM-001]) shows what is open now; this list shows what happened.
 
+The list shall start with the 15 latest notifications. Each time the user scrolls to its end, it shall load the next 15, until the last notification is shown.
+
 While nobody is logged in at the tablet ([LINK: SYS-OWN-018, SYS-OWN-018]), the home screen shall show only open alarms, warnings to review and conditions that concern the whole home. Information, requests, resolved notifications, reminders for chosen people, anything about a person's account and the full list shall need a login.
 <<<
-COMMENT: Open: how many are shown (for example 3).
+COMMENT: Open: the number 15 can still be discussed; check it on the real screen.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-HOM-003

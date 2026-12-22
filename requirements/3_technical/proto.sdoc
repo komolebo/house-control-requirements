@@ -311,7 +311,7 @@ UID: PROTO-LOC-005
 STATUS: Draft
 TITLE: Live state
 STATEMENT: >>>
-- When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, devices, rooms, active alarms and notifications.
+- When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, devices, rooms, active alarms and open notifications. The notification list is loaded in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]).
 - After that, core shall send only the changes. Each change shall carry a number that goes up by one.
 - If the front end finds a number missing, it shall ask core for the full state again, so the screen never shows outdated data.
 - Every keep-alive message from core shall carry the number of the latest change, so that a lost last change is also noticed.
@@ -454,6 +454,23 @@ RELATIONS:
   VALUE: SYS-OWN-017
 - TYPE: Parent
   VALUE: SYS-OWN-019
+
+[REQUIREMENT]
+UID: PROTO-LOC-014
+STATUS: Draft
+TITLE: Notification list in batches
+STATEMENT: >>>
+PROTO.1 shall have a notification.list request that returns one batch of notifications, newest first:
+
+- the request shall carry the batch size and, except for the first batch, the id of the last notification received;
+- the answer shall hold the next older notifications and say whether more are left.
+
+Without a user, the answer shall hold only the notifications that [LINK: SYS-HOM-004, SYS-HOM-004] allows.
+<<<
+COMMENT: Asking by the last id, not by a page number, avoids repeated or skipped items when a new notification arrives while the user scrolls.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HOM-004
 
 [[/SECTION]]
 
