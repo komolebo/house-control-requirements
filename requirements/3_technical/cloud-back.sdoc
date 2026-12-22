@@ -6,9 +6,9 @@ IMPORT_FROM_FILE: requirements.sgra
 
 [TEXT]
 STATEMENT: >>>
-This document covers the cloud's back end, in NestJS. The web app is in the web-app document. The back end keeps accounts, memberships, the link state and backups of each tablet, passes messages between the web app and the tablet, delivers notifications and stores update files. It never holds the home's state or history: the tablet does ([LINK: SYS-CTL-001, SYS-CTL-001]).
+This document covers the cloud's back end, in NestJS. The web app is in the webapp document. The back end keeps accounts, memberships, the link state and backups of each tablet, passes messages between the web app and the tablet, delivers notifications and stores update files. It never holds the home's state or history: the tablet does ([LINK: SYS-CTL-001, SYS-CTL-001]).
 
-The cloud talks to tablets over PROTO.2 (the tablet's outgoing connection) and to the web app over PROTO.3. How the web app is built is in the web-app document; how its screens behave is in the customer and system requirements.
+The cloud talks to tablets over PROTO.2 (the tablet's outgoing connection) and to the web app over PROTO.3. How the web app is built is in the webapp document; how its screens behave is in the customer and system requirements.
 
 Code repository: house-control-cloud
 
