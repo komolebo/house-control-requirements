@@ -533,9 +533,14 @@ UID: WEB-CAM-003
 STATUS: Draft
 TITLE: No remote control permission
 STATEMENT: >>>
-The web app shall pass the user's role and permissions to the package, which shall hide or disable what they do not allow. A user without the remote control permission shall not be able to send any command, but shall still get notifications ([LINK: SYS-OWN-015, SYS-OWN-015]).
+The web app shall pass the user's role and permissions to the package, which shall hide or disable what they do not allow.
+
+A user without the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]) shall:
+
+- see the tablet's pages with the live state, but with all controls disabled;
+- see a short text that says why, such as "You can control this home only at the tablet";
+- still get notifications.
 <<<
-COMMENT: Open: whether such a user sees the tablet's pages without control, or does not see them at all.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-015
