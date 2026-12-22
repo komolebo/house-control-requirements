@@ -2841,6 +2841,8 @@ With "ask me first":
 - it shall install nothing until one is chosen;
 - security updates still install automatically ([LINK: SYS-UPD-010, SYS-UPD-010]).
 
+Only an OWNER, at the tablet or in the web app, or the local admin shall be able to choose "Install now" or "Tonight".
+
 A sensor shall be updated only when the alarm does not need it:
 
 - a motion sensor while the home is disarmed or in night mode;

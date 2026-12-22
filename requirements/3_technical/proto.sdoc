@@ -877,6 +877,48 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-017
 
+[REQUIREMENT]
+UID: PROTO-LOC-026
+STATUS: Draft
+TITLE: Update messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for updates:
+
+- update.list: the updates that are ready, and whether the tablet is out of date ([LINK: CORE-UPD-010, CORE-UPD-010]);
+- update.install: install one update, now or tonight;
+- update.progress (event): as in [LINK: PROTO-UPD-005, PROTO-UPD-005].
+
+Each update in update.list shall have:
+
+- id, and what it is for: the tablet, the bridge or a sensor;
+- the old and the new version, and the short release notes in the language asked for;
+- whether it is a security update, and the date it installs by itself, if any ([LINK: SYS-UPD-010, SYS-UPD-010]);
+- whether it waits for "Install now" or is planned for tonight.
+
+update.install may be sent by an OWNER, also from the web app, or by the local admin.
+
+- Core shall refuse it during an alarm, entry delay or exit delay ([LINK: CORE-UPD-008, CORE-UPD-008]).
+- For a sensor, core shall also refuse it while the alarm needs that sensor ([LINK: SYS-UPD-007, SYS-UPD-007]) or its battery or signal is too low ([LINK: CORE-UPD-009, CORE-UPD-009]).
+- A refusal shall carry a code of [LINK: PROTO-UPD-001, PROTO-UPD-001].
+- When other parts must be updated first, core shall install them too, in the order of [LINK: CORE-UPD-007, CORE-UPD-007], and the answer shall list them.
+
+Before the tablet restarts for an update, core shall send update.progress, so that the screen can say so. After the restart, the front end shall load again and connect as in [LINK: PROTO-LOC-008, PROTO-LOC-008].
+<<<
+COMMENT: Choosing "ask me first" and the night window: PROTO-LOC-021. Later: updating from a USB stick (SYS-UPD-014).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-006
+- TYPE: Parent
+  VALUE: SYS-UPD-007
+- TYPE: Parent
+  VALUE: SYS-UPD-008
+- TYPE: Parent
+  VALUE: SYS-UPD-010
+- TYPE: Parent
+  VALUE: SYS-UPD-011
+- TYPE: Parent
+  VALUE: SYS-UPD-012
+
 [[/SECTION]]
 
 [[SECTION]]
