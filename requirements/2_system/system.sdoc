@@ -2592,7 +2592,7 @@ RELATIONS:
 UID: SYS-SET-005
 STATUS: Draft
 TITLE: Display and sound settings
-STATEMENT: The tablet shall store brightness, screen dimming and off times, night dimming and volume. Alarm sounds shall ignore the volume setting and play at full volume.
+STATEMENT: The tablet shall store brightness, screen dimming and off times, night dimming and volume. Alarm sounds shall ignore the volume setting and play at full volume. These settings, the language, the theme and the weather shall be changed only at the tablet, by a logged-in OWNER or MEMBER or by the local admin.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-007

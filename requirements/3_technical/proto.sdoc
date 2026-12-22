@@ -268,6 +268,7 @@ Without a user, core shall accept only messages to:
 - start a routine by its button ([LINK: SYS-RTN-002, SYS-RTN-002]);
 - see the statistics ([LINK: SYS-STA-004, SYS-STA-004]);
 - press the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]);
+- report that the screen is touched or idle ([LINK: PROTO-LOC-021, PROTO-LOC-021]);
 - log in.
 
 Everything else shall need a personal code or the admin PIN: for example arming, disarming, silencing or acknowledging an alarm, pausing sensors, adding or removing devices, editing routines and rooms, settings and the notification list.
@@ -312,7 +313,7 @@ UID: PROTO-LOC-005
 STATUS: Draft
 TITLE: Live state
 STATEMENT: >>>
-- When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, the home's time zone, devices, rooms, active alarms and open notifications. The notification list is loaded in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]).
+- When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, the home's time zone, devices, rooms, active alarms, open notifications and the screen's settings ([LINK: PROTO-LOC-022, PROTO-LOC-022]). The notification list is loaded in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]).
 - After that, core shall send only the changes. Each change shall carry a number that goes up by one.
 - If the front end finds a number missing, it shall ask core for the full state again, so the screen never shows outdated data.
 - Every keep-alive message from core shall carry the number of the latest change, so that a lost last change is also noticed.
@@ -652,6 +653,93 @@ RELATIONS:
   VALUE: SYS-OWN-019
 - TYPE: Parent
   VALUE: SYS-ACC-022
+
+[REQUIREMENT]
+UID: PROTO-LOC-021
+STATUS: Draft
+TITLE: Settings messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for the tablet's settings:
+
+- settings.get: the settings of [LINK: PROTO-LOC-022, PROTO-LOC-022] that the user may see;
+- settings.change: one or more settings; only the changed ones are sent;
+- settings.favourites: the new list of favourites, in order ([LINK: SYS-HOM-003, SYS-HOM-003]);
+- settings.city: the city suggested for the weather ([LINK: PROTO-CLD-015, PROTO-CLD-015]);
+- settings.networks: the Wi-Fi networks in reach, each with name, signal and whether it needs a password;
+- settings.wifi: connect to a Wi-Fi network, with its password, or forget it;
+- settings.clock: set the date and time by hand, only without internet;
+- settings.about: the data of [LINK: SYS-SET-006, SYS-SET-006];
+- settings.idle: the screen has not been touched for the dimming time, or is touched again ([LINK: FRONT-PLT-008, FRONT-PLT-008]);
+- settings.reset: factory reset, always with the admin PIN in the message ([LINK: SYS-SET-010, SYS-SET-010]).
+
+Who may send them:
+
+- settings.idle: anyone;
+- settings.get, settings.about, settings.city, and settings.change for language, theme, display, sound and weather: a logged-in OWNER or MEMBER, or the local admin;
+- settings.favourites: a user with the edit devices and rooms permission, or the local admin;
+- settings.change for the update choice and window: an OWNER or the local admin;
+- everything else, including the time zone and the alarm delays: only the local admin.
+
+settings.favourites may also come from the web app. All the others shall be local only ([LINK: PROTO-LOC-006, PROTO-LOC-006]).
+
+If one setting in settings.change is not allowed or not valid, core shall change none of them and name the wrong one.
+<<<
+COMMENT: Touches are reported without a login because the screen must dim and wake also when nobody is logged in. This is separate from session.touch, which keeps a login open.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-002
+- TYPE: Parent
+  VALUE: SYS-SET-004
+- TYPE: Parent
+  VALUE: SYS-SET-005
+- TYPE: Parent
+  VALUE: SYS-SET-006
+- TYPE: Parent
+  VALUE: SYS-SET-010
+- TYPE: Parent
+  VALUE: SYS-HOM-003
+- TYPE: Parent
+  VALUE: SYS-HOM-007
+- TYPE: Parent
+  VALUE: SYS-UPD-007
+
+[REQUIREMENT]
+UID: PROTO-LOC-022
+STATUS: Draft
+TITLE: Settings record
+STATEMENT: >>>
+In PROTO.1 messages the settings shall be:
+
+- screen: language, theme (Automatic, Light or Dark), brightness, dimming time, off time, night dimming with its hours, and volume;
+- home page: the favourites, and the weather on or off with its city;
+- time: the time zone, and whether the clock is synced with the internet;
+- alarm: the exit delay and the entry delay;
+- updates: automatic or "ask me first", and the night window;
+- network: the connection in use, and the Wi-Fi network's name with only whether a password is set ([LINK: SYS-SET-014, SYS-SET-014]).
+
+The screen, home page, time and network settings shall be part of the live state ([LINK: PROTO-LOC-005, PROTO-LOC-005]), also when nobody is logged in; the Wi-Fi network's name only for the local admin.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-003
+- TYPE: Parent
+  VALUE: SYS-SET-004
+- TYPE: Parent
+  VALUE: SYS-SET-005
+- TYPE: Parent
+  VALUE: SYS-SET-014
+- TYPE: Parent
+  VALUE: SYS-ACC-037
+- TYPE: Parent
+  VALUE: SYS-ACC-038
+- TYPE: Parent
+  VALUE: SYS-ALM-004
+- TYPE: Parent
+  VALUE: SYS-HOM-003
+- TYPE: Parent
+  VALUE: SYS-HOM-007
+- TYPE: Parent
+  VALUE: SYS-UPD-007
 
 [[/SECTION]]
 
