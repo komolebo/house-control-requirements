@@ -159,6 +159,8 @@ The home screen shall show the latest notifications, newest first and including 
 
 The list shall start with the 15 latest notifications. Each time the user scrolls to its end, it shall load the next 15, until the last notification is shown.
 
+When the tablet's pages are shown in the web app, they shall have no notification list; the web app has its own ([LINK: CUS-NTF-004, CUS-NTF-004]).
+
 While nobody is logged in at the tablet ([LINK: SYS-OWN-018, SYS-OWN-018]), the home screen shall show only open alarms, warnings to review and conditions that concern the whole home. Information, requests, resolved notifications, reminders for chosen people, anything about a person's account and the full list shall need a login.
 <<<
 COMMENT: Open: the number 15 can still be discussed; check it on the real screen.
@@ -1554,7 +1556,7 @@ RELATIONS:
 UID: SYS-NTF-007
 STATUS: Draft
 TITLE: Resolving notifications
-STATEMENT: A condition or request shall be marked resolved when its reason is gone (another user acted, the cause fixed itself or it expired), with who or what resolved it. The pop-up of a resolved notification shall be removed. Alarms and warnings to review shall be resolved only by acknowledgement.
+STATEMENT: A condition or request shall be marked resolved when its reason is gone (another user acted, the cause fixed itself or it expired), with who or what resolved it. The pop-up of a resolved notification shall be removed, or replaced by a silent "Resolved" one where the browser does not allow removing it. Alarms and warnings to review shall be resolved only by acknowledgement. The pop-up of an ended alarm shall not be removed until that user has opened the notification list; it shall say who ended the alarm and when.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-007
@@ -1780,7 +1782,7 @@ UID: SYS-ACC-011
 STATUS: Draft
 TITLE: Second login step
 STATEMENT: The second login step shall use a code from an authenticator app (TOTP).
-COMMENT: Open: depends on CUS-ACC-017 being in scope.
+COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-017
@@ -2297,7 +2299,10 @@ RELATIONS:
 UID: SYS-OWN-015
 STATUS: Draft
 TITLE: Remote control permission
-STATEMENT: The cloud shall accept control commands for a tablet from outside the home only from users with the remote control permission. Users without it shall still receive notifications.
+STATEMENT: >>>
+The cloud shall accept control commands for a tablet from outside the home only from users with the remote control permission. Users without it shall still receive notifications, and shall still be able to set and change their own personal code in the web app ([LINK: SYS-OWN-017, SYS-OWN-017]).
+<<<
+COMMENT: Setting one's own code does not control the home.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-011

@@ -1263,8 +1263,9 @@ TITLE: Notifications that clear themselves
 STATEMENT: >>>
 How a notification ends depends on its kind ([LINK: CUS-NTF-001, CUS-NTF-001]):
 
-- a condition or a request shall stop asking for attention once the reason is gone: another user acted or decided, the situation fixed itself, or the request expired. It shall then stay in the list as resolved, showing who or what resolved it, and its pop-up shall be removed;
+- a condition or a request shall stop asking for attention once the reason is gone: another user acted or decided, the situation fixed itself, or the request expired. It shall then stay in the list as resolved, showing who or what resolved it, and its pop-up shall be removed or replaced by a silent "Resolved" one;
 - alarms and warnings to review never clear themselves: they end only when someone acknowledges them;
+- after an alarm has ended, its pop-up shall stay until the user has seen the alarm in their list, and say who ended it and when;
 - information stays in the list as history.
 <<<
 COMMENT: Tamper warnings are a deliberate exception.
@@ -1557,7 +1558,7 @@ UID: CUS-ACC-017
 STATUS: Draft
 TITLE: Two-step login
 STATEMENT: The user shall be able to turn on a second login step in addition to the password.
-COMMENT: Open: whether this is in scope for the first release.
+COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-012

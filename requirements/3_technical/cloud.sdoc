@@ -6,9 +6,9 @@ IMPORT_FROM_FILE: requirements.sgra
 
 [TEXT]
 STATEMENT: >>>
-The cloud is a NestJS backend and the React web app. It keeps accounts, memberships, the link state and backups of each tablet, passes messages between the web app and the tablet, delivers notifications and stores update files. It never holds the home's state or history: the tablet does ([LINK: SYS-CTL-001, SYS-CTL-001]).
+This document covers the cloud's back end, in NestJS. The web app is in the webapp document. The back end keeps accounts, memberships, the link state and backups of each tablet, passes messages between the web app and the tablet, delivers notifications and stores update files. It never holds the home's state or history: the tablet does ([LINK: SYS-CTL-001, SYS-CTL-001]).
 
-The cloud talks to tablets over PROTO.2 (the tablet's outgoing connection) and to the web app over PROTO.3. How the web app's screens behave is in the customer and system requirements; this document covers only its technical parts.
+The cloud talks to tablets over PROTO.2 (the tablet's outgoing connection) and to the web app over PROTO.3. How the web app is built is in the webapp document; how its screens behave is in the customer and system requirements.
 
 Code repository: house-control-cloud
 
@@ -34,7 +34,7 @@ STATEMENT: >>>
 The cloud shall pass a command from the web app to the tablet in these steps:
 
 1. check the user's session ([LINK: SYS-ACC-009, SYS-ACC-009]) and the message ([LINK: SYS-IFC-005, SYS-IFC-005]);
-2. check that the user is an active member of that tablet with the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]);
+2. check that the user is an active member of that tablet with the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]); setting the user's own personal code needs only the membership;
 3. wrap the PROTO.1 message, unchanged, in a PROTO.2 message with the user's account ID, and send it on the tablet's connection;
 4. pass the tablet's result back to that web app ([LINK: SYS-IFC-006, SYS-IFC-006]).
 <<<
@@ -67,7 +67,7 @@ UID: CLOUD-CTL-003
 STATUS: Draft
 TITLE: Live state
 STATEMENT: >>>
-The cloud shall forward each state change from a tablet to every open web app of that tablet's users, and keep only the latest state of each device with its time. It shall ask the tablet for changes only while at least one such web app is open ([LINK: PROTO-CLD-008, PROTO-CLD-008]).
+The cloud shall forward each state change from a tablet to every open web app of that tablet's users, and keep only the latest state of each device with its time, and the home's time zone. It shall ask the tablet for changes only while at least one such web app is open ([LINK: PROTO-CLD-008, PROTO-CLD-008]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -92,19 +92,6 @@ RELATIONS:
   VALUE: SYS-STA-003
 - TYPE: Parent
   VALUE: SYS-STA-001
-
-[REQUIREMENT]
-UID: CLOUD-CTL-006
-STATUS: Draft
-TITLE: Alarm over every page
-STATEMENT: >>>
-On every page, the web app shall keep its PROTO.3 connection and the live state. While any of the user's tablets has an active alarm that the user may see ([LINK: SYS-OWN-014, SYS-OWN-014]), the web app shall show the front end's alarm page ([LINK: FRONT-HOM-002, FRONT-HOM-002]) over every page.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-CTL-003
-- TYPE: Parent
-  VALUE: SYS-ALM-007
 
 [[/SECTION]]
 
@@ -194,8 +181,9 @@ STATEMENT: >>>
 The cloud shall send pop-ups ([LINK: SYS-NTF-009, SYS-NTF-009]) with the browser technology Web Push to each address the web app registered ([LINK: PROTO-WEB-011, PROTO-WEB-011]), through one sender per pop-up service, so that a phone app can be added later:
 
 - alarms with the highest priority;
-- the pop-up holds only the title and the tablet's name; the web app loads the rest over PROTO.3;
+- the pop-up holds only the title and the tablet's name (for an ended alarm, see below); the web app loads the rest over PROTO.3;
 - no pop-up for a notification the tablet marked as stale ([LINK: CORE-NTF-008, CORE-NTF-008]) or already resolved;
+- when a notification that had a pop-up is resolved, one more message with "Resolved" and the title, which replaces the old pop-up ([LINK: WEB-NTF-005, WEB-NTF-005]); for an alarm it says who ended it and when instead of "Resolved";
 - the address is deleted when its session ends or the service reports it as no longer valid.
 <<<
 COMMENT: Later: a phone app with its own pop-ups (Firebase, Apple), which can get alarms past silent mode.
@@ -338,6 +326,7 @@ UID: CLOUD-ACC-006
 STATUS: Draft
 TITLE: Second login step
 STATEMENT: The cloud shall check TOTP codes (RFC 6238, 30 seconds, one step of clock drift allowed), accept each code once, and store the secret encrypted.
+COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-011

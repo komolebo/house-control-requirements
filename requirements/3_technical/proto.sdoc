@@ -170,6 +170,7 @@ STATEMENT: >>>
 All messages shall use these conventions:
 
 - times in UTC, ISO 8601 with milliseconds;
+- time zones by their IANA name, such as Europe/Kyiv;
 - durations in milliseconds;
 - temperature in degrees Celsius and humidity in percent;
 - message ids as UUIDs;
@@ -311,7 +312,7 @@ UID: PROTO-LOC-005
 STATUS: Draft
 TITLE: Live state
 STATEMENT: >>>
-- When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, devices, rooms, active alarms and open notifications. The notification list is loaded in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]).
+- When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, the home's time zone, devices, rooms, active alarms and open notifications. The notification list is loaded in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]).
 - After that, core shall send only the changes. Each change shall carry a number that goes up by one.
 - If the front end finds a number missing, it shall ask core for the full state again, so the screen never shows outdated data.
 - Every keep-alive message from core shall carry the number of the latest change, so that a lost last change is also noticed.
@@ -909,7 +910,7 @@ Requests from the web app, who may send them, and whether they need the password
      - Who may send it
      - Password again
    * - tablet.list
-     - The user's tablets with name, role, permissions, link state, online or offline and last seen time.
+     - The user's tablets with name, role, permissions, link state, online or offline, last seen time and the PROTO.1 versions it speaks ([LINK: CORE-UPD-003, CORE-UPD-003]).
      - Any logged-in user, only their own tablets
      - No
    * - tablet.add (Unlinked tablet)
@@ -1034,7 +1035,7 @@ Requests from the web app, who may send them, and whether they need the admin PI
      - OWNER
      - No; it comes when the person accepts
    * - invite.list
-     - Pending invites of a tablet, or the invites the user received, each with the time the invite itself expires.
+     - Pending invites of a tablet, or the invites the user received, each with the time the invite itself expires and whether it replaces a local user.
      - OWNER for a tablet; any logged-in user for their own
      - No
    * - invite.cancel
