@@ -540,7 +540,7 @@ PROTO.2 message types shall be grouped as PROTO.1's ([LINK: PROTO-LOC-004, PROTO
 - state: live state for the web app;
 - member: memberships and OWNER approvals;
 - notification: notifications and alarms;
-- heartbeat: heartbeat and planned restart;
+- heartbeat: heartbeat, planned restart and shutdown on empty battery;
 - backup: backup and restore;
 - update: version report and update progress;
 - weather: forecast and city.
@@ -684,6 +684,7 @@ TITLE: Heartbeat
 STATEMENT: >>>
 - heartbeat (event, core to cloud) every 30 seconds, with the arming mode and the flash wear level ([LINK: CORE-CLD-005, CORE-CLD-005]). It is PROTO.2's keep-alive ([LINK: PROTO-COM-010, PROTO-COM-010]).
 - heartbeat.restart (event, core to cloud): a planned restart and its expected length.
+- heartbeat.shutdown (acknowledged event, core to cloud): the tablet is turning off because its battery is empty ([LINK: CORE-PWR-004, CORE-PWR-004]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -692,6 +693,8 @@ RELATIONS:
   VALUE: SYS-UPD-008
 - TYPE: Parent
   VALUE: SYS-IFC-008
+- TYPE: Parent
+  VALUE: SYS-PWR-006
 
 [REQUIREMENT]
 UID: PROTO-CLD-013

@@ -130,6 +130,7 @@ The cloud shall keep, for each linked tablet, the time of its last message and t
 Also:
 
 - a planned restart announced by the tablet extends the wait by its announced length;
+- after a shutdown signal ([LINK: PROTO-CLD-012, PROTO-CLD-012]), the cloud does not send "Tablet stopped reporting while armed" until the tablet has connected again;
 - when the tablet connects again, the cloud resolves "Tablet offline" and tells the users it is back;
 - after the cloud's own restart, every tablet gets 2 minutes to reconnect before anything is raised.
 <<<
@@ -138,6 +139,8 @@ RELATIONS:
   VALUE: SYS-ALM-012
 - TYPE: Parent
   VALUE: SYS-IFC-008
+- TYPE: Parent
+  VALUE: SYS-PWR-006
 
 [[/SECTION]]
 

@@ -1107,10 +1107,12 @@ UID: CUS-ALM-010
 STATUS: Draft
 TITLE: Tampering with the tablet
 STATEMENT: >>>
-Unplugging the tablet, taking it off the wall, opening it, or trying a reset without the PIN shall count as tampering with the tablet: an alarm while the home is armed, and a warning to review ([LINK: CUS-NTF-001, CUS-NTF-001]) while it is disarmed.
+Taking the tablet off the wall, opening it, or trying a reset without the PIN shall count as tampering with the tablet: an alarm while the home is armed, and a warning to review ([LINK: CUS-NTF-001, CUS-NTF-001]) while it is disarmed.
+
+If the tablet only loses its wall power, the user shall get a warning to review, without the siren, also while the home is armed.
 <<<
 COMMENT: >>>
-So an intruder cannot switch the alarm off at the tablet.
+So an intruder cannot switch the alarm off at the tablet. The tablet cannot tell a power cut from a pulled plug, and it keeps guarding on its battery, so lost power alone sounds no siren.
 Open: which of these the tablet hardware can detect.
 <<<
 RELATIONS:
@@ -1123,6 +1125,8 @@ STATUS: Draft
 TITLE: Silent tablet
 STATEMENT: >>>
 If a tablet linked to the cloud stops reporting, the cloud shall tell all its users after 2 minutes: with an alarm notification ([LINK: CUS-NTF-001, CUS-NTF-001]) while the home is armed, also during the entry delay or an alarm, and with a condition notification "Tablet offline" while it is disarmed. The condition clears when the tablet reports again.
+
+The cloud shall not send this alarm notification when the tablet has told it that it is turning off because its battery is empty: the users already have the tablet's last notice.
 <<<
 COMMENT: Covers a tablet that is smashed, unplugged or reset during a break-in, or taken while nobody is watching. 2 minutes avoids false alarms from short internet or router outages.
 RELATIONS:

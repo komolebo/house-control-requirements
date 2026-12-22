@@ -1428,7 +1428,11 @@ RELATIONS:
 UID: SYS-ALM-011
 STATUS: Draft
 TITLE: Tablet tamper detection
-STATEMENT: The tablet shall detect power loss, removal from the wall, opening of its case and a reset attempt without the PIN, and treat each as tablet tampering: an alarm when armed or in night mode, a warning to review when disarmed. It shall report the event to the cloud before acting on a reset.
+STATEMENT: >>>
+The tablet shall detect removal from the wall, opening of its case and a reset attempt without the PIN, and treat each as tablet tampering: an alarm when armed or in night mode, a warning to review when disarmed. It shall report the event to the cloud before acting on a reset.
+
+The tablet shall also detect the loss of wall power. This alone is not tampering: it shall raise a warning to review in every mode, without the siren.
+<<<
 COMMENT: Open: which sensors the tablet hardware has for this.
 RELATIONS:
 - TYPE: Parent
@@ -1444,7 +1448,7 @@ A linked tablet shall send a heartbeat to the cloud every 30 seconds, including 
 - when the last known state was armed, night, entry delay or alarm: an alarm notification "Tablet stopped reporting while armed", since an internet outage looks the same;
 - when it was disarmed or in exit delay: a condition notification "Tablet offline".
 
-A planned update restart shall be announced first and shall not trigger this.
+A planned update restart shall be announced first and shall not trigger this. After a shutdown signal ([LINK: SYS-PWR-006, SYS-PWR-006]) the cloud shall not send "Tablet stopped reporting while armed"; if the signal never arrived, it shall.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -3023,7 +3027,9 @@ RELATIONS:
 UID: SYS-TAB-005
 STATUS: Draft
 TITLE: Backup battery
-STATEMENT: The tablet shall have a backup battery that keeps it working during a power cut, including alarms and sending them, for a set time. When the battery is nearly empty, the tablet shall send a notice and shut down safely, and start again by itself when power returns.
+STATEMENT: >>>
+The tablet shall have a backup battery that keeps it working during a power cut, including alarms and sending them, for a set time. When the battery is nearly empty, the tablet shall send a notice and shut down safely ([LINK: SYS-PWR-006, SYS-PWR-006]), and start again by itself when power returns.
+<<<
 COMMENT: Open: the time (for example 4 hours).
 RELATIONS:
 - TYPE: Parent
@@ -3139,6 +3145,97 @@ COMMENT: Core as a systemd service: house-control-core#5.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SYS-PWR
+TITLE: Power manager
+
+[TEXT]
+STATEMENT: >>>
+How the tablet uses less power step by step during a power cut, so that its backup battery ([LINK: SYS-TAB-005, SYS-TAB-005]) lasts longer for the alarm.
+<<<
+
+[REQUIREMENT]
+UID: SYS-PWR-001
+STATUS: Draft
+TITLE: Power modes
+STATEMENT: >>>
+The tablet shall always be in one of four power modes:
+
+- Normal: it has wall power and everything works.
+- On battery: the wall power is out. The screen goes dark sooner; everything else keeps working.
+- Saving: the battery is low. The alarm, the sensors, the siren, sending alarm messages and the normal screens keep working; some other functions stop ([LINK: SYS-PWR-005, SYS-PWR-005]).
+- Shutdown: the battery is nearly empty. The tablet sends a last notice, saves its data and turns off.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-009
+
+[REQUIREMENT]
+UID: SYS-PWR-002
+STATUS: Draft
+TITLE: Screen on battery
+STATEMENT: >>>
+In the On battery mode ([LINK: SYS-PWR-001, SYS-PWR-001]) the screen shall go dark 60 seconds after the last touch, or earlier if the user's own setting ([LINK: SYS-SET-005, SYS-SET-005]) is shorter. A touch or an alarm shall turn it back on.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-009
+
+[REQUIREMENT]
+UID: SYS-PWR-003
+STATUS: Draft
+TITLE: Start of Saving
+STATEMENT: >>>
+While the wall power is out, the tablet shall go from On battery to Saving ([LINK: SYS-PWR-001, SYS-PWR-001]) when its battery drops to 30%.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-009
+
+[REQUIREMENT]
+UID: SYS-PWR-004
+STATUS: Draft
+TITLE: Screen in Saving
+STATEMENT: >>>
+In Saving the tablet shall keep its normal screens, so that the user can still arm, disarm and handle an alarm. The screen shall go dark and turn back on as in On battery ([LINK: SYS-PWR-002, SYS-PWR-002]).
+<<<
+COMMENT: Later: a simple page with only arming and alarms, to be discussed for the third or fourth release.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-009
+
+[REQUIREMENT]
+UID: SYS-PWR-005
+STATUS: Draft
+TITLE: What stops in Saving
+STATEMENT: >>>
+In Saving the tablet shall stop the following until the wall power is back:
+
+- camera video;
+- software updates: no new update starts, but one that is already installing is finished;
+- the weather display.
+
+Everything else shall keep running.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-009
+
+[REQUIREMENT]
+UID: SYS-PWR-006
+STATUS: Draft
+TITLE: Safe shutdown
+STATEMENT: >>>
+While the wall power is out, the tablet shall go to Shutdown ([LINK: SYS-PWR-001, SYS-PWR-001]) when its battery drops to 5%: it shall send a last notice, save its data and turn off.
+
+A linked tablet shall send the cloud a shutdown signal right before it turns off, but only if the cloud has received the last notice ([LINK: SYS-ALM-012, SYS-ALM-012]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-009
 
 [[/SECTION]]
 
