@@ -648,19 +648,17 @@ Core's part of controlling devices from other makers ([LINK: SYS-INT, SYS-INT]).
 <<<
 
 [REQUIREMENT]
-UID: CORE-INT-001
+UID: CORE-INT-003
 STATUS: Draft
-TITLE: MagicLight
-STATEMENT: The core shall control MagicLight lights.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-INT-001
+TITLE: Third-party adapters
+STATEMENT: >>>
+Later:
 
-[REQUIREMENT]
-UID: CORE-INT-002
-STATUS: Draft
-TITLE: Boiler and air conditioner
-STATEMENT: The core shall control a boiler or an air conditioner.
+- core shall control each supported maker or standard through its own adapter;
+- the rest of core shall treat a third-party device like any other device;
+- a failing adapter shall not affect the sensors or the alarm.
+<<<
+COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-INT-001

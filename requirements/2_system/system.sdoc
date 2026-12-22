@@ -739,7 +739,7 @@ UID: SYS-INT
 TITLE: Third-party devices
 
 [TEXT]
-STATEMENT: Devices from other makers controlled through the tablet.
+STATEMENT: Devices from other makers controlled through the tablet. Later: not in the first release.
 
 [REQUIREMENT]
 UID: SYS-INT-001
