@@ -23,7 +23,7 @@ TITLE: Cloud connection
 
 [TEXT]
 STATEMENT: >>>
-How the web app talks to the cloud and keeps its pages up to date. The alarm page over every page is in [LINK: CLOUD-CTL-006, CLOUD-CTL-006].
+How the web app talks to the cloud and keeps its pages up to date.
 <<<
 
 [REQUIREMENT]
@@ -109,6 +109,19 @@ RELATIONS:
   VALUE: SYS-IFC-008
 - TYPE: Parent
   VALUE: SYS-CTL-004
+
+[REQUIREMENT]
+UID: WEB-CTL-007
+STATUS: Draft
+TITLE: Alarm over every page
+STATEMENT: >>>
+On every page, the web app shall keep its PROTO.3 connection and the live state. While any of the user's tablets has an active alarm that the user may see ([LINK: SYS-OWN-014, SYS-OWN-014]), the web app shall show the front end's alarm page ([LINK: FRONT-HOM-002, FRONT-HOM-002]) over every page.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-003
+- TYPE: Parent
+  VALUE: SYS-ALM-007
 
 [[/SECTION]]
 
