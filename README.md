@@ -18,7 +18,7 @@ StrictDoc only imports a grammar from the document's own folder.
 | Technical | `requirements/3_technical/front.sdoc` | house-control-front |
 | Technical | `requirements/3_technical/bridge.sdoc` | house-control-bridge |
 | Technical | `requirements/3_technical/devices.sdoc` | house-control-devices |
-| Technical | `requirements/3_technical/cloud-back.sdoc` | house-control-cloud |
+| Technical | `requirements/3_technical/cloud.sdoc` | house-control-cloud |
 | Technical | `requirements/3_technical/webapp.sdoc` | house-control-cloud |
 | Technical | `requirements/3_technical/proto.sdoc` | house-control-proto |
 

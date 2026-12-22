@@ -8,7 +8,7 @@ IMPORT_FROM_FILE: requirements.sgra
 STATEMENT: >>>
 The cloud's front end is the web app: a React app in TypeScript that a user opens in a browser on a phone or computer. It has its own pages for login, account, homes, tablets and notifications, and shows the tablet's pages for controlling a home from away ([LINK: FRONT-CTL-002, FRONT-CTL-002]). It talks only to the cloud, over PROTO.3; the cloud and the tablet decide, the web app shows.
 
-How the pages behave is in the customer and system requirements; this document covers only the web app's technical parts. The cloud's back end is in the cloud-back document. The admin console is a separate web app ([LINK: CLOUD-ADM-001, CLOUD-ADM-001]) and not part of this document. The designs are in the Figma file "HomeNet Cloud".
+How the pages behave is in the customer and system requirements; this document covers only the web app's technical parts. The cloud's back end is in the cloud document. The admin console is a separate web app ([LINK: CLOUD-ADM-001, CLOUD-ADM-001]) and not part of this document. The designs are in the Figma file "HomeNet Cloud".
 
 Code repository: house-control-cloud, folder frontend. The same repository holds the back end.
 
