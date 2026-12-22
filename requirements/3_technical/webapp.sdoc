@@ -350,15 +350,20 @@ UID: WEB-OWN-004
 STATUS: Draft
 TITLE: Invites
 STATEMENT: >>>
+- When the home has local users, the invite page shall ask "Is this person already a local user?". The OWNER shall pick a name or "No" before the invite can be sent. The picked local user and their code are deleted when the invite is accepted ([LINK: SYS-OWN-019, SYS-OWN-019]).
+- While the tablet is offline, the invite page shall say that it cannot show the local users, and still let the OWNER send the invite.
 - After an invite is created, the web app shall always show "Invite sent", with nothing that tells whether the email has an account.
 - An invite the user received shall be shown on the first page after login, with Accept and Decline.
 - A person who opens an invite link without an account shall come back to the invite after sign-up, without opening the link again.
 <<<
+COMMENT: Without the question, a person could keep an old local code that still works after they are removed as a member.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-006
 - TYPE: Parent
   VALUE: SYS-OWN-007
+- TYPE: Parent
+  VALUE: SYS-OWN-019
 
 [REQUIREMENT]
 UID: WEB-OWN-005
@@ -377,14 +382,14 @@ UID: WEB-OWN-006
 STATUS: Draft
 TITLE: Codes set in the web app
 STATEMENT: >>>
-When a user sets a personal code or a local user's code, the web app shall:
+When a user sets their own personal code, or an OWNER sets a code for a local user, the web app shall:
 
 - ask for the code twice, in fields that hide it and that the browser does not save;
 - refuse the obvious codes of [LINK: SYS-OWN-017, SYS-OWN-017] before sending; only the tablet can check that the code is not the admin PIN;
 - offer it only while the tablet is online;
 - send it in the secret field ([LINK: PROTO-LOC-013, PROTO-LOC-013]) and then forget it; it shall never be in browser storage, a page address or an error report.
 
-The same shall apply to a code entered to disarm, silence or pause.
+A code entered to disarm, silence or pause shall also be hidden, sent in the secret field and then forgotten.
 <<<
 RELATIONS:
 - TYPE: Parent
