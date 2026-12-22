@@ -12,13 +12,13 @@ How the pages behave is in the customer and system requirements; this document c
 
 Code repository: house-control-cloud, folder frontend. The same repository holds the back end.
 
-Requirement IDs: WEB-<FEATURE>-<NNN>, for example WEB-ACC-001. The feature code is the same as in the system requirements, so WEB-ACC is the web app's part of SYS-ACC. WEB-CLD (tablets) is the web app's part of CLOUD-CLD. WEB-PLT (platform) and WEB-BLD (build and development) have no system part.
+Requirement IDs: WEB-<FEATURE>-<NNN>, for example WEB-ACC-001. The feature code is the same as in the system requirements, so WEB-ACC is the web app's part of SYS-ACC. WEB-CLD (tablets) is the web app's part of CLOUD-CLD. WEB-CTL (remote control) covers SYS-CTL and SYS-CAM. WEB-CON (cloud connection), WEB-PLT (platform) and WEB-BLD (build and development) have no system part of their own.
 
 "Open:" in a comment marks an open question.
 <<<
 
 [[SECTION]]
-UID: WEB-CTL
+UID: WEB-CON
 TITLE: Cloud connection
 
 [TEXT]
@@ -27,7 +27,7 @@ How the web app talks to the cloud and keeps its pages up to date.
 <<<
 
 [REQUIREMENT]
-UID: WEB-CTL-001
+UID: WEB-CON-001
 STATUS: Draft
 TITLE: One connection module
 STATEMENT: >>>
@@ -40,7 +40,7 @@ RELATIONS:
   VALUE: SYS-IFC-003
 
 [REQUIREMENT]
-UID: WEB-CTL-002
+UID: WEB-CON-002
 STATUS: Draft
 TITLE: Message types from the schemas
 STATEMENT: >>>
@@ -51,7 +51,7 @@ RELATIONS:
   VALUE: SYS-IFC-005
 
 [REQUIREMENT]
-UID: WEB-CTL-003
+UID: WEB-CON-003
 STATUS: Draft
 TITLE: Handshake and version
 STATEMENT: >>>
@@ -64,7 +64,7 @@ RELATIONS:
   VALUE: SYS-UPD-002
 
 [REQUIREMENT]
-UID: WEB-CTL-004
+UID: WEB-CON-004
 STATUS: Draft
 TITLE: One state store
 STATEMENT: >>>
@@ -79,7 +79,7 @@ RELATIONS:
   VALUE: SYS-CTL-003
 
 [REQUIREMENT]
-UID: WEB-CTL-005
+UID: WEB-CON-005
 STATUS: Draft
 TITLE: Results of requests
 STATEMENT: >>>
@@ -93,7 +93,7 @@ RELATIONS:
   VALUE: SYS-IFC-006
 
 [REQUIREMENT]
-UID: WEB-CTL-006
+UID: WEB-CON-006
 STATUS: Draft
 TITLE: Lost connection
 STATEMENT: >>>
@@ -111,7 +111,7 @@ RELATIONS:
   VALUE: SYS-CTL-004
 
 [REQUIREMENT]
-UID: WEB-CTL-007
+UID: WEB-CON-007
 STATUS: Draft
 TITLE: Alarm over every page
 STATEMENT: >>>
@@ -185,7 +185,7 @@ STATEMENT: >>>
 - The sign-up page shall say while typing whether the password is long enough ([LINK: SYS-ACC-002, SYS-ACC-002]); the cloud checks the rest and its answer is shown at the field.
 - Password fields shall allow pasting and password managers, and have a button to show the password.
 - The user shall accept the terms and privacy policy by their own action; the box is never ticked in advance.
-- When the cloud asks for consent to a new version ([LINK: CLOUD-ACC-011, CLOUD-ACC-011]), the web app shall show it before any other page, except the alarm page ([LINK: WEB-CTL-007, WEB-CTL-007]): an active alarm comes first and can be handled before the new terms are accepted.
+- When the cloud asks for consent to a new version ([LINK: CLOUD-ACC-011, CLOUD-ACC-011]), the web app shall show it before any other page, except the alarm page ([LINK: WEB-CON-007, WEB-CON-007]): an active alarm comes first and can be handled before the new terms are accepted.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -493,7 +493,7 @@ RELATIONS:
 [[/SECTION]]
 
 [[SECTION]]
-UID: WEB-CAM
+UID: WEB-CTL
 TITLE: Remote control
 
 [TEXT]
@@ -502,16 +502,16 @@ Showing the tablet's pages in the web app ([LINK: SYS-CAM-001, SYS-CAM-001]).
 <<<
 
 [REQUIREMENT]
-UID: WEB-CAM-001
+UID: WEB-CTL-001
 STATUS: Draft
 TITLE: The tablet's pages
 STATEMENT: >>>
 The web app shall show the tablet's pages from the front end's package ([LINK: FRONT-CTL-002, FRONT-CTL-002]), not copies of its own. It shall give the package a connection that:
 
 - puts each PROTO.1 request into remote.request with the tablet's SN ([LINK: PROTO-WEB-008, PROTO-WEB-008]);
-- passes on the live state from the store ([LINK: WEB-CTL-004, WEB-CTL-004]).
+- passes on the live state from the store ([LINK: WEB-CON-004, WEB-CON-004]).
 <<<
-COMMENT: A tablet with software too old for the package: WEB-CAM-005.
+COMMENT: A tablet with software too old for the package: WEB-CTL-005.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CAM-001
@@ -519,7 +519,7 @@ RELATIONS:
   VALUE: SYS-CTL-002
 
 [REQUIREMENT]
-UID: WEB-CAM-002
+UID: WEB-CTL-002
 STATUS: Draft
 TITLE: One tablet at a time
 STATEMENT: The tablet's pages shall show one tablet at a time, with its name always visible. The page address shall hold the tablet's SN, so that a reload or a tap on a pop-up opens the right tablet. When the user switches to another tablet, nothing of the previous one shall stay on the page.
@@ -529,7 +529,7 @@ RELATIONS:
   VALUE: SYS-CTL-002
 
 [REQUIREMENT]
-UID: WEB-CAM-003
+UID: WEB-CTL-003
 STATUS: Draft
 TITLE: No remote control permission
 STATEMENT: >>>
@@ -551,7 +551,7 @@ RELATIONS:
   VALUE: SYS-STA-004
 
 [REQUIREMENT]
-UID: WEB-CAM-004
+UID: WEB-CTL-004
 STATUS: Draft
 TITLE: Loaded when needed
 STATEMENT: The package with the tablet's pages shall be loaded only when the user opens a tablet or an alarm is active, so that the login and account pages open quickly.
@@ -560,14 +560,14 @@ RELATIONS:
   VALUE: SYS-CTL-002
 
 [REQUIREMENT]
-UID: WEB-CAM-005
+UID: WEB-CTL-005
 STATUS: Draft
 TITLE: Tablet with old software
 STATEMENT: >>>
 When the web app and a tablet share no PROTO.1 version ([LINK: SYS-UPD-002, SYS-UPD-002]), the web app shall show the page "Update this tablet to control it from here" instead of the tablet's pages, with how to update it.
 
 - The web app shall learn the tablet's versions from the tablet list ([LINK: PROTO-WEB-007, PROTO-WEB-007]).
-- Members and notifications of that tablet shall keep working. An alarm is then shown by its notification, because the alarm page ([LINK: WEB-CTL-007, WEB-CTL-007]) needs the live state.
+- Members and notifications of that tablet shall keep working. An alarm is then shown by its notification, because the alarm page ([LINK: WEB-CON-007, WEB-CON-007]) needs the live state.
 - The user's other tablets shall not be affected.
 <<<
 COMMENT: The web app is always up to date; a tablet may be years behind. The tablet itself keeps working at home.
@@ -815,7 +815,7 @@ UID: WEB-BLD-001
 STATUS: Draft
 TITLE: PROTO.3 mock cloud
 STATEMENT: >>>
-The repository shall have a mock cloud that speaks PROTO.3 from the same schema files ([LINK: WEB-CTL-002, WEB-CTL-002]), with sample users: no tablet, one tablet, several tablets, a GUEST, an offline tablet, a locked tablet and an alarm. For the tablet's pages it shall use the front end's mock core ([LINK: FRONT-BLD-001, FRONT-BLD-001]). One command shall start the web app against it. It shall also be able to run inside the browser, for the preview of [LINK: WEB-BLD-004, WEB-BLD-004].
+The repository shall have a mock cloud that speaks PROTO.3 from the same schema files ([LINK: WEB-CON-002, WEB-CON-002]), with sample users: no tablet, one tablet, several tablets, a GUEST, an offline tablet, a locked tablet and an alarm. For the tablet's pages it shall use the front end's mock core ([LINK: FRONT-BLD-001, FRONT-BLD-001]). One command shall start the web app against it. It shall also be able to run inside the browser, for the preview of [LINK: WEB-BLD-004, WEB-BLD-004].
 <<<
 RELATIONS:
 - TYPE: Parent
