@@ -200,7 +200,7 @@ UID: SYS-HOM-006
 STATUS: Draft
 TITLE: Back to the home screen
 STATEMENT: >>>
-After 2 minutes without touch, the tablet shall return to the home screen and cancel any unfinished change. During the first setup and while a link code is shown, it shall be 10 minutes ([LINK: SYS-OWN-018, SYS-OWN-018]). During an alarm, the tablet shall show the alarm on the full screen, over any other screen, until the alarm is ended ([LINK: SYS-ALM-001, SYS-ALM-001]).
+After 2 minutes without touch, the tablet shall return to the home screen and cancel any unfinished change. During the first setup and while a link code is shown, it shall be 10 minutes ([LINK: SYS-OWN-018, SYS-OWN-018]). While a walk test runs, the tablet shall stay on its page; the 2 minutes start when the test ends. During an alarm, the tablet shall show the alarm on the full screen, over any other screen, until the alarm is ended ([LINK: SYS-ALM-001, SYS-ALM-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2374,6 +2374,7 @@ Logins at the tablet shall end by themselves:
 
 - a user logged in with a personal code shall be logged out after 1 minute without a touch, and always after 10 minutes, even while the tablet is in use;
 - the local admin shall be logged out after 2 minutes without a touch and when leaving the admin settings. During the first setup and while a link code is shown, it shall be 10 minutes without a touch;
+- while a walk test runs ([LINK: SYS-MOT-009, SYS-MOT-009]), nobody shall be logged out for not touching the screen; the time without a touch starts when the test ends;
 - locking the screen or choosing Log out shall end the login at once.
 
 Arming, disarming, and silencing or acknowledging an alarm shall always ask for a code again, even while someone is logged in. After a logout the tablet shall show the home status screen, with nothing private on it.
