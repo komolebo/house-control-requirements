@@ -317,7 +317,12 @@ UID: WEB-OWN-002
 STATUS: Draft
 TITLE: Members page
 STATEMENT: >>>
-The members page shall show the members from the cloud ([LINK: PROTO-WEB-010, PROTO-WEB-010]) and, for OWNERs, the local users read from the tablet ([LINK: SYS-OWN-019, SYS-OWN-019]) in one list, with local users marked. While the tablet is offline, the page shall say that local users cannot be shown.
+The members page shall show one list with:
+
+- the members, which the web app gets from the cloud ([LINK: PROTO-WEB-010, PROTO-WEB-010]);
+- for OWNERs only, also the local users, which the web app gets from the tablet ([LINK: SYS-OWN-019, SYS-OWN-019]). Each one is marked as a local user.
+
+While the tablet is offline, the page shall tell OWNERs that local users cannot be shown.
 <<<
 RELATIONS:
 - TYPE: Parent
