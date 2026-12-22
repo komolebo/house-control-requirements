@@ -446,6 +446,8 @@ Removing a device shall always be started by a person, never by the tablet itsel
 - by a user at the tablet, authorised by the admin PIN or by an OWNER approving the request in the web app (as for pairing, [LINK: SYS-DVC-001, SYS-DVC-001]);
 - or directly by an OWNER in the web app while the tablet is linked and online.
 
+No device shall be removed while the home is armed (away or night).
+
 The tablet shall then unpair the device, delete its settings and tell the device to forget its keys. If the device cannot be reached, the tablet shall remove it anyway and delete its keys, so that it cannot come back without being paired again. Its history shall be kept for statistics until it expires.
 <<<
 COMMENT: Unlike pairing, removing needs nobody at the tablet, so an OWNER can remove a broken or stolen sensor from away.

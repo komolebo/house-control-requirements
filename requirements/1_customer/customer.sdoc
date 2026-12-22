@@ -20,18 +20,21 @@ STATEMENT: Seeing and controlling the home, at home and away.
 
 [REQUIREMENT]
 UID: CUS-CTL-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Control the home from the tablet
-STATEMENT: The user shall be able to see and control home devices from the tablet at home.
+STATEMENT: The user shall be able to see and control home devices from the tablet at home, also without internet and without an account.
 
 [REQUIREMENT]
 UID: CUS-CTL-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Control the home remotely
 STATEMENT: >>>
-The user shall be able to see and control home devices when away from home, including the picture of the home's cameras ([LINK: CUS-CAM-001, CUS-CAM-001]).
+The user shall be able to see and control home devices when away from home.
 <<<
-COMMENT: Who may do it: CUS-OWN-011.
+COMMENT: >>>
+Who may do it: CUS-OWN-011.
+Later: the picture of the home's cameras (CUS-CAM-001).
+<<<
 
 [[/SECTION]]
 
@@ -44,7 +47,7 @@ STATEMENT: The screen the tablet shows first. It answers at a glance: is my home
 
 [REQUIREMENT]
 UID: CUS-HOM-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Home status
 STATEMENT: The home screen shall show whether the home is armed or disarmed, any active alarm, and the sensors that need attention: low battery, offline, tampered, faulty or paused.
 RELATIONS:
@@ -55,19 +58,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-HOM-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Quick actions
 STATEMENT: >>>
-The home screen shall let the user arm and disarm the home, and, with one tap, switch a few favourite devices and start favourite routines with a manual start ([LINK: CUS-RTN-002, CUS-RTN-002]), chosen by the user.
+The home screen shall let the user arm the home, also in night mode ([LINK: CUS-ALM-006, CUS-ALM-006]), disarm it, start a panic alarm ([LINK: CUS-ALM-007, CUS-ALM-007]) and, with one tap, switch a few favourite devices and start favourite routines with a manual start ([LINK: CUS-RTN-002, CUS-RTN-002]), chosen by the user.
 <<<
-COMMENT: Arming needs the home security permission or the admin PIN (CUS-ALM-001).
+COMMENT: Arming needs a personal code of a person with the home security permission, a local user's code or the admin PIN (CUS-ALM-001, CUS-OWN-014).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
 
 [REQUIREMENT]
 UID: CUS-HOM-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Recent events
 STATEMENT: >>>
 The home screen shall show the latest notifications, with a way to open the full list ([LINK: CUS-NTF-004, CUS-NTF-004]). While nobody is logged in at the tablet, it shall show only the open alarms, warnings to review and conditions of the home, and the full list shall need a code.
@@ -78,7 +81,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-HOM-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet status bar
 STATEMENT: >>>
 The tablet shall always show:
@@ -97,7 +100,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-HOM-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Weather
 STATEMENT: The user shall be able to turn on a weather display on the home screen. It shall be off by default. It needs a tablet linked to a cloud account; on a tablet without one, turning it on shall say so and offer to link an account.
 COMMENT: The weather comes through the cloud (cheaper, and the weather service key stays there), so it needs an account.
@@ -118,10 +121,10 @@ Finding, adding and showing sensors and appliances. Sensors are the devices made
 
 [REQUIREMENT]
 UID: CUS-DVC-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Add a sensor
 STATEMENT: >>>
-The user shall be able to add a new sensor (a device made for this system, including the smart plug and the relay) to the tablet and give it a name and a room while adding it.
+The user shall be able to add a new sensor (a device made for this system, including the smart plug, the relay and the valve) to the tablet. While adding it, the user shall give it a name and a room and answer a few short questions about it, such as whether it is on a door or a window.
 
 Adding shall be allowed in one of two ways:
 
@@ -141,7 +144,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-DVC-008
-STATUS: Draft
+STATUS: Approved
 TITLE: New device nearby
 STATEMENT: >>>
 When a sensor in pairing mode is close to the tablet, the tablet shall show a hint, such as "New motion sensor found nearby. Add it?".
@@ -159,7 +162,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-DVC-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Add an appliance
 STATEMENT: >>>
 Later: the user shall be able to add an appliance, a third-party device such as a boiler, a washing machine or an air conditioner, to the tablet. How it is added depends on the kind of appliance ([LINK: CUS-INT, CUS-INT]).
@@ -171,14 +174,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-DVC-002
-STATUS: Draft
+STATUS: Approved
 TITLE: See sensors
 STATEMENT: >>>
 The user shall be able to see all sensors and, for each one:
 
 - its current reading, which depends on the sensor type (motion or no motion, leak or dry, temperature and humidity);
 - whether it is online or offline;
-- its battery level as a simple indicator (Good, Low, Replace now) rather than a percentage;
+- for a sensor that runs on a battery, its battery level as a simple indicator (Good, Low, Replace now) rather than a percentage;
 - its signal strength;
 - when it was last heard from.
 <<<
@@ -189,16 +192,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-DVC-003
-STATUS: Draft
-TITLE: See appliances
-STATEMENT: The user shall be able to see all appliances, whether each one is on or off and whether it is online or offline, and switch them on and off from the list.
+STATUS: Approved
+TITLE: See and switch devices
+STATEMENT: The user shall be able to see all smart plugs, relays and valves, whether each one is on or off (a valve: open or closed) and whether it is online or offline, and switch them from the list.
+COMMENT: Later: the same for appliances (CUS-DVC-009).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
 
 [REQUIREMENT]
 UID: CUS-DVC-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Device details
 STATEMENT: >>>
 The user shall be able to open a device to see its full state, its recent events, its own charts from Statistics ([LINK: CUS-STA, CUS-STA]) and its settings, such as pause ([LINK: CUS-SNS-007, CUS-SNS-007]) and notifications ([LINK: CUS-MOT-002, CUS-MOT-002]). It shall also offer help for that device type: how to pair, mount and reset it, and how to replace the battery ([LINK: CUS-SNS-004, CUS-SNS-004]). Help shall work without internet.
@@ -209,9 +213,9 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-DVC-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Rename a device
-STATEMENT: The user shall be able to rename a sensor or appliance.
+STATEMENT: The user shall be able to rename a sensor or appliance. The new name shall be shown to all users.
 COMMENT: Who may do it: CUS-OWN-012.
 RELATIONS:
 - TYPE: Parent
@@ -219,7 +223,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-DVC-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Rooms
 STATEMENT: The user shall be able to create, rename and delete rooms, and move devices between them. Each device shall be in at most one room. Devices without a room shall be shown in an "Unassigned" group, and devices of a deleted room shall move there.
 COMMENT: Who may do it: CUS-OWN-012.
@@ -229,12 +233,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-DVC-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Remove a device
 STATEMENT: >>>
-The user shall be able to remove a sensor or appliance from the tablet. Removing shall be allowed at the tablet in the same ways as adding ([LINK: CUS-DVC-001, CUS-DVC-001]): with the admin PIN, or with an OWNER approving the request from the web app. An OWNER shall also be able to remove a device directly from the web app, without anyone at the tablet. The device's settings shall be removed with it.
+The user shall be able to remove a sensor or appliance from the tablet. Removing shall be allowed at the tablet in the same ways as adding ([LINK: CUS-DVC-001, CUS-DVC-001]): with the admin PIN, or with an OWNER approving the request from the web app. An OWNER shall also be able to remove a device directly from the web app, without anyone at the tablet. The device's settings shall be removed with it. No device shall be removed while the home is armed, also in night mode.
 <<<
-COMMENT: The device's event history is kept after removal until it expires (CUS-STA-007).
+COMMENT: >>>
+The device's event history is kept after removal until it expires (CUS-STA-007).
+Removing a sensor would weaken an armed home; a faulty one can be paused instead (CUS-SNS-007).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001

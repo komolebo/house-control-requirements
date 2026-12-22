@@ -325,7 +325,7 @@ UID: CORE-DVC-015
 STATUS: Draft
 TITLE: Remove a device
 STATEMENT: >>>
-Core shall remove a device only when a person asks for it (admin PIN at the tablet, or an OWNER from the web app). Core shall then:
+Core shall remove a device only when a person asks for it (admin PIN at the tablet, or an OWNER from the web app), and shall refuse it while the home is armed, also in night mode. Core shall then:
 
 1. tell the device to forget its keys and disconnect it; if the device cannot be reached, remove it anyway;
 2. delete its settings, and its keys from BlueZ's storage ([LINK: PROTO-BRG-005, PROTO-BRG-005]);
