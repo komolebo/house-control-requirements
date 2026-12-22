@@ -12,7 +12,7 @@ How the pages behave is in the customer and system requirements; this document c
 
 Code repository: house-control-cloud, folder frontend. The same repository holds the back end.
 
-Requirement IDs: WEB-<FEATURE>-<NNN>, for example WEB-ACC-001. The feature code is the same as in the system requirements, so WEB-ACC is the web app's part of SYS-ACC. WEB-CLD (tablets) is the web app's part of CLOUD-CLD. WEB-CTL (remote control) covers SYS-CTL and SYS-CAM. WEB-CON (cloud connection), WEB-PLT (platform) and WEB-BLD (build and development) have no system part of their own.
+Requirement IDs: WEB-<FEATURE>-<NNN>, for example WEB-ACC-001. The feature code is the same as in the system requirements, so WEB-ACC is the web app's part of SYS-ACC. WEB-TAB (tablets) is the web app's part of CLOUD-CLD, not of SYS-TAB (the tablet's hardware). WEB-CTL (remote control) covers SYS-CTL and SYS-CAM. WEB-CON (cloud connection), WEB-PLT (platform) and WEB-BLD (build and development) have no system part of their own.
 
 "Open:" in a comment marks an open question.
 <<<
@@ -414,7 +414,7 @@ RELATIONS:
 [[/SECTION]]
 
 [[SECTION]]
-UID: WEB-CLD
+UID: WEB-TAB
 TITLE: Tablets
 
 [TEXT]
@@ -423,7 +423,7 @@ The list of tablets, linking, the recovery code, release and restore ([LINK: CLO
 <<<
 
 [REQUIREMENT]
-UID: WEB-CLD-001
+UID: WEB-TAB-001
 STATUS: Draft
 TITLE: Tablet list
 STATEMENT: >>>
@@ -436,7 +436,7 @@ RELATIONS:
   VALUE: SYS-CTL-004
 
 [REQUIREMENT]
-UID: WEB-CLD-002
+UID: WEB-TAB-002
 STATUS: Draft
 TITLE: Entering the link code
 STATEMENT: >>>
@@ -452,7 +452,7 @@ RELATIONS:
   VALUE: SYS-OWN-005
 
 [REQUIREMENT]
-UID: WEB-CLD-003
+UID: WEB-TAB-003
 STATUS: Draft
 TITLE: Recovery code
 STATEMENT: >>>
@@ -467,7 +467,7 @@ RELATIONS:
   VALUE: SYS-ACC-035
 
 [REQUIREMENT]
-UID: WEB-CLD-004
+UID: WEB-TAB-004
 STATUS: Draft
 TITLE: Locked tablet
 STATEMENT: >>>
@@ -480,7 +480,7 @@ RELATIONS:
   VALUE: SYS-SET-013
 
 [REQUIREMENT]
-UID: WEB-CLD-005
+UID: WEB-TAB-005
 STATUS: Draft
 TITLE: Restore a backup
 STATEMENT: >>>
@@ -533,7 +533,7 @@ UID: WEB-CTL-003
 STATUS: Draft
 TITLE: No remote control permission
 STATEMENT: >>>
-The web app shall pass the user's role and permissions to the package, which shall hide or disable what they do not allow.
+The web app shall tell the tablet's pages the user's role and permissions, and the pages shall hide or disable what the user may not do.
 
 A user without the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]) shall:
 
