@@ -355,6 +355,7 @@ STATEMENT: >>>
 - After an invite is created, the web app shall always show "Invite sent", with nothing that tells whether the email has an account.
 - An invite the user received shall be shown on the first page after login, with Accept and Decline.
 - A person who opens an invite link without an account shall come back to the invite after sign-up, without opening the link again.
+- When an accepted invite replaces a local user, the web app shall tell the person, as soon as their access starts: "Your old tablet code stops working now, please set your personal code.", with a button to set it ([LINK: WEB-OWN-006, WEB-OWN-006]).
 <<<
 COMMENT: Without the question, a person could keep an old local code that still works after they are removed as a member.
 RELATIONS:

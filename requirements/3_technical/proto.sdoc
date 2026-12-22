@@ -1035,7 +1035,7 @@ Requests from the web app, who may send them, and whether they need the admin PI
      - OWNER
      - No; it comes when the person accepts
    * - invite.list
-     - Pending invites of a tablet, or the invites the user received, each with the time the invite itself expires.
+     - Pending invites of a tablet, or the invites the user received, each with the time the invite itself expires and whether it replaces a local user.
      - OWNER for a tablet; any logged-in user for their own
      - No
    * - invite.cancel
