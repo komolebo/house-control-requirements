@@ -1302,7 +1302,7 @@ The tablet shall keep the home in one of three modes: disarmed, armed (away) or 
 
 - Arming and disarming shall be possible on the tablet with the admin PIN or a personal code, and from the web app by a user with the home security and remote control permissions.
 - Arming from the web app shall need no code; the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]) is the same as on the tablet.
-- Disarming and silencing from the web app shall need the user's personal code. A user without one shall be told to set it first ([LINK: SYS-OWN-017, SYS-OWN-017]).
+- Disarming, silencing and acknowledging from the web app shall need the user's personal code. A user without one shall be told to set it first ([LINK: SYS-OWN-017, SYS-OWN-017]).
 - Every change shall be recorded with who made it and how.
 <<<
 COMMENT: >>>
@@ -2376,7 +2376,7 @@ Logins at the tablet shall end by themselves:
 - the local admin shall be logged out after 2 minutes without a touch and when leaving the admin settings;
 - locking the screen or choosing Log out shall end the login at once.
 
-Arming, disarming and silencing an alarm shall always ask for a code again, even while someone is logged in. After a logout the tablet shall show the home status screen, with nothing private on it.
+Arming, disarming, and silencing or acknowledging an alarm shall always ask for a code again, even while someone is logged in. After a logout the tablet shall show the home status screen, with nothing private on it.
 <<<
 COMMENT: The tablet is shared and anyone can walk up to it, so a forgotten login must end by itself.
 RELATIONS:

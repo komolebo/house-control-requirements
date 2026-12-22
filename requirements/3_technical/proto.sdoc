@@ -139,7 +139,7 @@ RELATIONS:
 UID: PROTO-COM-006
 STATUS: Draft
 TITLE: Error codes
-STATEMENT: Refused and failed responses shall carry a stable error code from one shared list (for example auth.required, permission.denied, pin.required, confirm.required, validation.failed, name.taken, not.found, tablet.offline, busy, timeout, version.unsupported, type.unknown, internal) and may carry details for the log. Screens shall build the text the user sees from the code, in the user's language.
+STATEMENT: Refused and failed responses shall carry a stable error code from one shared list (for example auth.required, permission.denied, pin.required, code.wrong, code.wait, arming.check, confirm.required, validation.failed, name.taken, not.found, tablet.offline, busy, timeout, version.unsupported, type.unknown, internal) and may carry details for the log. Screens shall build the text the user sees from the code, in the user's language.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-005
@@ -270,7 +270,7 @@ Without a user, core shall accept only messages to:
 - press the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]);
 - log in.
 
-Everything else shall need a personal code or the admin PIN: for example arming, disarming, silencing an alarm, pausing sensors, adding or removing devices, editing routines and rooms, settings and the notification list.
+Everything else shall need a personal code or the admin PIN: for example arming, disarming, silencing or acknowledging an alarm, pausing sensors, adding or removing devices, editing routines and rooms, settings and the notification list.
 <<<
 COMMENT: The user is a state of the connection.
 RELATIONS:
@@ -300,7 +300,7 @@ RELATIONS:
 UID: PROTO-LOC-004
 STATUS: Draft
 TITLE: Message groups
-STATEMENT: Each PROTO.1 message type shall start with the name of its group, such as home.arm or device.switch. Each group shall be defined in its own schema file. Groups: session, home, device, room, alarm, notification, routine, reminder, stats, settings, member, update, camera.
+STATEMENT: Each PROTO.1 message type shall start with the name of its group, such as alarm.arm or device.switch. Each group shall be defined in its own schema file. Groups: session, home, device, room, alarm, notification, routine, reminder, stats, settings, member, update, camera.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-001
@@ -442,7 +442,7 @@ UID: PROTO-LOC-013
 STATUS: Draft
 TITLE: Codes from the web app
 STATEMENT: >>>
-A message from the web app that needs a personal code (disarm, silence, or pause a sensor while the home is not disarmed) or sets a new code (a personal code or a local user's code, [LINK: SYS-OWN-019, SYS-OWN-019]) shall carry the code in a field of its own, marked as secret in its schema. The code travels over the encrypted connections of PROTO.3 and PROTO.2. The cloud shall only pass it on and never store or log it; core shall check it.
+A message from the web app that needs a personal code (disarm, silence, acknowledge, or pause a sensor while the home is not disarmed) or sets a new code (a personal code or a local user's code, [LINK: SYS-OWN-019, SYS-OWN-019]) shall carry the code in a field of its own, marked as secret in its schema. The code travels over the encrypted connections of PROTO.3 and PROTO.2. The cloud shall only pass it on and never store or log it; core shall check it.
 <<<
 COMMENT: >>>
 Protects against an unlocked phone in the wrong hands, not against someone who controls the cloud; that would need much more than encrypting the code.
@@ -525,6 +525,77 @@ COMMENT: Home time, so that "every Tuesday at 08:00" stays at 08:00 when the clo
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-RMD-001
+
+[REQUIREMENT]
+UID: PROTO-LOC-017
+STATUS: Draft
+TITLE: Arming and alarm messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for arming and alarms:
+
+- alarm.check: the sensors that would be left out now, each with the reason, and the version of this list ([LINK: CORE-ALM-008, CORE-ALM-008]);
+- alarm.arm: arm in the mode away or night. "Arm anyway" shall carry the version of the list the user saw;
+- alarm.disarm;
+- alarm.silence: stop the siren, with the id of the alarm;
+- alarm.acknowledge: end the alarm, with its id;
+- alarm.panic: start a panic alarm ([LINK: SYS-ALM-008, SYS-ALM-008]). The front end shall send it after the 2-second hold.
+
+Codes:
+
+- At the tablet, alarm.arm, alarm.disarm, alarm.silence and alarm.acknowledge shall carry the user's id and code, or the admin PIN, also while someone is logged in ([LINK: SYS-OWN-018, SYS-OWN-018]).
+- From the web app, alarm.disarm, alarm.silence and alarm.acknowledge shall carry the user's personal code ([LINK: PROTO-LOC-013, PROTO-LOC-013]); alarm.arm shall not.
+- alarm.check and alarm.panic shall need no code.
+
+Core shall refuse:
+
+- alarm.arm with arming.check and the current list, when sensors have a problem and the version is missing or old;
+- a wrong code with code.wrong, and a try during the waiting time with code.wait and the time left ([LINK: SYS-OWN-017, SYS-OWN-017]).
+
+There is no event of its own for a new mode or alarm: they are part of the live state ([LINK: PROTO-LOC-005, PROTO-LOC-005]).
+<<<
+COMMENT: The check comes before the code, so that the user sees an open window before typing. The alarm's id stops a late message from ending a newer alarm.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-003
+- TYPE: Parent
+  VALUE: SYS-ALM-005
+- TYPE: Parent
+  VALUE: SYS-ALM-007
+- TYPE: Parent
+  VALUE: SYS-ALM-008
+- TYPE: Parent
+  VALUE: SYS-ALM-009
+
+[REQUIREMENT]
+UID: PROTO-LOC-018
+STATUS: Draft
+TITLE: Alarm state and alarm record
+STATEMENT: >>>
+In the live state of PROTO.1, the alarm part shall hold:
+
+- the state: Disarmed, Exit delay, Armed, Night, Entry delay or Alarm ([LINK: CORE-ALM-001, CORE-ALM-001]);
+- the mode: disarmed, away or night, also during a delay or an alarm;
+- when it last changed, and who changed it;
+- during a delay: when it ends;
+- the sensors left out of this arming.
+
+An active alarm shall be described by:
+
+- id (given by core, never reused);
+- start time;
+- its causes in order, each with the type (motion, door or window, tamper, lost sensors, leak, smoke, heat, gas or panic), the sensor and room if any, and the time;
+- whether the siren is sounding or silenced, and who silenced it.
+
+While nobody is logged in at the tablet, names of people shall be left out.
+<<<
+COMMENT: An alarm can have several causes, because later detections are added to the same alarm (CORE-ALM-007).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-003
+- TYPE: Parent
+  VALUE: SYS-ALM-004
+- TYPE: Parent
+  VALUE: SYS-ALM-007
 
 [[/SECTION]]
 
