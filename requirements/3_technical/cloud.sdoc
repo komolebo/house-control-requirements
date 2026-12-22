@@ -67,7 +67,7 @@ UID: CLOUD-CTL-003
 STATUS: Draft
 TITLE: Live state
 STATEMENT: >>>
-The cloud shall forward each state change from a tablet to every open web app of that tablet's users, and keep only the latest state of each device with its time. It shall ask the tablet for changes only while at least one such web app is open ([LINK: PROTO-CLD-008, PROTO-CLD-008]).
+The cloud shall forward each state change from a tablet to every open web app of that tablet's users, and keep only the latest state of each device with its time, and the home's time zone. It shall ask the tablet for changes only while at least one such web app is open ([LINK: PROTO-CLD-008, PROTO-CLD-008]).
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -358,9 +358,9 @@ UID: WEB-OWN-005
 STATUS: Draft
 TITLE: End of a GUEST's access
 STATEMENT: >>>
-The end of a GUEST's access shall be chosen as a date and time in the time zone of the home, shown next to it, and sent in UTC ([LINK: PROTO-WEB-010, PROTO-WEB-010]). A time in the past shall not be selectable.
+The end of a GUEST's access shall be chosen as a date and time in the time zone of the home, shown next to it, and sent in UTC ([LINK: PROTO-WEB-010, PROTO-WEB-010]). The web app shall take the time zone from the tablet's live state ([LINK: PROTO-LOC-005, PROTO-LOC-005], [LINK: PROTO-WEB-009, PROTO-WEB-009]); while the tablet is offline, it shall use the last known one. A time in the past shall not be selectable.
 <<<
-COMMENT: Open: how the web app learns the home's time zone; it is set on the tablet (SYS-SET-004).
+COMMENT: An OWNER who is travelling means the time at home, not the time where they are.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-013

@@ -170,6 +170,7 @@ STATEMENT: >>>
 All messages shall use these conventions:
 
 - times in UTC, ISO 8601 with milliseconds;
+- time zones by their IANA name, such as Europe/Kyiv;
 - durations in milliseconds;
 - temperature in degrees Celsius and humidity in percent;
 - message ids as UUIDs;
@@ -311,7 +312,7 @@ UID: PROTO-LOC-005
 STATUS: Draft
 TITLE: Live state
 STATEMENT: >>>
-- When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, devices, rooms, active alarms and open notifications. The notification list is loaded in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]).
+- When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, the home's time zone, devices, rooms, active alarms and open notifications. The notification list is loaded in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]).
 - After that, core shall send only the changes. Each change shall carry a number that goes up by one.
 - If the front end finds a number missing, it shall ask core for the full state again, so the screen never shows outdated data.
 - Every keep-alive message from core shall carry the number of the latest change, so that a lost last change is also noticed.
