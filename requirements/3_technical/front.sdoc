@@ -368,6 +368,8 @@ STATUS: Draft
 TITLE: PROTO.1 mock server
 STATEMENT: >>>
 The repository shall have a mock core that speaks PROTO.1 from the same schema files ([LINK: FRONT-CTL-003, FRONT-CTL-003]), with sample homes: empty, typical, alarm and lost connection. One command shall start the front end against it, with no tablet and no other repository. The mock core shall also be able to run inside the browser, for the preview of [LINK: FRONT-BLD-005, FRONT-BLD-005].
+
+The mock core shall keep changes only in memory; each start shall begin with the same sample data.
 <<<
 RELATIONS:
 - TYPE: Parent

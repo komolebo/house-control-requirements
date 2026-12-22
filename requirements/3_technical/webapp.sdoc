@@ -834,6 +834,8 @@ STATUS: Draft
 TITLE: PROTO.3 mock cloud
 STATEMENT: >>>
 The repository shall have a mock cloud that speaks PROTO.3 from the same schema files ([LINK: WEB-CON-002, WEB-CON-002]), with sample users: no tablet, one tablet, several tablets, a GUEST, an offline tablet, a locked tablet and an alarm. For the tablet's pages it shall use the front end's mock core ([LINK: FRONT-BLD-001, FRONT-BLD-001]). One command shall start the web app against it. It shall also be able to run inside the browser, for the preview of [LINK: WEB-BLD-004, WEB-BLD-004].
+
+The mock cloud shall keep changes only in memory; each start shall begin with the same sample data.
 <<<
 RELATIONS:
 - TYPE: Parent
