@@ -1557,7 +1557,7 @@ UID: CUS-ACC-017
 STATUS: Draft
 TITLE: Two-step login
 STATEMENT: The user shall be able to turn on a second login step in addition to the password.
-COMMENT: Open: whether this is in scope for the first release.
+COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-012

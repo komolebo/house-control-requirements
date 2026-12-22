@@ -257,7 +257,7 @@ UID: WEB-ACC-009
 STATUS: Draft
 TITLE: Second login step
 STATEMENT: To turn on the second login step, the web app shall show the secret as a QR code and as text, and turn the step on only after a correct code. The QR code shall be drawn in the browser; the secret shall never be sent to another service.
-COMMENT: Open: depends on CUS-ACC-017 being in scope, as SYS-ACC-011.
+COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-011

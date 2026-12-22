@@ -1780,7 +1780,7 @@ UID: SYS-ACC-011
 STATUS: Draft
 TITLE: Second login step
 STATEMENT: The second login step shall use a code from an authenticator app (TOTP).
-COMMENT: Open: depends on CUS-ACC-017 being in scope.
+COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-017

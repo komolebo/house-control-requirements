@@ -325,6 +325,7 @@ UID: CLOUD-ACC-006
 STATUS: Draft
 TITLE: Second login step
 STATEMENT: The cloud shall check TOTP codes (RFC 6238, 30 seconds, one step of clock drift allowed), accept each code once, and store the secret encrypted.
+COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-011
