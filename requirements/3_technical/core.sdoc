@@ -81,6 +81,28 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
 
+[REQUIREMENT]
+UID: CORE-HOM-001
+STATUS: Draft
+TITLE: Favourites
+STATEMENT: Core shall store the tablet's favourites in the config database, and remove a favourite when its device is removed or its routine is deleted.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HOM-003
+
+[REQUIREMENT]
+UID: CORE-HOM-002
+STATUS: Draft
+TITLE: Tablet state
+STATEMENT: >>>
+Core shall keep the tablet's active network, cloud connection and battery state as part of the home state ([LINK: CORE-CTL-002, CORE-CTL-002]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HOM-005
+- TYPE: Parent
+  VALUE: SYS-TAB-005
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -180,6 +202,7 @@ Core shall store for each device:
 - type, model, name and room;
 - Bluetooth address and settings;
 - firmware and protocol version;
+- for a third-party device, whether its state is reported or assumed;
 - the time it was added.
 
 Core shall keep in memory only:
@@ -197,6 +220,8 @@ RELATIONS:
   VALUE: SYS-DVC-008
 - TYPE: Parent
   VALUE: SYS-DVC-011
+- TYPE: Parent
+  VALUE: SYS-INT-002
 
 [REQUIREMENT]
 UID: CORE-DVC-009
@@ -286,6 +311,8 @@ STATEMENT: Core shall accept renaming devices, editing rooms, moving devices and
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-013
+- TYPE: Parent
+  VALUE: SYS-HOM-003
 
 [REQUIREMENT]
 UID: CORE-DVC-015
@@ -406,6 +433,8 @@ COMMENT: At one batch per 5 minutes flash wear is negligible (about 300 commits 
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-001
+- TYPE: Parent
+  VALUE: SYS-TAB-005
 
 [REQUIREMENT]
 UID: CORE-HST-003
@@ -976,6 +1005,12 @@ RELATIONS:
   VALUE: SYS-ALM-004
 - TYPE: Parent
   VALUE: SYS-ALM-007
+- TYPE: Parent
+  VALUE: SYS-HOM-001
+- TYPE: Parent
+  VALUE: SYS-HOM-002
+- TYPE: Parent
+  VALUE: SYS-ALM-008
 
 [REQUIREMENT]
 UID: CORE-ALM-002
@@ -1093,6 +1128,8 @@ RELATIONS:
   VALUE: SYS-ALM-009
 - TYPE: Parent
   VALUE: SYS-OWN-017
+- TYPE: Parent
+  VALUE: SYS-HOM-002
 
 [REQUIREMENT]
 UID: CORE-ALM-010
@@ -1104,6 +1141,21 @@ Core shall send alarm notifications to the cloud as acknowledged events ([LINK: 
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-010
+
+[REQUIREMENT]
+UID: CORE-ALM-012
+STATUS: Draft
+TITLE: Tablet tampering
+STATEMENT: >>>
+Core shall pass tablet tampering (case opened, taken off the wall, reset without the PIN) to the alarm rules at once: an alarm while armed or in night mode, a warning to review while disarmed.
+
+When only the wall power is lost, core shall raise a warning to review in every mode and not start the alarm.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-010
+- TYPE: Parent
+  VALUE: SYS-ALM-011
 
 [[/SECTION]]
 
@@ -1138,6 +1190,10 @@ RELATIONS:
   VALUE: SYS-NTF-003
 - TYPE: Parent
   VALUE: SYS-NTF-004
+- TYPE: Parent
+  VALUE: SYS-HOM-001
+- TYPE: Parent
+  VALUE: SYS-HOM-005
 
 [REQUIREMENT]
 UID: CORE-NTF-002
@@ -1203,10 +1259,14 @@ STATUS: Draft
 TITLE: Notification storage
 STATEMENT: >>>
 Active notifications shall be kept in the config database; alarms and warnings shall be tier 1 writes ([LINK: CORE-HST-002, CORE-HST-002]). Resolved notifications shall move to the history database and expire with it.
+
+Core shall give the notification list in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]), newest first, with active and resolved notifications in one list and only those the current user may see.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-007
+- TYPE: Parent
+  VALUE: SYS-HOM-004
 
 [REQUIREMENT]
 UID: CORE-NTF-007
@@ -1309,6 +1369,8 @@ RELATIONS:
   VALUE: SYS-OWN-015
 - TYPE: Parent
   VALUE: SYS-OWN-016
+- TYPE: Parent
+  VALUE: SYS-OWN-002
 
 [REQUIREMENT]
 UID: CORE-OWN-003
@@ -1903,5 +1965,113 @@ Core shall accept a new Wi-Fi or camera password but never return one: answers s
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-014
+
+[REQUIREMENT]
+UID: CORE-PLT-008
+STATUS: Draft
+TITLE: Network
+STATEMENT: Core shall set up Ethernet and Wi-Fi through NetworkManager, with Ethernet first. NetworkManager shall check the internet every minute and switch to the next network when the check fails.
+COMMENT: Later: the mobile modem as the third network (SYS-TAB-006).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-002
+- TYPE: Parent
+  VALUE: SYS-SET-003
+
+[REQUIREMENT]
+UID: CORE-PLT-009
+STATUS: Draft
+TITLE: Display and sound
+STATEMENT: Core shall store the display and sound settings and set the screen brightness and volume through the operating system. When an alarm starts, core shall turn the screen on and set full volume.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-005
+
+[REQUIREMENT]
+UID: CORE-PLT-010
+STATUS: Draft
+TITLE: Reset button
+STATEMENT: Core shall watch the reset button and start a factory reset without the PIN when it is held for 10 seconds. A shorter press shall do nothing.
+COMMENT: This reset also counts as tampering (CORE-ALM-012), so that a burglar cannot use the button quietly.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-011
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: CORE-PWR
+TITLE: Power manager
+
+[TEXT]
+STATEMENT: >>>
+What core does in each power mode of the tablet ([LINK: SYS-PWR, SYS-PWR]).
+<<<
+
+[REQUIREMENT]
+UID: CORE-PWR-001
+STATUS: Draft
+TITLE: Power mode
+STATEMENT: >>>
+Core shall watch the wall power and the battery level, choose the power mode from them and keep it with the battery state ([LINK: CORE-HOM-002, CORE-HOM-002]). When the wall power returns, core shall go back to Normal and undo what the other modes changed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-PWR-001
+- TYPE: Parent
+  VALUE: SYS-TAB-005
+
+[REQUIREMENT]
+UID: CORE-PWR-002
+STATUS: Draft
+TITLE: On battery
+STATEMENT: >>>
+In On battery, core shall turn the screen off 60 seconds after the last touch, or earlier if the user's own setting is shorter ([LINK: CORE-PLT-009, CORE-PLT-009]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-PWR-002
+
+[REQUIREMENT]
+UID: CORE-PWR-003
+STATUS: Draft
+TITLE: Saving
+STATEMENT: >>>
+When the battery drops to 30%, core shall:
+
+- write the data it holds in memory ([LINK: CORE-HST-002, CORE-HST-002]);
+- stop camera video and weather requests;
+- start no new software update, but finish one that is already installing;
+- keep the screen as in On battery ([LINK: CORE-PWR-002, CORE-PWR-002]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-PWR-003
+- TYPE: Parent
+  VALUE: SYS-PWR-004
+- TYPE: Parent
+  VALUE: SYS-PWR-005
+
+[REQUIREMENT]
+UID: CORE-PWR-004
+STATUS: Draft
+TITLE: Shutdown
+STATEMENT: >>>
+When the battery drops to 5%, core shall, in this order:
+
+1. send the last notice;
+2. write all data it holds in memory ([LINK: CORE-HST-002, CORE-HST-002]);
+3. when the cloud has confirmed the last notice, send it the shutdown signal ([LINK: PROTO-CLD-012, PROTO-CLD-012]);
+4. turn the tablet off through the operating system.
+
+Without a connection to the cloud, core shall skip the signal and not wait.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-PWR-006
+- TYPE: Parent
+  VALUE: SYS-TAB-005
+- TYPE: Parent
+  VALUE: SYS-ALM-012
 
 [[/SECTION]]

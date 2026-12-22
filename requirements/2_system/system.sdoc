@@ -137,14 +137,13 @@ UID: SYS-HOM-003
 STATUS: Draft
 TITLE: Favourites
 STATEMENT: >>>
-The home screen shall show up to a set number of favourites, chosen per tablet and the same for everyone using it. A favourite is either:
+The home screen shall show up to 6 favourites, chosen per tablet and the same for everyone using it. A favourite is either:
 
 - a switchable device, which one tap switches ([LINK: SYS-DVC-009, SYS-DVC-009]);
 - or a routine with a manual start, which one tap starts ([LINK: SYS-RTN-002, SYS-RTN-002]); the routine's tile shall show that it is running and then its result (done, or failed with the reason).
 
 A removed device or deleted routine shall drop out of the favourites. Changing the favourites shall need the edit devices and rooms permission or the admin PIN.
 <<<
-COMMENT: Open: the number of favourites (for example 6).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-HOM-002
@@ -158,9 +157,11 @@ TITLE: Latest notifications
 STATEMENT: >>>
 The home screen shall show the latest notifications, newest first and including resolved ones, and open the full list. The home status ([LINK: SYS-HOM-001, SYS-HOM-001]) shows what is open now; this list shows what happened.
 
+The list shall start with the 15 latest notifications. Each time the user scrolls to its end, it shall load the next 15, until the last notification is shown.
+
 While nobody is logged in at the tablet ([LINK: SYS-OWN-018, SYS-OWN-018]), the home screen shall show only open alarms, warnings to review and conditions that concern the whole home. Information, requests, resolved notifications, reminders for chosen people, anything about a person's account and the full list shall need a login.
 <<<
-COMMENT: Open: how many are shown (for example 3).
+COMMENT: Open: the number 15 can still be discussed; check it on the real screen.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-HOM-003
@@ -650,6 +651,7 @@ UID: SYS-RTN-007
 STATUS: Draft
 TITLE: Templates
 STATEMENT: The tablet shall ship with a few routine templates, such as turning off a plug on a leak and arming every night.
+COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-008
@@ -1294,9 +1296,12 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-ALM-002
 STATUS: Draft
-TITLE: Buzzer on notification
-STATEMENT: A sensor that has a buzzer shall sound it on a notification when this option is on.
-COMMENT: The siren is the home's alarm sound (SYS-ALM-001); the buzzer is an optional local signal on the sensor itself.
+TITLE: Sensor buzzer
+STATEMENT: A sensor's own buzzer or siren shall sound only for the danger it detects itself or a test with its button, never for other notifications.
+COMMENT: >>>
+The home's siren is SYS-ALM-001.
+Later: sensors sound for other alarms in the home too.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-005
@@ -1425,7 +1430,11 @@ RELATIONS:
 UID: SYS-ALM-011
 STATUS: Draft
 TITLE: Tablet tamper detection
-STATEMENT: The tablet shall detect power loss, removal from the wall, opening of its case and a reset attempt without the PIN, and treat each as tablet tampering: an alarm when armed or in night mode, a warning to review when disarmed. It shall report the event to the cloud before acting on a reset.
+STATEMENT: >>>
+The tablet shall detect removal from the wall, opening of its case and a reset attempt without the PIN, and treat each as tablet tampering: an alarm when armed or in night mode, a warning to review when disarmed. It shall report the event to the cloud before acting on a reset.
+
+The tablet shall also detect the loss of wall power. This alone is not tampering: it shall raise a warning to review in every mode, without the siren.
+<<<
 COMMENT: Open: which sensors the tablet hardware has for this.
 RELATIONS:
 - TYPE: Parent
@@ -1441,7 +1450,7 @@ A linked tablet shall send a heartbeat to the cloud every 30 seconds, including 
 - when the last known state was armed, night, entry delay or alarm: an alarm notification "Tablet stopped reporting while armed", since an internet outage looks the same;
 - when it was disarmed or in exit delay: a condition notification "Tablet offline".
 
-A planned update restart shall be announced first and shall not trigger this.
+A planned update restart shall be announced first and shall not trigger this. After a shutdown signal ([LINK: SYS-PWR-006, SYS-PWR-006]) the cloud shall not send "Tablet stopped reporting while armed"; if the signal never arrived, it shall.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2406,8 +2415,9 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-CAM-002
 STATUS: Draft
-TITLE: Media between camera and phone
-STATEMENT: The system shall transfer audio and video between a home camera and the mobile app.
+TITLE: Camera video from away
+STATEMENT: The system shall transfer audio and video between a home camera and the web app.
+COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-001
@@ -2417,6 +2427,7 @@ UID: SYS-CAM-003
 STATUS: Draft
 TITLE: Two-way audio
 STATEMENT: For a camera with a speaker and a microphone, the tablet and the web app shall send the user's voice to the camera while showing its live video.
+COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-003
@@ -2426,7 +2437,10 @@ UID: SYS-CAM-004
 STATUS: Draft
 TITLE: Camera standards
 STATEMENT: The tablet shall connect to IP cameras over ONVIF and RTSP, so that cameras from different makers can be added.
-COMMENT: Proposed ONVIF profiles: S for live video, G for recordings.
+COMMENT: >>>
+Later: not in the first release.
+Proposed ONVIF profiles: S for live video, G for recordings.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-004
@@ -2436,6 +2450,7 @@ UID: SYS-CAM-005
 STATUS: Draft
 TITLE: Camera motion events
 STATEMENT: The tablet shall receive motion events from a camera and turn them into information notifications, or into alarm events while armed if the user chose so for that camera.
+COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-005
@@ -2447,7 +2462,10 @@ TITLE: Recording storage
 STATEMENT: >>>
 The tablet shall record camera video on user request, on events or when a routine asks for it ([LINK: SYS-RTN-004, SYS-RTN-004]), and keep recordings for a set time or until storage is full, oldest first.
 <<<
-COMMENT: Open: where recordings are stored (tablet, camera SD card or cloud) and for how long.
+COMMENT: >>>
+Later: not in the first release.
+Open: where recordings are stored (tablet, camera SD card or cloud) and for how long.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-006
@@ -2459,6 +2477,7 @@ TITLE: Door intercom
 STATEMENT: >>>
 The tablet shall work as an answering station for a SIP door intercom: ring, show the intercom's video, talk, and open the door if the intercom allows it. In the web app this shall work from away over the remote control messages ([LINK: SYS-CAM-001, SYS-CAM-001]).
 <<<
+COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-002
@@ -2516,7 +2535,6 @@ UID: SYS-SET-003
 STATUS: Draft
 TITLE: Connection failover
 STATEMENT: The tablet shall use Ethernet, then Wi-Fi, then the mobile network, and switch automatically when the current one loses the internet. Changing network settings shall need the admin PIN.
-COMMENT: Open: how loss of internet is detected.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-005
@@ -2976,6 +2994,7 @@ UID: SYS-TAB-002
 STATUS: Draft
 TITLE: Microphone
 STATEMENT: The tablet shall have a microphone good enough for two-way talk through a camera and the intercom.
+COMMENT: Needed in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-002
@@ -2998,7 +3017,10 @@ UID: SYS-TAB-004
 STATUS: Draft
 TITLE: Video decoding
 STATEMENT: The tablet shall be able to show at least 2 camera streams at 1080p (H.264) at the same time.
-COMMENT: Open: number of streams, H.265.
+COMMENT: >>>
+Needed in the first release.
+Open: number of streams, H.265.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-001
@@ -3007,7 +3029,9 @@ RELATIONS:
 UID: SYS-TAB-005
 STATUS: Draft
 TITLE: Backup battery
-STATEMENT: The tablet shall have a backup battery that keeps it working during a power cut, including alarms and sending them, for a set time. When the battery is nearly empty, the tablet shall send a notice and shut down safely, and start again by itself when power returns.
+STATEMENT: >>>
+The tablet shall have a backup battery that keeps it working during a power cut, including alarms and sending them, for a set time. When the battery is nearly empty, the tablet shall send a notice and shut down safely ([LINK: SYS-PWR-006, SYS-PWR-006]), and start again by itself when power returns.
+<<<
 COMMENT: Open: the time (for example 4 hours).
 RELATIONS:
 - TYPE: Parent
@@ -3068,8 +3092,8 @@ RELATIONS:
 UID: SYS-TAB-011
 STATUS: Draft
 TITLE: Reset button
-STATEMENT: The tablet shall have a hidden reset button that must be held for a set time to start a factory reset without the PIN.
-COMMENT: Open: where it is and how long it is held (for example 10 seconds).
+STATEMENT: The tablet shall have a hidden reset button that must be held for 10 seconds to start a factory reset without the PIN.
+COMMENT: Open: where it is.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-010
@@ -3123,6 +3147,97 @@ COMMENT: Core as a systemd service: house-control-core#5.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SYS-PWR
+TITLE: Power manager
+
+[TEXT]
+STATEMENT: >>>
+How the tablet uses less power step by step during a power cut, so that its backup battery ([LINK: SYS-TAB-005, SYS-TAB-005]) lasts longer for the alarm.
+<<<
+
+[REQUIREMENT]
+UID: SYS-PWR-001
+STATUS: Draft
+TITLE: Power modes
+STATEMENT: >>>
+The tablet shall always be in one of four power modes:
+
+- Normal: it has wall power and everything works.
+- On battery: the wall power is out. The screen goes dark sooner; everything else keeps working.
+- Saving: the battery is low. The alarm, the sensors, the siren, sending alarm messages and the normal screens keep working; some other functions stop ([LINK: SYS-PWR-005, SYS-PWR-005]).
+- Shutdown: the battery is nearly empty. The tablet sends a last notice, saves its data and turns off.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-009
+
+[REQUIREMENT]
+UID: SYS-PWR-002
+STATUS: Draft
+TITLE: Screen on battery
+STATEMENT: >>>
+In the On battery mode ([LINK: SYS-PWR-001, SYS-PWR-001]) the screen shall go dark 60 seconds after the last touch, or earlier if the user's own setting ([LINK: SYS-SET-005, SYS-SET-005]) is shorter. A touch or an alarm shall turn it back on.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-009
+
+[REQUIREMENT]
+UID: SYS-PWR-003
+STATUS: Draft
+TITLE: Start of Saving
+STATEMENT: >>>
+While the wall power is out, the tablet shall go from On battery to Saving ([LINK: SYS-PWR-001, SYS-PWR-001]) when its battery drops to 30%.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-009
+
+[REQUIREMENT]
+UID: SYS-PWR-004
+STATUS: Draft
+TITLE: Screen in Saving
+STATEMENT: >>>
+In Saving the tablet shall keep its normal screens, so that the user can still arm, disarm and handle an alarm. The screen shall go dark and turn back on as in On battery ([LINK: SYS-PWR-002, SYS-PWR-002]).
+<<<
+COMMENT: Later: a simple page with only arming and alarms, to be discussed for the third or fourth release.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-009
+
+[REQUIREMENT]
+UID: SYS-PWR-005
+STATUS: Draft
+TITLE: What stops in Saving
+STATEMENT: >>>
+In Saving the tablet shall stop the following until the wall power is back:
+
+- camera video;
+- software updates: no new update starts, but one that is already installing is finished;
+- the weather display.
+
+Everything else shall keep running.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-009
+
+[REQUIREMENT]
+UID: SYS-PWR-006
+STATUS: Draft
+TITLE: Safe shutdown
+STATEMENT: >>>
+While the wall power is out, the tablet shall go to Shutdown ([LINK: SYS-PWR-001, SYS-PWR-001]) when its battery drops to 5%: it shall send a last notice, save its data and turn off.
+
+A linked tablet shall send the cloud a shutdown signal right before it turns off, but only if the cloud has received the last notice ([LINK: SYS-ALM-012, SYS-ALM-012]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-ALM-009
 
 [[/SECTION]]
 

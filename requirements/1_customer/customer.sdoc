@@ -60,10 +60,7 @@ TITLE: Quick actions
 STATEMENT: >>>
 The home screen shall let the user arm and disarm the home, and, with one tap, switch a few favourite devices and start favourite routines with a manual start ([LINK: CUS-RTN-002, CUS-RTN-002]), chosen by the user.
 <<<
-COMMENT: >>>
-Arming needs the home security permission or the admin PIN (CUS-ALM-001).
-Open: how many favourites fit on the screen.
-<<<
+COMMENT: Arming needs the home security permission or the admin PIN (CUS-ALM-001).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -1110,10 +1107,12 @@ UID: CUS-ALM-010
 STATUS: Draft
 TITLE: Tampering with the tablet
 STATEMENT: >>>
-Unplugging the tablet, taking it off the wall, opening it, or trying a reset without the PIN shall count as tampering with the tablet: an alarm while the home is armed, and a warning to review ([LINK: CUS-NTF-001, CUS-NTF-001]) while it is disarmed.
+Taking the tablet off the wall, opening it, or trying a reset without the PIN shall count as tampering with the tablet: an alarm while the home is armed, and a warning to review ([LINK: CUS-NTF-001, CUS-NTF-001]) while it is disarmed.
+
+If the tablet only loses its wall power, the user shall get a warning to review, without the siren, also while the home is armed.
 <<<
 COMMENT: >>>
-So an intruder cannot switch the alarm off at the tablet.
+So an intruder cannot switch the alarm off at the tablet. The tablet cannot tell a power cut from a pulled plug, and it keeps guarding on its battery, so lost power alone sounds no siren.
 Open: which of these the tablet hardware can detect.
 <<<
 RELATIONS:
@@ -1126,6 +1125,8 @@ STATUS: Draft
 TITLE: Silent tablet
 STATEMENT: >>>
 If a tablet linked to the cloud stops reporting, the cloud shall tell all its users after 2 minutes: with an alarm notification ([LINK: CUS-NTF-001, CUS-NTF-001]) while the home is armed, also during the entry delay or an alarm, and with a condition notification "Tablet offline" while it is disarmed. The condition clears when the tablet reports again.
+
+The cloud shall not send this alarm notification when the tablet has told it that it is turning off because its battery is empty: the users already have the tablet's last notice.
 <<<
 COMMENT: Covers a tablet that is smashed, unplugged or reset during a break-in, or taken while nobody is watching. 2 minutes avoids false alarms from short internet or router outages.
 RELATIONS:
@@ -1869,6 +1870,7 @@ STATUS: Draft
 TITLE: See cameras live
 STATEMENT: The user shall be able to watch the home's IP cameras live, on the tablet and from away in the web app.
 COMMENT: >>>
+Later: not in the first release.
 The camera is a separate IP camera, not the tablet's camera. Talking through it: CUS-CAM-003.
 Later: a phone app.
 <<<
@@ -1881,7 +1883,10 @@ UID: CUS-CAM-002
 STATUS: Draft
 TITLE: Intercom
 STATEMENT: The user shall be able to answer the door intercom from the tablet, and from away in the web app.
-COMMENT: Open: which intercoms are supported (a third-party device, see CUS-INT).
+COMMENT: >>>
+Later: not in the first release.
+Open: which intercoms are supported (a third-party device, see CUS-INT).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -1891,6 +1896,7 @@ UID: CUS-CAM-003
 STATUS: Draft
 TITLE: Talk through a camera
 STATEMENT: If a camera has a speaker and a microphone, the user shall be able to talk through it while watching it live.
+COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-001
@@ -1900,7 +1906,10 @@ UID: CUS-CAM-004
 STATUS: Draft
 TITLE: Supported cameras
 STATEMENT: The system shall support IP cameras that use common standards, so that the user can add cameras from different makers.
-COMMENT: Proposed standards: ONVIF and RTSP. Same idea as CUS-INT-001.
+COMMENT: >>>
+Later: not in the first release.
+Proposed standards: ONVIF and RTSP. Same idea as CUS-INT-001.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-001
@@ -1914,7 +1923,10 @@ TITLE: Camera events
 STATEMENT: >>>
 Motion detected by a camera shall be an information notification ([LINK: CUS-NTF-001, CUS-NTF-001]), and, if the user chooses so for that camera, an alarm while the home is armed ([LINK: CUS-ALM-004, CUS-ALM-004]).
 <<<
-COMMENT: Open: whether the notification includes a snapshot.
+COMMENT: >>>
+Later: not in the first release.
+Open: whether the notification includes a snapshot.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-001

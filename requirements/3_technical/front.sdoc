@@ -156,6 +156,17 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-HOM-006
 
+[REQUIREMENT]
+UID: FRONT-HOM-003
+STATUS: Draft
+TITLE: Loading more notifications
+STATEMENT: >>>
+The home page shall load the first batch of notifications when it opens. When the user scrolls to the end of the list, the front end shall ask core for the next batch ([LINK: PROTO-LOC-014, PROTO-LOC-014]) and add it below, until core says that none are left. The batch size is set in [LINK: SYS-HOM-004, SYS-HOM-004].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HOM-004
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -204,6 +215,8 @@ COMMENT: Figma is the source, so a design change is a token change and the code 
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-038
+- TYPE: Parent
+  VALUE: SYS-SET-005
 
 [REQUIREMENT]
 UID: FRONT-ACC-003
@@ -278,6 +291,8 @@ RELATIONS:
   VALUE: SYS-CTL-001
 - TYPE: Parent
   VALUE: SYS-SET-007
+- TYPE: Parent
+  VALUE: SYS-MOT-010
 
 [REQUIREMENT]
 UID: FRONT-PLT-005
@@ -323,6 +338,18 @@ RELATIONS:
   VALUE: SYS-UPD-005
 - TYPE: Parent
   VALUE: SYS-SET-006
+
+[REQUIREMENT]
+UID: FRONT-PLT-008
+STATUS: Draft
+TITLE: Display and sound
+STATEMENT: >>>
+The front end shall show the display and sound settings and send each change to core ([LINK: PROTO-LOC-004, PROTO-LOC-004]). It shall tell core when the tablet has not been touched for the dimming time, and when it is touched again.
+<<<
+COMMENT: Only the front end sees touches; core sets the screen and the volume (CORE-PLT-009).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-005
 
 [[/SECTION]]
 
