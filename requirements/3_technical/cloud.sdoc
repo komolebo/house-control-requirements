@@ -181,8 +181,9 @@ STATEMENT: >>>
 The cloud shall send pop-ups ([LINK: SYS-NTF-009, SYS-NTF-009]) with the browser technology Web Push to each address the web app registered ([LINK: PROTO-WEB-011, PROTO-WEB-011]), through one sender per pop-up service, so that a phone app can be added later:
 
 - alarms with the highest priority;
-- the pop-up holds only the title and the tablet's name; the web app loads the rest over PROTO.3;
+- the pop-up holds only the title and the tablet's name (for an ended alarm, see below); the web app loads the rest over PROTO.3;
 - no pop-up for a notification the tablet marked as stale ([LINK: CORE-NTF-008, CORE-NTF-008]) or already resolved;
+- when a notification that had a pop-up is resolved, one more message with "Resolved" and the title, which replaces the old pop-up ([LINK: WEB-NTF-005, WEB-NTF-005]); for an alarm it says who ended it and when instead of "Resolved";
 - the address is deleted when its session ends or the service reports it as no longer valid.
 <<<
 COMMENT: Later: a phone app with its own pop-ups (Firebase, Apple), which can get alarms past silent mode.

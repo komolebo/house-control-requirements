@@ -115,13 +115,19 @@ UID: WEB-CON-007
 STATUS: Draft
 TITLE: Alarm over every page
 STATEMENT: >>>
-On every page, the web app shall keep its PROTO.3 connection and the live state. While any of the user's tablets has an active alarm that the user may see ([LINK: SYS-OWN-014, SYS-OWN-014]), the web app shall show the front end's alarm page ([LINK: FRONT-HOM-002, FRONT-HOM-002]) over every page.
+On every page, the web app shall keep its PROTO.3 connection and the live state. While any of the user's tablets has an active alarm, the web app shall show the front end's alarm page ([LINK: FRONT-HOM-002, FRONT-HOM-002]) over every page.
+
+- Every user of that home shall see the alarm page, whatever their role and permissions.
+- The buttons "Silence" and "Acknowledge" shall be shown only to users with the home security permission ([LINK: SYS-OWN-014, SYS-OWN-014]) and the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]).
 <<<
+COMMENT: A leak or a fire concerns everyone in the home, also a child who may not control the alarm.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-003
 - TYPE: Parent
   VALUE: SYS-ALM-007
+- TYPE: Parent
+  VALUE: SYS-OWN-014
 
 [[/SECTION]]
 
@@ -593,11 +599,12 @@ UID: WEB-NTF-001
 STATUS: Draft
 TITLE: Notification list
 STATEMENT: >>>
-The web app shall have one notification list for all tablets, which can be limited to one tablet or to open ones.
+The web app shall have one notification list for all tablets, which can be limited to one tablet or to open ones. It shall be the only one: the tablet's pages show none in the web app ([LINK: FRONT-HOM-003, FRONT-HOM-003]).
 
 - It shall load the next page of notifications ([LINK: PROTO-WEB-011, PROTO-WEB-011]) when the user scrolls to the end.
-- It shall show the number of new notifications on every page, and send notification.seen when the list is opened.
-- It shall follow changes made in another tab, on another device or on the tablet.
+- A notifications button with the number of new ones shall be on every page, also while the tablet's pages are shown; there it opens the list limited to that tablet.
+- It shall send notification.seen when the list is opened.
+- When a notification is read, deleted or resolved somewhere else (in another tab, on another device or on the tablet), the list shall update by itself.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -635,10 +642,10 @@ UID: WEB-NTF-004
 STATUS: Draft
 TITLE: Permission for pop-ups
 STATEMENT: >>>
-- The web app shall first explain what pop-ups are for, and open the browser's own question only after the user presses a button, never when a page opens.
-- After each login, and whenever the address changes, it shall register this browser's address ([LINK: PROTO-WEB-011, PROTO-WEB-011]).
+- The web app shall first show its own message, such as "Get a pop-up when there is an alarm at home", with a button "Turn on". Only this button shall open the browser's "Allow or Block" question.
+- After each login, the web app shall tell the cloud where to send this browser's pop-ups ([LINK: PROTO-WEB-011, PROTO-WEB-011]), and again whenever the browser changes that address.
 - When pop-ups are blocked in the browser, it shall say so in the account settings and explain how to allow them.
-- On an iPhone or iPad, it shall explain that the web app must first be added to the Home Screen ([LINK: WEB-PLT-005, WEB-PLT-005]).
+- On an iPhone or iPad, where pop-ups work only from the Home Screen, it shall first show how to add the web app there: Share, then Add to Home Screen ([LINK: WEB-PLT-005, WEB-PLT-005]).
 <<<
 COMMENT: A browser blocks a website for good after one "no". Safari on iPhone and iPad gives pop-ups only to web apps on the Home Screen (iOS 16.4 or newer).
 RELATIONS:
@@ -652,13 +659,19 @@ TITLE: Showing pop-ups
 STATEMENT: >>>
 A service worker (a part of the web app that the browser runs while the app is closed) shall show the pop-ups that the cloud sends ([LINK: CLOUD-NTF-003, CLOUD-NTF-003]):
 
-- with only the title and the tablet's name;
+- with only the title and the tablet's name, and for an ended alarm also who ended it and when;
 - a tap opens the web app at that notification, after a login if needed;
-- when the notification is resolved, the web app removes its pop-up.
+- when a notification other than an alarm is resolved while the web app is closed, the old pop-up is replaced, without sound, by one that says "Resolved" and the title, such as "Resolved: low battery";
+- when the web app is opened, it removes the pop-ups of resolved notifications, except alarms;
+- when an alarm has ended, its pop-up is replaced, without sound, by one that says who ended it and when, such as "Water leak at 14:05, confirmed by Anna at 14:10". It is removed only when this user opens the notification list.
 
 The service worker shall not store pages or home data.
 <<<
-COMMENT: Open: how a pop-up is removed while the web app is closed; browsers want every push message to show something.
+COMMENT: >>>
+A closed web app cannot remove a pop-up quietly: every message to the browser must show something, and Safari ends the pop-ups after three silent messages.
+An alarm is not shown as just "Resolved", so that an OWNER who was asleep does not miss that there was a leak.
+Open: test on an iPhone that the new pop-up really replaces the old one.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-009

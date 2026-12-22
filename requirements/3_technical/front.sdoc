@@ -162,6 +162,8 @@ STATUS: Draft
 TITLE: Loading more notifications
 STATEMENT: >>>
 The home page shall load the first batch of notifications when it opens. When the user scrolls to the end of the list, the front end shall ask core for the next batch ([LINK: PROTO-LOC-014, PROTO-LOC-014]) and add it below, until core says that none are left. The batch size is set in [LINK: SYS-HOM-004, SYS-HOM-004].
+
+In the package for the web app ([LINK: FRONT-CTL-002, FRONT-CTL-002]), the pages shall show no notification list and no button for it, because the web app has its own ([LINK: WEB-NTF-001, WEB-NTF-001]). The home status and the alarm page ([LINK: FRONT-HOM-002, FRONT-HOM-002]) shall stay.
 <<<
 RELATIONS:
 - TYPE: Parent
