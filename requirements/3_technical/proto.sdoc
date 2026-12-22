@@ -279,6 +279,10 @@ RELATIONS:
   VALUE: SYS-ACC-027
 - TYPE: Parent
   VALUE: SYS-OWN-018
+- TYPE: Parent
+  VALUE: SYS-HOM-004
+- TYPE: Parent
+  VALUE: SYS-ALM-008
 
 [REQUIREMENT]
 UID: PROTO-LOC-003
@@ -386,13 +390,15 @@ RELATIONS:
 UID: PROTO-LOC-010
 STATUS: Draft
 TITLE: Device record
-STATEMENT: In PROTO.1 messages a device shall be described by: id (given by core, never reused), type, name, room, state, detection on or off, battery (Good, Low or Replace), signal strength, last seen time and firmware version. Fields that a device type does not have shall be left out.
+STATEMENT: In PROTO.1 messages a device shall be described by: id (given by core, never reused), type, name, room, state, whether the state is reported or assumed (third-party devices), detection on or off, battery (Good, Low or Replace), signal strength, last seen time and firmware version. Fields that a device type does not have shall be left out.
 COMMENT: Core today stores only id, name, on/off status, description and SN.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-008
 - TYPE: Parent
   VALUE: SYS-DVC-010
+- TYPE: Parent
+  VALUE: SYS-INT-002
 
 [REQUIREMENT]
 UID: PROTO-LOC-011

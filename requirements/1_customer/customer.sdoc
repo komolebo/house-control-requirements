@@ -60,10 +60,7 @@ TITLE: Quick actions
 STATEMENT: >>>
 The home screen shall let the user arm and disarm the home, and, with one tap, switch a few favourite devices and start favourite routines with a manual start ([LINK: CUS-RTN-002, CUS-RTN-002]), chosen by the user.
 <<<
-COMMENT: >>>
-Arming needs the home security permission or the admin PIN (CUS-ALM-001).
-Open: how many favourites fit on the screen.
-<<<
+COMMENT: Arming needs the home security permission or the admin PIN (CUS-ALM-001).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -1869,6 +1866,7 @@ STATUS: Draft
 TITLE: See cameras live
 STATEMENT: The user shall be able to watch the home's IP cameras live, on the tablet and from away in the web app.
 COMMENT: >>>
+Later: not in the first release.
 The camera is a separate IP camera, not the tablet's camera. Talking through it: CUS-CAM-003.
 Later: a phone app.
 <<<
@@ -1881,7 +1879,10 @@ UID: CUS-CAM-002
 STATUS: Draft
 TITLE: Intercom
 STATEMENT: The user shall be able to answer the door intercom from the tablet, and from away in the web app.
-COMMENT: Open: which intercoms are supported (a third-party device, see CUS-INT).
+COMMENT: >>>
+Later: not in the first release.
+Open: which intercoms are supported (a third-party device, see CUS-INT).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -1891,6 +1892,7 @@ UID: CUS-CAM-003
 STATUS: Draft
 TITLE: Talk through a camera
 STATEMENT: If a camera has a speaker and a microphone, the user shall be able to talk through it while watching it live.
+COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-001
@@ -1900,7 +1902,10 @@ UID: CUS-CAM-004
 STATUS: Draft
 TITLE: Supported cameras
 STATEMENT: The system shall support IP cameras that use common standards, so that the user can add cameras from different makers.
-COMMENT: Proposed standards: ONVIF and RTSP. Same idea as CUS-INT-001.
+COMMENT: >>>
+Later: not in the first release.
+Proposed standards: ONVIF and RTSP. Same idea as CUS-INT-001.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-001
@@ -1914,7 +1919,10 @@ TITLE: Camera events
 STATEMENT: >>>
 Motion detected by a camera shall be an information notification ([LINK: CUS-NTF-001, CUS-NTF-001]), and, if the user chooses so for that camera, an alarm while the home is armed ([LINK: CUS-ALM-004, CUS-ALM-004]).
 <<<
-COMMENT: Open: whether the notification includes a snapshot.
+COMMENT: >>>
+Later: not in the first release.
+Open: whether the notification includes a snapshot.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-001

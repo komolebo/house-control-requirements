@@ -81,6 +81,28 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
 
+[REQUIREMENT]
+UID: CORE-HOM-001
+STATUS: Draft
+TITLE: Favourites
+STATEMENT: Core shall store the tablet's favourites in the config database, and remove a favourite when its device is removed or its routine is deleted.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HOM-003
+
+[REQUIREMENT]
+UID: CORE-HOM-002
+STATUS: Draft
+TITLE: Tablet state
+STATEMENT: >>>
+Core shall keep the tablet's active network, cloud connection and battery state as part of the home state ([LINK: CORE-CTL-002, CORE-CTL-002]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HOM-005
+- TYPE: Parent
+  VALUE: SYS-TAB-005
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -180,6 +202,7 @@ Core shall store for each device:
 - type, model, name and room;
 - Bluetooth address and settings;
 - firmware and protocol version;
+- for a third-party device, whether its state is reported or assumed;
 - the time it was added.
 
 Core shall keep in memory only:
@@ -197,6 +220,8 @@ RELATIONS:
   VALUE: SYS-DVC-008
 - TYPE: Parent
   VALUE: SYS-DVC-011
+- TYPE: Parent
+  VALUE: SYS-INT-002
 
 [REQUIREMENT]
 UID: CORE-DVC-009
@@ -286,6 +311,8 @@ STATEMENT: Core shall accept renaming devices, editing rooms, moving devices and
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-013
+- TYPE: Parent
+  VALUE: SYS-HOM-003
 
 [REQUIREMENT]
 UID: CORE-DVC-015
@@ -406,6 +433,8 @@ COMMENT: At one batch per 5 minutes flash wear is negligible (about 300 commits 
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-001
+- TYPE: Parent
+  VALUE: SYS-TAB-005
 
 [REQUIREMENT]
 UID: CORE-HST-003
@@ -976,6 +1005,12 @@ RELATIONS:
   VALUE: SYS-ALM-004
 - TYPE: Parent
   VALUE: SYS-ALM-007
+- TYPE: Parent
+  VALUE: SYS-HOM-001
+- TYPE: Parent
+  VALUE: SYS-HOM-002
+- TYPE: Parent
+  VALUE: SYS-ALM-008
 
 [REQUIREMENT]
 UID: CORE-ALM-002
@@ -1093,6 +1128,8 @@ RELATIONS:
   VALUE: SYS-ALM-009
 - TYPE: Parent
   VALUE: SYS-OWN-017
+- TYPE: Parent
+  VALUE: SYS-HOM-002
 
 [REQUIREMENT]
 UID: CORE-ALM-010
@@ -1104,6 +1141,17 @@ Core shall send alarm notifications to the cloud as acknowledged events ([LINK: 
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-010
+
+[REQUIREMENT]
+UID: CORE-ALM-012
+STATUS: Draft
+TITLE: Tablet tampering
+STATEMENT: Core shall pass tablet tampering (case opened, taken off the wall, power lost, reset without the PIN) to the alarm rules at once: an alarm while armed or in night mode, a warning to review while disarmed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-010
+- TYPE: Parent
+  VALUE: SYS-ALM-011
 
 [[/SECTION]]
 
@@ -1138,6 +1186,10 @@ RELATIONS:
   VALUE: SYS-NTF-003
 - TYPE: Parent
   VALUE: SYS-NTF-004
+- TYPE: Parent
+  VALUE: SYS-HOM-001
+- TYPE: Parent
+  VALUE: SYS-HOM-005
 
 [REQUIREMENT]
 UID: CORE-NTF-002
@@ -1207,6 +1259,8 @@ Active notifications shall be kept in the config database; alarms and warnings s
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-007
+- TYPE: Parent
+  VALUE: SYS-HOM-004
 
 [REQUIREMENT]
 UID: CORE-NTF-007
@@ -1309,6 +1363,8 @@ RELATIONS:
   VALUE: SYS-OWN-015
 - TYPE: Parent
   VALUE: SYS-OWN-016
+- TYPE: Parent
+  VALUE: SYS-OWN-002
 
 [REQUIREMENT]
 UID: CORE-OWN-003
@@ -1903,5 +1959,35 @@ Core shall accept a new Wi-Fi or camera password but never return one: answers s
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-014
+
+[REQUIREMENT]
+UID: CORE-PLT-008
+STATUS: Draft
+TITLE: Network
+STATEMENT: Core shall set up Ethernet and Wi-Fi through NetworkManager, with Ethernet first. NetworkManager shall check the internet every minute and switch to the next network when the check fails.
+COMMENT: Later: the mobile modem as the third network (SYS-TAB-006).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-002
+- TYPE: Parent
+  VALUE: SYS-SET-003
+
+[REQUIREMENT]
+UID: CORE-PLT-009
+STATUS: Draft
+TITLE: Display and sound
+STATEMENT: Core shall store the display and sound settings and set the screen brightness and volume through the operating system. When an alarm starts, core shall turn the screen on and set full volume.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-005
+
+[REQUIREMENT]
+UID: CORE-PLT-010
+STATUS: Draft
+TITLE: Reset button
+STATEMENT: Core shall watch the reset button and start a factory reset without the PIN when it is held for 10 seconds. A shorter press shall do nothing.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-011
 
 [[/SECTION]]
