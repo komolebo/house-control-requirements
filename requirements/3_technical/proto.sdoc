@@ -271,6 +271,8 @@ Without a user, core shall accept only messages to:
 - report that the screen is touched or idle ([LINK: PROTO-LOC-021, PROTO-LOC-021]);
 - log in.
 
+Before the admin PIN is set for the first time, core shall accept only the messages of [LINK: PROTO-LOC-027, PROTO-LOC-027].
+
 Everything else shall need a personal code or the admin PIN: for example arming, disarming, silencing or acknowledging an alarm, pausing sensors, adding or removing devices, editing routines and rooms, settings and the notification list.
 <<<
 COMMENT: The user is a state of the connection.
@@ -301,7 +303,7 @@ RELATIONS:
 UID: PROTO-LOC-004
 STATUS: Draft
 TITLE: Message groups
-STATEMENT: Each PROTO.1 message type shall start with the name of its group, such as alarm.arm or device.switch. Each group shall be defined in its own schema file. Groups: session, code, home, device, room, alarm, notification, routine, reminder, stats, settings, member, update, camera.
+STATEMENT: Each PROTO.1 message type shall start with the name of its group, such as alarm.arm or device.switch. Each group shall be defined in its own schema file. Groups: session, code, home, device, room, alarm, notification, routine, reminder, stats, settings, member, update, setup, link, camera.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-001
@@ -918,6 +920,65 @@ RELATIONS:
   VALUE: SYS-UPD-011
 - TYPE: Parent
   VALUE: SYS-UPD-012
+
+[REQUIREMENT]
+UID: PROTO-LOC-027
+STATUS: Draft
+TITLE: First setup messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for the first setup:
+
+- setup.state: the steps, each open, done or skipped; core keeps them, so that the setup goes on after a restart;
+- setup.pin: set the first admin PIN; the sender is then logged in as the local admin;
+- setup.step: mark a step as done or skipped;
+- setup.finish: end the setup and open the home page;
+- setup.todo: the to-do list after a restore, and dismiss one item ([LINK: CORE-CLD-009, CORE-CLD-009]).
+
+The steps themselves shall use the usual messages: [LINK: PROTO-LOC-021, PROTO-LOC-021] for language, network and time, [LINK: PROTO-LOC-028, PROTO-LOC-028] for the account, and [LINK: PROTO-LOC-009, PROTO-LOC-009] for the first devices.
+
+- Until the admin PIN is set, core shall accept, without a login, only setup.state, setup.step, setup.pin, and the settings messages for language, network and time. This is also so after a factory reset.
+- Once it is set, all setup messages shall need the local admin.
+- Core shall refuse setup.pin when a PIN exists, and an obvious PIN with code.weak ([LINK: SYS-ACC-022, SYS-ACC-022]).
+- Core shall refuse to skip the PIN step, and setup.finish before the PIN is set.
+
+All setup messages shall be local only.
+<<<
+COMMENT: The PIN can only be asked for after it exists, so the steps before it work without a login; the tablet has no home data then.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-001
+- TYPE: Parent
+  VALUE: SYS-SET-009
+- TYPE: Parent
+  VALUE: SYS-ACC-022
+
+[REQUIREMENT]
+UID: PROTO-LOC-028
+STATUS: Draft
+TITLE: Account link messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for linking a cloud account, also used to unlock and to restore ([LINK: CORE-CLD-002, CORE-CLD-002]):
+
+- link.start: answered with the SN, the link code and when it expires; the front end makes the QR code from them;
+- link.code (event): a new link code, when the old one has expired;
+- link.cancel: the local admin left the page;
+- link.recover: the recovery code and the chosen action, "Unlock" or "Release and start fresh" ([LINK: SYS-SET-011, SYS-SET-011]);
+- link.restore (event): the progress of a restore: receiving, importing, done or failed.
+
+The link state (Not linked, Linked or Locked) shall be part of the live state ([LINK: PROTO-LOC-005, PROTO-LOC-005]), so linking and unlocking end with a change there. The OWNERs' names shall be in it only while someone is logged in.
+
+All these messages shall be local only and need the local admin. Core shall refuse link.start and link.recover while the tablet has no connection to the cloud, and say so.
+<<<
+COMMENT: What happens after the code is entered (link, unlock or restore) is chosen in the web app, so link.start does not carry it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-005
+- TYPE: Parent
+  VALUE: SYS-SET-009
+- TYPE: Parent
+  VALUE: SYS-SET-011
+- TYPE: Parent
+  VALUE: SYS-SET-012
 
 [[/SECTION]]
 
