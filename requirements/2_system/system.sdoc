@@ -2355,11 +2355,11 @@ The tablet shall store a personal code for each user who sets one, as a salted h
 - a code shall allow at the tablet only what that user's permissions allow;
 - the tablet shall record which code was used;
 - the tablet shall disable a GUEST's code when access ends and a removed user's code at once;
-- after 5 wrong entries of a personal code or the admin PIN in a row, the tablet shall make the user wait before the next try, longer after each further wrong entry; during the entry delay [LINK: SYS-ALM-009, SYS-ALM-009] applies instead.
+- after 5 wrong entries of a personal code or the admin PIN in a row, the tablet shall make the user wait 1 minute before the next try. Each further wrong entry shall double the wait, up to 15 minutes; a correct entry shall end it. Wrong entries shall be counted separately for each person and for the admin PIN. During the entry delay [LINK: SYS-ALM-009, SYS-ALM-009] applies instead.
 <<<
 COMMENT: >>>
 The name is chosen first, so duplicate codes reveal nothing.
-Open: the waiting times after wrong entries.
+Counted per person, so that one person's wrong tries do not block the others.
 <<<
 RELATIONS:
 - TYPE: Parent

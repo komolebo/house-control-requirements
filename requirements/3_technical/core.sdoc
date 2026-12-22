@@ -1115,7 +1115,7 @@ UID: CORE-ALM-009
 STATUS: Draft
 TITLE: Codes checked in core
 STATEMENT: >>>
-Core shall check the admin PIN and personal codes against their slow hashes and never store a code itself; the front end and the web app shall only pass the code on. A code from the web app arrives as in [LINK: PROTO-LOC-013, PROTO-LOC-013]. Core shall count wrong entries and apply [LINK: SYS-ALM-009, SYS-ALM-009] and [LINK: SYS-OWN-017, SYS-OWN-017].
+Core shall check the admin PIN and personal codes against their slow hashes and never store a code itself; the front end and the web app shall only pass the code on. A code from the web app arrives as in [LINK: PROTO-LOC-013, PROTO-LOC-013]. Core shall count wrong entries, keep the count and the waiting time over a restart, and apply [LINK: SYS-ALM-009, SYS-ALM-009] and [LINK: SYS-OWN-017, SYS-OWN-017].
 <<<
 COMMENT: Hashing in the app would not help: the hash would become the password.
 RELATIONS:
