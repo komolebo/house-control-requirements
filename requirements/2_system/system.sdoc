@@ -1922,7 +1922,9 @@ RELATIONS:
 UID: SYS-ACC-023
 STATUS: Draft
 TITLE: Membership copy on the tablet
-STATEMENT: The tablet shall keep a copy of its cloud users: account ID, display name, avatar, role, permissions and expiry. The cloud shall push every change to the tablet.
+STATEMENT: >>>
+The tablet shall keep a copy of its cloud users: account ID, account name, name in this home ([LINK: SYS-OWN-020, SYS-OWN-020]), avatar, role, permissions and expiry. The cloud shall push every change to the tablet.
+<<<
 COMMENT: The copy holds no contact details, passwords or tokens.
 RELATIONS:
 - TYPE: Parent
@@ -2397,6 +2399,29 @@ COMMENT: Who did it matters for security actions. Kept minimal so nothing needs 
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-014
+
+[REQUIREMENT]
+UID: SYS-OWN-020
+STATUS: Draft
+TITLE: Name in this home
+STATEMENT: >>>
+Each user of a tablet may have a name in this home, of 1 to 32 characters:
+
+- only an OWNER shall be able to set, change or remove it, in the web app, also while the tablet is offline;
+- the cloud shall refuse a name in this home that is already shown for another user of this tablet, also when only upper and lower case differ;
+- the cloud shall store it with the user's membership of this tablet, not in the account, and push it to the tablet ([LINK: SYS-ACC-023, SYS-ACC-023]);
+- the web app and the tablet shall show it instead of the account name everywhere in this home; without it they shall show the account name;
+- in the members list, OWNERs shall see both names;
+- after a change, past history shall show the new name in this home too;
+- when the membership ends, the cloud shall delete the name in this home; the tablet shall keep the last shown name only for past history.
+<<<
+COMMENT: >>>
+Set in the web app only, because the cloud keeps the memberships. Local users are renamed as in SYS-OWN-019.
+The cloud does not know the local users, so a user and a local user can have the same name; the tablet marks local users in its list.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OWN-015
 
 [[/SECTION]]
 

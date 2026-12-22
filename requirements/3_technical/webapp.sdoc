@@ -328,6 +328,8 @@ The members page shall show one list with:
 - the members, which the web app gets from the cloud ([LINK: PROTO-WEB-010, PROTO-WEB-010]);
 - for OWNERs only, also the local users, which the web app gets from the tablet ([LINK: SYS-OWN-019, SYS-OWN-019]). Each one is marked as a local user.
 
+Each member shall be shown with the name in this home, or the account name when there is none. An OWNER shall see the account name below it, and an edit button that sets, changes or removes the name in this home ([LINK: SYS-OWN-020, SYS-OWN-020]). When another member already has this name, the page shall say so and suggest adding a letter, such as "Anna K.".
+
 While the tablet is offline, the page shall tell OWNERs that local users cannot be shown.
 <<<
 RELATIONS:
@@ -335,6 +337,8 @@ RELATIONS:
   VALUE: SYS-OWN-002
 - TYPE: Parent
   VALUE: SYS-OWN-019
+- TYPE: Parent
+  VALUE: SYS-OWN-020
 
 [REQUIREMENT]
 UID: WEB-OWN-003
