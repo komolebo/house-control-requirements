@@ -200,9 +200,8 @@ UID: SYS-HOM-006
 STATUS: Draft
 TITLE: Back to the home screen
 STATEMENT: >>>
-After a set time without touch, the tablet shall return to the home screen and cancel any unfinished change. During an alarm, the tablet shall show the alarm on the full screen, over any other screen, until the alarm is ended ([LINK: SYS-ALM-001, SYS-ALM-001]).
+After 2 minutes without touch, the tablet shall return to the home screen and cancel any unfinished change. During an alarm, the tablet shall show the alarm on the full screen, over any other screen, until the alarm is ended ([LINK: SYS-ALM-001, SYS-ALM-001]).
 <<<
-COMMENT: Open: the time (for example 2 minutes).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-HOM-001
@@ -277,14 +276,14 @@ STATEMENT: >>>
 To pair, the tablet shall:
 
 - show the general steps from the built-in help ([LINK: SYS-SET-007, SYS-SET-007]) for putting a sensor into pairing mode (with a short press of its button, [LINK: CUS-SNS-008, CUS-SNS-008]), and say that a used sensor must first be removed from its old tablet or reset with a long press;
-- start the search only when the user starts it at the tablet, never by itself after a remote approval; the search shall last a set time;
+- start the search only when the user starts it at the tablet, never by itself after a remote approval; the search shall last 60 seconds;
 - search through the bridge and recognise each device found automatically, from the model and type it sends in its advertisement;
 - show the devices found with their type and model, accept only supported models, and then show the help for that type (for example mounting);
 - record for each paired device its unique ID, model and firmware version.
 <<<
 COMMENT: >>>
 The short search keeps the home's radio closed to unknown devices unless someone is at the tablet. A sensor in pairing mode stops advertising after 10 minutes to save its battery; one press of its button or taking the battery out and in starts it again (DEV-DVC-001).
-Open: search time (for example 60 seconds); how pairing mode is entered on appliances.
+Open: how pairing mode is entered on appliances.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -302,12 +301,12 @@ While not searching, the bridge shall report to the tablet any supported device 
 - The tablet shall show an information notification, one per device, removed when the device stops advertising.
 - When the tablet is linked, the same notification shall also appear quietly in the web app's notification list for OWNERs only: without a pop-up and without an Add action, since adding needs someone at the tablet.
 - Tapping it shall open adding with that device already selected; the admin PIN or OWNER approval ([LINK: SYS-DVC-001, SYS-DVC-001]) and the usual pairing ([LINK: SYS-DVC-002, SYS-DVC-002], [LINK: SYS-DVC-004, SYS-DVC-004]) still apply.
-- "Not mine" shall hide the hint for that device for a set time.
+- "Not mine" shall hide the hint for that device for 24 hours.
 - No hints shall be shown while the home is armed.
 <<<
 COMMENT: >>>
 Only our own models count, recognised by a pairing-mode mark in their advertisement, so other BLE devices never trigger it.
-Open: the signal threshold; how long "Not mine" hides the hint (for example 24 hours).
+Open: the signal threshold.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -371,7 +370,6 @@ For each sensor the tablet shall keep:
 
 A sensor is offline when it misses its check-ins ([LINK: SYS-SNS-016, SYS-SNS-016]). Signal strength shall be shown as a simple level (1 to 4 bars), not a number. Later, for each appliance, the tablet shall keep its state and online state as far as its interface allows ([LINK: SYS-INT-002, SYS-INT-002]).
 <<<
-COMMENT: Open: battery voltage thresholds per sensor type (SYS-SNS).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-DVC-002
@@ -382,10 +380,9 @@ RELATIONS:
 UID: SYS-DVC-009
 STATUS: Draft
 TITLE: Switch and confirm
-STATEMENT: The tablet shall send on and off commands to a switching device (the smart plug or the relay; later also appliances) from the device list, and the web app shall send them through the cloud and the tablet. After a command, the tablet and the web app shall show the device as "switching" until the device confirms the new state. If no confirmation arrives within a timeout, they shall show that the command failed and show the device's real state again.
+STATEMENT: The tablet shall send on and off commands to a switching device (the smart plug or the relay; later also appliances) from the device list, and the web app shall send them through the cloud and the tablet. After a command, the tablet and the web app shall show the device as "switching" until the device confirms the new state. If no confirmation arrives within 5 seconds, they shall show that the command failed and show the device's real state again.
 COMMENT: >>>
 An appliance with only an assumed state, such as one controlled by infrared, cannot confirm; see SYS-INT-002.
-Open: the timeout (for example 5 seconds).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -488,11 +485,10 @@ UID: SYS-STA-001
 STATUS: Draft
 TITLE: History store
 STATEMENT: >>>
-The tablet shall record, with the time in UTC: sensor readings, smart plug and relay states, arming changes, alarms, battery levels and offline periods. It shall keep the raw records for a short period and after that only hourly averages or counts, until the retention period ends ([LINK: SYS-STA-006, SYS-STA-006]).
+The tablet shall record, with the time in UTC: sensor readings, smart plug and relay states, arming changes, alarms, battery levels and offline periods. It shall keep the raw records for 7 days and after that only hourly averages or counts, until the retention period ends ([LINK: SYS-STA-006, SYS-STA-006]).
 <<<
 COMMENT: >>>
 Raw and aggregated data, to limit flash wear and size.
-Open: raw period (for example 7 days); sampling rate per reading.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -551,7 +547,7 @@ RELATIONS:
 UID: SYS-STA-005
 STATUS: Draft
 TITLE: Appliance usage
-STATEMENT: The tablet shall count the on time of each appliance on a smart plug per day and, if the plug reports power, its energy use.
+STATEMENT: The tablet shall count the on time of each appliance on a smart plug per day.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-STA-004
@@ -560,8 +556,7 @@ RELATIONS:
 UID: SYS-STA-006
 STATUS: Draft
 TITLE: Retention
-STATEMENT: The tablet shall delete history older than the retention period automatically.
-COMMENT: Open: retention period (90 days proposed).
+STATEMENT: The tablet shall delete history older than 90 days (the retention period) automatically.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-STA-007
@@ -602,7 +597,6 @@ The routine engine shall support these triggers:
 - the start of an alarm;
 - a manual start by a button on the tablet or in the web app. A manual start shall be allowed to anyone at the tablet and, in the web app, to users with the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]).
 <<<
-COMMENT: Open: sunrise and sunset; the tablet could calculate them offline from the city set for the weather (SYS-HOM-007).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-002
@@ -643,7 +637,7 @@ RELATIONS:
 UID: SYS-RTN-006
 STATUS: Draft
 TITLE: Routine management
-STATEMENT: The tablet shall store routines with an enabled flag and their last run time, and allow creating and changing them only to users with the edit devices and rooms permission.
+STATEMENT: The tablet shall store routines with an enabled flag and their last run time, and allow creating and changing them only to users with the edit devices and rooms permission. It shall store up to 50 routines and refuse more, with a clear message.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-007
@@ -663,7 +657,7 @@ UID: SYS-RTN-008
 STATUS: Draft
 TITLE: Arming by a routine
 STATEMENT: >>>
-A routine shall arm the home by the same rules as a person ([LINK: SYS-ALM-003, SYS-ALM-003], [LINK: SYS-ALM-004, SYS-ALM-004], [LINK: SYS-ALM-005, SYS-ALM-005]), including the exit delay. If the check before arming finds a problem, such as an open window, the routine shall not arm and shall send a warning to review that says why, because nobody is there to choose "arm anyway". The arming history shall name the routine as who armed.
+A routine shall arm the home by the same rules as a person ([LINK: SYS-ALM-003, SYS-ALM-003], [LINK: SYS-ALM-004, SYS-ALM-004], [LINK: SYS-ALM-005, SYS-ALM-005]), including the exit delay. If the check before arming finds a problem, such as an open window, the routine shall arm anyway without those sensors and send a condition notification that lists them, because nobody is there to choose "arm anyway" and a home guarded without one sensor is safer than one not guarded. The arming history shall name the routine as who armed.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -678,7 +672,6 @@ TITLE: Loops and conflicts
 STATEMENT: A routine shall run at most a set number of times per minute; beyond that, the tablet shall turn it off and tell the users who can edit routines. When two routines act on the same device at the same moment, the last action shall win and both runs shall be recorded.
 COMMENT: >>>
 Prevents routines that trigger each other endlessly.
-Open: the limit (for example 5 runs per minute).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -786,7 +779,6 @@ UID: SYS-SNS-002
 STATUS: Draft
 TITLE: No false alarms at power-up
 STATEMENT: A sensor shall not report detections or tamper while it powers up.
-COMMENT: Open: the settle time.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SNS-001
@@ -876,7 +868,6 @@ UID: SYS-SNS-011
 STATUS: Draft
 TITLE: Low battery report
 STATEMENT: A sensor shall tell the tablet when its battery voltage is critically low.
-COMMENT: Open: the voltage.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SNS-002
@@ -914,7 +905,6 @@ UID: SYS-SNS-014
 STATUS: Draft
 TITLE: Battery check
 STATEMENT: A sensor shall check its battery periodically and report it to the tablet.
-COMMENT: Open: the interval.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SNS-002
@@ -937,7 +927,6 @@ The tablet shall expect a report from every paired sensor at least once per chec
 
 If contact with all sensors is lost for 2 minutes, whether by jamming or because the bridge does not work, the tablet shall treat it as one event for the alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]). Sensors that are paused, excluded, in maintenance or were already offline shall not count.
 <<<
-COMMENT: Open: check-in interval and offline time per sensor type.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SNS-003
@@ -956,7 +945,6 @@ UID: SYS-SNS-018
 STATUS: Draft
 TITLE: Maintenance mode
 STATEMENT: Starting the battery guide or "Move sensor", at the tablet or in the web app, shall put the sensor into maintenance mode on the tablet: tamper reports and missed check-ins from that sensor cause no warning or alarm, and the tablet shows the sensor as "In maintenance". Maintenance mode shall end when the sensor reports a new battery, when a moved sensor is back in its mount, when the user taps "Done", or after a time limit. It shall be refused while the home is armed, and shall need the home security permission or the admin PIN. The tablet shall record who started it. After a move, the tablet shall offer to change the room and, for a motion sensor, to start a walk test.
-COMMENT: Open: time limit (for example 15 minutes).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SNS-005
@@ -1011,9 +999,8 @@ UID: SYS-MOT-003
 STATUS: Draft
 TITLE: Motion notification limit
 STATEMENT: >>>
-The tablet shall send at most one motion information notification ([LINK: CUS-MOT-002, CUS-MOT-002]) per sensor within a set time. This limit shall not apply to alarms: a detection while armed is always handled at once.
+The tablet shall send at most one motion information notification ([LINK: CUS-MOT-002, CUS-MOT-002]) per sensor every 10 minutes. This limit shall not apply to alarms: a detection while armed is always handled at once.
 <<<
-COMMENT: Open: the time (for example 10 minutes).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-002
@@ -1032,7 +1019,6 @@ UID: SYS-MOT-005
 STATUS: Draft
 TITLE: Sensitivity setting
 STATEMENT: The tablet shall send a sensitivity setting (Low, Normal, High) to a motion sensor, and the sensor shall apply it to its detection threshold.
-COMMENT: Open: the threshold values per level (DEV-MOT).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-004
@@ -1127,7 +1113,6 @@ UID: SYS-OSN-003
 STATUS: Draft
 TITLE: Climate readings
 STATEMENT: A climate sensor shall report temperature and humidity every 10 minutes, and earlier when the temperature changes by 0.3 °C or the humidity by 2 %, but at most once a minute. The tablet shall store values in degrees Celsius and show them in Celsius or Fahrenheit.
-COMMENT: Open: the values, to be checked with a battery measurement.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-002
@@ -1136,7 +1121,7 @@ RELATIONS:
 UID: SYS-OSN-004
 STATUS: Draft
 TITLE: Climate limits
-STATEMENT: The tablet shall compare each climate reading with the room's limits, send a condition notification when a limit is crossed and clear it when the value is back within the limit, with a small hysteresis.
+STATEMENT: The tablet shall compare each climate reading with the room's limits, send a condition notification when a limit is crossed and clear it when the value is back within the limit, with a small hysteresis. In a new room, the limit below 5 °C shall be on; the limits above 30 °C and above 70 % humidity shall be filled in but off.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-003
@@ -1237,7 +1222,7 @@ A gas sensor shall run on a battery, detect natural gas (methane), report a gas 
 <<<
 COMMENT: >>>
 On a battery it also works during power cuts and can be mounted where no socket is.
-Open: the gas element (candidate: Figaro TGS8410, about 5 years on a 2400 mAh battery for the element alone; ask Figaro about EN 50194); the battery life of the whole sensor; carbon monoxide. Later: propane.
+Open: the gas element (candidate: Figaro TGS8410, about 5 years on a 2400 mAh battery for the element alone; ask Figaro about EN 50194); the battery life of the whole sensor. Later: propane.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1316,7 +1301,7 @@ STATEMENT: >>>
 The tablet shall keep the home in one of three modes: disarmed, armed (away) or night.
 
 - Arming and disarming shall be possible on the tablet with the admin PIN or a personal code, and from the web app by a user with the home security and remote control permissions.
-- Arming from the web app shall need no extra step.
+- Arming from the web app shall need no code; the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]) is the same as on the tablet.
 - Disarming and silencing from the web app shall need the user's personal code. A user without one shall be told to set it first ([LINK: SYS-OWN-017, SYS-OWN-017]).
 - Every change shall be recorded with who made it and how.
 <<<
@@ -1337,12 +1322,11 @@ TITLE: Exit and entry delay
 STATEMENT: >>>
 **Exit delay:** after arming, the tablet shall start an exit delay during which detections cause no alarm.
 
-**Entry delay:** when a sensor on an entry path detects while armed, the tablet shall start an entry delay and sound the alarm only if the home is not disarmed before it ends.
+**Entry delay:** when a sensor on an entry path detects while armed, or a door or window on an entry path is opened in night mode, the tablet shall start an entry delay and sound the alarm only if the home is not disarmed before it ends.
 
-- Both delays shall be set by the local admin.
+- Both delays shall be 30 seconds by default and can be changed by the local admin.
 - Each contact and motion sensor shall be marked as on the entry path or not: asked when it is added ([LINK: SYS-DVC-015, SYS-DVC-015]), with the default yes for a door and no for a window or motion sensor, and changeable later in its settings.
 <<<
-COMMENT: Open: default delays (for example 30 s exit, 30 s entry).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-002
@@ -1351,7 +1335,7 @@ RELATIONS:
 UID: SYS-ALM-005
 STATUS: Draft
 TITLE: Check before arming
-STATEMENT: Before arming, the tablet shall list sensors that are tampered, offline, faulty, paused, calibrating or updating. With "arm anyway" those sensors shall be excluded from this arming only, and the exclusion recorded. An excluded sensor shall be included again as soon as it returns to normal; any later change shall be handled like any other sensor's event. When a routine arms the home, it shall arm anyway and send a condition notification listing the excluded sensors.
+STATEMENT: Before arming, the tablet shall list, on its own screen or in the web app, the sensors that are tampered, offline, faulty, paused, calibrating or updating. With "arm anyway" those sensors shall be excluded from this arming only, and the exclusion recorded. An excluded sensor shall be included again as soon as it returns to normal; any later change shall be handled like any other sensor's event. When a routine arms the home, it shall arm anyway and send a condition notification listing the excluded sensors.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-003
@@ -1402,8 +1386,12 @@ RELATIONS:
 UID: SYS-ALM-008
 STATUS: Draft
 TITLE: Panic alarm
-STATEMENT: The tablet shall show a panic button that starts an alarm at once, in any mode, without a PIN. The alarm shall be recorded as a panic alarm.
-COMMENT: Open: protection against pressing it by accident (for example hold for 2 seconds).
+STATEMENT: >>>
+The tablet shall show a panic button. Holding it for 2 seconds shall start an alarm at once, in any mode, without a PIN. The alarm shall be recorded as a panic alarm.
+
+In the web app the button shall work the same way, but only for users with the home security and remote control permissions ([LINK: SYS-OWN-014, SYS-OWN-014], [LINK: SYS-OWN-015, SYS-OWN-015]), and without a personal code. While the tablet is offline, it shall be disabled.
+<<<
+COMMENT: Held, not tapped, so that nobody starts it by accident.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-007
@@ -1412,8 +1400,7 @@ RELATIONS:
 UID: SYS-ALM-009
 STATUS: Draft
 TITLE: Wrong PIN alarm
-STATEMENT: After a set number of wrong PIN or personal code entries during the entry delay, the tablet shall start the alarm at once.
-COMMENT: Open: the number (for example 3).
+STATEMENT: After 3 wrong PIN or personal code entries during the entry delay, the tablet shall start the alarm at once.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-008
@@ -1423,7 +1410,6 @@ UID: SYS-ALM-010
 STATUS: Draft
 TITLE: Local alarm path
 STATEMENT: Detection, alarm rules and the siren shall run on the tablet, the bridge and the sensors only, with no need for the cloud. The tablet shall keep working on its own battery during a power cut. If the internet is down and the tablet has a mobile connection, it shall send alarm notifications to the cloud over it.
-COMMENT: Open: tablet battery time (SYS-TAB-005).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-009
@@ -1565,7 +1551,7 @@ RELATIONS:
 UID: SYS-NTF-008
 STATUS: Draft
 TITLE: Grouping
-STATEMENT: Repeats of the same information or alarm notification from the same device shall be grouped into one entry with a count and the latest time, until the user has seen it. Only the first of a group shall send a pop-up or SMS, except alarms, which shall send them every time.
+STATEMENT: Repeats of the same information or alarm notification from the same device shall be grouped into one entry with a count and the latest time, until the user has seen it or a new day starts (midnight, tablet time). Only the first of a group shall send a pop-up or SMS, except alarms, which shall send them every time.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-008
@@ -1580,6 +1566,25 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-005
 
+[REQUIREMENT]
+UID: SYS-NTF-010
+STATUS: Draft
+TITLE: Who gets a notification
+STATEMENT: >>>
+The tablet shall choose the receivers of a notification about the home by its kind:
+
+- alarm: every user;
+- warning to review: users with the home security permission ([LINK: SYS-OWN-014, SYS-OWN-014]);
+- condition: OWNERs and MEMBERs, except a reminder, which goes to its own audience ([LINK: SYS-RMD-001, SYS-RMD-001]).
+
+"Tablet offline" is sent by the cloud to all users ([LINK: SYS-ALM-012, SYS-ALM-012]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-NTF-002
+- TYPE: Parent
+  VALUE: CUS-OWN-010
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -1593,7 +1598,11 @@ STATEMENT: Home calendar and maintenance reminders.
 UID: SYS-RMD-001
 STATUS: Draft
 TITLE: Calendar store
-STATEMENT: The tablet shall store calendar events and maintenance items, each with an optional repeat rule (by time, or later by use), a reminder time and its audience: the whole home or chosen users.
+STATEMENT: >>>
+The tablet shall store calendar events and maintenance items, each with an optional repeat rule (by time, or later by use), a reminder time and its audience: the whole home or chosen users.
+
+The web app shall show them through the tablet's pages. A change from the web app shall need the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]) and shall be possible only while the tablet is online.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RMD-001
@@ -2270,7 +2279,6 @@ TITLE: MEMBER rights
 STATEMENT: A MEMBER shall be able to use the tablet's devices. An OWNER shall be able to allow or deny each MEMBER separately: controlling security (alarm, pausing sensors), remote access, and editing devices and rooms.
 COMMENT: >>>
 A new MEMBER gets every permission allowed; an OWNER can turn each off (CUS-OWN-009).
-Open: the full list of permissions.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2282,8 +2290,8 @@ RELATIONS:
 UID: SYS-OWN-013
 STATUS: Draft
 TITLE: GUEST access is temporary
-STATEMENT: A GUEST shall have the rights of a MEMBER with every permission denied by default, and their access shall end at a date and time set by the OWNER.
-COMMENT: Open: whether access without an end date is allowed for a GUEST.
+STATEMENT: A GUEST shall have the rights of a MEMBER with every permission denied by default, and their access shall end at a date and time set by the OWNER. The end shall always be set; an OWNER can change it later.
+COMMENT: So that forgotten access closes by itself. A long-term helper can be a MEMBER with permissions turned off.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-008
@@ -2292,7 +2300,7 @@ RELATIONS:
 UID: SYS-OWN-014
 STATUS: Draft
 TITLE: Home security permission
-STATEMENT: The tablet and the cloud shall allow arming, disarming, pausing and resuming sensors, and changing "Pets in this room", only to users with the home security permission, or at the tablet with the admin PIN.
+STATEMENT: The tablet and the cloud shall allow arming, disarming, pausing and resuming sensors, and changing "Pets in this room", only to users with the home security permission, or at the tablet with the admin PIN. The panic button in the web app shall need the same permission.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-010

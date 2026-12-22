@@ -781,7 +781,6 @@ The cloud's addresses for the web app, on port 443, shall be https://app.<domain
 
 The admin console shall not use PROTO.3 ([LINK: CLOUD-ADM-001, CLOUD-ADM-001]).
 <<<
-COMMENT: Open: the domain, as in PROTO-CLD-001.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-003
@@ -1388,7 +1387,6 @@ Battery is the voltage, 2 bytes, in millivolts, measured under load. Switching i
 <<<
 COMMENT: >>>
 Battery is a voltage in mV in a HomeNET characteristic, not the standard Battery Level percentage; core converts it.
-Open: power measurement for the smart plug.
 <<<
 RELATIONS:
 - TYPE: Parent

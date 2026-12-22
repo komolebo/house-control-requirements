@@ -497,7 +497,6 @@ The outside button of a smoke or gas sensor shall be debounced for 50 ms. A pres
 
 It shall never start pairing or a factory reset.
 <<<
-COMMENT: Open: check the 10 minutes against EN 14604 and EN 50194 before selling.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OSN-013

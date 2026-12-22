@@ -130,7 +130,7 @@ UID: CORE-DVC-002
 STATUS: Draft
 TITLE: Search window
 STATEMENT: >>>
-Core shall tell the bridge to search for devices only when the user starts the search at the tablet, and shall stop the search after a set time (for example 60 seconds). Core shall recognise each device found from the type and model in its advertisement ([LINK: PROTO-BLE-004, PROTO-BLE-004]) and offer only supported models.
+Core shall tell the bridge to search for devices only when the user starts the search at the tablet, and shall stop the search after 60 seconds. Core shall recognise each device found from the type and model in its advertisement ([LINK: PROTO-BLE-004, PROTO-BLE-004]) and offer only supported models.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -255,7 +255,7 @@ STATEMENT: >>>
 Core shall send an on or off command to a switching device through the bridge and mark the device as "switching" until the device reports its real new state.
 
 - Commands to the same device shall be handled one at a time; a newer command shall replace one still waiting.
-- If no confirmation arrives within a set time (for example 5 seconds), core shall read the device's state once:
+- If no confirmation arrives within 5 seconds, core shall read the device's state once:
 
   - if the device answers, core shall show that state and report the command as done or failed accordingly;
   - if it does not answer, core shall report the command as failed and show the state as unknown until the device reports again.
@@ -387,8 +387,8 @@ RELATIONS:
 [REQUIREMENT]
 UID: CORE-STA-003
 STATUS: Draft
-TITLE: Appliance on-time and energy
-STATEMENT: Core shall count the daily on-time of each smart plug and relay from its state, and its energy use if the plug reports power.
+TITLE: Appliance on-time
+STATEMENT: Core shall count the daily on-time of each smart plug and relay from its state.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-005
@@ -444,13 +444,12 @@ STATEMENT: >>>
 Core shall record:
 
 - on and off states, arming changes and alarms when they change;
-- temperature and humidity when they change by more than a set step (for example 0.2 °C or 1%) and at least every 15 minutes;
+- every temperature and humidity report of a climate sensor, which reports only real changes and otherwise every 10 minutes ([LINK: DEV-OSN-005, DEV-OSN-005]);
 - battery levels once a day;
 - motion as counts: core shall count motion reports per sensor in memory and write one row per sensor per batch slot (sensor, slot start and end, count), skipping slots without motion, and reset the counter.
 
 Motion while the home is armed is an alarm event and is written at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1); the time of the last motion is kept only in memory.
 <<<
-COMMENT: Open: steps and intervals per reading.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-001
@@ -459,7 +458,7 @@ RELATIONS:
 UID: CORE-HST-004
 STATUS: Draft
 TITLE: Hourly summary
-STATEMENT: Once an hour, core shall turn raw records older than the raw period (for example 7 days) into hourly values: minimum, average and maximum for readings, counts for events and on-time for switches, and then delete those raw records.
+STATEMENT: Once an hour, core shall turn raw records older than 7 days into hourly values: minimum, average and maximum for readings, counts for events and on-time for switches, and then delete those raw records.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-001
@@ -468,7 +467,7 @@ RELATIONS:
 UID: CORE-HST-005
 STATUS: Draft
 TITLE: Nightly clean-up
-STATEMENT: Core shall delete history older than the retention period (for example 90 days) every night, in small chunks, so that the tablet never stalls.
+STATEMENT: Core shall delete history older than 90 days every night, in small chunks, so that the tablet never stalls.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-006
@@ -527,7 +526,8 @@ Core shall check every new or changed routine before storing it, by the same rul
 
 - the user has the edit devices and rooms permission;
 - every device it names exists;
-- it has no forbidden action ([LINK: SYS-RTN-005, SYS-RTN-005]).
+- it has no forbidden action ([LINK: SYS-RTN-005, SYS-RTN-005]);
+- a new routine does not exceed the limit of 50 ([LINK: SYS-RTN-006, SYS-RTN-006]).
 
 A routine that fails a check shall be refused with the reason, and nothing shall be stored.
 <<<
@@ -685,7 +685,6 @@ When core has had no connection to any counted sensor for 2 minutes ([LINK: SYS-
 <<<
 COMMENT: >>>
 Core already has LostCommHandler.
-Open: interval and offline time per sensor type.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -753,7 +752,7 @@ Core shall turn the battery voltage a sensor reports (in mV, [LINK: PROTO-BLE-00
 - using the lowest reading of each day; the level shall never go up except after a new battery ([LINK: CORE-SNS-008, CORE-SNS-008]), so that cold nights and radio load do not make it jump;
 - recording the level once a day ([LINK: CORE-HST-003, CORE-HST-003]).
 
-When a sensor reports a critically low battery, or its level reaches the start of the curve's knee (about one month left), core shall raise a condition notification "Low battery", and clear it when the sensor reports a new battery. Users see only Good, Low or Replace.
+When a sensor reports a critically low battery, or its level reaches the start of the curve's knee (about one month left), core shall raise a condition notification "Low battery", send it again once a week, and clear it when the sensor reports a new battery. Users see only Good, Low or Replace.
 <<<
 COMMENT: Low is set at the start of the knee of the discharge curve, not at a fixed percentage.
 RELATIONS:
@@ -777,9 +776,12 @@ UID: CORE-SNS-008
 STATUS: Draft
 TITLE: New battery
 STATEMENT: >>>
-Core shall treat a sensor as having a new battery when its battery level rises by more than a set step (for example 30 points) or the sensor powers up again with a higher level. It shall then restart the life estimate, clear "Low battery" and let maintenance mode end once the case is closed ([LINK: CORE-SNS-010, CORE-SNS-010]).
+Core shall treat a sensor as having a new battery when the sensor reports a restart by power-on ([LINK: PROTO-BLE-006, PROTO-BLE-006]) and then a battery voltage at least 100 mV above its last daily lowest reading. It shall then restart the life estimate, clear "Low battery" and let maintenance mode end once the case is closed ([LINK: CORE-SNS-010, CORE-SNS-010]).
 <<<
-COMMENT: Used by CORE-SNS-006, 007, 009 and 010.
+COMMENT: >>>
+Used by CORE-SNS-006, 007, 009 and 010.
+Open: the 100 mV, to be tested with new and used batteries on a real sensor.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-015
@@ -824,7 +826,7 @@ RELATIONS:
 UID: CORE-SNS-011
 STATUS: Draft
 TITLE: Motion state
-STATEMENT: Core shall show a motion sensor as "Motion" on each detection and as "No motion" after 90 seconds without one, and keep the time of the last motion in memory only. It shall send at most one motion information notification per sensor within a set time (for example 10 minutes); detections while armed go to the alarm rules at once and are never limited.
+STATEMENT: Core shall show a motion sensor as "Motion" on each detection and as "No motion" after 90 seconds without one, and keep the time of the last motion in memory only. It shall send at most one motion information notification per sensor every 10 minutes; detections while armed go to the alarm rules at once and are never limited.
 COMMENT: How motion is recorded: CORE-HST-003.
 RELATIONS:
 - TYPE: Parent
@@ -1039,7 +1041,7 @@ UID: CORE-ALM-004
 STATUS: Draft
 TITLE: Entry path
 STATEMENT: >>>
-Each contact and motion sensor shall have an "entry path" setting, set when it is added ([LINK: CORE-DVC-005, CORE-DVC-005]). Only an entry path sensor shall start the entry delay; while an entry delay runs, other entry path sensors shall not start the alarm. Any other sensor that detects while armed shall start the alarm at once, except as in [LINK: CORE-ALM-011, CORE-ALM-011].
+Each contact and motion sensor shall have an "entry path" setting, set when it is added ([LINK: CORE-DVC-005, CORE-DVC-005]). Only an entry path sensor shall start the entry delay; while an entry delay runs, other entry path sensors shall not start the alarm. Any other sensor whose detection causes an alarm in the current mode ([LINK: SYS-ALM-006, SYS-ALM-006]) shall start it at once, except as in [LINK: CORE-ALM-011, CORE-ALM-011].
 <<<
 COMMENT: For example a hallway motion sensor that sees the person who just opened the front door.
 RELATIONS:
@@ -1080,8 +1082,7 @@ RELATIONS:
 UID: CORE-ALM-006
 STATUS: Draft
 TITLE: Siren time limit
-STATEMENT: Core shall stop the sirens after a set time (for example 3 minutes) while the alarm stays active. A new detection that starts an alarm by the rules shall sound them again.
-COMMENT: Open: the time; local rules on siren length may apply.
+STATEMENT: Core shall stop the sirens after 3 minutes while the alarm stays active. A new detection that starts an alarm by the rules shall sound them again.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-001
@@ -1201,7 +1202,7 @@ STATEMENT: >>>
 Each notification shall have a key made of its event type and source, such as low battery of sensor 7. With this key:
 
 - a condition, warning or request raised again while it is still open shall update the same entry with a fresh time, not create a new one, and clearing, answering or expiry shall resolve that entry;
-- repeats of an information or alarm notification shall be grouped into one entry with a count and the latest time, until a user has seen it ([LINK: SYS-NTF-008, SYS-NTF-008]); every alarm repeat shall still alert.
+- repeats of an information or alarm notification shall be grouped into one entry with a count and the latest time, until the user has seen it or a new day starts ([LINK: SYS-NTF-008, SYS-NTF-008]); every alarm repeat shall still alert.
 <<<
 COMMENT: Requests update one entry and are never stacked, because one answer settles them.
 RELATIONS:
@@ -1219,10 +1220,13 @@ When a notification is created, core shall decide who receives it from each user
 
 - alarms: every user of the home, whatever their role and permissions ([LINK: CUS-NTF-002, CUS-NTF-002]);
 - warnings to review and security events: only users with the home security permission;
+- conditions: OWNERs and MEMBERs, except reminders;
 - reminders: their chosen audience ([LINK: SYS-RMD-001, SYS-RMD-001]).
 <<<
-COMMENT: Open: the audience rule for security events is not stated at system level yet; GUESTs, who have all permissions off, would get none of them.
+COMMENT: GUESTs have all permissions off by default, so they get no warnings to review and no security events. "Tablet offline" comes from the cloud (SYS-ALM-012).
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-010
 - TYPE: Parent
   VALUE: SYS-OWN-014
 - TYPE: Parent

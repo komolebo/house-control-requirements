@@ -132,7 +132,6 @@ After approval, the search for the device shall start only when the user at the 
 <<<
 COMMENT: >>>
 Pairing always happens next to the tablet; the PIN always works, also offline and without an account. The request does not expire, because the device may be set up much later; only the search at the tablet is short, so an approval alone never opens the home to new devices.
-Open: how the device is put into pairing mode (button, QR code) and how long the tablet searches.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -286,8 +285,7 @@ RELATIONS:
 UID: CUS-STA-004
 STATUS: Draft
 TITLE: Appliance usage
-STATEMENT: The user shall be able to see how long each appliance on a smart plug was on per day, and how much energy it used if the plug can measure power.
-COMMENT: Open: whether the smart plug measures power.
+STATEMENT: The user shall be able to see how long each appliance on a smart plug was on per day.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -315,8 +313,7 @@ RELATIONS:
 UID: CUS-STA-007
 STATUS: Draft
 TITLE: How long history is kept
-STATEMENT: The tablet shall keep the history used for statistics for a fixed period and delete older data automatically.
-COMMENT: Open: the period (proposal: 90 days, as for notifications, CLOUD-NTF-001).
+STATEMENT: The tablet shall keep the history used for statistics for 90 days and delete older data automatically.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -370,7 +367,6 @@ A routine shall be able to start:
 <<<
 COMMENT: >>>
 Presence (someone comes home) needs the mobile app: later.
-Open: whether sunrise and sunset are triggers; the tablet could calculate them offline from the city set for the weather.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -390,7 +386,7 @@ UID: CUS-RTN-004
 STATUS: Draft
 TITLE: Actions
 STATEMENT: >>>
-A routine shall be able to switch the smart plug or the relay on or off, optionally for a set time, send an information notification ([LINK: CUS-NTF-001, CUS-NTF-001]), record a camera for a set time ([LINK: CUS-CAM-006, CUS-CAM-006]) and arm the home (away or night). If the check before arming ([LINK: CUS-ALM-003, CUS-ALM-003]) finds a problem, the routine shall not arm and shall tell the users why.
+A routine shall be able to switch the smart plug or the relay on or off, optionally for a set time, send an information notification ([LINK: CUS-NTF-001, CUS-NTF-001]), record a camera for a set time ([LINK: CUS-CAM-006, CUS-CAM-006]) and arm the home (away or night). If the check before arming ([LINK: CUS-ALM-003, CUS-ALM-003]) finds a problem, the routine shall arm anyway and tell the users which sensors are left out.
 <<<
 COMMENT: Lights (CUS-INT) to be added as actions later. The boiler will be controlled by a future Heating feature (backlog issue #49), not directly by routines.
 RELATIONS:
@@ -426,9 +422,8 @@ UID: CUS-RTN-007
 STATUS: Draft
 TITLE: Manage routines
 STATEMENT: >>>
-The user shall be able to edit, turn on and off, and delete routines, and see when each routine last ran. Only people with the edit devices and rooms permission ([LINK: CUS-OWN-012, CUS-OWN-012]) shall be able to create or change routines. They shall be able to do this on the tablet and in the web app; in the web app only while the tablet is online.
+The user shall be able to edit, turn on and off, and delete routines, and see when each routine last ran. Only people with the edit devices and rooms permission ([LINK: CUS-OWN-012, CUS-OWN-012]) shall be able to create or change routines. They shall be able to do this on the tablet and in the web app; in the web app only while the tablet is online. A home can have up to 50 routines.
 <<<
-COMMENT: Open: how many routines a home can have.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -555,9 +550,8 @@ UID: CUS-SNS-002
 STATUS: Draft
 TITLE: Warn when a sensor battery is low
 STATEMENT: >>>
-The user shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) when a sensor's battery level turns Low ([LINK: CUS-DVC-002, CUS-DVC-002]), early enough to replace it before it runs out, and be reminded until it is replaced. Replacing the battery shall keep the sensor's pairing and settings.
+The user shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) when a sensor's battery level turns Low ([LINK: CUS-DVC-002, CUS-DVC-002]), early enough to replace it before it runs out, and be reminded once a week until it is replaced. Replacing the battery shall keep the sensor's pairing and settings.
 <<<
-COMMENT: Open: how early (proposal: about 2 weeks before it runs out) and how often to remind.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-002
@@ -574,7 +568,6 @@ If the tablet loses contact with all its sensors for 2 minutes while the home is
 COMMENT: >>>
 A silent sensor is the worst failure for a security system.
 One silent sensor is usually a dead battery, so it causes no alarm. All of them at once means jamming or a fault in the tablet, and the home is no longer guarded.
-Open: how long without contact for a single sensor (depends on how often sensors report).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -602,7 +595,6 @@ After a move, the tablet shall offer to change the sensor's room and, for a moti
 <<<
 COMMENT: >>>
 Otherwise every battery change or move would be reported as tampering.
-Open: how long (proposal: 15 minutes).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -697,7 +689,6 @@ UID: CUS-MOT-003
 STATUS: Draft
 TITLE: Coverage
 STATEMENT: The user shall be told the range and angle a motion sensor covers.
-COMMENT: Open: the values, which depend on the sensor and its lens (for example about 10 m and about 100 degrees).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-001
@@ -835,8 +826,10 @@ STATUS: Draft
 TITLE: Climate limits
 STATEMENT: >>>
 The user shall be able to set limits for each room, such as below 5 degrees Celsius (frozen pipes), above 30 degrees Celsius, or humidity above 70 percent (mould). Crossing a limit shall send a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) that clears when the value is back within the limit.
+
+By default only the limit below 5 degrees Celsius shall be on. The limits above 30 degrees Celsius and above 70 percent humidity shall be suggested, but off until the user turns them on.
 <<<
-COMMENT: Open: default limits, and whether any limit is on by default.
+COMMENT: Frozen pipes cause real damage and the warning is rare; heat and humidity depend on the room and the season. Fire is covered by the heat alarm (CUS-OSN-008).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-002
@@ -955,7 +948,7 @@ The system shall detect leaking natural gas with a gas sensor separate from the 
 <<<
 COMMENT: >>>
 Smoke and gas sensors detect different things, so they stay separate devices. The help shall say where to mount it: near the ceiling for natural gas. Later: propane, mounted near the floor.
-Open: whether it also detects carbon monoxide, or a separate sensor does. Later: automatic gas shut-off valve.
+It does not detect carbon monoxide; the help shall say so. Later: automatic gas shut-off valve.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -987,7 +980,6 @@ UID: CUS-ALM-002
 STATUS: Draft
 TITLE: Time to leave and to disarm
 STATEMENT: After arming, the user shall have time to leave before motion causes an alarm. On return, the user shall have time to disarm before the siren sounds.
-COMMENT: Open: the default times (commonly 30 to 60 seconds).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-001
@@ -997,7 +989,7 @@ UID: CUS-ALM-003
 STATUS: Draft
 TITLE: Check before arming
 STATEMENT: >>>
-When the user arms the home, the tablet shall first list any sensors that are tampered, offline, faulty, paused or updating. The user shall then either:
+When the user arms the home, at the tablet or in the web app, they shall first see a list of any sensors that are tampered, offline, faulty, paused or updating. The user shall then either:
 
 - fix them and arm;
 - or arm anyway: the listed sensors are left out of this arming, and the home screen shows that the home is armed with sensors left out.
@@ -1008,7 +1000,6 @@ When a routine arms the home ([LINK: CUS-RTN-004, CUS-RTN-004]), it shall arm an
 <<<
 COMMENT: >>>
 Covers a sensor tampered before arming that stays tampered, which would otherwise not be reported again.
-Open: whether remote arming from the web app shows the same list.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1037,14 +1028,14 @@ UID: CUS-ALM-005
 STATUS: Draft
 TITLE: Siren and ending an alarm
 STATEMENT: >>>
-A siren shall sound when an alarm starts ([LINK: CUS-ALM-004, CUS-ALM-004]). The siren shall stop by itself after a time limit, but the alarm shall stay active.
+A siren shall sound when an alarm starts ([LINK: CUS-ALM-004, CUS-ALM-004]). The siren shall stop by itself after 3 minutes, but the alarm shall stay active.
 
 - "Silence" shall stop the siren.
 - "Acknowledge" shall end the alarm.
 - Both shall need the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]) or the admin PIN at the tablet ([LINK: CUS-ACC-002, CUS-ACC-002]).
 - Disarming the home shall also acknowledge an alarm caused while it was armed.
 <<<
-COMMENT: Open: where the siren sounds (tablet speaker, a separate siren, the sensors' own beepers); the time limit (proposal: 3 minutes, noise rules differ by country).
+COMMENT: Open: where the siren sounds (tablet speaker, a separate siren, the sensors' own beepers); whether a country's noise rules need a shorter time than 3 minutes.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -1053,10 +1044,12 @@ RELATIONS:
 UID: CUS-ALM-006
 STATUS: Draft
 TITLE: Night mode
-STATEMENT: The user shall be able to arm the home in night mode, for when people are at home: doors and windows are watched and tampering causes an alarm as when armed, but motion causes no alarm. The tablet shall show which mode is on.
+STATEMENT: >>>
+The user shall be able to arm the home in night mode, for when people are at home: doors and windows are watched and tampering causes an alarm as when armed, but motion causes no alarm. A door on the way in, such as the front door, shall give the same time to disarm as when armed ([LINK: CUS-ALM-002, CUS-ALM-002]). The tablet shall show which mode is on.
+<<<
 COMMENT: >>>
 Partial arming is the most used mode in alarm systems.
-Open: whether night mode uses the entry delay or alarms at once; whether chosen motion sensors (for example in the hall) stay active.
+No motion sensor stays active: people get up at night, and this would cause false alarms.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1066,11 +1059,10 @@ RELATIONS:
 UID: CUS-ALM-007
 STATUS: Draft
 TITLE: Panic button
-STATEMENT: The tablet shall have a panic button that starts an alarm at once, without a PIN.
-COMMENT: >>>
-For example when someone threatening is at the door.
-Open: whether the web app has it too.
+STATEMENT: >>>
+The tablet shall have a panic button that starts an alarm at once, without a PIN. The web app shall have it too, for people with the home security and remote control permissions ([LINK: CUS-OWN-010, CUS-OWN-010], [LINK: CUS-OWN-011, CUS-OWN-011]).
 <<<
+COMMENT: For example when someone threatening is at the door. In the web app too, because the tablet may be out of reach, such as from the bedroom.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-005
@@ -1079,10 +1071,9 @@ RELATIONS:
 UID: CUS-ALM-008
 STATUS: Draft
 TITLE: Wrong PIN
-STATEMENT: After several wrong PINs while disarming, the alarm shall start at once, without waiting for the rest of the entry delay.
+STATEMENT: After 3 wrong PINs while disarming, the alarm shall start at once, without waiting for the rest of the entry delay.
 COMMENT: >>>
 So nobody can try PINs during the entry delay.
-Open: how many tries (proposal: 3).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1095,7 +1086,6 @@ TITLE: Alarm without internet or power
 STATEMENT: >>>
 Detection, alarms and the siren shall work on the tablet alone, without internet and on the tablet's battery during a power cut. If the internet is down, alarm notifications shall be sent over the mobile network when the tablet has one ([LINK: CUS-SET, CUS-SET]).
 <<<
-COMMENT: Open: how long the tablet runs on battery.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-005
@@ -1113,7 +1103,6 @@ If the tablet only loses its wall power, the user shall get a warning to review,
 <<<
 COMMENT: >>>
 So an intruder cannot switch the alarm off at the tablet. The tablet cannot tell a power cut from a pulled plug, and it keeps guarding on its battery, so lost power alone sounds no siren.
-Open: which of these the tablet hardware can detect.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1189,7 +1178,7 @@ UID: CUS-NTF-002
 STATUS: Draft
 TITLE: Notifications about the home
 STATEMENT: >>>
-Every user of a tablet shall get an alarm notification ([LINK: CUS-NTF-001, CUS-NTF-001]) for each of its alarms ([LINK: CUS-ALM-004, CUS-ALM-004]). A user shall get information notifications about other detections only for the sensors they choose.
+Every user of a tablet shall get an alarm notification ([LINK: CUS-NTF-001, CUS-NTF-001]) for each of its alarms ([LINK: CUS-ALM-004, CUS-ALM-004]). Warnings to review shall go only to people with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]). Condition notifications, such as a low battery or an offline sensor, shall go to OWNERs and MEMBERs, not to GUESTs; reminders ([LINK: CUS-RMD-003, CUS-RMD-003]) and "Tablet offline" ([LINK: CUS-ALM-011, CUS-ALM-011]) have their own receivers. A user shall get information notifications about other detections only for the sensors they choose.
 <<<
 COMMENT: A detection (a sensor noticed something) is not an alarm (the system judged it dangerous); notifying every detection would mean dozens of messages a day.
 RELATIONS:
@@ -1282,10 +1271,9 @@ Repeats of the same information notification or alarm notification ([LINK: CUS-N
 
 - Opening the entry shall show every occurrence.
 - Only the first occurrence shall send a pop-up or SMS; later ones update the entry quietly.
-- Once the user has seen the entry, the next occurrence starts a new one.
+- Once the user has seen the entry, or when a new day starts, the next occurrence starts a new one.
 - Alarms are the exception: every new alarm shall alert again, even if it is grouped in the list.
 <<<
-COMMENT: Open: whether a group also ends after a fixed time (for example one hour).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-004
@@ -1303,11 +1291,12 @@ STATEMENT: Household reminders on the tablet: a home calendar and house maintena
 UID: CUS-RMD-001
 STATUS: Draft
 TITLE: Home calendar
-STATEMENT: The tablet shall have a home calendar shared by everyone in the home. Users shall be able to add, change and delete events, optionally repeating (for example "bins every Tuesday"), and choose when to be reminded.
-COMMENT: >>>
-A calendar of the home's own, on the tablet; works without internet.
-Open: whether the web app shows and edits it too.
+STATEMENT: >>>
+The tablet shall have a home calendar shared by everyone in the home. Users shall be able to add, change and delete events, optionally repeating (for example "bins every Tuesday"), and choose when to be reminded.
+
+The web app shall show the calendar too. Changing it there shall need the remote control permission ([LINK: CUS-OWN-011, CUS-OWN-011]) and the tablet to be online.
 <<<
+COMMENT: A calendar of the home's own, on the tablet; works without internet.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -1317,7 +1306,6 @@ UID: CUS-RMD-002
 STATUS: Draft
 TITLE: Maintenance reminders
 STATEMENT: The tablet shall offer ready-made maintenance items with a repeat interval, such as an air conditioner filter every 3 months, a yearly boiler service, a monthly smoke sensor test and a water filter change, and users shall be able to add their own. Marking an item "Done" shall restart its interval; "Snooze" shall postpone it.
-COMMENT: Open: the list of ready-made items and their default intervals.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -1770,7 +1758,7 @@ TITLE: Choose what each person may do
 STATEMENT: An OWNER shall be able to choose, for each MEMBER and GUEST, whether they may control home security, control the home when away, and change devices and rooms. A new MEMBER shall get all three allowed and a new GUEST none, until an OWNER changes them.
 COMMENT: >>>
 Permissions are per person, not fixed per role, so a child can be a MEMBER with some permissions off.
-Open: whether more permissions are needed.
+Later: a permission for cameras, added together with the cameras.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1780,7 +1768,7 @@ RELATIONS:
 UID: CUS-OWN-010
 STATUS: Draft
 TITLE: Permission: home security
-STATEMENT: A person with the home security permission shall be able to arm and disarm the alarm, to pause and resume sensors and to change "Pets in this room" for a motion sensor.
+STATEMENT: A person with the home security permission shall be able to arm and disarm the alarm, to pause and resume sensors, to change "Pets in this room" for a motion sensor and to use the panic button in the web app.
 COMMENT: The permissions apply to what a person does through their account. At the tablet itself, security actions are protected by the admin PIN (CUS-ACC-002).
 RELATIONS:
 - TYPE: Parent
@@ -2166,7 +2154,6 @@ COMMENT: >>>
 Linked means the tablet has been tied to a cloud account (has an OWNER there); it stays linked while offline.
 A reset without the PIN is allowed while armed, as tampering: blocking it would lock out an owner who forgot the PIN. An intruder gains little: the tablet could be unplugged or smashed anyway, the cloud raises an alarm when a linked tablet goes silent (CUS-ALM-011), and the reset tablet stays locked (CUS-SET-011). Such a reset does not stop the sirens, so it cannot be used to silence them.
 The reset notification closes the tampering warning, which otherwise could never be acknowledged. Sirens are stopped before a reset with the PIN, since a separate siren would lose its pairing and keep sounding until its own time limit.
-Open: how the physical reset works on the tablet hardware.
 <<<
 
 [REQUIREMENT]
@@ -2443,7 +2430,6 @@ Later: the local admin shall be able to update a tablet that never goes online f
 <<<
 COMMENT: >>>
 Later: not in the first release.
-Open: how the update file is checked to be genuine.
 <<<
 RELATIONS:
 - TYPE: Parent
