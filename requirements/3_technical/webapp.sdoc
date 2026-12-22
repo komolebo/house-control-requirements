@@ -511,7 +511,7 @@ The web app shall show the tablet's pages from the front end's package ([LINK: F
 - puts each PROTO.1 request into remote.request with the tablet's SN ([LINK: PROTO-WEB-008, PROTO-WEB-008]);
 - passes on the live state from the store ([LINK: WEB-CTL-004, WEB-CTL-004]).
 <<<
-COMMENT: Open: how the web app shows a tablet with an older PROTO.1 version than the package supports; the cloud must support every tablet in its support period (SYS-UPD-002).
+COMMENT: A tablet with software too old for the package: WEB-CAM-005.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CAM-001
@@ -550,6 +550,24 @@ STATUS: Draft
 TITLE: Loaded when needed
 STATEMENT: The package with the tablet's pages shall be loaded only when the user opens a tablet or an alarm is active, so that the login and account pages open quickly.
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-CTL-002
+
+[REQUIREMENT]
+UID: WEB-CAM-005
+STATUS: Draft
+TITLE: Tablet with old software
+STATEMENT: >>>
+When the web app and a tablet share no PROTO.1 version ([LINK: SYS-UPD-002, SYS-UPD-002]), the web app shall show the page "Update this tablet to control it from here" instead of the tablet's pages, with how to update it.
+
+- The web app shall learn the tablet's versions from the tablet list ([LINK: PROTO-WEB-007, PROTO-WEB-007]).
+- Members and notifications of that tablet shall keep working. An alarm is then shown by its notification, because the alarm page ([LINK: WEB-CTL-007, WEB-CTL-007]) needs the live state.
+- The user's other tablets shall not be affected.
+<<<
+COMMENT: The web app is always up to date; a tablet may be years behind. The tablet itself keeps working at home.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-002
 - TYPE: Parent
   VALUE: SYS-CTL-002
 

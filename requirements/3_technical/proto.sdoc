@@ -910,7 +910,7 @@ Requests from the web app, who may send them, and whether they need the password
      - Who may send it
      - Password again
    * - tablet.list
-     - The user's tablets with name, role, permissions, link state, online or offline and last seen time.
+     - The user's tablets with name, role, permissions, link state, online or offline, last seen time and the PROTO.1 versions it speaks ([LINK: CORE-UPD-003, CORE-UPD-003]).
      - Any logged-in user, only their own tablets
      - No
    * - tablet.add (Unlinked tablet)
