@@ -185,9 +185,8 @@ STATEMENT: >>>
 - The sign-up page shall say while typing whether the password is long enough ([LINK: SYS-ACC-002, SYS-ACC-002]); the cloud checks the rest and its answer is shown at the field.
 - Password fields shall allow pasting and password managers, and have a button to show the password.
 - The user shall accept the terms and privacy policy by their own action; the box is never ticked in advance.
-- When the cloud asks for consent to a new version ([LINK: CLOUD-ACC-011, CLOUD-ACC-011]), the web app shall show it before any other page.
+- When the cloud asks for consent to a new version ([LINK: CLOUD-ACC-011, CLOUD-ACC-011]), the web app shall show it before any other page, except the alarm page ([LINK: WEB-CTL-007, WEB-CTL-007]): an active alarm comes first and can be handled before the new terms are accepted.
 <<<
-COMMENT: Open: whether an active alarm is shown before the new terms are accepted.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-002
