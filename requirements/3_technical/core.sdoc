@@ -307,12 +307,18 @@ RELATIONS:
 UID: CORE-DVC-014
 STATUS: Draft
 TITLE: Changes need permission
-STATEMENT: Core shall accept renaming devices, editing rooms, moving devices and changing favourites only with the edit devices and rooms permission or the admin PIN, and shall record who made each change.
+STATEMENT: >>>
+Core shall accept renaming devices, editing rooms, moving devices and changing favourites only with the edit devices and rooms permission or the admin PIN, and shall record who made each change. For the settings of a device or room, the permission shall be as in [LINK: SYS-OWN-014, SYS-OWN-014] and [LINK: SYS-OWN-016, SYS-OWN-016].
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-013
 - TYPE: Parent
   VALUE: SYS-HOM-003
+- TYPE: Parent
+  VALUE: SYS-OWN-014
+- TYPE: Parent
+  VALUE: SYS-OWN-016
 
 [REQUIREMENT]
 UID: CORE-DVC-015

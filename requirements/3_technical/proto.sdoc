@@ -785,6 +785,65 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-010
 
+[REQUIREMENT]
+UID: PROTO-LOC-024
+STATUS: Draft
+TITLE: Device settings messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for a device's settings:
+
+- device.settings: the current settings of one device;
+- device.change: change one or more settings; only the changed ones are sent;
+- device.pause: pause detection, until resumed or for a chosen time;
+- device.resume;
+- device.maintain: start maintenance mode, for a battery change or a move, or end it with "Done";
+- device.test: start or stop a walk test;
+- device.detection (event): one detection during a walk test, only to the screen that started it;
+- room.limits: read or change a room's climate limits, each with its value and on or off.
+
+The settings, by device type:
+
+- motion: entry path, sensitivity, "Pets in this room" and motion notifications;
+- contact: door or window, and entry path;
+- smart plug and relay: what to do after a power cut.
+
+Who may send them:
+
+- the home security permission: device.pause, device.resume, device.maintain, device.test, and device.change for entry path, door or window, sensitivity and "Pets in this room";
+- the edit devices and rooms permission: room.limits, and device.change for the rest;
+- the local admin: all of them.
+
+All may also come from the web app. Unless the home is disarmed, pausing or changing "Pets in this room" from there shall carry the user's personal code ([LINK: PROTO-LOC-013, PROTO-LOC-013]).
+
+Core shall answer a change that goes to the device only after the device confirms it ([LINK: CORE-DVC-011, CORE-DVC-011]). If that device is offline, core shall refuse such a change and say so.
+<<<
+COMMENT: Paused and "In maintenance" are part of the device's live state, so they have no event of their own. A battery sensor may take up to about 5 seconds to confirm (PROTO-BLE-008).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-010
+- TYPE: Parent
+  VALUE: SYS-DVC-015
+- TYPE: Parent
+  VALUE: SYS-SNS-009
+- TYPE: Parent
+  VALUE: SYS-SNS-018
+- TYPE: Parent
+  VALUE: SYS-MOT-005
+- TYPE: Parent
+  VALUE: SYS-MOT-006
+- TYPE: Parent
+  VALUE: SYS-MOT-009
+- TYPE: Parent
+  VALUE: SYS-OSN-001
+- TYPE: Parent
+  VALUE: SYS-OSN-002
+- TYPE: Parent
+  VALUE: SYS-OSN-004
+- TYPE: Parent
+  VALUE: SYS-OWN-014
+- TYPE: Parent
+  VALUE: SYS-OWN-016
+
 [[/SECTION]]
 
 [[SECTION]]

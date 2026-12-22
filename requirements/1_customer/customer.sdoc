@@ -1768,7 +1768,7 @@ RELATIONS:
 UID: CUS-OWN-010
 STATUS: Draft
 TITLE: Permission: home security
-STATEMENT: A person with the home security permission shall be able to arm and disarm the alarm, to pause and resume sensors, to change "Pets in this room" for a motion sensor and to use the panic button in the web app.
+STATEMENT: A person with the home security permission shall be able to arm and disarm the alarm, to pause and resume sensors, to change the sensor settings that affect the alarm ("Pets in this room", sensitivity, entry path, door or window), to run a walk test and to use the panic button in the web app.
 COMMENT: The permissions apply to what a person does through their account. At the tablet itself, security actions are protected by the admin PIN (CUS-ACC-002).
 RELATIONS:
 - TYPE: Parent
@@ -1790,7 +1790,7 @@ UID: CUS-OWN-012
 STATUS: Draft
 TITLE: Permission: edit devices and rooms
 STATEMENT: >>>
-A person with the edit devices and rooms permission shall be able to rename devices, create and rename rooms, and move devices between rooms. Adding and removing devices shall stay protected by the admin PIN or an OWNER's approval ([LINK: CUS-DVC-001, CUS-DVC-001], [LINK: CUS-DVC-007, CUS-DVC-007]); resetting devices by the admin PIN.
+A person with the edit devices and rooms permission shall be able to rename devices, create and rename rooms, move devices between rooms, and change the settings that do not affect the alarm (climate limits, motion notifications, what a plug or relay does after a power cut). Adding and removing devices shall stay protected by the admin PIN or an OWNER's approval ([LINK: CUS-DVC-001, CUS-DVC-001], [LINK: CUS-DVC-007, CUS-DVC-007]); resetting devices by the admin PIN.
 <<<
 RELATIONS:
 - TYPE: Parent

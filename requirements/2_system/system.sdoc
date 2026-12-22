@@ -2302,7 +2302,7 @@ RELATIONS:
 UID: SYS-OWN-014
 STATUS: Draft
 TITLE: Home security permission
-STATEMENT: The tablet and the cloud shall allow arming, disarming, pausing and resuming sensors, and changing "Pets in this room", only to users with the home security permission, or at the tablet with the admin PIN. The panic button in the web app shall need the same permission.
+STATEMENT: The tablet and the cloud shall allow arming, disarming, pausing and resuming sensors, running a walk test, and changing "Pets in this room", sensitivity, entry path and door or window, only to users with the home security permission, or at the tablet with the admin PIN. The panic button in the web app shall need the same permission.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-010
@@ -2323,7 +2323,7 @@ RELATIONS:
 UID: SYS-OWN-016
 STATUS: Draft
 TITLE: Edit devices and rooms permission
-STATEMENT: The tablet shall allow renaming devices and managing rooms only to users with the edit devices and rooms permission. Adding, removing and resetting devices shall still need the admin PIN or OWNER approval.
+STATEMENT: The tablet shall allow renaming devices, managing rooms, and changing climate limits, motion notifications and the power-cut setting of a plug or relay only to users with the edit devices and rooms permission. Adding, removing and resetting devices shall still need the admin PIN or OWNER approval.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-012
