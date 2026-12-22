@@ -336,6 +336,8 @@ STATUS: Draft
 TITLE: Changes that wait for the tablet
 STATEMENT: >>>
 A change that needs approval on the tablet ([LINK: PROTO-WEB-010, PROTO-WEB-010]) shall be shown as "Waiting for approval on the tablet" next to the member or invite, also after a reload, until the result arrives. The web app shall tell the user that someone has to approve it at the tablet with the admin PIN.
+
+This is a status in the list, not a notification or a pop-up. It shall have no Approve button, because the change can be approved only at the tablet.
 <<<
 RELATIONS:
 - TYPE: Parent
