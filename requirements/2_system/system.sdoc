@@ -2792,7 +2792,7 @@ UID: SYS-UPD-005
 STATUS: Draft
 TITLE: Version traceability
 STATEMENT: Every version shall be traceable from the Git tag and the build to the backend and to the version stored on the device.
-COMMENT: Build chain: Jenkins, Git, backend, version in the sensor's OAD NVM.
+COMMENT: Build chain: Git tag, Jenkins build, backend, version in the sensor's OAD NVM.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001
