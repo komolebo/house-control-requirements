@@ -537,7 +537,7 @@ UID: SYS-STA-004
 STATUS: Draft
 TITLE: Who can see statistics
 STATEMENT: >>>
-In the web app, OWNERs and MEMBERs shall see statistics and GUESTs shall not. Motion activity and security history shall also need the home security permission ([LINK: SYS-OWN-014, SYS-OWN-014]). On the tablet, statistics are visible to anyone at the tablet, like the rest of its screens.
+In the web app, OWNERs and MEMBERs shall see statistics and GUESTs shall not. Motion activity and security history shall also need the home security permission ([LINK: SYS-OWN-014, SYS-OWN-014]). At the tablet they shall need a login with that permission or the admin PIN; the other statistics are visible to anyone there, like the rest of its screens.
 <<<
 RELATIONS:
 - TYPE: Parent

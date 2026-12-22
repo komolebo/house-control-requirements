@@ -379,7 +379,7 @@ RELATIONS:
 UID: CORE-STA-002
 STATUS: Draft
 TITLE: Who can see statistics
-STATEMENT: Core shall refuse chart requests from the web app for GUESTs, and for motion and security history without the home security permission.
+STATEMENT: Core shall refuse all chart requests from the web app for GUESTs. Core shall refuse charts of motion, alarms and arming without the home security permission, also at the tablet, unless the local admin is logged in.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-004
@@ -458,7 +458,7 @@ RELATIONS:
 UID: CORE-HST-004
 STATUS: Draft
 TITLE: Hourly summary
-STATEMENT: Once an hour, core shall turn raw records older than 7 days into hourly values: minimum, average and maximum for readings, counts for events and on-time for switches, and then delete those raw records.
+STATEMENT: Once an hour, core shall make the hourly values of the last hour: minimum, average and maximum for readings, counts for events and on-time for switches. It shall delete raw records older than 7 days.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-001

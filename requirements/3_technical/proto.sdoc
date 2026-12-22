@@ -266,7 +266,7 @@ Without a user, core shall accept only messages to:
 - see the home status, the devices and the open notifications of [LINK: SYS-HOM-004, SYS-HOM-004];
 - switch lights, plugs and other appliances;
 - start a routine by its button ([LINK: SYS-RTN-002, SYS-RTN-002]);
-- see the statistics ([LINK: SYS-STA-004, SYS-STA-004]);
+- see the statistics except motion and security history ([LINK: SYS-STA-004, SYS-STA-004]);
 - press the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]);
 - report that the screen is touched or idle ([LINK: PROTO-LOC-021, PROTO-LOC-021]);
 - log in.
@@ -740,6 +740,50 @@ RELATIONS:
   VALUE: SYS-HOM-007
 - TYPE: Parent
   VALUE: SYS-UPD-007
+
+[REQUIREMENT]
+UID: PROTO-LOC-023
+STATUS: Draft
+TITLE: Statistics messages
+STATEMENT: >>>
+PROTO.1 shall have two messages for statistics:
+
+- stats.chart: one chart;
+- stats.events: the recent events of one device, newest first, in batches as in [LINK: PROTO-LOC-014, PROTO-LOC-014].
+
+A stats.chart request shall name:
+
+- a device, a room or the whole home;
+- the value: temperature, humidity, motion, on-time, battery, offline periods, alarms or arming;
+- the period: day, week or month.
+
+Its answer shall hold the start and end of the period and the points ([LINK: CORE-STA-001, CORE-STA-001]), times in UTC:
+
+- temperature, humidity and battery: average, lowest and highest;
+- motion and alarms: how many;
+- on-time: minutes per day, by the home's time zone;
+- offline periods and arming: start and end of each period, and for arming also the mode.
+
+A time without data shall be left out, not sent as zero.
+
+An event in stats.events shall have its time, what happened, the result, and who did it and where ([LINK: CORE-OWN-008, CORE-OWN-008]). While nobody is logged in at the tablet, names of people shall be left out.
+
+Both may also come from the web app. Who may see which chart: [LINK: SYS-STA-004, SYS-STA-004].
+<<<
+COMMENT: A gap in a chart means the sensor was offline; a zero would look like a real value.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-STA-002
+- TYPE: Parent
+  VALUE: SYS-STA-003
+- TYPE: Parent
+  VALUE: SYS-STA-004
+- TYPE: Parent
+  VALUE: SYS-STA-005
+- TYPE: Parent
+  VALUE: SYS-CTL-006
+- TYPE: Parent
+  VALUE: SYS-DVC-010
 
 [[/SECTION]]
 

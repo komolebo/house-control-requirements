@@ -323,7 +323,7 @@ UID: CUS-STA-008
 STATUS: Draft
 TITLE: Who can see statistics
 STATEMENT: >>>
-In the web app, OWNERs and MEMBERs shall be able to see statistics and GUESTs shall not. Motion activity and security history shall also need the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]), because they show when people are at home.
+In the web app, OWNERs and MEMBERs shall be able to see statistics and GUESTs shall not. Motion activity and security history shall also need the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]) or, at the tablet, the admin PIN, because they show when people are at home. At the tablet, anyone shall be able to see the other statistics.
 <<<
 RELATIONS:
 - TYPE: Parent
