@@ -64,6 +64,8 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 
 - **User**: a person who uses the home, with or without a cloud account.
 - **Account**: a person's identity in the cloud, used for remote control, notifications away from home and sharing ([LINK: CUS-ACC-003, CUS-ACC-003]).
+- **Account name**: the name a person chooses for their own account; only they can change it ([LINK: CUS-ACC-019, CUS-ACC-019]).
+- **Name in this home**: an optional name an OWNER gives a user, shown instead of the account name in that home only ([LINK: CUS-OWN-015, CUS-OWN-015]).
 - **Admin PIN**: the PIN set on the tablet at first setup; it protects security, devices, network, cloud linking and factory reset. Stored only on the tablet ([LINK: CUS-ACC-002, CUS-ACC-002], [LINK: SYS-ACC-022, SYS-ACC-022]).
 - **Local admin**: whoever holds the tablet's admin PIN; needs no account. Separate from the cloud OWNER: the cloud never learns who holds the PIN ([LINK: SYS-ACC-020, SYS-ACC-020]).
 - **Personal code**: a 4 to 6 digit code of one user (OWNER, MEMBER or GUEST) for the tablet's keypad. The user sets it in the web app while the tablet is online, or at the tablet after the local admin enters the admin PIN. The cloud only passes it on and never stores it; the tablet keeps only a hash. It allows only what that user's permissions allow, and the history shows who used it ([LINK: CUS-OWN-013, CUS-OWN-013], [LINK: SYS-OWN-017, SYS-OWN-017]).

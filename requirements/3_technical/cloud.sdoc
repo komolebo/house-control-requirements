@@ -437,7 +437,9 @@ The cloud's part of sharing and ownership ([LINK: SYS-OWN, SYS-OWN], [LINK: SYS-
 UID: CLOUD-OWN-001
 STATUS: Draft
 TITLE: Membership store
-STATEMENT: The cloud shall keep, per tablet, each member's account ID, role, permissions, expiry (GUESTs) and state (active or suspended), with a version number raised on every change.
+STATEMENT: >>>
+The cloud shall keep, per tablet, each member's account ID, name in this home if any ([LINK: SYS-OWN-020, SYS-OWN-020]), role, permissions, expiry (GUESTs) and state (active or suspended), with a version number raised on every change.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-001
@@ -445,6 +447,8 @@ RELATIONS:
   VALUE: SYS-OWN-012
 - TYPE: Parent
   VALUE: SYS-OWN-013
+- TYPE: Parent
+  VALUE: SYS-OWN-020
 
 [REQUIREMENT]
 UID: CLOUD-OWN-002

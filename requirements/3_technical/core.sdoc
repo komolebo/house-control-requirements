@@ -1339,14 +1339,17 @@ UID: CORE-OWN-001
 STATUS: Draft
 TITLE: Membership copy
 STATEMENT: >>>
-Core shall keep the tablet's cloud users in the config database: account ID, display name, avatar, role, permissions, expiry and a version number. Core shall:
+Core shall keep the tablet's cloud users in the config database: account ID, account name, name in this home ([LINK: SYS-OWN-020, SYS-OWN-020]), avatar, role, permissions, expiry and a version number. Core shall:
 
 - apply changes from the cloud in order and confirm each one;
-- receive a full copy after each reconnect and replace its own with it.
+- receive a full copy after each reconnect and replace its own with it;
+- give the front end the name in this home, or the account name when there is none, wherever a user's name is shown.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-023
+- TYPE: Parent
+  VALUE: SYS-OWN-020
 
 [REQUIREMENT]
 UID: CORE-OWN-002
@@ -1466,7 +1469,7 @@ Every recorded action shall name its actor, one of:
 
 An action by a person shall also name where it was made: at the tablet or in the web app.
 
-Records shall refer to users by id. A small id and name record of a deleted local user shall be kept until the history about them expires, like removed devices ([LINK: CORE-HST-007, CORE-HST-007]).
+Records shall refer to users by id. A small id and name record of a deleted local user or a removed account user shall be kept until the history about them expires, like removed devices ([LINK: CORE-HST-007, CORE-HST-007]).
 <<<
 RELATIONS:
 - TYPE: Parent

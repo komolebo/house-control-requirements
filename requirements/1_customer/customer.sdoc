@@ -1444,7 +1444,7 @@ UID: CUS-ACC-006
 STATUS: Draft
 TITLE: Create an account
 STATEMENT: >>>
-The user shall be able to create a cloud account with an email address and a display name, either with a password or with a Google account ([LINK: CUS-ACC-011, CUS-ACC-011]).
+The user shall be able to create a cloud account with an email address and an account name, either with a password or with a Google account ([LINK: CUS-ACC-011, CUS-ACC-011]).
 <<<
 COMMENT: The email address is the account identifier; there is no username.
 
@@ -1589,7 +1589,7 @@ STATEMENT: What the user can change about their profile and the apps.
 UID: CUS-ACC-019
 STATUS: Draft
 TITLE: Edit profile
-STATEMENT: The user shall be able to change their display name, email address and phone number.
+STATEMENT: The user shall be able to change their account name, email address and phone number.
 COMMENT: A new email or phone is used only after it is verified (SYS-ACC-028).
 
 [REQUIREMENT]
@@ -1855,6 +1855,27 @@ RELATIONS:
   VALUE: CUS-OWN-009
 - TYPE: Parent
   VALUE: CUS-ACC-002
+
+[REQUIREMENT]
+UID: CUS-OWN-015
+STATUS: Draft
+TITLE: Name in this home
+STATEMENT: >>>
+An OWNER shall be able to give any user of the home, also themself, a "name in this home", such as "Anna".
+
+- The name in this home shall be shown instead of the account name everywhere in this home: in the list of users, at the code entry on the tablet, in the history and in the notifications.
+- Without it, the account name shall be shown.
+- The name in this home is valid only there; the person's account and their other homes shall not change.
+- An OWNER shall also see the account name in the list of users.
+- The user shall see their name in this home, but only an OWNER shall be able to change or remove it.
+- After a change, past history shall show the new name in this home too.
+
+Local users are renamed as described in [LINK: CUS-OWN-014, CUS-OWN-014].
+<<<
+COMMENT: People choose their account names themselves, and a funny or wrong name does not say who confirmed an alarm or disarmed the home.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OWN-003
 
 [[/SECTION]]
 

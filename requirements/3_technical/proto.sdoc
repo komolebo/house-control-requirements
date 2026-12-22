@@ -139,7 +139,7 @@ RELATIONS:
 UID: PROTO-COM-006
 STATUS: Draft
 TITLE: Error codes
-STATEMENT: Refused and failed responses shall carry a stable error code from one shared list (for example auth.required, permission.denied, pin.required, confirm.required, validation.failed, not.found, tablet.offline, busy, timeout, version.unsupported, type.unknown, internal) and may carry details for the log. Screens shall build the text the user sees from the code, in the user's language.
+STATEMENT: Refused and failed responses shall carry a stable error code from one shared list (for example auth.required, permission.denied, pin.required, confirm.required, validation.failed, name.taken, not.found, tablet.offline, busy, timeout, version.unsupported, type.unknown, internal) and may carry details for the log. Screens shall build the text the user sees from the code, in the user's language.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-005
@@ -1019,13 +1019,13 @@ Requests from the web app, who may send them, and whether they need the admin PI
      - Who may send it
      - Approval on the tablet
    * - member.list
-     - Members with name, picture, role, permissions and end of access; a MEMBER gets only name, picture and role.
+     - Members with account name, name in this home ([LINK: SYS-OWN-020, SYS-OWN-020]), picture, role, permissions and end of access; a MEMBER gets only the name to show, picture and role.
      - OWNER or MEMBER
      - No
    * - member.change
-     - Role, permissions or end of access.
+     - Role, permissions, end of access or name in this home (empty removes it).
      - OWNER
-     - Only to make someone an OWNER or to change another OWNER
+     - Only to make someone an OWNER or to change another OWNER; never for the name
    * - member.remove
      - Ends another person's membership; to end their own, a user sends tablet.leave ([LINK: PROTO-WEB-007, PROTO-WEB-007]).
      - OWNER
@@ -1051,6 +1051,8 @@ The end of access is a UTC time, for a GUEST only. The cloud shall refuse a time
 
 invite.create shall need a fresh confirmation ([LINK: PROTO-WEB-012, PROTO-WEB-012]), and so shall member.change when it gives someone more: a higher role, another permission or a later end of access. Taking rights away shall not need it.
 
+The cloud shall answer member.change with name.taken when the name in this home is already shown for another member ([LINK: SYS-OWN-020, SYS-OWN-020]).
+
 The last OWNER shall not be able to give themselves another role; they can only leave the tablet.
 
 When a request needs the approval:
@@ -1075,6 +1077,8 @@ RELATIONS:
   VALUE: SYS-OWN-010
 - TYPE: Parent
   VALUE: SYS-OWN-019
+- TYPE: Parent
+  VALUE: SYS-OWN-020
 - TYPE: Parent
   VALUE: SYS-ACC-021
 
