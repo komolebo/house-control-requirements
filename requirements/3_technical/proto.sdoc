@@ -844,6 +844,39 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-016
 
+[REQUIREMENT]
+UID: PROTO-LOC-025
+STATUS: Draft
+TITLE: User messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for the people of the home.
+
+Local users ([LINK: SYS-OWN-019, SYS-OWN-019]), for the local admin at the tablet or an OWNER in the web app:
+
+- member.local.list: each local user with id, name and when they were added; never the code;
+- member.local.add: name and code together, so that no local user exists without a code;
+- member.local.rename;
+- member.local.delete.
+
+A new code for a local user is set with code.set ([LINK: PROTO-LOC-020, PROTO-LOC-020]). Core shall refuse an eleventh local user with member.limit, and a name that another local user already has with name.taken.
+
+Account users, only for the local admin at the tablet:
+
+- member.list: each user with id, name, picture, role, permissions, end of access and whether they have a code, for example to set a first code;
+- member.approve: approve or decline adding, removing or changing an OWNER, with the id of the request and always with the admin PIN in the message ([LINK: CORE-OWN-005, CORE-OWN-005]).
+
+Other changes to account users are made only in the web app ([LINK: PROTO-WEB-010, PROTO-WEB-010]). Requests waiting for approval shall be in the live state ([LINK: PROTO-LOC-005, PROTO-LOC-005]), so that the tablet can show them; while nobody is logged in, without the names.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-019
+- TYPE: Parent
+  VALUE: SYS-OWN-003
+- TYPE: Parent
+  VALUE: SYS-ACC-021
+- TYPE: Parent
+  VALUE: SYS-OWN-017
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -1020,6 +1053,7 @@ TITLE: Memberships
 STATEMENT: >>>
 - After link.state Linked, core shall send the cloud member.sync with its membership version; the cloud shall answer with member.list when the version differs.
 - Each change shall come as member.changed (acknowledged event, cloud to core) with the new version ([LINK: CLOUD-OWN-002, CLOUD-OWN-002]).
+- When an accepted invite replaces a local user ([LINK: SYS-OWN-019, SYS-OWN-019]), the change shall name that local user, so that core deletes them and their code.
 - Core shall apply changes in version order and send member.sync again when one is missing.
 <<<
 RELATIONS:
@@ -1027,6 +1061,8 @@ RELATIONS:
   VALUE: SYS-ACC-023
 - TYPE: Parent
   VALUE: SYS-ACC-025
+- TYPE: Parent
+  VALUE: SYS-OWN-019
 - TYPE: Parent
   VALUE: SYS-IFC-007
 
