@@ -645,9 +645,12 @@ STATEMENT: >>>
 - The web app shall first show its own message, such as "Get a pop-up when there is an alarm at home", with a button "Turn on". Only this button shall open the browser's "Allow or Block" question.
 - After each login, the web app shall tell the cloud where to send this browser's pop-ups ([LINK: PROTO-WEB-011, PROTO-WEB-011]), and again whenever the browser changes that address.
 - When pop-ups are blocked in the browser, it shall say so in the account settings and explain how to allow them.
-- On an iPhone or iPad, where pop-ups work only from the Home Screen, it shall first show how to add the web app there: Share, then Add to Home Screen ([LINK: WEB-PLT-005, WEB-PLT-005]).
+- Where the browser offers no pop-ups, it shall not show its message, and the account settings shall say that pop-ups do not work in this browser.
 <<<
-COMMENT: A browser blocks a website for good after one "no". Safari on iPhone and iPad gives pop-ups only to web apps on the Home Screen (iOS 16.4 or newer).
+COMMENT: >>>
+A browser blocks a website for good after one "no".
+Later: on an iPhone or iPad, first show how to add the web app to the Home Screen (Share, then Add to Home Screen, WEB-PLT-005), because Safari gives pop-ups only there. Not in the first release (WEB-PLT-003).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-009
@@ -670,7 +673,7 @@ The service worker shall not store pages or home data.
 COMMENT: >>>
 A closed web app cannot remove a pop-up quietly: every message to the browser must show something, and Safari ends the pop-ups after three silent messages.
 An alarm is not shown as just "Resolved", so that an OWNER who was asleep does not miss that there was a leak.
-Open: test on an iPhone that the new pop-up really replaces the old one.
+Later: test on an iPhone that the new pop-up really replaces the old one (WEB-PLT-003).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -740,10 +743,10 @@ TITLE: Served by the cloud
 STATEMENT: >>>
 The cloud's web server ([LINK: CLOUD-PLT-005, CLOUD-PLT-005]) shall serve the built web app at the same address as PROTO.3 ([LINK: PROTO-WEB-001, PROTO-WEB-001]).
 
-- For a page address that is not a file, it shall return index.html, so that a reload works on every page.
-- The browser shall ask for index.html again each time; the other files have a new name in each build and may be kept.
+- When the user reloads a page such as "/members", the server shall return index.html, not "Not found".
+- The browser shall ask the server for index.html every time, so that the user gets the new version after an update. It may keep copies of the other files, because they get new names in each build.
 <<<
-COMMENT: So a reload always gets the current version (PROTO-WEB-013).
+COMMENT: index.html is the only real page file; the web app itself opens the right page. Reload after an update: PROTO-WEB-013.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -752,8 +755,8 @@ RELATIONS:
 UID: WEB-PLT-003
 STATUS: Draft
 TITLE: Supported browsers
-STATEMENT: The web app shall work in the two latest major versions of Chrome, Edge, Firefox and Safari, on computers and phones. In an older browser it shall say that the browser needs an update, not show an empty page.
-COMMENT: Open: whether two versions are enough for older iPhones.
+STATEMENT: The web app shall work in the two latest major versions of Chrome, Edge and Firefox, on computers and Android phones. In an older version of these it shall say that the browser needs an update, not show an empty page.
+COMMENT: Later: iPhone, iPad and Safari, not in the first release, because there is no Apple device to test on. The web app may open there, but nothing is promised. Then iOS 18 and newer, since older iPhones cannot get the two latest versions.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
@@ -774,7 +777,7 @@ UID: WEB-PLT-005
 STATUS: Draft
 TITLE: Add to the Home Screen
 STATEMENT: The web app shall have a manifest with its name, icons and start page, so that it can be added to the Home Screen of a phone and opens there without the browser's address bar.
-COMMENT: Needed for pop-ups on iPhone and iPad (WEB-NTF-004).
+COMMENT: Useful on Android now. Later: needed for pop-ups on iPhone and iPad (WEB-NTF-004).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-009
@@ -784,11 +787,12 @@ UID: WEB-PLT-006
 STATUS: Draft
 TITLE: Protection in the browser
 STATEMENT: >>>
-- The web app shall load scripts, styles, fonts and images only from its own address; a Content Security Policy shall make the browser refuse everything else, including scripts written into a page.
-- Other websites shall not be able to show the web app inside their own pages.
+- Any text that comes from a user or a tablet, such as a name, shall be shown as text and never run as a script.
+- The browser shall run only the web app's own script files (Content Security Policy).
+- Other websites shall not be able to show the web app in a frame (iframe) inside their own pages. Otherwise a bad website could hide the frame under its own button, and the user would press a button of the web app, such as switching a smart plug, without knowing it.
 - It shall have no advertising or tracking scripts.
 <<<
-COMMENT: The web app can disarm a home, so a foreign script in it is as bad as a stolen password.
+COMMENT: The web app can disarm a home, so a foreign script in it is as bad as a stolen password. The second rule still protects if the first is missed somewhere in the code.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-003
@@ -810,7 +814,7 @@ UID: WEB-PLT-008
 STATUS: Draft
 TITLE: Loading time
 STATEMENT: On a phone with a 4G connection, the login page shall be ready to use within 3 seconds, and the state of a tablet shall be visible within 5 seconds after the web app is opened by a logged-in user.
-COMMENT: Open: both numbers are a first proposal.
+COMMENT: Later: measure both times on a real Android phone once the web app runs.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-007
@@ -854,7 +858,7 @@ Changes to the web app shall reach the main branch only through pull requests, b
 
 - type check, lint and build;
 - unit tests of the logic: the connection module, the state store and the token renewal;
-- browser tests against the mock cloud ([LINK: WEB-BLD-001, WEB-BLD-001]), in Chromium and in WebKit (the engine of Safari), which tap through the main flows: sign up, log in, add a tablet, invite a person, switch a device, disarm, an alarm and a lost connection.
+- browser tests against the mock cloud ([LINK: WEB-BLD-001, WEB-BLD-001]), in Chromium, which tap through the main flows: sign up, log in, add a tablet, invite a person, switch a device, disarm, an alarm and a lost connection.
 <<<
 RELATIONS:
 - TYPE: Parent
