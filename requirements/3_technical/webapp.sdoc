@@ -232,7 +232,7 @@ UID: WEB-ACC-007
 STATUS: Draft
 TITLE: Fresh confirmation
 STATEMENT: >>>
-There shall be one confirmation dialog for the whole web app. When a request is answered with confirm.required ([LINK: PROTO-WEB-012, PROTO-WEB-012]), the web app shall show the dialog, ask for the password or a new Google login, and then send the same request again. If the user cancels, nothing is sent. The password shall be forgotten as soon as it is sent.
+All pages shall use the same dialog to ask the user to confirm who they are. When a request is answered with confirm.required ([LINK: PROTO-WEB-012, PROTO-WEB-012]), the web app shall show the dialog, ask for the password or a new Google login, and then send the same request again. If the user cancels, nothing is sent. The password shall be forgotten as soon as it is sent.
 <<<
 COMMENT: Sending again is safe here: the cloud refused the first request and did nothing.
 RELATIONS:
