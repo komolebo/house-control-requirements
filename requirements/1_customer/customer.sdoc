@@ -1292,11 +1292,11 @@ UID: CUS-RMD-001
 STATUS: Draft
 TITLE: Home calendar
 STATEMENT: >>>
-The tablet shall have a home calendar shared by everyone in the home. Users shall be able to add, change and delete events, optionally repeating (for example "bins every Tuesday"), and choose when to be reminded.
+The tablet shall have a home calendar shared by everyone who lives in the home. OWNERs, MEMBERs and the local admin shall be able to see it and to add, change and delete events, optionally repeating (for example "bins every Tuesday"), and choose when to be reminded. A change to a repeating event shall apply to all its dates.
 
 The web app shall show the calendar too. Changing it there shall need the remote control permission ([LINK: CUS-OWN-011, CUS-OWN-011]) and the tablet to be online.
 <<<
-COMMENT: A calendar of the home's own, on the tablet; works without internet.
+COMMENT: A calendar of the home's own, on the tablet; works without internet. GUESTs do not see it, because it shows when the family is away; they only get reminders meant for them (CUS-RMD-003).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -1314,7 +1314,7 @@ RELATIONS:
 UID: CUS-RMD-003
 STATUS: Draft
 TITLE: Who gets a reminder
-STATEMENT: Each calendar event and maintenance item shall be either for the whole home or for chosen people. Each user shall be able to turn off reminders they do not want.
+STATEMENT: Each calendar event and maintenance item shall be either for the whole home (all OWNERs and MEMBERs) or for chosen people. A GUEST shall get a reminder only when chosen by name, and shall be able to mark it "Done" or snooze it. Each user shall be able to turn off reminders they do not want.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001

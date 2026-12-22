@@ -169,7 +169,7 @@ TITLE: Shared conventions
 STATEMENT: >>>
 All messages shall use these conventions:
 
-- times in UTC, ISO 8601 with milliseconds;
+- times in UTC, ISO 8601 with milliseconds, except in the calendar ([LINK: PROTO-LOC-016, PROTO-LOC-016]);
 - time zones by their IANA name, such as Europe/Kyiv;
 - durations in milliseconds;
 - temperature in degrees Celsius and humidity in percent;
@@ -472,6 +472,59 @@ COMMENT: Asking by the last id, not by a page number, avoids repeated or skipped
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-HOM-004
+
+[REQUIREMENT]
+UID: PROTO-LOC-015
+STATUS: Draft
+TITLE: Calendar messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for calendar events and maintenance items:
+
+- reminder.list: the items of a date range, with the dates on which each one falls in that range;
+- reminder.templates: the ready-made maintenance items ([LINK: SYS-RMD-003, SYS-RMD-003]);
+- reminder.save (create or change) and reminder.delete;
+- reminder.done and reminder.snooze (with the chosen time), also used by the actions of a reminder's notification;
+- reminder.mute: turn the reminders of one item off or on for the current user only;
+- reminder.changed (event, after any accepted change).
+
+All of them shall need an OWNER, a MEMBER or the local admin, except reminder.done, reminder.snooze and reminder.mute, which a GUEST may also send for a reminder addressed to them. reminder.changed shall not be sent to GUESTs. Each may also come remotely ([LINK: PROTO-LOC-006, PROTO-LOC-006]); a change shall then need the remote control permission ([LINK: SYS-RMD-001, SYS-RMD-001]).
+
+reminder.save and reminder.delete shall carry the revision the change is based on; a stale revision shall be refused, as for routines ([LINK: PROTO-LOC-011, PROTO-LOC-011]).
+
+A change or a deletion shall apply to every date of a repeating item.
+<<<
+COMMENT: Asking by date range keeps the answer small: the calendar page loads one month at a time.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RMD-001
+- TYPE: Parent
+  VALUE: SYS-RMD-002
+- TYPE: Parent
+  VALUE: SYS-RMD-003
+
+[REQUIREMENT]
+UID: PROTO-LOC-016
+STATUS: Draft
+TITLE: Calendar record
+STATEMENT: >>>
+In PROTO.1 messages a calendar event or maintenance item shall be described by:
+
+- id (given by core, never reused) and revision;
+- kind: event or maintenance;
+- title and, if any, a note;
+- date, and start and end time or "all day";
+- repeat rule, if any: every so many days, weeks (on chosen weekdays), months or years, and its last date;
+- when to remind: how long before the start, or never;
+- audience: the whole home or chosen users;
+- whether the current user turned its reminders off;
+- for a maintenance item: when it was last done.
+
+Dates and times shall be in the home's time zone, not in UTC ([LINK: PROTO-COM-009, PROTO-COM-009]).
+<<<
+COMMENT: Home time, so that "every Tuesday at 08:00" stays at 08:00 when the clocks change.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RMD-001
 
 [[/SECTION]]
 

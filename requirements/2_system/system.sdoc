@@ -1599,7 +1599,9 @@ UID: SYS-RMD-001
 STATUS: Draft
 TITLE: Calendar store
 STATEMENT: >>>
-The tablet shall store calendar events and maintenance items, each with an optional repeat rule (by time, or later by use), a reminder time and its audience: the whole home or chosen users.
+The tablet shall store calendar events and maintenance items, each with an optional repeat rule (by time, or later by use), a reminder time and its audience: the whole home (all OWNERs and MEMBERs) or chosen users.
+
+Only OWNERs, MEMBERs and the local admin shall see and change them. A GUEST shall get only the reminders for which they were chosen.
 
 The web app shall show them through the tablet's pages. A change from the web app shall need the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]) and shall be possible only while the tablet is online.
 <<<
