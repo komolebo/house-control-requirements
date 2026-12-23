@@ -761,7 +761,8 @@ A stats.chart request shall name:
 
 Its answer shall hold the start and end of the period and the points ([LINK: CORE-STA-001, CORE-STA-001]), times in UTC:
 
-- temperature, humidity and battery: average, lowest and highest;
+- temperature and humidity: average, lowest and highest;
+- battery: the level, Good, Low or Replace;
 - motion and alarms: how many;
 - on-time: minutes per day, by the home's time zone;
 - offline periods and arming: start and end of each period, and for arming also the mode.

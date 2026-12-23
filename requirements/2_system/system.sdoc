@@ -549,7 +549,7 @@ RELATIONS:
 UID: SYS-STA-005
 STATUS: Draft
 TITLE: Appliance usage
-STATEMENT: The tablet shall count the on time of each appliance on a smart plug per day.
+STATEMENT: The tablet shall count the on time of each smart plug and relay per day.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-STA-004

@@ -259,7 +259,7 @@ STATEMENT: What has been happening in the home over time: charts built from the 
 
 [REQUIREMENT]
 UID: CUS-STA-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Where statistics are shown
 STATEMENT: >>>
 The tablet shall have a Statistics page of its own, where the user can choose a room or a device and a period: last day, week or month. Each device's details ([LINK: CUS-DVC-004, CUS-DVC-004]) shall show the same charts for that device. The web app shall show the same statistics while the tablet is online; the history stays on the tablet.
@@ -271,7 +271,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-STA-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Climate history
 STATEMENT: The user shall be able to see temperature and humidity charts for each room that has a climate sensor.
 RELATIONS:
@@ -280,7 +280,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-STA-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Activity
 STATEMENT: The user shall be able to see how often motion was detected in each room, by hour or by day.
 COMMENT: Example use: see whether anyone was home while away.
@@ -290,16 +290,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-STA-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Appliance usage
-STATEMENT: The user shall be able to see how long each appliance on a smart plug was on per day.
+STATEMENT: The user shall be able to see how long each smart plug and relay was on per day.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
 
 [REQUIREMENT]
 UID: CUS-STA-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Security history
 STATEMENT: The user shall be able to see how many alarms happened and when the home was armed and disarmed.
 RELATIONS:
@@ -308,9 +308,9 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-STA-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Device health
-STATEMENT: The user shall be able to see each sensor's battery level over time and how often it went offline.
+STATEMENT: The user shall be able to see each sensor's battery level (Good, Low, Replace now) over time and how often it went offline.
 COMMENT: Helps spot a dying battery or a sensor with a weak signal.
 RELATIONS:
 - TYPE: Parent
@@ -318,7 +318,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-STA-007
-STATUS: Draft
+STATUS: Approved
 TITLE: How long history is kept
 STATEMENT: The tablet shall keep the history used for statistics for 90 days and delete older data automatically.
 RELATIONS:
@@ -327,7 +327,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-STA-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Who can see statistics
 STATEMENT: >>>
 In the web app, OWNERs and MEMBERs shall be able to see statistics and GUESTs shall not. Motion activity and security history shall also need the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]) or, at the tablet, the admin PIN, because they show when people are at home. At the tablet, anyone shall be able to see the other statistics.
