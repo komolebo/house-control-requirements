@@ -475,14 +475,14 @@ Devices from other makers controlled through the tablet. They come in three kind
 - devices with only their maker's own app;
 - appliances with no interface at all.
 
-This is a later phase: the first version covers only sensors (including the smart plug and the relay). Third-party devices are added in very different ways, so adding them is specified per kind later; adding appliances is in [LINK: CUS-DVC-009, CUS-DVC-009].
+This is a later phase: the first version covers only sensors (including the smart plug, the relay and the valve). Third-party devices are added in very different ways, so adding them is specified per kind later; adding appliances is in [LINK: CUS-DVC-009, CUS-DVC-009].
 <<<
 
 [REQUIREMENT]
 UID: CUS-INT-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Devices that use a common standard
-STATEMENT: The user shall be able to add third-party devices that support a common smart home standard and use them like the system's own devices: see their real state and control them.
+STATEMENT: Later: the user shall be able to add third-party devices that support a common smart home standard and use them like the system's own devices: see their real state and control them.
 COMMENT: >>>
 Proposed standard: Matter over Wi-Fi or Ethernet (lights, plugs, thermostats, air conditioners); needs no extra radio on the tablet.
 Open: Matter over Thread and Zigbee need extra hardware on the tablet or the bridge.
@@ -493,12 +493,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-INT-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Devices with only their own app
-STATEMENT: Devices that have only their maker's own app or cloud shall be supported only for makers chosen one by one, not in general.
+STATEMENT: Later: devices that have only their maker's own app or cloud shall be supported only for makers chosen one by one, not in general.
 COMMENT: >>>
-Each maker needs its own integration, which breaks when the maker changes it. MagicLight smart lights are the only maker integration so far.
-Open: which other makers, if any.
+Each maker needs its own integration, which breaks when the maker changes it.
+Open: which makers, if any.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -506,18 +506,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-INT-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Appliances with no interface
 STATEMENT: >>>
 The user shall be able to control an appliance that has no interface from outside, in one of these ways:
 
 - switch it on and off with a smart plug ([LINK: CUS-OSN-001, CUS-OSN-001]);
-- send it remote-control commands with a third-party infrared (IR) transmitter, an appliance that imitates a remote control (such as for an air conditioner or a TV);
+- later: send it remote-control commands with a third-party infrared (IR) transmitter, an appliance that imitates a remote control (such as for an air conditioner or a TV);
 - switch it through the system's own relay (such as a boiler's on/off thermostat input).
 <<<
 COMMENT: >>>
-A smart plug that measures power can also tell whether the appliance is running. Main use: boiler and air conditioner, through a standard (CUS-INT-001) or here.
-Open: infrared transmitter and relay are new devices that do not exist yet; boiler temperature control (OpenTherm) is a later step.
+Main use: boiler and air conditioner.
+Later: a smart plug that measures power could tell whether the appliance is running (backlog issue #75); boiler temperature control (OpenTherm).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -525,9 +525,9 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-INT-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Real or assumed state
-STATEMENT: For every third-party device, the app shall show whether the state is real (reported by the device) or assumed (the last command sent, for example with an infrared transmitter).
+STATEMENT: Later: for every third-party device, the tablet and the web app shall show whether the state is real (reported by the device) or assumed (the last command sent, for example with an infrared transmitter).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
