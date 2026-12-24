@@ -140,7 +140,7 @@ STATEMENT: >>>
 The home screen shall show up to 6 favourites, chosen per tablet and the same for everyone using it. A favourite is either:
 
 - a switchable device, which one tap switches ([LINK: SYS-DVC-009, SYS-DVC-009]);
-- or a routine with a manual start, which one tap starts ([LINK: SYS-RTN-002, SYS-RTN-002]); the routine's tile shall show that it is running and then its result (done, or failed with the reason).
+- or a routine with a manual start, which one tap starts ([LINK: SYS-RTN-002, SYS-RTN-002]), after a code if it arms the home ([LINK: SYS-RTN-008, SYS-RTN-008]); the routine's tile shall show that it is running and then its result (done, or failed with the reason).
 
 A removed device or deleted routine shall drop out of the favourites. Changing the favourites shall need the edit devices and rooms permission or the admin PIN.
 <<<
@@ -592,12 +592,12 @@ The routine engine shall support these triggers:
 
 - time and schedule;
 - sensor events (motion, leak, door or window opened or closed);
-- camera motion events ([LINK: SYS-CAM-005, SYS-CAM-005]);
+- later: camera motion events ([LINK: SYS-CAM-005, SYS-CAM-005]);
 - values (temperature or humidity above or below a limit). A value trigger shall fire once when the value crosses the limit, with a small hysteresis, not on every reading beyond it;
 - arming mode changes;
-- device state changes (smart plug or relay switched, sensor offline or back online, battery Low);
+- device state changes (smart plug, relay or valve switched, sensor offline or back online, battery Low);
 - the start of an alarm;
-- a manual start by a button on the tablet or in the web app. A manual start shall be allowed to anyone at the tablet and, in the web app, to users with the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]).
+- a manual start by a button on the tablet or in the web app. A manual start shall be allowed to anyone at the tablet and, in the web app, to users with the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]), except for a routine that arms the home ([LINK: SYS-RTN-008, SYS-RTN-008]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -607,7 +607,7 @@ RELATIONS:
 UID: SYS-RTN-003
 STATUS: Draft
 TITLE: Conditions
-STATEMENT: The routine engine shall support conditions on time of day, day of week, arming mode, and the current state or value of a device: door or window open or closed, smart plug or relay on or off, temperature or humidity above or below a value, sensor online or offline.
+STATEMENT: The routine engine shall support conditions on time of day, day of week, arming mode, and the current state or value of a device: door or window open or closed, smart plug or relay on or off, valve open or closed, temperature or humidity above or below a value, sensor online or offline.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-003
@@ -617,9 +617,11 @@ UID: SYS-RTN-004
 STATUS: Draft
 TITLE: Actions
 STATEMENT: >>>
-The routine engine shall support switching the smart plug or the relay on or off (appliances later), optionally for a set time, sending an information notification, recording a chosen camera for a set time ([LINK: SYS-CAM-006, SYS-CAM-006]) and arming the home in away or night mode ([LINK: SYS-RTN-008, SYS-RTN-008]).
+The routine engine shall support switching a smart plug or a relay on or off and opening or closing a valve, optionally for a set time, sending an information notification, and arming the home in away or night mode ([LINK: SYS-RTN-008, SYS-RTN-008]).
 <<<
-COMMENT: If the camera is offline, the action fails as in SYS-RTN-010.
+COMMENT: >>>
+Later: switching appliances, and recording a chosen camera for a set time (SYS-CAM-006). If the camera is offline, the action fails as in SYS-RTN-010.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-004
@@ -660,12 +662,16 @@ STATUS: Draft
 TITLE: Arming by a routine
 STATEMENT: >>>
 A routine shall arm the home by the same rules as a person ([LINK: SYS-ALM-003, SYS-ALM-003], [LINK: SYS-ALM-004, SYS-ALM-004], [LINK: SYS-ALM-005, SYS-ALM-005]), including the exit delay. If the check before arming finds a problem, such as an open window, the routine shall arm anyway without those sensors and send a condition notification that lists them, because nobody is there to choose "arm anyway" and a home guarded without one sensor is safer than one not guarded. The arming history shall name the routine as who armed.
+
+Creating, changing, turning on or off, or deleting a routine that arms the home shall also need the home security permission ([LINK: SYS-OWN-014, SYS-OWN-014]) or, at the tablet, the admin PIN. Starting it by hand shall need a personal code, a local user's code or the admin PIN at the tablet, and the home security permission in the web app. A start by any other trigger shall need no code.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-004
 - TYPE: Parent
   VALUE: CUS-ALM-003
+- TYPE: Parent
+  VALUE: CUS-OWN-010
 
 [REQUIREMENT]
 UID: SYS-RTN-009
@@ -693,7 +699,7 @@ UID: SYS-RTN-011
 STATUS: Draft
 TITLE: Time and restarts
 STATEMENT: >>>
-Running timers (such as "on for 30 minutes") shall survive a tablet restart. Scheduled triggers missed while the tablet was off shall be skipped, not run late. Time triggers shall use the tablet clock ([LINK: SYS-SET-004, SYS-SET-004]) and work without internet.
+Running timers (such as "on for 30 minutes") shall survive a tablet restart. A scheduled trigger missed while the tablet was off shall still run if it was missed by less than 5 minutes; an older one shall be skipped, not run late. Time triggers shall use the tablet clock ([LINK: SYS-SET-004, SYS-SET-004]) and work without internet.
 <<<
 RELATIONS:
 - TYPE: Parent

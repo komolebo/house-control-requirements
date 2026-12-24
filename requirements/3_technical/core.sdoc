@@ -530,7 +530,7 @@ TITLE: Routine rules check
 STATEMENT: >>>
 Core shall check every new or changed routine before storing it, by the same rules whether it comes from the tablet or from the web app:
 
-- the user has the edit devices and rooms permission;
+- the user has the edit devices and rooms permission, and for a routine that arms the home also the home security permission ([LINK: SYS-RTN-008, SYS-RTN-008]);
 - every device it names exists;
 - it has no forbidden action ([LINK: SYS-RTN-005, SYS-RTN-005]);
 - a new routine does not exceed the limit of 50 ([LINK: SYS-RTN-006, SYS-RTN-006]).
@@ -544,6 +544,8 @@ RELATIONS:
   VALUE: SYS-RTN-006
 - TYPE: Parent
   VALUE: SYS-RTN-012
+- TYPE: Parent
+  VALUE: SYS-RTN-008
 
 [REQUIREMENT]
 UID: CORE-RTN-003
@@ -604,7 +606,7 @@ UID: CORE-RTN-007
 STATUS: Draft
 TITLE: Scheduled triggers
 STATEMENT: A scheduled trigger missed while core was not running shall still run at start-up if it was missed by less than 5 minutes; older ones shall be skipped until their next time. A clock correction or daylight saving time change shall not make a scheduled trigger fire twice or be lost.
-COMMENT: The 5-minute grace period keeps a quick restart (for example an update) from losing a night arming routine; a small exception to SYS-RTN-011, which skips missed triggers.
+COMMENT: The 5-minute grace period keeps a quick restart (for example an update) from losing a night arming routine.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-RTN-011

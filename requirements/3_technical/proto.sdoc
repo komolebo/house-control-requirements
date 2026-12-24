@@ -265,7 +265,7 @@ Without a user, core shall accept only messages to:
 
 - see the home status, the devices and the open notifications of [LINK: SYS-HOM-004, SYS-HOM-004];
 - switch lights, plugs and other appliances;
-- start a routine by its button ([LINK: SYS-RTN-002, SYS-RTN-002]);
+- start a routine by its button, with a code if it arms the home ([LINK: SYS-RTN-002, SYS-RTN-002]);
 - see the statistics except motion and security history ([LINK: SYS-STA-004, SYS-STA-004]);
 - press the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]);
 - report that the screen is touched or idle ([LINK: PROTO-LOC-021, PROTO-LOC-021]);
@@ -419,6 +419,8 @@ PROTO.1 shall have these routine messages:
 - routine.changed (event, sent to every connection after any accepted change or run).
 
 routine.save, routine.delete and routine.enable shall carry the revision the change is based on; a stale revision shall be refused with an error that says the routine was changed elsewhere ([LINK: CORE-RTN-003, CORE-RTN-003]).
+
+At the tablet, routine.run for a routine that arms the home shall carry a code, as alarm.arm does ([LINK: PROTO-LOC-017, PROTO-LOC-017]); without one, core shall refuse it with pin.required.
 <<<
 COMMENT: routine.changed lets an open editor warn at once that someone else saved the same routine.
 RELATIONS:
@@ -428,6 +430,8 @@ RELATIONS:
   VALUE: SYS-RTN-012
 - TYPE: Parent
   VALUE: SYS-RTN-002
+- TYPE: Parent
+  VALUE: SYS-RTN-008
 
 [REQUIREMENT]
 UID: PROTO-LOC-012

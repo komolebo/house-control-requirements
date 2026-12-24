@@ -61,7 +61,7 @@ UID: CUS-HOM-002
 STATUS: Approved
 TITLE: Quick actions
 STATEMENT: >>>
-The home screen shall let the user arm the home, also in night mode ([LINK: CUS-ALM-006, CUS-ALM-006]), disarm it, start a panic alarm ([LINK: CUS-ALM-007, CUS-ALM-007]) and, with one tap, switch a few favourite devices and start favourite routines with a manual start ([LINK: CUS-RTN-002, CUS-RTN-002]), chosen by the user.
+The home screen shall let the user arm the home, also in night mode ([LINK: CUS-ALM-006, CUS-ALM-006]), disarm it, start a panic alarm ([LINK: CUS-ALM-007, CUS-ALM-007]) and, with one tap, switch a few favourite devices and start favourite routines with a manual start ([LINK: CUS-RTN-002, CUS-RTN-002]), chosen by the user. A routine that arms the home shall also ask for a code ([LINK: CUS-RTN-004, CUS-RTN-004]).
 <<<
 COMMENT: Arming needs a personal code of a person with the home security permission, a local user's code or the admin PIN (CUS-ALM-001, CUS-OWN-014).
 RELATIONS:
@@ -349,7 +349,7 @@ STATEMENT: Automatic actions the tablet takes on its own: when something happens
 
 [REQUIREMENT]
 UID: CUS-RTN-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Create a routine
 STATEMENT: The user shall be able to create a routine: when something happens (one or more triggers, any of which starts it), if conditions hold (optional, all must hold), then the tablet does something (one or more actions).
 RELATIONS:
@@ -358,14 +358,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-RTN-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Triggers
 STATEMENT: >>>
 A routine shall be able to start:
 
 - at a time or on a schedule (for example 22:00 on weekdays);
 - on a sensor event (motion, leak, a door or window opened);
-- on motion seen by a camera ([LINK: CUS-CAM-005, CUS-CAM-005]);
+- later: on motion seen by a camera ([LINK: CUS-CAM-005, CUS-CAM-005]);
 - when a temperature or humidity goes above or below a value;
 - when the home is armed or disarmed;
 - when a device changes state (a plug switched, a sensor offline, a battery low);
@@ -381,7 +381,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-RTN-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Conditions
 STATEMENT: A routine shall be able to run only within chosen hours, only on chosen days, only when the home is armed or disarmed, or only when a device is in a chosen state, such as a door closed, a plug on or a temperature above a value.
 RELATIONS:
@@ -390,19 +390,25 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-RTN-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Actions
 STATEMENT: >>>
-A routine shall be able to switch the smart plug or the relay on or off, optionally for a set time, send an information notification ([LINK: CUS-NTF-001, CUS-NTF-001]), record a camera for a set time ([LINK: CUS-CAM-006, CUS-CAM-006]) and arm the home (away or night). If the check before arming ([LINK: CUS-ALM-003, CUS-ALM-003]) finds a problem, the routine shall arm anyway and tell the users which sensors are left out.
+A routine shall be able to switch a smart plug or a relay on or off, or open or close a valve, optionally for a set time, send an information notification ([LINK: CUS-NTF-001, CUS-NTF-001]) and arm the home (away or night). If the check before arming ([LINK: CUS-ALM-003, CUS-ALM-003]) finds a problem, the routine shall arm anyway and tell the users which sensors are left out.
+
+A routine that arms the home shall follow the rules for arming ([LINK: CUS-ALM-001, CUS-ALM-001]):
+
+- creating, changing, turning on or off, or deleting it shall also need the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]);
+- starting it by hand at the tablet shall ask for a code, as arming does; from the web app it shall need the home security permission;
+- when it starts by itself, it shall need no code.
 <<<
-COMMENT: Lights (CUS-INT) to be added as actions later. The boiler will be controlled by a future Heating feature (backlog issue #49), not directly by routines.
+COMMENT: Later: recording a camera for a set time (CUS-CAM-006), and lights (CUS-INT). The boiler will be controlled by a future Heating feature (backlog issue #49), not directly by routines.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
 
 [REQUIREMENT]
 UID: CUS-RTN-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Safety limits
 STATEMENT: >>>
 A routine shall never disarm the home, silence an alarm or turn off a leak warning; those always need a person. During a gas alarm, no routine shall switch anything ([LINK: CUS-OSN-009, CUS-OSN-009]).
@@ -415,7 +421,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-RTN-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Routines work offline
 STATEMENT: Routines shall run on the tablet and keep working without internet and without an account.
 RELATIONS:
@@ -426,7 +432,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-RTN-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Manage routines
 STATEMENT: >>>
 The user shall be able to edit, turn on and off, and delete routines, and see when each routine last ran. Only people with the edit devices and rooms permission ([LINK: CUS-OWN-012, CUS-OWN-012]) shall be able to create or change routines. They shall be able to do this on the tablet and in the web app; in the web app only while the tablet is online. A home can have up to 50 routines.
@@ -437,7 +443,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-RTN-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Ready-made examples
 STATEMENT: The tablet shall offer a few ready-made routines to start from, such as "Leak detected: turn off the washing machine plug" and "Arm the home every night at 23:00".
 COMMENT: Later: not in the first release.
@@ -447,7 +453,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-RTN-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Event sequences
 STATEMENT: Later: a routine shall be able to react to events that happen one after another within a time, such as "the front door opened and then no motion for 5 minutes" (everybody left).
 COMMENT: Later: not in the first release. "Either A or B" is covered by several triggers, and "A while B" by a trigger with a condition (CUS-RTN-001, CUS-RTN-003).
