@@ -1930,7 +1930,7 @@ UID: PROTO-BLE-004
 STATUS: Draft
 TITLE: Pairing advertising
 STATEMENT: >>>
-- A sensor that is not paired shall advertise for pairing only during its pairing window: after a short button press, after power-on (pull-tab removed, or battery taken out and in), or after a factory reset.
+- A sensor that is not paired shall advertise for pairing only during its pairing window: after a short button press (not on the smart plug, where it switches the plug, [LINK: DEV-OSN-009, DEV-OSN-009]), after power-on (pull-tab removed, or battery taken out and in), or after a factory reset.
 - The advertisement shall include its type and protocol version, so the tablet can show what was found before connecting.
 - Outside the pairing window, a paired sensor shall talk only to the tablet it is bonded with.
 <<<

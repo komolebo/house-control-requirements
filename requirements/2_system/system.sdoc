@@ -1026,7 +1026,7 @@ RELATIONS:
 UID: SYS-MOT-005
 STATUS: Draft
 TITLE: Sensitivity setting
-STATEMENT: The tablet shall send a sensitivity setting (Low, Normal, High) to a motion sensor, and the sensor shall apply it to its detection threshold.
+STATEMENT: The tablet shall send a sensitivity setting (Low, Normal, High; Normal by default) to a motion sensor, and the sensor shall apply it to its detection threshold.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-004
@@ -1056,7 +1056,13 @@ RELATIONS:
 UID: SYS-MOT-009
 STATUS: Draft
 TITLE: Walk test
-STATEMENT: During a walk test the tablet shall tell the motion sensor to report every detection at once, without its hold-off time, and to blink its LED on each detection. The tablet shall show each detection live and end the test after 3 minutes or when the user stops it. The sensor shall also end the test by itself after 3 minutes, so that a lost connection cannot keep it running.
+STATEMENT: >>>
+The tablet shall start a walk test only while the home is disarmed.
+
+- During the test the tablet shall tell the motion sensor to report every detection at once, without its hold-off time, and to blink its LED on each detection. The tablet shall show each detection live.
+- The tablet shall end the test after 3 minutes or when the user stops it.
+- The sensor shall also end the test by itself after 3 minutes, so that a lost connection cannot keep it running.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-MOT-008

@@ -686,7 +686,7 @@ The motion sensor: what it detects, what the user sees, and how to set it up. Al
 
 [REQUIREMENT]
 UID: CUS-MOT-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Detect motion
 STATEMENT: The system shall detect motion in a room.
 RELATIONS:
@@ -695,19 +695,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-MOT-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Tell me about motion
 STATEMENT: >>>
-The user shall be able to get an information notification ([LINK: CUS-NTF-001, CUS-NTF-001]) when motion is detected, if they choose so for that sensor.
+The user shall be able to get an information notification ([LINK: CUS-NTF-001, CUS-NTF-001]) when motion is detected, if they choose so for that sensor. There shall be at most one such notification per sensor every 10 minutes.
 <<<
-COMMENT: Motion while the home is armed is an alarm (CUS-ALM-004).
+COMMENT: Motion while the home is armed is an alarm instead (CUS-ALM-004), except in night mode (CUS-ALM-006) or with "Pets in this room" on (CUS-MOT-005).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-002
 
 [REQUIREMENT]
 UID: CUS-MOT-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Coverage
 STATEMENT: The user shall be told the range and angle a motion sensor covers.
 RELATIONS:
@@ -716,9 +716,9 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-MOT-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Sensitivity
-STATEMENT: The user shall be able to set each motion sensor's sensitivity: Low, Normal or High.
+STATEMENT: The user shall be able to set each motion sensor's sensitivity: Low, Normal or High. It shall be Normal by default.
 COMMENT: Helps against false detections in difficult places.
 RELATIONS:
 - TYPE: Parent
@@ -726,7 +726,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-MOT-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Pets in this room
 STATEMENT: >>>
 The user shall be able to turn on "Pets in this room" for a motion sensor. It shall be off by default.
@@ -742,7 +742,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-MOT-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Motion state
 STATEMENT: The tablet shall show a motion sensor as "Motion" when it detects movement and return to "No motion" after 90 seconds without movement.
 COMMENT: The customer-facing side of the hold-off (DEV-MOT-006): continuous movement is not reported every second.
@@ -752,7 +752,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-MOT-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Calibrating
 STATEMENT: After a motion sensor is switched on or gets a new battery, the tablet shall show it as "Calibrating" until it is ready to detect.
 COMMENT: The customer-facing side of the calibration time (DEV-MOT-002), so the user does not think the sensor is broken.
@@ -762,9 +762,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-MOT-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Walk test
-STATEMENT: The user shall be able to start a walk test for a motion sensor: during the test, the sensor's LED blinks on every detection and the tablet shows each detection live, without the usual wait between detections. The test shall end by itself after 3 minutes. Outside the test, the LED shall not show detections.
+STATEMENT: >>>
+The user shall be able to start a walk test for a motion sensor while the home is disarmed.
+
+- During the test, the sensor's LED blinks on every detection and the tablet shows each detection live, without the usual wait between detections.
+- The test ends when the user stops it, or by itself after 3 minutes.
+- Outside the test, the LED shall not show detections.
+<<<
 COMMENT: To check the coverage while placing the sensor.
 RELATIONS:
 - TYPE: Parent
@@ -772,7 +778,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-MOT-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Placement tips
 STATEMENT: >>>
 The help for motion sensors ([LINK: CUS-DVC-004, CUS-DVC-004]) shall explain where to mount them: height, angle, and away from heaters, air conditioners and windows in direct sun.
@@ -785,7 +791,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-MOT-010
-STATUS: Draft
+STATUS: Approved
 TITLE: No activity alert
 STATEMENT: >>>
 The user shall be able to get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) when a chosen motion sensor detects no movement for a chosen time, for example to check on an elderly relative.
