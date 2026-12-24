@@ -812,7 +812,7 @@ STATEMENT: Devices planned after the motion sensor. A sensor gets its own sectio
 
 [REQUIREMENT]
 UID: CUS-OSN-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Smart plug
 STATEMENT: >>>
 The user shall be able to switch appliances on and off with a smart plug, also by hand with a button on the plug, without the tablet.
@@ -825,10 +825,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OSN-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Relay
 STATEMENT: >>>
-The user shall be able to switch wired equipment without a plug, such as ceiling lights or a gate motor, on and off with a relay built into the wiring, and see whether it is on or off. An ordinary wall switch connected to the relay shall switch it too, also without the tablet. A relay can also close a dry contact to signal a device, such as a boiler's control input. A relay is installed by an electrician; the help ([LINK: CUS-DVC-004, CUS-DVC-004]) shall say so.
+The user shall be able to switch wired equipment without a plug, such as ceiling lights or a gate motor, on and off with a relay built into the wiring, and see whether it is on or off. The user shall also be able to switch the equipment by hand with an ordinary wall switch that is wired to the relay, even when the tablet is off. A relay can also close a dry contact to signal a device, such as a boiler's control input. A relay is installed by an electrician; the help ([LINK: CUS-DVC-004, CUS-DVC-004]) shall say so.
 <<<
 COMMENT: See the glossary for the difference from the smart plug.
 RELATIONS:
@@ -837,7 +837,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OSN-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Climate sensor
 STATEMENT: >>>
 The system shall measure room temperature and humidity and show the current values, in degrees Celsius or Fahrenheit as the user chooses. The climate sensor's values are used by Statistics ([LINK: CUS-STA-002, CUS-STA-002]) and Routines ([LINK: CUS-RTN-002, CUS-RTN-002]).
@@ -849,7 +849,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OSN-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Climate limits
 STATEMENT: >>>
 The user shall be able to set limits for each room, such as below 5 degrees Celsius (frozen pipes), above 30 degrees Celsius, or humidity above 70 percent (mould). Crossing a limit shall send a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) that clears when the value is back within the limit.
@@ -865,7 +865,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OSN-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Leak sensor
 STATEMENT: >>>
 The system shall detect water leaks and tell the user.
@@ -882,9 +882,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OSN-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Valve
-STATEMENT: The system shall support a motorised valve on the main water pipe that can shut off the water for the whole home. The user shall be able to open and close it on the tablet, remotely and by hand at the valve, also without power, and see whether it is open or closed. The tablet shall warn the user if the valve gets stuck or cannot reach the tablet.
+STATEMENT: >>>
+The system shall support a motorised valve on the main water pipe that can shut off the water for the whole home.
+
+- The user shall be able to open and close it on the tablet, remotely, and by hand at the valve, also without power.
+- The user shall see whether it is open or closed.
+- It shall still be able to close by itself during a power cut.
+- The tablet shall warn the user if the valve gets stuck or cannot reach the tablet.
+<<<
 COMMENT: The valve is a sensor made for this system. Water only; a gas valve is not planned.
 RELATIONS:
 - TYPE: Parent
@@ -892,7 +899,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OSN-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Automatic water shut-off
 STATEMENT: >>>
 When a leak is detected, the system shall close the valve ([LINK: CUS-OSN-010, CUS-OSN-010]) automatically, if one is installed.
@@ -903,7 +910,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OSN-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Telling the user about water shut-off
 STATEMENT: When a valve is added, the system shall tell the user that it closes automatically when any leak sensor detects water. When the valve closes because of a leak, the leak alarm shall say so, or say that the valve did not close so the user can close the water by hand, and shall offer to open the valve again.
 COMMENT: So that nobody is surprised by having no water.
@@ -913,10 +920,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OSN-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Contact
 STATEMENT: >>>
-The system shall detect with a contact sensor when a door or window is opened or closed and show it as "Open" or "Closed". When adding a contact sensor, the user shall choose whether it is on a door or a window, and the tablet shall show a matching icon. Opening a door or window while the home is armed shall cause an alarm after the entry delay ([LINK: CUS-ALM-002, CUS-ALM-002]). Open doors and windows shall be listed by the check before arming ([LINK: CUS-ALM-003, CUS-ALM-003]).
+The system shall detect with a contact sensor when a door or window is opened or closed and show it as "Open" or "Closed". When adding a contact sensor, the user shall choose whether it is on a door or a window, and the tablet shall show a matching icon. Opening a door or window while the home is armed, also in night mode, shall cause an alarm: on the way in, such as the front door, only after the time to disarm ([LINK: CUS-ALM-002, CUS-ALM-002]), and anywhere else at once. Open doors and windows shall be listed by the check before arming ([LINK: CUS-ALM-003, CUS-ALM-003]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -926,7 +933,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OSN-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Smoke
 STATEMENT: >>>
 The system shall detect smoke.
@@ -951,7 +958,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OSN-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Heat alarm
 STATEMENT: The climate sensor shall also raise an alarm when the temperature is dangerously high or rises very fast, as a sign of fire, whether the home is armed or not. The help shall say to mount it high on the wall in kitchens and boiler rooms, but not close to an oven or a shower, and that it does not replace a smoke sensor or a certified heat detector.
 COMMENT: Unlike the climate limits (CUS-OSN-003), which only send a condition, this is an alarm. The limits: SYS-OSN-010.
@@ -963,7 +970,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OSN-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Gas sensor
 STATEMENT: >>>
 The system shall detect leaking natural gas with a gas sensor separate from the smoke sensor.
@@ -972,6 +979,7 @@ The system shall detect leaking natural gas with a gas sensor separate from the 
 - The gas sensor shall always be on: it cannot be paused, and it works without the tablet.
 - A button on the sensor shall mute it for a few minutes; it sounds again if gas is still there. When there is no alarm, the same button tests the sensor.
 - The alarm shall tell people what to do: do not switch lights or appliances, open the windows, leave the home and call the gas emergency service.
+- While a gas alarm is active, the system shall not switch any smart plug or relay, because switching can make a spark.
 <<<
 COMMENT: >>>
 Smoke and gas sensors detect different things, so they stay separate devices. The help shall say where to mount it: near the ceiling for natural gas. Later: propane, mounted near the floor.

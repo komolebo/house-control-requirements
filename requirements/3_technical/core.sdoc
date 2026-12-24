@@ -972,7 +972,7 @@ RELATIONS:
 UID: CORE-SNS-019
 STATUS: Draft
 TITLE: Contact sensor
-STATEMENT: Core shall store whether a contact sensor is on a door or a window (chosen when it is added) in its device record, and pass every opening to the alarm rules as an entry event.
+STATEMENT: Core shall store whether a contact sensor is on a door or a window (chosen when it is added) in its device record, and pass every opening to the alarm rules at once.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OSN-008
