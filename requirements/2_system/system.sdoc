@@ -275,7 +275,7 @@ TITLE: Pairing window and identity
 STATEMENT: >>>
 To pair, the tablet shall:
 
-- show the general steps from the built-in help ([LINK: SYS-SET-007, SYS-SET-007]) for putting a sensor into pairing mode (with a short press of its button, [LINK: CUS-SNS-008, CUS-SNS-008]), and say that a used sensor must first be removed from its old tablet or reset with a long press;
+- show the general steps from the built-in help ([LINK: SYS-SET-007, SYS-SET-007]) for putting a sensor into pairing mode (with a short press of its button, or by plugging in a smart plug, [LINK: CUS-SNS-008, CUS-SNS-008]), and say that a used sensor must first be removed from its old tablet or reset with a long press;
 - start the search only when the user starts it at the tablet, never by itself after a remote approval; the search shall last 60 seconds;
 - search through the bridge and recognise each device found automatically, from the model and type it sends in its advertisement;
 - show the devices found with their type and model, accept only supported models, and then show the help for that type (for example mounting);
@@ -885,10 +885,10 @@ UID: SYS-SNS-012
 STATUS: Draft
 TITLE: Button: pairing and reset
 STATEMENT: >>>
-The button shall be reachable only with the case open, behind the tamper switch.
+The button of a battery-powered sensor shall be reachable only with the case open, behind the tamper switch. The button of a smart plug, relay or valve shall be on the outside, so that nobody needs to open a mains-powered case.
 
-- A short press of a sensor's button shall start pairing mode. The LED shall blink slowly while it lasts. On a sensor that is already paired, a short press shall do nothing.
-- A long press of 10 seconds shall reset the sensor to its factory settings: it forgets its keys and settings, and then starts pairing mode. It does not report the reset: opening the case already reports tamper ([LINK: SYS-SNS-001, SYS-SNS-001]), and the tablet then shows the sensor as offline ([LINK: SYS-SNS-016, SYS-SNS-016]).
+- A short press of a sensor's button shall start pairing mode. The LED shall blink slowly while it lasts. On a sensor that is already paired, a short press shall do nothing. On a smart plug, a short press shall only switch the plug ([LINK: SYS-OSN-001, SYS-OSN-001]); when not paired, it shall start pairing mode at power-on.
+- A long press of 10 seconds shall reset the sensor to its factory settings: it forgets its keys and settings, and then starts pairing mode. It does not report the reset: on a battery-powered sensor, opening the case already reports tamper ([LINK: SYS-SNS-001, SYS-SNS-001]), and the tablet then shows the sensor as offline ([LINK: SYS-SNS-016, SYS-SNS-016]).
 
 The product firmware shall have no off function. Smoke and gas sensors shall also have a second button on the outside for test and hush ([LINK: SYS-OSN-009, SYS-OSN-009], [LINK: SYS-OSN-011, SYS-OSN-011]); it shall not start pairing or reset.
 <<<
@@ -903,7 +903,7 @@ RELATIONS:
 UID: SYS-SNS-013
 STATUS: Draft
 TITLE: Battery pull-tab
-STATEMENT: A sensor shall be shipped with an insulating pull-tab on its battery, so that it uses no power until the tab is pulled; it shall then power on, ready for pairing.
+STATEMENT: A battery-powered sensor shall be shipped with an insulating pull-tab on its battery, so that it uses no power until the tab is pulled; it shall then power on, ready for pairing.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SNS-008

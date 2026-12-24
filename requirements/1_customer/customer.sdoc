@@ -543,12 +543,12 @@ STATEMENT: Behaviour shared by every sensor, in three groups: warnings (tamper, 
 
 [REQUIREMENT]
 UID: CUS-SNS-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Warn when a sensor is opened
 STATEMENT: >>>
 The user shall be warned when someone opens a sensor or tampers with it. Taking a motion, contact, smoke or gas sensor out of its mount counts as tampering too.
 
-- While the home is armed, tampering shall cause an alarm ([LINK: CUS-ALM-004, CUS-ALM-004]). A sensor in maintenance mode ([LINK: CUS-SNS-005, CUS-SNS-005]) is the exception.
+- While the home is armed, also in night mode, tampering shall cause an alarm ([LINK: CUS-ALM-004, CUS-ALM-004]). A sensor in maintenance mode ([LINK: CUS-SNS-005, CUS-SNS-005]) is the exception.
 - When the case is closed and the sensor is back in its mount, its status shall return to normal by itself, but the warning shall stay, showing when the tampering started and ended, until someone with the home security permission acknowledges it (a warning to review, [LINK: CUS-NTF-001, CUS-NTF-001]).
 <<<
 COMMENT: Detected by the sensor's tamper switch (see the glossary). A sensor may also stand on a shelf in its mount; moving both together is then not noticed, and the help says so.
@@ -560,7 +560,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SNS-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Warn when a sensor battery is low
 STATEMENT: >>>
 The user shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) when a sensor's battery level turns Low ([LINK: CUS-DVC-002, CUS-DVC-002]), early enough to replace it before it runs out, and be reminded once a week until it is replaced. Replacing the battery shall keep the sensor's pairing and settings.
@@ -571,10 +571,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SNS-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Warn when a sensor stops reporting
 STATEMENT: >>>
-The user shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) when a sensor has not been heard from for a set time, for example because its battery is dead, it is out of range or its signal is jammed.
+The user shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) when a sensor has lost contact with the tablet for 2 minutes, for example because its battery is dead, it is out of range or its signal is jammed.
 
 If the tablet loses contact with all its sensors for 2 minutes while the home is armed, also in night mode, it shall be an alarm ([LINK: CUS-ALM-004, CUS-ALM-004]).
 <<<
@@ -588,7 +588,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SNS-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Battery replacement guide
 STATEMENT: >>>
 The tablet shall show a step-by-step guide to replacing the battery for each sensor type: which battery to use, how to open the case, and a check that the sensor reports back afterwards. The guide shall open from the low-battery warning ([LINK: CUS-SNS-002, CUS-SNS-002]) and from the sensor's details ([LINK: CUS-DVC-004, CUS-DVC-004]), and work without internet.
@@ -599,7 +599,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SNS-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Maintenance mode
 STATEMENT: >>>
 Starting the battery replacement guide or "Move sensor" shall put that sensor into maintenance mode: opening its case, taking it out of its mount or taking out its battery causes no warning or alarm for a short time, and the sensor is shown as "In maintenance". Maintenance mode shall end by itself when the work is done (a new battery, or the sensor back in its mount) or when the time runs out. It shall not be possible while the home is armed. Only people with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]), or anyone at the tablet with the admin PIN, shall be able to start it.
@@ -615,7 +615,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SNS-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Pause a sensor
 STATEMENT: >>>
 The user shall be able to pause a sensor's detection, either until it is resumed or for a chosen time after which it resumes by itself.
@@ -623,7 +623,7 @@ The user shall be able to pause a sensor's detection, either until it is resumed
 - Only people with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]), or anyone at the tablet with the admin PIN ([LINK: CUS-ACC-002, CUS-ACC-002]), shall be able to pause and resume sensors.
 - While the home is armed, also in night mode, pausing a sensor from the web app shall need the person's personal code ([LINK: CUS-OWN-013, CUS-OWN-013]), and everyone with the home security permission shall be told who paused which sensor. While it is disarmed, the web app shall ask for no code. Resuming from the web app shall never need one.
 - Pausing a sensor shall not stop an alarm or an entry delay that has already started.
-- Smoke and gas sensors cannot be paused; they are always on. Any other sensor can be paused, and only the user decides when it resumes; the system shall never resume it on its own.
+- Smoke and gas sensors cannot be paused; they are always on. Any other sensor that detects something can be paused. The system shall never resume it before the user does or the chosen time ends.
 - If a sensor stays paused for 24 hours, the user shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]).
 - A paused sensor causes no alarm ([LINK: CUS-ALM-004, CUS-ALM-004]) and is shown on the home screen ([LINK: CUS-HOM-001, CUS-HOM-001]).
 <<<
@@ -633,17 +633,22 @@ Main uses: a faulty sensor giving false alarms, also while the home is armed and
 
 [REQUIREMENT]
 UID: CUS-SNS-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Button for pairing and reset
 STATEMENT: >>>
-Each sensor shall be delivered with a battery pull-tab, so that it stays off until the user pulls the tab when setting it up.
+Each sensor that runs on a battery shall be delivered with a battery pull-tab, so that it stays off until the user pulls the tab when setting it up.
 
-Each sensor shall have one button, reachable only with the case open:
+Each sensor shall have one button. On a sensor that runs on a battery it shall be reachable only with the case open:
 
 - a short press starts pairing mode; on a sensor that is already paired it does nothing;
 - a long press (10 seconds) resets the sensor to its factory settings, so that it forgets its keys and settings, and then starts pairing mode. Opening the case to reach the button already counts as tampering ([LINK: CUS-SNS-001, CUS-SNS-001]); the reset itself is not reported.
 
-Smoke and gas sensors also have a second button on the outside, to test them and to mute them ([LINK: CUS-OSN-007, CUS-OSN-007], [LINK: CUS-OSN-009, CUS-OSN-009]). A smart plug also has a second button on the outside, to switch it ([LINK: CUS-OSN-001, CUS-OSN-001]).
+Smoke and gas sensors also have a second button on the outside, to test them and to mute them ([LINK: CUS-OSN-007, CUS-OSN-007], [LINK: CUS-OSN-009, CUS-OSN-009]).
+
+The smart plug, the relay and the valve run on mains power, so nobody shall need to open them: their button is on the outside.
+
+- On the relay and the valve it works as above.
+- On the smart plug, a short press switches the plug ([LINK: CUS-OSN-001, CUS-OSN-001]) and a long press resets it as above. A plug that is not paired starts pairing mode when it is plugged in.
 
 There shall be no off switch. To take a sensor out of use, the user:
 
@@ -651,11 +656,14 @@ There shall be no off switch. To take a sensor out of use, the user:
 - changes its battery through the battery guide ([LINK: CUS-SNS-004, CUS-SNS-004]);
 - or removes it on the tablet ([LINK: CUS-DVC-007, CUS-DVC-007]) and then takes out the battery.
 <<<
-COMMENT: No off function: a security sensor with an off switch is an easy target and a source of false alarms, and anyone at the sensor could bypass pause (CUS-SNS-007). Storage and shipping use a battery pull-tab. Power off may stay as a debug function in development firmware only.
+COMMENT: >>>
+These three guard nothing, so a reset by someone passing by only takes them offline, which the tablet shows.
+No off function: a security sensor with an off switch is an easy target and a source of false alarms, and anyone at the sensor could bypass pause (CUS-SNS-007). Storage and shipping use a battery pull-tab. Power off may stay as a debug function in development firmware only.
+<<<
 
 [REQUIREMENT]
 UID: CUS-SNS-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Warn when a sensor is broken
 STATEMENT: >>>
 The user shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) when a sensor finds that it can no longer detect properly, with advice to restart it by taking out its battery or to replace it. A fault shall cause no alarm.

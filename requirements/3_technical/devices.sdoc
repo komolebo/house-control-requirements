@@ -31,7 +31,7 @@ TITLE: Pairing window
 STATEMENT: >>>
 A sensor that is not paired shall open its pairing window for 10 minutes after:
 
-- a short button press;
+- a short button press, except on the smart plug, where it switches the plug ([LINK: DEV-OSN-009, DEV-OSN-009]);
 - every power-on (pull-tab removed, or battery taken out and in);
 - a factory reset ([LINK: DEV-SNS-008, DEV-SNS-008]).
 
@@ -261,7 +261,7 @@ TITLE: Button
 STATEMENT: >>>
 The sensor shall debounce its button for 50 ms, then:
 
-- a short press shall start the pairing window, if the sensor is not paired ([LINK: DEV-DVC-001, DEV-DVC-001]);
+- a short press shall start the pairing window, if the sensor is not paired ([LINK: DEV-DVC-001, DEV-DVC-001]); on the smart plug it shall switch the plug instead ([LINK: DEV-OSN-009, DEV-OSN-009]);
 - a press of 10 seconds shall start a factory reset ([LINK: DEV-SNS-008, DEV-SNS-008]).
 
 The product firmware shall have no power-off function.
@@ -281,7 +281,7 @@ On a factory reset the sensor shall, in this order:
 2. delete its keys, settings and kept reports;
 3. restart and open the pairing window ([LINK: DEV-DVC-001, DEV-DVC-001]).
 <<<
-COMMENT: No report to the tablet, so the user never waits: opening the case to reach the button has already reported tamper.
+COMMENT: No report to the tablet, so the user never waits: on a battery-powered sensor, opening the case to reach the button has already reported tamper.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-012
@@ -608,7 +608,8 @@ A press of the smart plug's outside button, or a change of the relay's wall swit
 
 - Both inputs shall be debounced for 50 ms.
 - After every switching, by hand or by command, the device shall report its real state to core as an event ([LINK: DEV-SNS-005, DEV-SNS-005]).
-- The outside button shall never start pairing or a factory reset.
+- On the smart plug, a press of 10 seconds shall start a factory reset ([LINK: DEV-SNS-008, DEV-SNS-008]); a short press shall never start pairing.
+- The relay's wall switch input shall never start pairing or a factory reset.
 <<<
 COMMENT: A gas alarm blocks only commands from the tablet (CORE-SNS-016), not switching by hand. The gas alarm tells people not to switch anything.
 RELATIONS:
@@ -616,6 +617,8 @@ RELATIONS:
   VALUE: SYS-OSN-001
 - TYPE: Parent
   VALUE: SYS-OSN-002
+- TYPE: Parent
+  VALUE: SYS-SNS-012
 
 [REQUIREMENT]
 UID: DEV-OSN-010
@@ -777,7 +780,16 @@ RELATIONS:
 UID: DEV-PCB-007
 STATUS: Draft
 TITLE: Buttons
-STATEMENT: The sensor PCB shall have one push-button, read by the MCU, reachable only with the case open, behind the tamper switch. It shall have no hardware power switch; a battery pull-tab is used for storage and shipping. The smoke and gas sensor PCBs shall have a second push-button, reachable from the outside, for test and hush, and the smart plug PCB one for switching by hand.
+STATEMENT: >>>
+The sensor PCB shall have one push-button, read by the MCU:
+
+- on battery-powered sensors, reachable only with the case open, behind the tamper switch;
+- on the smart plug, relay and valve, reachable from the outside and insulated from mains voltage.
+
+The smoke and gas sensor PCBs shall have a second push-button, reachable from the outside, for test and hush.
+
+There shall be no hardware power switch; battery-powered sensors use a battery pull-tab for storage and shipping.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-012
