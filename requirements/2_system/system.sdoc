@@ -1398,7 +1398,7 @@ An alarm shall stay active until someone acknowledges it or disarms.
 
 - Silencing shall stop the siren and the buzzers of the leak sensors the tablet can reach, but keep the alarm active; a new detection shall sound again.
 - Smoke and gas sensors cannot be silenced from the tablet ([LINK: SYS-OSN-009, SYS-OSN-009], [LINK: SYS-OSN-011, SYS-OSN-011]).
-- Silencing and acknowledging shall need the home security permission or the admin PIN, and be recorded.
+- Silencing and acknowledging shall need the home security permission or the admin PIN, and be recorded. A local user's code shall allow silencing only ([LINK: SYS-OWN-019, SYS-OWN-019]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2332,7 +2332,9 @@ RELATIONS:
 UID: SYS-OWN-014
 STATUS: Draft
 TITLE: Home security permission
-STATEMENT: The tablet and the cloud shall allow arming, disarming, pausing and resuming sensors, running a walk test, and changing "Pets in this room", sensitivity, entry path and door or window, only to users with the home security permission, or at the tablet with the admin PIN. The panic button in the web app shall need the same permission.
+STATEMENT: >>>
+The tablet and the cloud shall allow arming, disarming, silencing and acknowledging an alarm, acknowledging a warning to review, pausing and resuming sensors, running a walk test, and changing "Pets in this room", sensitivity, entry path and door or window, only to users with the home security permission, or at the tablet with the admin PIN. The panic button in the web app shall need the same permission. Local users have their own limits ([LINK: SYS-OWN-019, SYS-OWN-019]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-010
@@ -2353,7 +2355,7 @@ RELATIONS:
 UID: SYS-OWN-016
 STATUS: Draft
 TITLE: Edit devices and rooms permission
-STATEMENT: The tablet shall allow renaming devices, managing rooms, and changing climate limits, motion notifications and the power-cut setting of a plug or relay only to users with the edit devices and rooms permission. Adding, removing and resetting devices shall still need the admin PIN or OWNER approval.
+STATEMENT: The tablet shall allow renaming devices, managing rooms, creating and changing routines, and changing climate limits, motion notifications and the power-cut setting of a plug or relay only to users with the edit devices and rooms permission. Adding, removing and resetting devices shall still need the admin PIN or OWNER approval.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-012

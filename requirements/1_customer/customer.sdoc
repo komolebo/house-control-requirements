@@ -1079,6 +1079,7 @@ A siren shall sound when an alarm starts ([LINK: CUS-ALM-004, CUS-ALM-004]). The
 - "Silence" shall stop the siren.
 - "Acknowledge" shall end the alarm.
 - Both shall need the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]) or the admin PIN at the tablet ([LINK: CUS-ACC-002, CUS-ACC-002]), and in the web app the user's personal code ([LINK: CUS-OWN-013, CUS-OWN-013]).
+- A local user's code ([LINK: CUS-OWN-014, CUS-OWN-014]) shall allow "Silence" at the tablet, but not "Acknowledge".
 - Disarming the home shall also acknowledge an alarm caused while it was armed.
 <<<
 COMMENT: Open: where the siren sounds (tablet speaker, a separate siren, the sensors' own beepers); whether a country's noise rules need a shorter time than 3 minutes.
@@ -1763,29 +1764,35 @@ This table is only an overview of the rules in [LINK: CUS-OWN-002, CUS-OWN-002],
 
 [REQUIREMENT]
 UID: CUS-OWN-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Add a tablet to my account
-STATEMENT: The user shall be able to add a tablet to their account in the web app, using the tablet's SN and a one-time code that the tablet shows after the admin PIN is entered. The user shall be able to type them in, or scan the QR code shown on the tablet's screen, which holds both.
-COMMENT: The SN alone is not enough, since it is printed on the box.
+STATEMENT: >>>
+The user shall be able to add a tablet to their account in the web app, using the tablet's SN and a one-time code that the tablet shows after the admin PIN is entered. The user shall be able to type them in, or scan the QR code shown on the tablet's screen, which holds both.
+<<<
+COMMENT: >>>
+The SN alone is not enough, since it is printed on the box.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
 
 [REQUIREMENT]
 UID: CUS-OWN-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Invite a person
 STATEMENT: >>>
-An OWNER shall be able to invite a person to the tablet by email, choosing their role and what they may do ([LINK: CUS-OWN-009, CUS-OWN-009]). The person shall get access only after accepting the invite. Nobody shall be able to join a tablet that already has OWNERs without an invite.
+An OWNER shall be able to invite a person to the tablet by email, choosing their role and what they may do ([LINK: CUS-OWN-009, CUS-OWN-009]). The person shall get access only after accepting the invite. An invite shall expire after 7 days, and an OWNER shall be able to cancel it before. Nobody shall be able to join a tablet that already has OWNERs without an invite.
 <<<
-COMMENT: Accepting is needed also for people who already have an account, so nobody is added to a home (and its alarms) without agreeing.
+COMMENT: >>>
+Accepting is needed also for people who already have an account, so nobody is added to a home (and its alarms) without agreeing.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
 
 [REQUIREMENT]
 UID: CUS-OWN-003
-STATUS: Draft
+STATUS: Approved
 TITLE: See who has access
 STATEMENT: >>>
 An OWNER shall be able to see every user who has access to the tablet. Local users ([LINK: CUS-OWN-014, CUS-OWN-014]) shall appear in the same list, marked as local users.
@@ -1795,13 +1802,15 @@ A MEMBER shall see only the names, pictures and roles of the other users. A GUES
 
 [REQUIREMENT]
 UID: CUS-OWN-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Change user rights
-STATEMENT: An OWNER shall be able to change what other users may do on the tablet. Changing another OWNER's role shall need the admin PIN on the tablet, as adding an OWNER does.
+STATEMENT: >>>
+An OWNER shall be able to change what other users may do on the tablet. Changing another OWNER's role shall need the admin PIN on the tablet, as adding an OWNER does.
+<<<
 
 [REQUIREMENT]
 UID: CUS-OWN-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Remove a user
 STATEMENT: >>>
 An OWNER shall be able to remove a user's access to the tablet. Removing a MEMBER or GUEST shall be possible from the tablet or the web app; removing another OWNER shall need the admin PIN on the tablet, as adding an OWNER does. A removed user shall get an information notification ([LINK: CUS-NTF-001, CUS-NTF-001]). Local users are removed as described in [LINK: CUS-OWN-014, CUS-OWN-014].
@@ -1809,7 +1818,7 @@ An OWNER shall be able to remove a user's access to the tablet. Removing a MEMBE
 
 [REQUIREMENT]
 UID: CUS-OWN-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Leave a tablet
 STATEMENT: >>>
 Any user, an OWNER included, shall be able to leave a tablet. When the last OWNER leaves, the tablet is unlinked from the cloud ([LINK: SYS-ACC-034, SYS-ACC-034]).
@@ -1817,27 +1826,33 @@ Any user, an OWNER included, shall be able to leave a tablet. When the last OWNE
 
 [REQUIREMENT]
 UID: CUS-OWN-007
-STATUS: Draft
+STATUS: Approved
 TITLE: MEMBER
-STATEMENT: An OWNER shall be able to give a household member, such as a family member, lasting access to the home as a MEMBER.
+STATEMENT: >>>
+An OWNER shall be able to give a household member, such as a family member, lasting access to the home as a MEMBER.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
 
 [REQUIREMENT]
 UID: CUS-OWN-008
-STATUS: Draft
+STATUS: Approved
 TITLE: GUEST
-STATEMENT: An OWNER shall be able to give a visitor, such as a cleaner or a babysitter, limited access to the home as a GUEST, until a date and time the OWNER sets.
+STATEMENT: >>>
+An OWNER shall be able to give a visitor, such as a cleaner or a babysitter, limited access to the home as a GUEST, until a date and time the OWNER sets.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
 
 [REQUIREMENT]
 UID: CUS-OWN-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Choose what each person may do
-STATEMENT: An OWNER shall be able to choose, for each MEMBER and GUEST, whether they may control home security, control the home when away, and change devices and rooms. A new MEMBER shall get all three allowed and a new GUEST none, until an OWNER changes them.
+STATEMENT: >>>
+An OWNER shall be able to choose, for each MEMBER and GUEST, whether they may control home security, control the home when away, and change devices and rooms. A new MEMBER shall get all three allowed and a new GUEST none, until an OWNER changes them.
+<<<
 COMMENT: >>>
 Permissions are per person, not fixed per role, so a child can be a MEMBER with some permissions off.
 Later: a permission for cameras, added together with the cameras.
@@ -1848,19 +1863,40 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OWN-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Permission: home security
-STATEMENT: A person with the home security permission shall be able to arm and disarm the alarm, to pause and resume sensors, to change the sensor settings that affect the alarm ("Pets in this room", sensitivity, entry path, door or window), to run a walk test and to use the panic button in the web app.
-COMMENT: The permissions apply to what a person does through their account. At the tablet itself, security actions are protected by the admin PIN (CUS-ACC-002).
+STATEMENT: >>>
+A person with the home security permission shall be able to:
+
+- arm and disarm the home ([LINK: CUS-ALM-001, CUS-ALM-001]);
+- silence and acknowledge an alarm ([LINK: CUS-ALM-005, CUS-ALM-005]), and acknowledge a warning to review ([LINK: CUS-NTF-001, CUS-NTF-001]);
+- pause and resume sensors ([LINK: CUS-SNS-007, CUS-SNS-007]);
+- change the sensor settings that affect the alarm: "Pets in this room", sensitivity, entry path, door or window;
+- run a walk test ([LINK: CUS-MOT-008, CUS-MOT-008]);
+- use the panic button in the web app ([LINK: CUS-ALM-007, CUS-ALM-007]).
+<<<
+COMMENT: >>>
+At the tablet the person proves who they are with their personal code (CUS-OWN-013). The admin PIN (CUS-ACC-002) allows these actions without any permission.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-009
 
 [REQUIREMENT]
 UID: CUS-OWN-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Permission: remote control
-STATEMENT: A person with the remote control permission shall be able to do from away everything they may do at home, including watching the home's cameras. Without it, they shall still get notifications but shall not be able to control the home from away.
+STATEMENT: >>>
+A person with the remote control permission shall be able to do from away what they may do at home, such as switching devices and whatever their other permissions allow. Without it, they shall still get notifications but shall not be able to control the home from away.
+
+Possible only at the tablet, also with this permission, are:
+
+- the tablet's own settings, such as language, theme, screen, sound and weather;
+- everything that needs the admin PIN ([LINK: CUS-ACC-002, CUS-ACC-002]), unless a requirement gives an OWNER another way in the web app.
+<<<
+COMMENT: >>>
+Later: watching the home's cameras from away (CUS-CAM).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-009
@@ -1869,10 +1905,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OWN-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Permission: edit devices and rooms
 STATEMENT: >>>
-A person with the edit devices and rooms permission shall be able to rename devices, create and rename rooms, move devices between rooms, and change the settings that do not affect the alarm (climate limits, motion notifications, what a plug or relay does after a power cut). Adding and removing devices shall stay protected by the admin PIN or an OWNER's approval ([LINK: CUS-DVC-001, CUS-DVC-001], [LINK: CUS-DVC-007, CUS-DVC-007]); resetting devices by the admin PIN.
+A person with the edit devices and rooms permission shall be able to rename devices, create and rename rooms, move devices between rooms, create and change routines ([LINK: CUS-RTN-007, CUS-RTN-007]), and change the settings that do not affect the alarm (climate limits, motion notifications, what a plug or relay does after a power cut). Adding and removing devices shall stay protected by the admin PIN or an OWNER's approval ([LINK: CUS-DVC-001, CUS-DVC-001], [LINK: CUS-DVC-007, CUS-DVC-007]); resetting devices by the admin PIN.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1882,11 +1918,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OWN-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Personal codes at the tablet
 STATEMENT: >>>
 Each user shall be able to set a personal code for the tablet.
 
+- The user shall set the code in the web app, while the tablet is online. At the tablet, a first code or a replacement for a forgotten one shall need the admin PIN.
 - At the tablet, a personal code shall allow what that person's permissions allow, such as arming and disarming with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]).
 - The history shall show whose code was used.
 - A GUEST's code shall stop working when their access ends, and a removed user's code at once.
@@ -1895,7 +1932,9 @@ Each user shall be able to set a personal code for the tablet.
 
 The admin PIN ([LINK: CUS-ACC-002, CUS-ACC-002]) stays for setup and admin actions.
 <<<
-COMMENT: The tablet is shared and does not know who stands in front of it; otherwise everyone at home would share the admin PIN. People without an account use local users (CUS-OWN-014).
+COMMENT: >>>
+The tablet is shared and does not know who stands in front of it; otherwise everyone at home would share the admin PIN. People without an account use local users (CUS-OWN-014).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-009
@@ -1904,7 +1943,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OWN-014
-STATUS: Draft
+STATUS: Approved
 TITLE: Local users
 STATEMENT: >>>
 The local admin shall be able to add local users at the tablet for people at home who have no account, such as grandparents or a cleaner.
@@ -1919,7 +1958,9 @@ The local admin shall be able to add local users at the tablet for people at hom
 
 People who want more rights or remote access shall use an account ([LINK: CUS-OWN-013, CUS-OWN-013]).
 <<<
-COMMENT: Who did it matters for security actions, so people without an account get a name too. Local users are not cloud users: no role, no permissions, no remote access. Temporary visitors with remote needs use a GUEST account.
+COMMENT: >>>
+Who did it matters for security actions, so people without an account get a name too. Local users are not cloud users: no role, no permissions, no remote access. Temporary visitors with remote needs use a GUEST account.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-009
@@ -1928,7 +1969,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-OWN-015
-STATUS: Draft
+STATUS: Approved
 TITLE: Name in this home
 STATEMENT: >>>
 An OWNER shall be able to give any user of the home, also themself, a "name in this home", such as "Anna".
@@ -1942,7 +1983,9 @@ An OWNER shall be able to give any user of the home, also themself, a "name in t
 
 Local users are renamed as described in [LINK: CUS-OWN-014, CUS-OWN-014].
 <<<
-COMMENT: People choose their account names themselves, and a funny or wrong name does not say who confirmed an alarm or disarmed the home.
+COMMENT: >>>
+People choose their account names themselves, and a funny or wrong name does not say who confirmed an alarm or disarmed the home.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-003
