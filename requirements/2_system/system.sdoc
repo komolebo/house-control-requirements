@@ -755,7 +755,7 @@ STATEMENT: Devices from other makers controlled through the tablet. Later: not i
 
 [REQUIREMENT]
 UID: SYS-INT-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Third-party control
 STATEMENT: Later: the tablet shall control supported third-party devices through their own interfaces.
 RELATIONS:
@@ -768,7 +768,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-INT-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Real or assumed state
 STATEMENT: Later: for each third-party device the tablet shall store whether its state is reported by the device or assumed from the last command, and the interfaces shall show which.
 RELATIONS:
