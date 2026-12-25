@@ -676,7 +676,7 @@ PROTO.1 shall have these messages for the tablet's settings:
 - settings.clock: set the date and time by hand, only without internet;
 - settings.about: the data of [LINK: SYS-SET-006, SYS-SET-006];
 - settings.idle: the screen has not been touched for the dimming time, or is touched again ([LINK: FRONT-PLT-008, FRONT-PLT-008]);
-- settings.reset: factory reset, always with the admin PIN in the message ([LINK: SYS-SET-010, SYS-SET-010]).
+- settings.reset: factory reset, always with the admin PIN in the message, refused unless the home is disarmed ([LINK: SYS-SET-010, SYS-SET-010]).
 
 Who may send them:
 

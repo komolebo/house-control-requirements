@@ -2092,7 +2092,7 @@ STATEMENT: Setting up the tablet, connecting it, its own settings, backup, and r
 
 [REQUIREMENT]
 UID: CUS-SET-001
-STATUS: Draft
+STATUS: Approved
 TITLE: First setup
 STATEMENT: >>>
 When the tablet starts for the first time, it shall guide the user through:
@@ -2120,13 +2120,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SET-014
-STATUS: Draft
+STATUS: Approved
 TITLE: Cloud account in settings
 STATEMENT: >>>
 The tablet's settings shall have a "Cloud account" item. It shall show:
 
 - the link state: Not linked, Linked (with the OWNERs' names) or Locked ([LINK: CUS-SET-011, CUS-SET-011]);
-- when not linked, a "Link account" button, which needs the admin PIN ([LINK: CUS-OWN-001, CUS-OWN-001]).
+- when not linked, a "Link account" button, which needs the admin PIN ([LINK: CUS-OWN-001, CUS-OWN-001]);
+- when locked, an "Unlock" button ([LINK: CUS-SET-011, CUS-SET-011]).
 
 Features that need an account, such as the weather ([LINK: CUS-HOM-005, CUS-HOM-005]), shall offer to link one and open this item. The home screen shall have no link button.
 <<<
@@ -2136,7 +2137,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SET-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Use Ethernet
 STATEMENT: The user shall be able to connect the tablet to the internet by Ethernet.
 RELATIONS:
@@ -2145,7 +2146,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SET-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Use Wi-Fi
 STATEMENT: The user shall be able to connect the tablet to the internet by Wi-Fi.
 RELATIONS:
@@ -2154,7 +2155,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SET-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Use mobile network
 STATEMENT: >>>
 The user shall be able to connect the tablet to the internet by mobile network. When the tablet also uses Wi-Fi or Ethernet, the mobile network shall serve as a backup: if the main connection is lost, alarms and alarm SMS shall still be sent over it ([LINK: CUS-ALM-009, CUS-ALM-009]).
@@ -2169,7 +2170,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SET-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Which connection is used
 STATEMENT: >>>
 When several connections are available, the tablet shall use Ethernet first, then Wi-Fi, then the mobile network, and switch automatically when one fails. Changing network settings shall need the admin PIN ([LINK: CUS-ACC-002, CUS-ACC-002]).
@@ -2180,7 +2181,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SET-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Date and time
 STATEMENT: The tablet shall set its date and time automatically from the internet and let the user choose the time zone. Without internet, the user shall be able to set the date and time by hand.
 COMMENT: Routines, reminders, history and statistics depend on the right time.
@@ -2190,7 +2191,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SET-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Display and sound
 STATEMENT: The user shall be able to set the tablet's screen brightness, when the screen dims or turns off, a darker screen at night, and the sound volume. Alarms shall always sound at full volume.
 COMMENT: >>>
@@ -2203,7 +2204,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SET-008
-STATUS: Draft
+STATUS: Approved
 TITLE: About this tablet
 STATEMENT: >>>
 The tablet shall show its SN (used to add it to an account, [LINK: CUS-OWN-001, CUS-OWN-001]), its software versions and its current connection.
@@ -2214,7 +2215,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SET-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Help and user guide
 STATEMENT: >>>
 There shall be a user guide on the web and built-in help on the tablet; the help on the tablet shall work without internet. Both shall be available in every language of the product and shall cover at least:
@@ -2233,7 +2234,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SET-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Backup and restore
 STATEMENT: >>>
 When the tablet is linked to an account, it shall back up its devices, rooms, routines, settings and calendar to the cloud automatically, at least daily and after changes. The admin PIN, codes and stored passwords shall never be backed up.
@@ -2256,14 +2257,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SET-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Factory reset
 STATEMENT: >>>
 The user shall be able to reset the tablet to factory settings. A reset shall clear the admin PIN, all users and their roles, the link to the cloud, and the home's data: paired devices, rooms, routines, history, calendar and settings, including Wi-Fi.
 
 **With the admin PIN:**
 
-- from the settings screen, a reset shall need the admin PIN;
+- from the settings screen, a reset shall need the admin PIN and be possible only while the home is disarmed; otherwise the tablet shall ask to disarm first;
 - after a reset with the PIN, all memberships and cloud backups shall be removed ([LINK: CUS-SET-009, CUS-SET-009]).
 
 **Without the admin PIN:**
@@ -2286,7 +2287,7 @@ The reset notification closes the tampering warning, which otherwise could never
 
 [REQUIREMENT]
 UID: CUS-SET-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Anti-theft lock
 STATEMENT: >>>
 If the tablet was linked to the cloud and is factory reset without the PIN ([LINK: CUS-SET-010, CUS-SET-010]), the cloud shall keep it linked to its users but locked. A restart or a factory reset with the PIN shall not lock it.
@@ -2312,7 +2313,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SET-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Recovery code and release by the service operator
 STATEMENT: >>>
 If no former OWNER can unlock a locked tablet ([LINK: CUS-SET-011, CUS-SET-011]), for example because the only OWNER lost access to their password and email, the owner shall be able to unlock it with a recovery code.
@@ -2336,7 +2337,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-SET-015
-STATUS: Draft
+STATUS: Approved
 TITLE: Release a tablet
 STATEMENT: >>>
 An OWNER, or a former OWNER of a locked tablet, shall be able to release the tablet from the web app, also while it is offline, for example after selling it without a factory reset:

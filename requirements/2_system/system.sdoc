@@ -2715,6 +2715,7 @@ TITLE: Factory reset
 STATEMENT: >>>
 The tablet shall offer a reset with the admin PIN in settings and a physical reset without it. Both shall erase all data, the admin PIN and the cloud link.
 
+- The reset in settings shall be refused unless the home is disarmed; the tablet asks to disarm first. The physical reset shall always work.
 - A reset without the PIN shall first raise tablet tampering, tell all sirens to stop (but not while armed or in alarm; then they run to their own time limit) and report the reset to the cloud; the cloud shall then lock the tablet, suspend all memberships ([LINK: SYS-SET-011, SYS-SET-011]) and notify the users.
 - After a reset with the PIN, the cloud shall remove all memberships and notify the former users.
 - If the tablet is offline, it shall keep a signed reset report and any undelivered alarms through the reset and send them at its next connect; the cloud then unlinks it after a reset with the PIN, or locks it after one without.
