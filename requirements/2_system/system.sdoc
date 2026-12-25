@@ -55,7 +55,9 @@ RELATIONS:
 UID: SYS-CTL-004
 STATUS: Approved
 TITLE: Tablet offline in the web app
-STATEMENT: When the cloud has no connection to the tablet, the web app shall show the last known state of each device with its time, mark the home as "Tablet offline" and disable control.
+STATEMENT: >>>
+When the cloud has no connection to the tablet, the web app shall show the last known state of each device with its time, mark the home as "Tablet offline" and disable control. Only the panic button shall keep working ([LINK: SYS-ALM-008, SYS-ALM-008]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
@@ -1442,18 +1444,21 @@ STATEMENT: Sound alarms on danger.
 
 [REQUIREMENT]
 UID: SYS-ALM-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Siren
 STATEMENT: >>>
 The system shall sound the siren for every notification of the kind alarm ([LINK: SYS-NTF-001, SYS-NTF-001]), and for no other kind.
+
+The siren shall stop by itself after 3 minutes, while the alarm stays active ([LINK: SYS-ALM-007, SYS-ALM-007]).
 <<<
+COMMENT: Later: the only exception is the silent alarm of the duress PIN (SYS-ALM-013).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-005
 
 [REQUIREMENT]
 UID: SYS-ALM-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Sensor buzzer
 STATEMENT: A sensor's own buzzer or siren shall sound only for the danger it detects itself or a test with its button, never for other notifications.
 COMMENT: >>>
@@ -1466,15 +1471,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ALM-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Arming modes
 STATEMENT: >>>
-The tablet shall keep the home in one of three modes: disarmed, armed (away) or night.
+The tablet shall keep the home in one of three modes: disarmed, armed (away) or night. It shall always show which mode is on, and when the home is armed with sensors left out ([LINK: SYS-ALM-005, SYS-ALM-005]).
 
-- Arming and disarming shall be possible on the tablet with the admin PIN or a personal code, and from the web app by a user with the home security and remote control permissions.
-- Arming from the web app shall need no code; the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]) is the same as on the tablet.
-- Disarming, silencing and acknowledging from the web app shall need the user's personal code. A user without one shall be told to set it first ([LINK: SYS-OWN-017, SYS-OWN-017]).
-- Every change shall be recorded with who made it and how.
+**At the tablet:** arming and disarming shall need the admin PIN, the personal code of a user with the home security permission ([LINK: SYS-OWN-014, SYS-OWN-014]), or a local user's code ([LINK: SYS-OWN-019, SYS-OWN-019]).
+
+**From the web app**, only for users with the home security and remote control permissions:
+
+- arming shall need no code; the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]) is the same as on the tablet;
+- disarming, silencing and acknowledging shall need the user's personal code. A user without one shall be told to set it first ([LINK: SYS-OWN-017, SYS-OWN-017]).
+
+Every change shall be recorded with who made it and how.
 <<<
 COMMENT: >>>
 The code is asked so that a logged-in phone in the wrong hands cannot disarm with one tap.
@@ -1488,15 +1497,22 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ALM-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Exit and entry delay
 STATEMENT: >>>
-**Exit delay:** after arming, the tablet shall start an exit delay during which motion and opened doors or windows cause no alarm.
+**Exit delay:** after arming, the user has time to leave. During this time motion and opened doors or windows cause no alarm.
 
-**Entry delay:** when a sensor on an entry path detects while armed, or a door or window on an entry path is opened in night mode, the tablet shall start an entry delay and sound the alarm only if the home is not disarmed before it ends.
+**Entry delay:** the user has time to disarm after coming in. If the home is not disarmed before it ends, the tablet shall sound the alarm. The entry delay shall start:
 
-- Both delays shall be 30 seconds by default and can be changed by the local admin.
-- Each contact and motion sensor shall be marked as on the entry path or not: asked when it is added ([LINK: SYS-DVC-015, SYS-DVC-015]), with the default yes for a door and no for a window or motion sensor, and changeable later in its settings.
+- while armed: when any sensor on an entry path detects something;
+- in night mode: when a door or window on an entry path is opened.
+
+**Length:** both delays shall be 30 seconds by default and can be changed by the local admin.
+
+**Entry path:** each contact and motion sensor shall be marked as on the entry path or not:
+
+- asked when it is added ([LINK: SYS-DVC-015, SYS-DVC-015]), with the default yes for a door and no for a window or motion sensor;
+- changeable later in its settings.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1504,10 +1520,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ALM-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Check before arming
 STATEMENT: >>>
-Before arming, the tablet shall list, on its own screen or in the web app, the doors and windows that are open and the sensors that are tampered, offline, faulty, paused, calibrating or updating. With "arm anyway" those sensors shall be excluded from this arming only, and the exclusion recorded. An excluded sensor shall be included again as soon as it returns to normal; any later change shall be handled like any other sensor's event. A door or window that is still open when the exit delay ([LINK: SYS-ALM-004, SYS-ALM-004]) ends shall be excluded in the same way, with a condition notification that names it, unless the user already chose "arm anyway" for it. When a routine arms the home, it shall arm anyway and send a condition notification listing the excluded sensors.
+**Before arming**, the tablet shall list, on its own screen or in the web app:
+
+- doors and windows that are open;
+- sensors that are tampered, offline, faulty, paused, calibrating or updating.
+
+**"Arm anyway"** shall exclude those sensors from this arming only, and the exclusion shall be recorded. An excluded sensor shall be included again as soon as it returns to normal; any later change shall be handled like any other sensor's event.
+
+**A door or window still open when the exit delay ends** ([LINK: SYS-ALM-004, SYS-ALM-004]) shall be excluded in the same way, with a condition notification that names it, unless the user already chose "arm anyway" for it.
+
+**When a routine arms the home**, it shall arm anyway and send a condition notification listing the excluded sensors.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1515,7 +1540,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ALM-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Alarm rules
 STATEMENT: >>>
 The tablet shall decide whether an event starts an alarm from the event type and the mode:
@@ -1536,6 +1561,7 @@ The rules shall run on the tablet only. They are fixed in the tablet software an
 - "Pets in this room" for a motion sensor;
 - the delays ([LINK: SYS-ALM-004, SYS-ALM-004]).
 <<<
+COMMENT: Later: the duress PIN (SYS-ALM-013), whenever it is used, as a silent alarm: notifications only, no siren.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-004
@@ -1544,14 +1570,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ALM-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Alarm state
 STATEMENT: >>>
-An alarm shall stay active until someone acknowledges it or disarms.
+**Silencing** shall stop the siren and the buzzers of the leak sensors the tablet can reach, but keep the alarm active. A new detection shall sound again.
 
-- Silencing shall stop the siren and the buzzers of the leak sensors the tablet can reach, but keep the alarm active; a new detection shall sound again.
-- Smoke and gas sensors cannot be silenced from the tablet ([LINK: SYS-OSN-009, SYS-OSN-009], [LINK: SYS-OSN-011, SYS-OSN-011]).
-- Silencing and acknowledging shall need the home security permission or the admin PIN, and be recorded. A local user's code shall allow silencing only ([LINK: SYS-OWN-019, SYS-OWN-019]).
+**Ending:** an alarm shall stay active until someone acknowledges it. Disarming the home shall also end an alarm that started while it was armed or in night mode, unless a leak, smoke, heat or gas report is among its causes. Such an alarm shall stay active until someone acknowledges it, and the home shall still be disarmed.
+
+**Who may do it:** silencing and acknowledging shall need the home security permission or the admin PIN, and be recorded. A local user's code shall allow silencing only ([LINK: SYS-OWN-019, SYS-OWN-019]).
+
+The own sirens of smoke and gas sensors cannot be silenced from the tablet ([LINK: SYS-OSN-013, SYS-OSN-013]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1559,12 +1587,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ALM-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Panic alarm
 STATEMENT: >>>
-The tablet shall show a panic button. Holding it for 2 seconds shall start an alarm at once, in any mode, without a PIN. The alarm shall be recorded as a panic alarm.
+**At the tablet:** the tablet shall show a panic button. Holding it for 2 seconds shall start an alarm at once, in any mode, without a PIN. The alarm shall be recorded as a panic alarm.
 
-In the web app the button shall work the same way, but only for users with the home security and remote control permissions ([LINK: SYS-OWN-014, SYS-OWN-014], [LINK: SYS-OWN-015, SYS-OWN-015]), and without a personal code. While the tablet is offline, it shall be disabled.
+**In the web app** the button shall work the same way, without a personal code, but only for users with the home security and remote control permissions ([LINK: SYS-OWN-014, SYS-OWN-014], [LINK: SYS-OWN-015, SYS-OWN-015]).
+
+**When the tablet is offline or does not answer**, the button in the web app shall still work:
+
+- the cloud shall send all users of the home an alarm notification that says who pressed it, and that the siren at home may not have sounded;
+- the web app shall say the same to the person who pressed it;
+- when the tablet is back, it shall record the panic alarm, but not start the siren;
+- the alarm shall stay open until someone acknowledges it, which is possible once the tablet is back, because the tablet checks the code.
 <<<
 COMMENT: Held, not tapped, so that nobody starts it by accident.
 RELATIONS:
@@ -1573,7 +1608,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ALM-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Wrong PIN alarm
 STATEMENT: After 3 wrong PIN or personal code entries during the entry delay, the tablet shall start the alarm at once.
 RELATIONS:
@@ -1582,21 +1617,35 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ALM-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Local alarm path
-STATEMENT: Detection, alarm rules and the siren shall run on the tablet, the bridge and the sensors only, with no need for the cloud. The tablet shall keep working on its own battery during a power cut. If the internet is down and the tablet has a mobile connection, it shall send alarm notifications to the cloud over it.
+STATEMENT: >>>
+**Without the cloud:** detection, alarm rules and the siren shall run on the tablet, the bridge and the sensors only. They shall never wait for the cloud.
+
+**Telling the cloud:** a linked tablet shall also send every alarm to the cloud at once, and the cloud shall notify the users. If the cloud cannot be reached, the tablet shall send the alarm as soon as it can.
+
+**Without internet:** if the tablet has a mobile connection, it shall send alarm notifications to the cloud over it.
+
+**Without power:** the tablet shall keep working on its own battery.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-009
 
 [REQUIREMENT]
 UID: SYS-ALM-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet tamper detection
 STATEMENT: >>>
-The tablet shall detect removal from the wall, opening of its case and a reset attempt without the PIN, and treat each as tablet tampering: an alarm when armed or in night mode, a warning to review when disarmed. It shall report the event to the cloud before acting on a reset.
+The tablet shall detect each of these and treat it as tampering with it:
 
-The tablet shall also detect the loss of wall power. This alone is not tampering: it shall raise a warning to review in every mode, without the siren.
+- removal from the wall;
+- opening of its case;
+- a reset attempt without the PIN. It shall report this to the cloud before acting on the reset.
+
+Tampering shall cause an alarm when armed or in night mode, and a warning to review when disarmed.
+
+**Loss of wall power:** the tablet shall detect it too. This alone is not tampering: it shall raise a warning to review in every mode, without the siren.
 <<<
 COMMENT: Open: which sensors the tablet hardware has for this.
 RELATIONS:
@@ -1605,7 +1654,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ALM-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet heartbeat
 STATEMENT: >>>
 A linked tablet shall send a heartbeat to the cloud every 30 seconds, including its arming mode. If heartbeats stop for 2 minutes, the cloud shall send all users:
@@ -1625,9 +1674,9 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ALM-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Duress PIN
-STATEMENT: The tablet shall accept a duress PIN that disarms as usual and, without any visible sign, sends an alarm notification to the other users through the cloud.
+STATEMENT: The tablet shall accept a duress PIN that disarms as usual and, without any visible sign or siren, sends an alarm notification to the other users through the cloud.
 COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
@@ -1635,7 +1684,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ALM-014
-STATUS: Draft
+STATUS: Approved
 TITLE: Emergency contacts
 STATEMENT: The cloud shall call or message the emergency contacts of a tablet when an alarm starts, including people without an account.
 COMMENT: >>>

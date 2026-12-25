@@ -1080,7 +1080,7 @@ A siren shall sound when an alarm starts ([LINK: CUS-ALM-004, CUS-ALM-004]). The
 - "Acknowledge" shall end the alarm.
 - Both shall need the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]) or the admin PIN at the tablet ([LINK: CUS-ACC-002, CUS-ACC-002]), and in the web app the user's personal code ([LINK: CUS-OWN-013, CUS-OWN-013]).
 - A local user's code ([LINK: CUS-OWN-014, CUS-OWN-014]) shall allow "Silence" at the tablet, but not "Acknowledge".
-- Disarming the home shall also acknowledge an alarm caused while it was armed.
+- Disarming the home shall also acknowledge an alarm caused while it was armed, but never a leak, smoke, heat or gas alarm.
 <<<
 COMMENT: Open: where the siren sounds (tablet speaker, a separate siren, the sensors' own beepers); whether a country's noise rules need a shorter time than 3 minutes.
 RELATIONS:
@@ -1107,7 +1107,9 @@ UID: CUS-ALM-007
 STATUS: Approved
 TITLE: Panic button
 STATEMENT: >>>
-The tablet shall have a panic button that starts an alarm at once, without a PIN, when it is held for 2 seconds. The web app shall have it too, for people with the home security and remote control permissions ([LINK: CUS-OWN-010, CUS-OWN-010], [LINK: CUS-OWN-011, CUS-OWN-011]).
+The tablet shall have a panic button that starts an alarm at once, without a PIN, when it is held for 2 seconds.
+
+The web app shall have it too, for people with the home security and remote control permissions ([LINK: CUS-OWN-010, CUS-OWN-010], [LINK: CUS-OWN-011, CUS-OWN-011]). If the tablet is offline, the button in the web app shall still warn all users of the home, and the web app shall say that the siren at home may not have sounded.
 <<<
 COMMENT: For example when someone threatening is at the door. In the web app too, because the tablet may be out of reach, such as from the bedroom.
 RELATIONS:
@@ -1313,7 +1315,7 @@ STATEMENT: >>>
 How a notification ends depends on its kind ([LINK: CUS-NTF-001, CUS-NTF-001]):
 
 - a condition or a request shall stop asking for attention once the reason is gone: another user acted or decided, the situation fixed itself, or the request expired. It shall then stay in the list as resolved, showing who or what resolved it, and its pop-up shall be removed or replaced by a silent "Resolved" one;
-- alarms and warnings to review never clear themselves: they end only when someone acknowledges them, or, for an alarm caused while the home was armed, disarms ([LINK: CUS-ALM-005, CUS-ALM-005]);
+- alarms and warnings to review never clear themselves: they end only when someone acknowledges them, or, where [LINK: CUS-ALM-005, CUS-ALM-005] allows it, disarms;
 - after an alarm has ended, its pop-up shall stay until the user has seen the alarm in their list, and say who ended it and when;
 - information stays in the list as history.
 <<<

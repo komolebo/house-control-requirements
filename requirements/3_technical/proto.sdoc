@@ -1487,6 +1487,7 @@ STATEMENT: >>>
 - remote.request shall carry the tablet's SN and a PROTO.1 request; the cloud passes it on unchanged ([LINK: CLOUD-CTL-001, CLOUD-CTL-001], [LINK: PROTO-CLD-007, PROTO-CLD-007]) and answers with core's PROTO.1 response, unchanged.
 - When the tablet is offline, the cloud shall answer tablet.offline at once ([LINK: CLOUD-CTL-004, CLOUD-CTL-004]).
 - When the tablet does not answer within 10 seconds, the cloud shall answer timeout.
+- alarm.panic is the exception to the two rules above: the cloud shall raise the alarm itself ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]) and answer that it was sent without the tablet.
 - Neither the web app nor the cloud shall resend a remote request by itself.
 <<<
 COMMENT: After a timeout the command may still have been done; the live state shows it.

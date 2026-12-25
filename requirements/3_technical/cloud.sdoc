@@ -77,7 +77,9 @@ RELATIONS:
 UID: CLOUD-CTL-004
 STATUS: Draft
 TITLE: Tablet offline
-STATEMENT: When a tablet's connection drops, the cloud shall tell its open web apps at once, with the time of the last state, and refuse commands for it as "Tablet offline". Commands are never kept to send later.
+STATEMENT: >>>
+When a tablet's connection drops, the cloud shall tell its open web apps at once, with the time of the last state, and refuse commands for it as "Tablet offline". Commands are never kept to send later. The only exception is the panic button ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-004
@@ -130,6 +132,23 @@ RELATIONS:
   VALUE: SYS-IFC-008
 - TYPE: Parent
   VALUE: SYS-PWR-006
+
+[REQUIREMENT]
+UID: CLOUD-ALM-002
+STATUS: Draft
+TITLE: Panic button without the tablet
+STATEMENT: >>>
+When a user with the home security and remote control permissions sends alarm.panic and the tablet is offline, or does not answer within 10 seconds, the cloud shall:
+
+- send all users of the tablet an alarm notification "Panic button pressed", with who pressed it and when, and the note that the siren at home may not have sounded;
+- tell the web app that the alarm was sent without the tablet;
+- tell the tablet at its next connect, so that core records the panic alarm without starting the siren;
+- keep the alarm open until it is acknowledged, in the same way as "Tablet stopped reporting while armed" ([LINK: CLOUD-ALM-001, CLOUD-ALM-001]).
+<<<
+COMMENT: Open: the PROTO.2 message that tells the tablet about it. After a missing answer the tablet may have started the alarm too; two notifications are better than none.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-008
 
 [[/SECTION]]
 

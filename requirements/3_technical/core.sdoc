@@ -1104,7 +1104,9 @@ RELATIONS:
 UID: CORE-ALM-007
 STATUS: Draft
 TITLE: One alarm per incident
-STATEMENT: While an alarm is active, further alarm events shall be added to the same alarm and its notification, not start a new one. A new alarm shall start only after the previous one was acknowledged or the home was disarmed.
+STATEMENT: >>>
+While an alarm is active, further alarm events shall be added to the same alarm and its notification, not start a new one. A new alarm shall start only after the previous one has ended ([LINK: SYS-ALM-007, SYS-ALM-007]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-007
