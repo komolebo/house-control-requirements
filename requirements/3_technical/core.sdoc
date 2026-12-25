@@ -1628,7 +1628,7 @@ STATEMENT: >>>
 A command from the web app uses the same PROTO.1 message as the tablet screen, wrapped in a PROTO.2 message that adds the sender's account ID ([LINK: SYS-CAM-001, SYS-CAM-001]). Core shall:
 
 - pass them through the same command pipeline as local ones ([LINK: CORE-CTL-001, CORE-CTL-001]), with the permission check of [LINK: CORE-OWN-002, CORE-OWN-002];
-- refuse any message that needs the admin PIN;
+- refuse any message that is allowed only at the tablet ([LINK: PROTO-LOC-006, PROTO-LOC-006]), such as one that needs the admin PIN;
 - send the result back on the same connection.
 <<<
 RELATIONS:

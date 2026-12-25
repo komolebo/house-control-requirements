@@ -2927,19 +2927,33 @@ STATEMENT: Reaching home devices and cameras from outside the home.
 
 [REQUIREMENT]
 UID: SYS-CAM-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Remote control messages
-STATEMENT: Remote control shall use the same messages as the tablet's own interface (PROTO.1), carried between the cloud and the tablet over the tablet's outgoing encrypted connection (PROTO.2). The tablet shall check each message against the sender's permissions. Messages that need the admin PIN shall not be accepted remotely.
+STATEMENT: >>>
+**One set of messages:** remote control shall use the same messages as the tablet's own pages (PROTO.1). They shall travel between the cloud and the tablet over the encrypted connection that the tablet opens itself (PROTO.2).
+
+**The tablet decides:** for each remote message, the tablet shall:
+
+- check that the sender has the permission for it ([LINK: SYS-OWN-015, SYS-OWN-015]);
+- refuse it if it is allowed only at the tablet ([LINK: CUS-OWN-011, CUS-OWN-011]), such as one that needs the admin PIN.
+<<<
 COMMENT: Messages instead of forwarding a home device's web page: one protocol for local and remote clients, checked per message type, and no web pages of home devices exposed to the internet. The tablet connects out, so no port is opened in the home router.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
+- TYPE: Parent
+  VALUE: CUS-OWN-011
 
 [REQUIREMENT]
 UID: SYS-CAM-002
-STATUS: Draft
-TITLE: Camera video from away
-STATEMENT: The system shall transfer audio and video between a home camera and the web app.
+STATUS: Approved
+TITLE: Live camera video
+STATEMENT: >>>
+The user shall be able to watch the live video of a home camera, with sound if the camera has it:
+
+- on the tablet;
+- from away in the web app.
+<<<
 COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
@@ -2947,9 +2961,11 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-CAM-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Two-way audio
-STATEMENT: For a camera with a speaker and a microphone, the tablet and the web app shall send the user's voice to the camera while showing its live video.
+STATEMENT: >>>
+If a camera has a speaker and a microphone, the user shall be able to talk through it while watching its live video, on the tablet and in the web app.
+<<<
 COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
@@ -2957,7 +2973,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-CAM-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Camera standards
 STATEMENT: The tablet shall connect to IP cameras over ONVIF and RTSP, so that cameras from different makers can be added.
 COMMENT: >>>
@@ -2970,9 +2986,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-CAM-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Camera motion events
-STATEMENT: The tablet shall receive motion events from a camera and turn them into information notifications, or into alarm events while armed (not in night mode) if the user chose so for that camera.
+STATEMENT: >>>
+When a camera reports motion, the tablet shall:
+
+- send an information notification;
+- cause an alarm, if the user chose so for that camera and the home is armed in away mode. In night mode, camera motion shall never cause an alarm.
+<<<
 COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
@@ -2980,14 +3001,22 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-CAM-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Recording storage
 STATEMENT: >>>
-The tablet shall record camera video on user request, on events or when a routine asks for it ([LINK: SYS-RTN-004, SYS-RTN-004]), and keep recordings for a set time or until storage is full, oldest first.
+**When to record:** the tablet shall record camera video:
+
+- when the user asks for it;
+- on an event, such as motion seen by the camera ([LINK: SYS-CAM-005, SYS-CAM-005]);
+- when a routine asks for it ([LINK: SYS-RTN-004, SYS-RTN-004]).
+
+**How long to keep:** recordings shall be kept for a set time. If the storage is full earlier, the oldest shall be deleted first.
+
+**Watching:** the user shall be able to watch the recordings later.
 <<<
 COMMENT: >>>
 Later: not in the first release.
-Open: where recordings are stored (tablet, camera SD card or cloud) and for how long.
+Open: where recordings are stored (tablet, camera SD card or cloud), for how long, and who may watch them.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2995,12 +3024,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-CAM-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Door intercom
 STATEMENT: >>>
-The tablet shall work as an answering station for a SIP door intercom: ring, show the intercom's video, talk, and open the door if the intercom allows it. In the web app this shall work from away over the remote control messages ([LINK: SYS-CAM-001, SYS-CAM-001]).
+The tablet shall answer a door intercom that uses the SIP standard. When someone rings at the door, the user shall be able to:
+
+- hear the ring and see the intercom's video;
+- talk to the visitor;
+- open the door, if the intercom allows it.
+
+The same shall work from away in the web app.
 <<<
-COMMENT: Later: not in the first release.
+COMMENT: >>>
+Later: not in the first release.
+Open: whether opening the door from away needs the personal code.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-002
