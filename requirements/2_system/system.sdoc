@@ -1706,7 +1706,7 @@ STATEMENT: Messages about events at home and changes to the user's account and t
 
 [REQUIREMENT]
 UID: SYS-NTF-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification kind
 STATEMENT: >>>
 Each notification shall have one of the five kinds of [LINK: CUS-NTF-001, CUS-NTF-001]: alarm, warning to review, condition, request or information. The kind decides how it is shown, whether it must be acknowledged and whether it clears by itself.
@@ -1720,16 +1720,22 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-002
-STATUS: Draft
-TITLE: Read state
-STATEMENT: Each notification shall be new or read for each user. It shall become read when the user opens the notification list.
+STATUS: Approved
+TITLE: Notification list
+STATEMENT: >>>
+**New or read:** each notification shall be new or read for each user. It shall become read when the user opens the notification list. The number of new ones shall be shown.
+
+**Deleting:** a user shall be able to delete one notification or clear the list. This shall change only their own list; it ends no alarm and resolves no condition.
+
+**Keeping:** notifications shall be deleted automatically after 90 days.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-004
 
 [REQUIREMENT]
 UID: SYS-NTF-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Time of the event
 STATEMENT: Each notification shall store the date and time of the event.
 RELATIONS:
@@ -1738,55 +1744,91 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Event type and source
-STATEMENT: Each notification shall store its event type (from a fixed list, such as motion, leak, low battery or sensor offline), the device and room it came from, and any values. The tablet and the web app shall build the text from these in each user's language.
-COMMENT: Notification actions: SYS-NTF-006.
+STATEMENT: >>>
+Each notification shall store:
+
+- its event type, from a fixed list, such as motion, leak, low battery or sensor offline;
+- the device and room it came from;
+- any values, such as a temperature.
+
+The tablet and the web app shall build the text from these in each user's language.
+
+The actions a notification can offer: [LINK: SYS-NTF-006, SYS-NTF-006].
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-002
 
 [REQUIREMENT]
 UID: SYS-NTF-005
-STATUS: Draft
+STATUS: Approved
 TITLE: SMS delivery
-STATEMENT: The cloud shall send an alarm as SMS to every user of the tablet who turned SMS on and has a verified phone number.
+STATEMENT: >>>
+The cloud shall send an alarm as SMS to every user of the tablet who has a verified phone number and has SMS turned on.
+
+- Each user shall be able to turn SMS on or off for themselves. It shall be on by default for OWNERs and off for MEMBERs and GUESTs.
+- No other notification shall be sent by SMS, except the message to the old number when a phone number changes ([LINK: SYS-ACC-012, SYS-ACC-012]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-005
 
 [REQUIREMENT]
 UID: SYS-NTF-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification actions
-STATEMENT: The cloud and the tablet shall attach actions to a notification and offer each action only to users whose permissions allow it. An action that weakens security shall ask for confirmation. When a user takes an action, the result and who took it shall be shown to every receiver of the notification.
+STATEMENT: >>>
+The cloud and the tablet shall attach actions to a notification, such as "Approve", "Open guide" or "Silence".
+
+- Each action shall be offered only to users whose permissions allow it.
+- An action that weakens security shall ask for confirmation. For silencing, acknowledging or disarming, the personal code shall be asked instead ([LINK: SYS-ALM-003, SYS-ALM-003]).
+- When a user takes an action, every receiver of the notification shall see the result and who took it.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-006
 
 [REQUIREMENT]
 UID: SYS-NTF-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Resolving notifications
-STATEMENT: A condition or request shall be marked resolved when its reason is gone (another user acted, the cause fixed itself or it expired), with who or what resolved it. The pop-up of a resolved notification shall be removed, or replaced by a silent "Resolved" one where the browser does not allow removing it. Alarms and warnings to review shall be resolved only by acknowledgement. The pop-up of an ended alarm shall not be removed until that user has opened the notification list; it shall say who ended the alarm and when.
+STATEMENT: >>>
+**A condition or request** shall be marked resolved when its reason is gone: another user acted, the cause fixed itself or it expired. It shall show who or what resolved it. Its pop-up shall be removed, or replaced by a silent "Resolved" one where the browser does not allow removing it.
+
+**An alarm** shall end only as [LINK: SYS-ALM-007, SYS-ALM-007] says. Its pop-up shall stay until that user has opened the notification list, and shall say who ended the alarm and when.
+
+**A warning to review** shall end only when someone acknowledges it.
+
+**Information** shall stay in the list as history.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-007
 
 [REQUIREMENT]
 UID: SYS-NTF-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Grouping
-STATEMENT: Repeats of the same information or alarm notification from the same device shall be grouped into one entry with a count and the latest time, until the user has seen it or a new day starts (midnight, tablet time). Only the first of a group shall send a pop-up or SMS, except alarms, which shall send them every time.
+STATEMENT: >>>
+Repeats of the same information or alarm notification from the same device shall be grouped into one entry with a count and the latest time. Opening the entry shall show every occurrence.
+
+- **A group ends** when the user has seen it, or when a new day starts (midnight, tablet time). The next repeat starts a new group.
+- **Information:** only the first of a group shall send a pop-up.
+- **Alarms:** every new alarm shall send a pop-up and SMS, even if it is in a group.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-008
 
 [REQUIREMENT]
 UID: SYS-NTF-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Pop-up delivery
-STATEMENT: The cloud shall send a pop-up for each new notification to every browser where the user is logged in and has allowed pop-ups. It shall stop when the session in that browser ends.
+STATEMENT: >>>
+The cloud shall send a pop-up for each new notification to every browser where the user is logged in and has allowed pop-ups, also while the web app is closed. It shall stop when the session in that browser ends.
+<<<
 COMMENT: Not every notification sends one: repeats (SYS-NTF-008) and stale ones (CORE-NTF-008) do not.
 RELATIONS:
 - TYPE: Parent
@@ -1794,7 +1836,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-NTF-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Who gets a notification
 STATEMENT: >>>
 The tablet shall choose the receivers of a notification about the home by its kind:
