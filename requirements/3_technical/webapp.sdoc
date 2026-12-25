@@ -400,7 +400,7 @@ When a user sets their own personal code, or an OWNER sets a code for a local us
 - offer it only while the tablet is online;
 - send it in the secret field ([LINK: PROTO-LOC-013, PROTO-LOC-013]) and then forget it; it shall never be in browser storage, a page address or an error report.
 
-A code entered to disarm, silence or pause shall also be hidden, sent in the secret field and then forgotten.
+A code entered to disarm, silence, acknowledge or pause shall also be hidden, sent in the secret field and then forgotten.
 <<<
 RELATIONS:
 - TYPE: Parent

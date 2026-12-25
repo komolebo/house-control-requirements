@@ -111,16 +111,18 @@ TITLE: Missed heartbeats
 STATEMENT: >>>
 The cloud shall keep, for each linked tablet, the time of its last message and the arming mode from its last heartbeat ([LINK: CORE-CLD-005, CORE-CLD-005]). After 2 minutes with no message, it shall send all users of the tablet:
 
-- when the mode was armed, night, entry delay or alarm: an alarm notification "Tablet stopped reporting while armed";
-- when it was disarmed or exit delay: a condition notification "Tablet offline".
+- when the mode was armed, entry delay or alarm: an alarm notification "Tablet stopped reporting while armed";
+- when it was disarmed, night or exit delay: a condition notification "Tablet offline".
 
 Also:
 
 - a planned restart announced by the tablet extends the wait by its announced length;
 - after a shutdown signal ([LINK: PROTO-CLD-012, PROTO-CLD-012]), the cloud does not send "Tablet stopped reporting while armed" until the tablet has connected again;
 - when the tablet connects again, the cloud resolves "Tablet offline" and tells the users it is back;
+- it adds the time the tablet came back to "Tablet stopped reporting while armed" and keeps that alarm open until a user with the home security permission acknowledges it and the tablet has confirmed their personal code;
 - after the cloud's own restart, every tablet gets 2 minutes to reconnect before anything is raised.
 <<<
+COMMENT: Open: the PROTO.2 message with which the tablet confirms the code for an alarm it does not know itself.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-012
@@ -338,7 +340,7 @@ TITLE: One-time links and codes
 STATEMENT: >>>
 Every reset link, email verification link and SMS code shall be random, stored only as a hash and work once:
 
-- reset link or code: 1 hour; the answer is the same whether or not the account exists; a reset by phone also needs a code sent to the email;
+- reset link, sent only by email: 1 hour; the answer is the same whether or not the account exists;
 - email verification link: 24 hours; a new one cancels the older ones;
 - SMS code: 10 minutes.
 <<<
@@ -358,7 +360,7 @@ RELATIONS:
 UID: CLOUD-ACC-008
 STATUS: Draft
 TITLE: Contacts
-STATEMENT: The cloud shall store emails in lower case and phone numbers in E.164 form, keep each verified one unique, and use only verified ones for login and recovery.
+STATEMENT: The cloud shall store emails in lower case and phone numbers in E.164 form, keep each verified one unique, and use only verified ones: the email for login and password reset, the phone for login and SMS.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-028
@@ -408,7 +410,7 @@ RELATIONS:
 UID: CLOUD-ACC-012
 STATUS: Draft
 TITLE: Google sign-in
-STATEMENT: The cloud shall use the OpenID Connect authorization code flow with PKCE, check the ID token, and link a Google login to the account with the same verified email.
+STATEMENT: The cloud shall use the OpenID Connect authorization code flow with PKCE, check the ID token, and link a Google login to the account with the same email. If that account never verified the email, the cloud shall first delete its password and sessions.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-036

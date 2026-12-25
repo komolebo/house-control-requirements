@@ -130,7 +130,7 @@ UID: CORE-DVC-002
 STATUS: Draft
 TITLE: Search window
 STATEMENT: >>>
-Core shall tell the bridge to search for devices only when the user starts the search at the tablet, and shall stop the search after a set time (for example 60 seconds). Core shall recognise each device found from the type and model in its advertisement ([LINK: PROTO-BLE-004, PROTO-BLE-004]) and offer only supported models.
+Core shall tell the bridge to search for devices only when the user starts the search at the tablet, and shall stop the search after 60 seconds. Core shall recognise each device found from the type and model in its advertisement ([LINK: PROTO-BLE-004, PROTO-BLE-004]) and offer only supported models.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -255,7 +255,7 @@ STATEMENT: >>>
 Core shall send an on or off command to a switching device through the bridge and mark the device as "switching" until the device reports its real new state.
 
 - Commands to the same device shall be handled one at a time; a newer command shall replace one still waiting.
-- If no confirmation arrives within a set time (for example 5 seconds), core shall read the device's state once:
+- If no confirmation arrives within 5 seconds, core shall read the device's state once:
 
   - if the device answers, core shall show that state and report the command as done or failed accordingly;
   - if it does not answer, core shall report the command as failed and show the state as unknown until the device reports again.
@@ -307,19 +307,25 @@ RELATIONS:
 UID: CORE-DVC-014
 STATUS: Draft
 TITLE: Changes need permission
-STATEMENT: Core shall accept renaming devices, editing rooms, moving devices and changing favourites only with the edit devices and rooms permission or the admin PIN, and shall record who made each change.
+STATEMENT: >>>
+Core shall accept renaming devices, editing rooms, moving devices and changing favourites only with the edit devices and rooms permission or the admin PIN, and shall record who made each change. For the settings of a device or room, the permission shall be as in [LINK: SYS-OWN-014, SYS-OWN-014] and [LINK: SYS-OWN-016, SYS-OWN-016].
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-013
 - TYPE: Parent
   VALUE: SYS-HOM-003
+- TYPE: Parent
+  VALUE: SYS-OWN-014
+- TYPE: Parent
+  VALUE: SYS-OWN-016
 
 [REQUIREMENT]
 UID: CORE-DVC-015
 STATUS: Draft
 TITLE: Remove a device
 STATEMENT: >>>
-Core shall remove a device only when a person asks for it (admin PIN at the tablet, or an OWNER from the web app). Core shall then:
+Core shall remove a device only when a person asks for it (admin PIN at the tablet, or an OWNER from the web app), and shall refuse it while the home is armed, also in night mode. Core shall then:
 
 1. tell the device to forget its keys and disconnect it; if the device cannot be reached, remove it anyway;
 2. delete its settings, and its keys from BlueZ's storage ([LINK: PROTO-BRG-005, PROTO-BRG-005]);
@@ -379,7 +385,7 @@ RELATIONS:
 UID: CORE-STA-002
 STATUS: Draft
 TITLE: Who can see statistics
-STATEMENT: Core shall refuse chart requests from the web app for GUESTs, and for motion and security history without the home security permission.
+STATEMENT: Core shall refuse all chart requests from the web app for GUESTs. Core shall refuse charts of motion, alarms and arming without the home security permission, also at the tablet, unless the local admin is logged in.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-004
@@ -387,8 +393,8 @@ RELATIONS:
 [REQUIREMENT]
 UID: CORE-STA-003
 STATUS: Draft
-TITLE: Appliance on-time and energy
-STATEMENT: Core shall count the daily on-time of each smart plug and relay from its state, and its energy use if the plug reports power.
+TITLE: Appliance on-time
+STATEMENT: Core shall count the daily on-time of each smart plug and relay from its state.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-005
@@ -444,13 +450,12 @@ STATEMENT: >>>
 Core shall record:
 
 - on and off states, arming changes and alarms when they change;
-- temperature and humidity when they change by more than a set step (for example 0.2 °C or 1%) and at least every 15 minutes;
+- every temperature and humidity report of a climate sensor, which reports only real changes and otherwise every 10 minutes ([LINK: DEV-OSN-005, DEV-OSN-005]);
 - battery levels once a day;
 - motion as counts: core shall count motion reports per sensor in memory and write one row per sensor per batch slot (sensor, slot start and end, count), skipping slots without motion, and reset the counter.
 
 Motion while the home is armed is an alarm event and is written at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1); the time of the last motion is kept only in memory.
 <<<
-COMMENT: Open: steps and intervals per reading.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-001
@@ -459,7 +464,7 @@ RELATIONS:
 UID: CORE-HST-004
 STATUS: Draft
 TITLE: Hourly summary
-STATEMENT: Once an hour, core shall turn raw records older than the raw period (for example 7 days) into hourly values: minimum, average and maximum for readings, counts for events and on-time for switches, and then delete those raw records.
+STATEMENT: Once an hour, core shall make the hourly values of the last hour: minimum, average and maximum for readings, counts for events and on-time for switches. It shall delete raw records older than 7 days.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-001
@@ -468,7 +473,7 @@ RELATIONS:
 UID: CORE-HST-005
 STATUS: Draft
 TITLE: Nightly clean-up
-STATEMENT: Core shall delete history older than the retention period (for example 90 days) every night, in small chunks, so that the tablet never stalls.
+STATEMENT: Core shall delete history older than 90 days every night, in small chunks, so that the tablet never stalls.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-006
@@ -525,9 +530,10 @@ TITLE: Routine rules check
 STATEMENT: >>>
 Core shall check every new or changed routine before storing it, by the same rules whether it comes from the tablet or from the web app:
 
-- the user has the edit devices and rooms permission;
+- the user has the edit devices and rooms permission, and for a routine that arms the home also the home security permission ([LINK: SYS-RTN-008, SYS-RTN-008]);
 - every device it names exists;
-- it has no forbidden action ([LINK: SYS-RTN-005, SYS-RTN-005]).
+- it has no forbidden action ([LINK: SYS-RTN-005, SYS-RTN-005]);
+- a new routine does not exceed the limit of 50 ([LINK: SYS-RTN-006, SYS-RTN-006]).
 
 A routine that fails a check shall be refused with the reason, and nothing shall be stored.
 <<<
@@ -538,6 +544,8 @@ RELATIONS:
   VALUE: SYS-RTN-006
 - TYPE: Parent
   VALUE: SYS-RTN-012
+- TYPE: Parent
+  VALUE: SYS-RTN-008
 
 [REQUIREMENT]
 UID: CORE-RTN-003
@@ -598,7 +606,7 @@ UID: CORE-RTN-007
 STATUS: Draft
 TITLE: Scheduled triggers
 STATEMENT: A scheduled trigger missed while core was not running shall still run at start-up if it was missed by less than 5 minutes; older ones shall be skipped until their next time. A clock correction or daylight saving time change shall not make a scheduled trigger fire twice or be lost.
-COMMENT: The 5-minute grace period keeps a quick restart (for example an update) from losing a night arming routine; a small exception to SYS-RTN-011, which skips missed triggers.
+COMMENT: The 5-minute grace period keeps a quick restart (for example an update) from losing a night arming routine.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-RTN-011
@@ -648,19 +656,17 @@ Core's part of controlling devices from other makers ([LINK: SYS-INT, SYS-INT]).
 <<<
 
 [REQUIREMENT]
-UID: CORE-INT-001
+UID: CORE-INT-003
 STATUS: Draft
-TITLE: MagicLight
-STATEMENT: The core shall control MagicLight lights.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-INT-001
+TITLE: Third-party adapters
+STATEMENT: >>>
+Later:
 
-[REQUIREMENT]
-UID: CORE-INT-002
-STATUS: Draft
-TITLE: Boiler and air conditioner
-STATEMENT: The core shall control a boiler or an air conditioner.
+- core shall control each supported maker or standard through its own adapter;
+- the rest of core shall treat a third-party device like any other device;
+- a failing adapter shall not affect the sensors or the alarm.
+<<<
+COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-INT-001
@@ -687,7 +693,6 @@ When core has had no connection to any counted sensor for 2 minutes ([LINK: SYS-
 <<<
 COMMENT: >>>
 Core already has LostCommHandler.
-Open: interval and offline time per sensor type.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -755,7 +760,7 @@ Core shall turn the battery voltage a sensor reports (in mV, [LINK: PROTO-BLE-00
 - using the lowest reading of each day; the level shall never go up except after a new battery ([LINK: CORE-SNS-008, CORE-SNS-008]), so that cold nights and radio load do not make it jump;
 - recording the level once a day ([LINK: CORE-HST-003, CORE-HST-003]).
 
-When a sensor reports a critically low battery, or its level reaches the start of the curve's knee (about one month left), core shall raise a condition notification "Low battery", and clear it when the sensor reports a new battery. Users see only Good, Low or Replace.
+When a sensor reports a critically low battery, or its level reaches the start of the curve's knee (about one month left), core shall raise a condition notification "Low battery", send it again once a week, and clear it when the sensor reports a new battery. Users see only Good, Low or Replace.
 <<<
 COMMENT: Low is set at the start of the knee of the discharge curve, not at a fixed percentage.
 RELATIONS:
@@ -779,9 +784,12 @@ UID: CORE-SNS-008
 STATUS: Draft
 TITLE: New battery
 STATEMENT: >>>
-Core shall treat a sensor as having a new battery when its battery level rises by more than a set step (for example 30 points) or the sensor powers up again with a higher level. It shall then restart the life estimate, clear "Low battery" and let maintenance mode end once the case is closed ([LINK: CORE-SNS-010, CORE-SNS-010]).
+Core shall treat a sensor as having a new battery when the sensor reports a restart by power-on ([LINK: PROTO-BLE-006, PROTO-BLE-006]) and then a battery voltage at least 100 mV above its last daily lowest reading. It shall then restart the life estimate, clear "Low battery" and let maintenance mode end once the case is closed ([LINK: CORE-SNS-010, CORE-SNS-010]).
 <<<
-COMMENT: Used by CORE-SNS-006, 007, 009 and 010.
+COMMENT: >>>
+Used by CORE-SNS-006, 007, 009 and 010.
+Open: the 100 mV, to be tested with new and used batteries on a real sensor.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-015
@@ -826,7 +834,7 @@ RELATIONS:
 UID: CORE-SNS-011
 STATUS: Draft
 TITLE: Motion state
-STATEMENT: Core shall show a motion sensor as "Motion" on each detection and as "No motion" after 90 seconds without one, and keep the time of the last motion in memory only. It shall send at most one motion information notification per sensor within a set time (for example 10 minutes); detections while armed go to the alarm rules at once and are never limited.
+STATEMENT: Core shall show a motion sensor as "Motion" on each detection and as "No motion" after 90 seconds without one, and keep the time of the last motion in memory only. It shall send at most one motion information notification per sensor every 10 minutes, and only when the sensor has motion notifications turned on; detections while armed go to the alarm rules at once and are never limited.
 COMMENT: How motion is recorded: CORE-HST-003.
 RELATIONS:
 - TYPE: Parent
@@ -964,7 +972,7 @@ RELATIONS:
 UID: CORE-SNS-019
 STATUS: Draft
 TITLE: Contact sensor
-STATEMENT: Core shall store whether a contact sensor is on a door or a window (chosen when it is added) in its device record, and pass every opening to the alarm rules as an entry event.
+STATEMENT: Core shall store whether a contact sensor is on a door or a window (chosen when it is added) in its device record, and pass every opening to the alarm rules at once.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OSN-008
@@ -1041,7 +1049,7 @@ UID: CORE-ALM-004
 STATUS: Draft
 TITLE: Entry path
 STATEMENT: >>>
-Each contact and motion sensor shall have an "entry path" setting, set when it is added ([LINK: CORE-DVC-005, CORE-DVC-005]). Only an entry path sensor shall start the entry delay; while an entry delay runs, other entry path sensors shall not start the alarm. Any other sensor that detects while armed shall start the alarm at once, except as in [LINK: CORE-ALM-011, CORE-ALM-011].
+Each contact and motion sensor shall have an "entry path" setting, set when it is added ([LINK: CORE-DVC-005, CORE-DVC-005]). Only an entry path sensor shall start the entry delay; while an entry delay runs, other entry path sensors shall not start the alarm. Any other sensor whose detection causes an alarm in the current mode ([LINK: SYS-ALM-006, SYS-ALM-006]) shall start it at once, except as in [LINK: CORE-ALM-011, CORE-ALM-011].
 <<<
 COMMENT: For example a hallway motion sensor that sees the person who just opened the front door.
 RELATIONS:
@@ -1082,8 +1090,7 @@ RELATIONS:
 UID: CORE-ALM-006
 STATUS: Draft
 TITLE: Siren time limit
-STATEMENT: Core shall stop the sirens after a set time (for example 3 minutes) while the alarm stays active. A new detection that starts an alarm by the rules shall sound them again.
-COMMENT: Open: the time; local rules on siren length may apply.
+STATEMENT: Core shall stop the sirens after 3 minutes while the alarm stays active. A new detection that starts an alarm by the rules shall sound them again.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-001
@@ -1105,6 +1112,8 @@ STATUS: Draft
 TITLE: Arming check consistency
 STATEMENT: >>>
 The check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]) shall return the list of problem sensors with a version. "Arm anyway" shall carry that version; if the list has changed in the meantime, core shall refuse and show the new list.
+
+When the exit delay ends, core shall look again for open doors and windows, leave out those that are not left out yet, and raise one condition notification that names them. It shall clear when all of them are closed or the home is disarmed.
 <<<
 COMMENT: So no sensor is excluded that the user never saw.
 RELATIONS:
@@ -1116,7 +1125,7 @@ UID: CORE-ALM-009
 STATUS: Draft
 TITLE: Codes checked in core
 STATEMENT: >>>
-Core shall check the admin PIN and personal codes against their slow hashes and never store a code itself; the front end and the web app shall only pass the code on. A code from the web app arrives as in [LINK: PROTO-LOC-013, PROTO-LOC-013]. Core shall count wrong entries and apply [LINK: SYS-ALM-009, SYS-ALM-009] and [LINK: SYS-OWN-017, SYS-OWN-017].
+Core shall check the admin PIN and personal codes against their slow hashes and never store a code itself; the front end and the web app shall only pass the code on. A code from the web app arrives as in [LINK: PROTO-LOC-013, PROTO-LOC-013]. Core shall count wrong entries, keep the count and the waiting time over a restart, and apply [LINK: SYS-ALM-009, SYS-ALM-009] and [LINK: SYS-OWN-017, SYS-OWN-017].
 <<<
 COMMENT: Hashing in the app would not help: the hash would become the password.
 RELATIONS:
@@ -1203,7 +1212,7 @@ STATEMENT: >>>
 Each notification shall have a key made of its event type and source, such as low battery of sensor 7. With this key:
 
 - a condition, warning or request raised again while it is still open shall update the same entry with a fresh time, not create a new one, and clearing, answering or expiry shall resolve that entry;
-- repeats of an information or alarm notification shall be grouped into one entry with a count and the latest time, until a user has seen it ([LINK: SYS-NTF-008, SYS-NTF-008]); every alarm repeat shall still alert.
+- repeats of an information or alarm notification shall be grouped into one entry with a count and the latest time, until the user has seen it or a new day starts ([LINK: SYS-NTF-008, SYS-NTF-008]); every alarm repeat shall still alert.
 <<<
 COMMENT: Requests update one entry and are never stacked, because one answer settles them.
 RELATIONS:
@@ -1221,10 +1230,15 @@ When a notification is created, core shall decide who receives it from each user
 
 - alarms: every user of the home, whatever their role and permissions ([LINK: CUS-NTF-002, CUS-NTF-002]);
 - warnings to review and security events: only users with the home security permission;
-- reminders: their chosen audience ([LINK: SYS-RMD-001, SYS-RMD-001]).
+- conditions: OWNERs and MEMBERs, except reminders;
+- reminders: their chosen audience ([LINK: SYS-RMD-001, SYS-RMD-001]);
+- requests: OWNERs;
+- information: OWNERs and MEMBERs, unless its own requirement names others.
 <<<
-COMMENT: Open: the audience rule for security events is not stated at system level yet; GUESTs, who have all permissions off, would get none of them.
+COMMENT: GUESTs have all permissions off by default, so they get no warnings to review and no security events. "Tablet offline" comes from the cloud (SYS-ALM-012).
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-010
 - TYPE: Parent
   VALUE: SYS-OWN-014
 - TYPE: Parent
@@ -1303,7 +1317,7 @@ UID: CORE-NTF-009
 STATUS: Draft
 TITLE: Reminder scheduler
 STATEMENT: >>>
-Reminders shall use the same scheduler as routines ([LINK: CORE-RTN-007, CORE-RTN-007]), with one difference: a reminder missed while core was not running shall be delivered at start-up, not skipped. "Done" shall restart the interval from that day; "Snooze" shall offer fixed choices, such as 1 day or 1 week.
+Reminders shall use the same scheduler as routines ([LINK: CORE-RTN-007, CORE-RTN-007]), with one difference: a reminder missed while core was not running shall be delivered at start-up, not skipped, unless its calendar event is already over. "Done" shall restart the interval from that day; "Snooze" shall offer fixed choices, such as 1 day or 1 week.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1803,7 +1817,7 @@ UID: CORE-UPD-006
 STATUS: Draft
 TITLE: Install time
 STATEMENT: >>>
-Core shall install updates in the night window (02:00 to 05:00 tablet time); for sensors, with the limits of [LINK: SYS-UPD-007, SYS-UPD-007]. With "ask me first", it shall show "Update available" with "Install now" and "Tonight" and install nothing until one is chosen; a security update not installed within 7 days, or a version past its "install by" date ([LINK: SYS-UPD-003, SYS-UPD-003]), shall install in the next night window.
+Core shall install updates in the night window (02:00 to 05:00 tablet time); for the bridge and the sensors, with the limits of [LINK: SYS-UPD-007, SYS-UPD-007]. With "ask me first", it shall show "Update available" with "Install now" and "Tonight" and install nothing until one is chosen; a security update not installed within 7 days, or a version past its "install by" date ([LINK: SYS-UPD-003, SYS-UPD-003]), shall install in the next night window.
 <<<
 RELATIONS:
 - TYPE: Parent

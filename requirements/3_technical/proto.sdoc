@@ -139,7 +139,7 @@ RELATIONS:
 UID: PROTO-COM-006
 STATUS: Draft
 TITLE: Error codes
-STATEMENT: Refused and failed responses shall carry a stable error code from one shared list (for example auth.required, permission.denied, pin.required, confirm.required, validation.failed, name.taken, not.found, tablet.offline, busy, timeout, version.unsupported, type.unknown, internal) and may carry details for the log. Screens shall build the text the user sees from the code, in the user's language.
+STATEMENT: Refused and failed responses shall carry a stable error code from one shared list (for example auth.required, permission.denied, pin.required, code.wrong, code.wait, code.weak, arming.check, confirm.required, validation.failed, name.taken, not.found, tablet.offline, busy, timeout, version.unsupported, type.unknown, internal) and may carry details for the log. Screens shall build the text the user sees from the code, in the user's language.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-005
@@ -169,7 +169,7 @@ TITLE: Shared conventions
 STATEMENT: >>>
 All messages shall use these conventions:
 
-- times in UTC, ISO 8601 with milliseconds;
+- times in UTC, ISO 8601 with milliseconds, except in the calendar ([LINK: PROTO-LOC-016, PROTO-LOC-016]);
 - time zones by their IANA name, such as Europe/Kyiv;
 - durations in milliseconds;
 - temperature in degrees Celsius and humidity in percent;
@@ -265,12 +265,15 @@ Without a user, core shall accept only messages to:
 
 - see the home status, the devices and the open notifications of [LINK: SYS-HOM-004, SYS-HOM-004];
 - switch lights, plugs and other appliances;
-- start a routine by its button ([LINK: SYS-RTN-002, SYS-RTN-002]);
-- see the statistics ([LINK: SYS-STA-004, SYS-STA-004]);
+- start a routine by its button, with a code if it arms the home ([LINK: SYS-RTN-002, SYS-RTN-002]);
+- see the statistics except motion and security history ([LINK: SYS-STA-004, SYS-STA-004]);
 - press the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]);
+- report that the screen is touched or idle ([LINK: PROTO-LOC-021, PROTO-LOC-021]);
 - log in.
 
-Everything else shall need a personal code or the admin PIN: for example arming, disarming, silencing an alarm, pausing sensors, adding or removing devices, editing routines and rooms, settings and the notification list.
+Before the admin PIN is set for the first time, core shall accept only the messages of [LINK: PROTO-LOC-027, PROTO-LOC-027].
+
+Everything else shall need a personal code or the admin PIN: for example arming, disarming, silencing or acknowledging an alarm, pausing sensors, adding or removing devices, editing routines and rooms, settings and the notification list.
 <<<
 COMMENT: The user is a state of the connection.
 RELATIONS:
@@ -300,7 +303,7 @@ RELATIONS:
 UID: PROTO-LOC-004
 STATUS: Draft
 TITLE: Message groups
-STATEMENT: Each PROTO.1 message type shall start with the name of its group, such as home.arm or device.switch. Each group shall be defined in its own schema file. Groups: session, home, device, room, alarm, notification, routine, reminder, stats, settings, member, update, camera.
+STATEMENT: Each PROTO.1 message type shall start with the name of its group, such as alarm.arm or device.switch. Each group shall be defined in its own schema file. Groups: session, code, home, device, room, alarm, notification, routine, reminder, stats, settings, member, update, setup, link, camera.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-001
@@ -312,7 +315,7 @@ UID: PROTO-LOC-005
 STATUS: Draft
 TITLE: Live state
 STATEMENT: >>>
-- When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, the home's time zone, devices, rooms, active alarms and open notifications. The notification list is loaded in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]).
+- When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, the home's time zone, devices, rooms, active alarms, open notifications and the screen's settings ([LINK: PROTO-LOC-022, PROTO-LOC-022]). The notification list is loaded in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]).
 - After that, core shall send only the changes. Each change shall carry a number that goes up by one.
 - If the front end finds a number missing, it shall ask core for the full state again, so the screen never shows outdated data.
 - Every keep-alive message from core shall carry the number of the latest change, so that a lost last change is also noticed.
@@ -416,6 +419,8 @@ PROTO.1 shall have these routine messages:
 - routine.changed (event, sent to every connection after any accepted change or run).
 
 routine.save, routine.delete and routine.enable shall carry the revision the change is based on; a stale revision shall be refused with an error that says the routine was changed elsewhere ([LINK: CORE-RTN-003, CORE-RTN-003]).
+
+At the tablet, routine.run for a routine that arms the home shall carry a code, as alarm.arm does ([LINK: PROTO-LOC-017, PROTO-LOC-017]); without one, core shall refuse it with pin.required.
 <<<
 COMMENT: routine.changed lets an open editor warn at once that someone else saved the same routine.
 RELATIONS:
@@ -425,6 +430,8 @@ RELATIONS:
   VALUE: SYS-RTN-012
 - TYPE: Parent
   VALUE: SYS-RTN-002
+- TYPE: Parent
+  VALUE: SYS-RTN-008
 
 [REQUIREMENT]
 UID: PROTO-LOC-012
@@ -442,7 +449,7 @@ UID: PROTO-LOC-013
 STATUS: Draft
 TITLE: Codes from the web app
 STATEMENT: >>>
-A message from the web app that needs a personal code (disarm, silence, or pause a sensor while the home is not disarmed) or sets a new code (a personal code or a local user's code, [LINK: SYS-OWN-019, SYS-OWN-019]) shall carry the code in a field of its own, marked as secret in its schema. The code travels over the encrypted connections of PROTO.3 and PROTO.2. The cloud shall only pass it on and never store or log it; core shall check it.
+A message from the web app that needs a personal code (disarm, silence, acknowledge, or pause a sensor while the home is not disarmed) or sets a new code (a personal code or a local user's code, [LINK: SYS-OWN-019, SYS-OWN-019]) shall carry the code in a field of its own, marked as secret in its schema. The code travels over the encrypted connections of PROTO.3 and PROTO.2. The cloud shall only pass it on and never store or log it; core shall check it.
 <<<
 COMMENT: >>>
 Protects against an unlocked phone in the wrong hands, not against someone who controls the cloud; that would need much more than encrypting the code.
@@ -472,6 +479,511 @@ COMMENT: Asking by the last id, not by a page number, avoids repeated or skipped
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-HOM-004
+
+[REQUIREMENT]
+UID: PROTO-LOC-015
+STATUS: Draft
+TITLE: Calendar messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for calendar events and maintenance items:
+
+- reminder.list: the items of a date range, with the dates on which each one falls in that range;
+- reminder.templates: the ready-made maintenance items ([LINK: SYS-RMD-003, SYS-RMD-003]);
+- reminder.save (create or change) and reminder.delete;
+- reminder.done and reminder.snooze (with the chosen time), also used by the actions of a reminder's notification;
+- reminder.mute: turn the reminders of one item off or on for the current user only;
+- reminder.changed (event, after any accepted change).
+
+All of them shall need an OWNER, a MEMBER or the local admin, except reminder.done, reminder.snooze and reminder.mute, which a GUEST may also send for a reminder addressed to them. reminder.changed shall not be sent to GUESTs. Each may also come remotely ([LINK: PROTO-LOC-006, PROTO-LOC-006]); a change shall then need the remote control permission ([LINK: SYS-RMD-001, SYS-RMD-001]).
+
+reminder.save and reminder.delete shall carry the revision the change is based on; a stale revision shall be refused, as for routines ([LINK: PROTO-LOC-011, PROTO-LOC-011]).
+
+A change or a deletion shall apply to every date of a repeating item.
+<<<
+COMMENT: Asking by date range keeps the answer small: the calendar page loads one month at a time.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RMD-001
+- TYPE: Parent
+  VALUE: SYS-RMD-002
+- TYPE: Parent
+  VALUE: SYS-RMD-003
+
+[REQUIREMENT]
+UID: PROTO-LOC-016
+STATUS: Draft
+TITLE: Calendar record
+STATEMENT: >>>
+In PROTO.1 messages a calendar event or maintenance item shall be described by:
+
+- id (given by core, never reused) and revision;
+- kind: event or maintenance;
+- title and, if any, a note;
+- date, and start and end time or "all day";
+- repeat rule, if any: every so many days, weeks (on chosen weekdays), months or years, and its last date;
+- when to remind: how long before the start, or never;
+- audience: the whole home or chosen users;
+- whether the current user turned its reminders off;
+- for a maintenance item: when it was last done.
+
+Dates and times shall be in the home's time zone, not in UTC ([LINK: PROTO-COM-009, PROTO-COM-009]).
+<<<
+COMMENT: Home time, so that "every Tuesday at 08:00" stays at 08:00 when the clocks change.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RMD-001
+
+[REQUIREMENT]
+UID: PROTO-LOC-017
+STATUS: Draft
+TITLE: Arming and alarm messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for arming and alarms:
+
+- alarm.check: the sensors that would be left out now, each with the reason, and the version of this list ([LINK: CORE-ALM-008, CORE-ALM-008]);
+- alarm.arm: arm in the mode away or night. "Arm anyway" shall carry the version of the list the user saw;
+- alarm.disarm;
+- alarm.silence: stop the siren, with the id of the alarm;
+- alarm.acknowledge: end the alarm, with its id;
+- alarm.panic: start a panic alarm ([LINK: SYS-ALM-008, SYS-ALM-008]). The front end shall send it after the 2-second hold.
+
+Codes:
+
+- At the tablet, alarm.arm, alarm.disarm, alarm.silence and alarm.acknowledge shall carry the user's id and code, or the admin PIN, also while someone is logged in ([LINK: SYS-OWN-018, SYS-OWN-018]).
+- From the web app, alarm.disarm, alarm.silence and alarm.acknowledge shall carry the user's personal code ([LINK: PROTO-LOC-013, PROTO-LOC-013]); alarm.arm shall not.
+- alarm.check and alarm.panic shall need no code.
+
+Core shall refuse:
+
+- alarm.arm with arming.check and the current list, when sensors have a problem and the version is missing or old;
+- a wrong code with code.wrong, and a try during the waiting time with code.wait and the time left ([LINK: SYS-OWN-017, SYS-OWN-017]).
+
+There is no event of its own for a new mode or alarm: they are part of the live state ([LINK: PROTO-LOC-005, PROTO-LOC-005]).
+<<<
+COMMENT: The check comes before the code, so that the user sees an open window before typing. The alarm's id stops a late message from ending a newer alarm.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-003
+- TYPE: Parent
+  VALUE: SYS-ALM-005
+- TYPE: Parent
+  VALUE: SYS-ALM-007
+- TYPE: Parent
+  VALUE: SYS-ALM-008
+- TYPE: Parent
+  VALUE: SYS-ALM-009
+
+[REQUIREMENT]
+UID: PROTO-LOC-018
+STATUS: Draft
+TITLE: Alarm state and alarm record
+STATEMENT: >>>
+In the live state of PROTO.1, the alarm part shall hold:
+
+- the state: Disarmed, Exit delay, Armed, Night, Entry delay or Alarm ([LINK: CORE-ALM-001, CORE-ALM-001]);
+- the mode: disarmed, away or night, also during a delay or an alarm;
+- when it last changed, and who changed it;
+- during a delay: when it ends;
+- the sensors left out of this arming.
+
+An active alarm shall be described by:
+
+- id (given by core, never reused);
+- start time;
+- its causes in order, each with the type (motion, door or window, tamper, lost sensors, leak, smoke, heat, gas or panic), the sensor and room if any, and the time;
+- whether the siren is sounding or silenced, and who silenced it.
+
+While nobody is logged in at the tablet, names of people shall be left out.
+<<<
+COMMENT: An alarm can have several causes, because later detections are added to the same alarm (CORE-ALM-007).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-003
+- TYPE: Parent
+  VALUE: SYS-ALM-004
+- TYPE: Parent
+  VALUE: SYS-ALM-007
+
+[REQUIREMENT]
+UID: PROTO-LOC-019
+STATUS: Draft
+TITLE: Login messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for logging in at the tablet:
+
+- session.users: the names to choose from, each with id and picture, marked as local for local users; only people who have a code;
+- session.login: log in with a user's id and personal code, or with the admin PIN. The answer shall give the session token, and the user's name, role and permissions;
+- session.resume: continue a login with its token after a lost connection ([LINK: PROTO-LOC-008, PROTO-LOC-008]);
+- session.touch: the user touched the screen, at most once every 5 seconds ([LINK: CORE-OWN-007, CORE-OWN-007]);
+- session.logout: also sent when the screen is locked;
+- session.ended (event): the login has ended, with the reason: logout, no touch, time limit, another login, access ended or code changed.
+
+A local user shall not be able to log in; their code only goes with the messages of [LINK: PROTO-LOC-017, PROTO-LOC-017]. Wrong codes shall be refused as there.
+
+All these messages shall be local only ([LINK: PROTO-LOC-006, PROTO-LOC-006]). After a login and after its end, core shall send the full state again ([LINK: PROTO-LOC-005, PROTO-LOC-005]).
+<<<
+COMMENT: A local user's code allows only arming, disarming and silencing, so a login would give them nothing more. The web app has its own login (PROTO-WEB).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-017
+- TYPE: Parent
+  VALUE: SYS-OWN-018
+- TYPE: Parent
+  VALUE: SYS-OWN-019
+
+[REQUIREMENT]
+UID: PROTO-LOC-020
+STATUS: Draft
+TITLE: Code messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for setting codes:
+
+- code.change: a person changes their own code, with the current code and the new one;
+- code.set: set a first code or replace a forgotten one, for a user's id;
+- code.pin: change the admin PIN, with the old PIN and the new one.
+
+Who may send them:
+
+- code.change: any account user or local user at the tablet, without the admin PIN;
+- code.set at the tablet: only with the admin PIN;
+- code.set from the web app: a user for their own code, or an OWNER for a local user's code ([LINK: PROTO-LOC-013, PROTO-LOC-013]);
+- code.pin: only at the tablet.
+
+Core shall refuse a code that breaks the rules of [LINK: SYS-OWN-017, SYS-OWN-017] with code.weak. No message shall ever return a code.
+<<<
+COMMENT: The front end asks for the new code twice and compares; core gets it once.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-017
+- TYPE: Parent
+  VALUE: SYS-OWN-019
+- TYPE: Parent
+  VALUE: SYS-ACC-022
+
+[REQUIREMENT]
+UID: PROTO-LOC-021
+STATUS: Draft
+TITLE: Settings messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for the tablet's settings:
+
+- settings.get: the settings of [LINK: PROTO-LOC-022, PROTO-LOC-022] that the user may see;
+- settings.change: one or more settings; only the changed ones are sent;
+- settings.favourites: the new list of favourites, in order ([LINK: SYS-HOM-003, SYS-HOM-003]);
+- settings.city: the city suggested for the weather ([LINK: PROTO-CLD-015, PROTO-CLD-015]);
+- settings.networks: the Wi-Fi networks in reach, each with name, signal and whether it needs a password;
+- settings.wifi: connect to a Wi-Fi network, with its password, or forget it;
+- settings.clock: set the date and time by hand, only without internet;
+- settings.about: the data of [LINK: SYS-SET-006, SYS-SET-006];
+- settings.idle: the screen has not been touched for the dimming time, or is touched again ([LINK: FRONT-PLT-008, FRONT-PLT-008]);
+- settings.reset: factory reset, always with the admin PIN in the message, refused unless the home is disarmed ([LINK: SYS-SET-010, SYS-SET-010]).
+
+Who may send them:
+
+- settings.idle: anyone;
+- settings.get, settings.about, settings.city, and settings.change for language, theme, display, sound and weather: a logged-in OWNER or MEMBER, or the local admin;
+- settings.favourites: a user with the edit devices and rooms permission, or the local admin;
+- settings.change for the update choice and window: an OWNER or the local admin;
+- everything else, including the time zone and the alarm delays: only the local admin.
+
+settings.favourites may also come from the web app. All the others shall be local only ([LINK: PROTO-LOC-006, PROTO-LOC-006]).
+
+If one setting in settings.change is not allowed or not valid, core shall change none of them and name the wrong one.
+<<<
+COMMENT: Touches are reported without a login because the screen must dim and wake also when nobody is logged in. This is separate from session.touch, which keeps a login open.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-002
+- TYPE: Parent
+  VALUE: SYS-SET-004
+- TYPE: Parent
+  VALUE: SYS-SET-005
+- TYPE: Parent
+  VALUE: SYS-SET-006
+- TYPE: Parent
+  VALUE: SYS-SET-010
+- TYPE: Parent
+  VALUE: SYS-HOM-003
+- TYPE: Parent
+  VALUE: SYS-HOM-007
+- TYPE: Parent
+  VALUE: SYS-UPD-007
+
+[REQUIREMENT]
+UID: PROTO-LOC-022
+STATUS: Draft
+TITLE: Settings record
+STATEMENT: >>>
+In PROTO.1 messages the settings shall be:
+
+- screen: language, theme (Automatic, Light or Dark), brightness, dimming time, off time, night dimming with its hours, and volume;
+- home page: the favourites, and the weather on or off with its city;
+- time: the time zone, and whether the clock is synced with the internet;
+- alarm: the exit delay and the entry delay;
+- updates: automatic or "ask me first", and the night window;
+- network: the connection in use, and the Wi-Fi network's name with only whether a password is set ([LINK: SYS-SET-014, SYS-SET-014]).
+
+The screen, home page, time and network settings shall be part of the live state ([LINK: PROTO-LOC-005, PROTO-LOC-005]), also when nobody is logged in; the Wi-Fi network's name only for the local admin.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-003
+- TYPE: Parent
+  VALUE: SYS-SET-004
+- TYPE: Parent
+  VALUE: SYS-SET-005
+- TYPE: Parent
+  VALUE: SYS-SET-014
+- TYPE: Parent
+  VALUE: SYS-ACC-037
+- TYPE: Parent
+  VALUE: SYS-ACC-038
+- TYPE: Parent
+  VALUE: SYS-ALM-004
+- TYPE: Parent
+  VALUE: SYS-HOM-003
+- TYPE: Parent
+  VALUE: SYS-HOM-007
+- TYPE: Parent
+  VALUE: SYS-UPD-007
+
+[REQUIREMENT]
+UID: PROTO-LOC-023
+STATUS: Draft
+TITLE: Statistics messages
+STATEMENT: >>>
+PROTO.1 shall have two messages for statistics:
+
+- stats.chart: one chart;
+- stats.events: the recent events of one device, newest first, in batches as in [LINK: PROTO-LOC-014, PROTO-LOC-014].
+
+A stats.chart request shall name:
+
+- a device, a room or the whole home;
+- the value: temperature, humidity, motion, on-time, battery, offline periods, alarms or arming;
+- the period: day, week or month.
+
+Its answer shall hold the start and end of the period and the points ([LINK: CORE-STA-001, CORE-STA-001]), times in UTC:
+
+- temperature and humidity: average, lowest and highest;
+- battery: the level, Good, Low or Replace;
+- motion and alarms: how many;
+- on-time: minutes per day, by the home's time zone;
+- offline periods and arming: start and end of each period, and for arming also the mode.
+
+A time without data shall be left out, not sent as zero.
+
+An event in stats.events shall have its time, what happened, the result, and who did it and where ([LINK: CORE-OWN-008, CORE-OWN-008]). While nobody is logged in at the tablet, names of people shall be left out.
+
+Both may also come from the web app. Who may see which chart: [LINK: SYS-STA-004, SYS-STA-004].
+<<<
+COMMENT: A gap in a chart means the sensor was offline; a zero would look like a real value.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-STA-002
+- TYPE: Parent
+  VALUE: SYS-STA-003
+- TYPE: Parent
+  VALUE: SYS-STA-004
+- TYPE: Parent
+  VALUE: SYS-STA-005
+- TYPE: Parent
+  VALUE: SYS-CTL-006
+- TYPE: Parent
+  VALUE: SYS-DVC-010
+
+[REQUIREMENT]
+UID: PROTO-LOC-024
+STATUS: Draft
+TITLE: Device settings messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for a device's settings:
+
+- device.settings: the current settings of one device;
+- device.change: change one or more settings; only the changed ones are sent;
+- device.pause: pause detection, until resumed or for a chosen time;
+- device.resume;
+- device.maintain: start maintenance mode, for a battery change or a move, or end it with "Done";
+- device.test: start or stop a walk test;
+- device.detection (event): one detection during a walk test, only to the screen that started it;
+- room.limits: read or change a room's climate limits, each with its value and on or off.
+
+The settings, by device type:
+
+- motion: entry path, sensitivity, "Pets in this room" and motion notifications;
+- contact: door or window, and entry path;
+- smart plug and relay: what to do after a power cut.
+
+Who may send them:
+
+- the home security permission: device.pause, device.resume, device.maintain, device.test, and device.change for entry path, door or window, sensitivity and "Pets in this room";
+- the edit devices and rooms permission: room.limits, and device.change for the rest;
+- the local admin: all of them.
+
+All may also come from the web app. Unless the home is disarmed, pausing or changing "Pets in this room" from there shall carry the user's personal code ([LINK: PROTO-LOC-013, PROTO-LOC-013]).
+
+Core shall answer a change that goes to the device only after the device confirms it ([LINK: CORE-DVC-011, CORE-DVC-011]). If that device is offline, core shall refuse such a change and say so.
+<<<
+COMMENT: Paused and "In maintenance" are part of the device's live state, so they have no event of their own. A battery sensor may take up to about 5 seconds to confirm (PROTO-BLE-008).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-010
+- TYPE: Parent
+  VALUE: SYS-DVC-015
+- TYPE: Parent
+  VALUE: SYS-SNS-009
+- TYPE: Parent
+  VALUE: SYS-SNS-018
+- TYPE: Parent
+  VALUE: SYS-MOT-005
+- TYPE: Parent
+  VALUE: SYS-MOT-006
+- TYPE: Parent
+  VALUE: SYS-MOT-009
+- TYPE: Parent
+  VALUE: SYS-OSN-001
+- TYPE: Parent
+  VALUE: SYS-OSN-002
+- TYPE: Parent
+  VALUE: SYS-OSN-004
+- TYPE: Parent
+  VALUE: SYS-OWN-014
+- TYPE: Parent
+  VALUE: SYS-OWN-016
+
+[REQUIREMENT]
+UID: PROTO-LOC-025
+STATUS: Draft
+TITLE: User messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for the people of the home.
+
+Local users ([LINK: SYS-OWN-019, SYS-OWN-019]), for the local admin at the tablet or an OWNER in the web app:
+
+- member.local.list: each local user with id, name and when they were added; never the code;
+- member.local.add: name and code together, so that no local user exists without a code;
+- member.local.rename;
+- member.local.delete.
+
+A new code for a local user is set with code.set ([LINK: PROTO-LOC-020, PROTO-LOC-020]). Core shall refuse an eleventh local user with member.limit, and a name that another local user already has with name.taken.
+
+Account users, only for the local admin at the tablet:
+
+- member.list: each user with id, name, picture, role, permissions, end of access and whether they have a code, for example to set a first code;
+- member.approve: approve or decline adding, removing or changing an OWNER, with the id of the request and always with the admin PIN in the message ([LINK: CORE-OWN-005, CORE-OWN-005]).
+
+Other changes to account users are made only in the web app ([LINK: PROTO-WEB-010, PROTO-WEB-010]). Requests waiting for approval shall be in the live state ([LINK: PROTO-LOC-005, PROTO-LOC-005]), so that the tablet can show them; while nobody is logged in, without the names.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-019
+- TYPE: Parent
+  VALUE: SYS-OWN-003
+- TYPE: Parent
+  VALUE: SYS-ACC-021
+- TYPE: Parent
+  VALUE: SYS-OWN-017
+
+[REQUIREMENT]
+UID: PROTO-LOC-026
+STATUS: Draft
+TITLE: Update messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for updates:
+
+- update.list: the updates that are ready, and whether the tablet is out of date ([LINK: CORE-UPD-010, CORE-UPD-010]);
+- update.install: install one update, now or tonight;
+- update.progress (event): as in [LINK: PROTO-UPD-005, PROTO-UPD-005].
+
+Each update in update.list shall have:
+
+- id, and what it is for: the tablet, the bridge or a sensor;
+- the old and the new version, and the short release notes in the language asked for;
+- whether it is a security update, and the date it installs by itself, if any ([LINK: SYS-UPD-010, SYS-UPD-010]);
+- whether it waits for "Install now" or is planned for tonight.
+
+update.install may be sent by an OWNER, also from the web app, or by the local admin.
+
+- Core shall refuse it during an alarm, entry delay or exit delay ([LINK: CORE-UPD-008, CORE-UPD-008]).
+- For a sensor, core shall also refuse it while the alarm needs that sensor ([LINK: SYS-UPD-007, SYS-UPD-007]) or its battery or signal is too low ([LINK: CORE-UPD-009, CORE-UPD-009]).
+- A refusal shall carry a code of [LINK: PROTO-UPD-001, PROTO-UPD-001].
+- When other parts must be updated first, core shall install them too, in the order of [LINK: CORE-UPD-007, CORE-UPD-007], and the answer shall list them.
+
+Before the tablet restarts for an update, core shall send update.progress, so that the screen can say so. After the restart, the front end shall load again and connect as in [LINK: PROTO-LOC-008, PROTO-LOC-008].
+<<<
+COMMENT: Choosing "ask me first" and the night window: PROTO-LOC-021. Later: updating from a USB stick (SYS-UPD-014).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-006
+- TYPE: Parent
+  VALUE: SYS-UPD-007
+- TYPE: Parent
+  VALUE: SYS-UPD-008
+- TYPE: Parent
+  VALUE: SYS-UPD-010
+- TYPE: Parent
+  VALUE: SYS-UPD-011
+- TYPE: Parent
+  VALUE: SYS-UPD-012
+
+[REQUIREMENT]
+UID: PROTO-LOC-027
+STATUS: Draft
+TITLE: First setup messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for the first setup:
+
+- setup.state: the steps, each open, done or skipped; core keeps them, so that the setup goes on after a restart;
+- setup.pin: set the first admin PIN; the sender is then logged in as the local admin;
+- setup.step: mark a step as done or skipped;
+- setup.finish: end the setup and open the home page;
+- setup.todo: the to-do list after a restore, and dismiss one item ([LINK: CORE-CLD-009, CORE-CLD-009]).
+
+The steps themselves shall use the usual messages: [LINK: PROTO-LOC-021, PROTO-LOC-021] for language, network and time, [LINK: PROTO-LOC-028, PROTO-LOC-028] for the account, and [LINK: PROTO-LOC-009, PROTO-LOC-009] for the first devices.
+
+- Until the admin PIN is set, core shall accept, without a login, only setup.state, setup.step, setup.pin, and the settings messages for language, network and time. This is also so after a factory reset.
+- Once it is set, all setup messages shall need the local admin.
+- Core shall refuse setup.pin when a PIN exists, and an obvious PIN with code.weak ([LINK: SYS-ACC-022, SYS-ACC-022]).
+- Core shall refuse to skip the PIN step, and setup.finish before the PIN is set.
+
+All setup messages shall be local only.
+<<<
+COMMENT: The PIN can only be asked for after it exists, so the steps before it work without a login; the tablet has no home data then.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-001
+- TYPE: Parent
+  VALUE: SYS-SET-009
+- TYPE: Parent
+  VALUE: SYS-ACC-022
+
+[REQUIREMENT]
+UID: PROTO-LOC-028
+STATUS: Draft
+TITLE: Account link messages
+STATEMENT: >>>
+PROTO.1 shall have these messages for linking a cloud account, also used to unlock and to restore ([LINK: CORE-CLD-002, CORE-CLD-002]):
+
+- link.start: answered with the SN, the link code and when it expires; the front end makes the QR code from them;
+- link.code (event): a new link code, when the old one has expired;
+- link.cancel: the local admin left the page;
+- link.recover: the recovery code and the chosen action, "Unlock" or "Release and start fresh" ([LINK: SYS-SET-011, SYS-SET-011]);
+- link.restore (event): the progress of a restore: receiving, importing, done or failed.
+
+The link state (Not linked, Linked or Locked) shall be part of the live state ([LINK: PROTO-LOC-005, PROTO-LOC-005]), so linking and unlocking end with a change there. The OWNERs' names shall be in it only while someone is logged in.
+
+All these messages shall be local only and need the local admin. Core shall refuse link.start and link.recover while the tablet has no connection to the cloud, and say so.
+<<<
+COMMENT: What happens after the code is entered (link, unlock or restore) is chosen in the web app, so link.start does not carry it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-005
+- TYPE: Parent
+  VALUE: SYS-SET-009
+- TYPE: Parent
+  VALUE: SYS-SET-011
+- TYPE: Parent
+  VALUE: SYS-SET-012
 
 [[/SECTION]]
 
@@ -649,6 +1161,7 @@ TITLE: Memberships
 STATEMENT: >>>
 - After link.state Linked, core shall send the cloud member.sync with its membership version; the cloud shall answer with member.list when the version differs.
 - Each change shall come as member.changed (acknowledged event, cloud to core) with the new version ([LINK: CLOUD-OWN-002, CLOUD-OWN-002]).
+- When an accepted invite replaces a local user ([LINK: SYS-OWN-019, SYS-OWN-019]), the change shall name that local user, so that core deletes them and their code.
 - Core shall apply changes in version order and send member.sync again when one is missing.
 <<<
 RELATIONS:
@@ -656,6 +1169,8 @@ RELATIONS:
   VALUE: SYS-ACC-023
 - TYPE: Parent
   VALUE: SYS-ACC-025
+- TYPE: Parent
+  VALUE: SYS-OWN-019
 - TYPE: Parent
   VALUE: SYS-IFC-007
 
@@ -781,7 +1296,6 @@ The cloud's addresses for the web app, on port 443, shall be https://app.<domain
 
 The admin console shall not use PROTO.3 ([LINK: CLOUD-ADM-001, CLOUD-ADM-001]).
 <<<
-COMMENT: Open: the domain, as in PROTO-CLD-001.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-003
@@ -1311,7 +1825,7 @@ STATEMENT: >>>
 - Core shall check the bridge's package ([LINK: PROTO-UPD-003, PROTO-UPD-003]) and write it to the bridge over the UART through the bridge's bootloader, in chunks with a checksum ([LINK: PROTO-UPD-004, PROTO-UPD-004]).
 - Core shall keep the last working bridge firmware. If the new one does not start or answer, core shall write the old one back and report the update as failed ([LINK: PROTO-UPD-005, PROTO-UPD-005]).
 - An update shall never overwrite the bootloader, so a power cut during the update cannot break the bridge: core shall write the firmware again at the next start.
-- Core shall not update the bridge while the home is armed, and shall not report sensors as missing because of the update.
+- Core shall update the bridge only while the home is disarmed ([LINK: SYS-UPD-007, SYS-UPD-007]), and shall not report sensors as missing because of the update.
 <<<
 COMMENT: >>>
 The bridge has no signature check of its own (PROTO-UPD-003).
@@ -1325,6 +1839,8 @@ RELATIONS:
   VALUE: SYS-UPD-009
 - TYPE: Parent
   VALUE: SYS-UPD-008
+- TYPE: Parent
+  VALUE: SYS-UPD-007
 
 [REQUIREMENT]
 UID: PROTO-BRG-009
@@ -1388,7 +1904,6 @@ Battery is the voltage, 2 bytes, in millivolts, measured under load. Switching i
 <<<
 COMMENT: >>>
 Battery is a voltage in mV in a HomeNET characteristic, not the standard Battery Level percentage; core converts it.
-Open: power measurement for the smart plug.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1417,7 +1932,7 @@ UID: PROTO-BLE-004
 STATUS: Draft
 TITLE: Pairing advertising
 STATEMENT: >>>
-- A sensor that is not paired shall advertise for pairing only during its pairing window: after a short button press, after power-on (pull-tab removed, or battery taken out and in), or after a factory reset.
+- A sensor that is not paired shall advertise for pairing only during its pairing window: after a short button press (not on the smart plug, where it switches the plug, [LINK: DEV-OSN-009, DEV-OSN-009]), after power-on (pull-tab removed, or battery taken out and in), or after a factory reset.
 - The advertisement shall include its type and protocol version, so the tablet can show what was found before connecting.
 - Outside the pairing window, a paired sensor shall talk only to the tablet it is bonded with.
 <<<
