@@ -111,8 +111,8 @@ TITLE: Missed heartbeats
 STATEMENT: >>>
 The cloud shall keep, for each linked tablet, the time of its last message and the arming mode from its last heartbeat ([LINK: CORE-CLD-005, CORE-CLD-005]). After 2 minutes with no message, it shall send all users of the tablet:
 
-- when the mode was armed, night, entry delay or alarm: an alarm notification "Tablet stopped reporting while armed";
-- when it was disarmed or exit delay: a condition notification "Tablet offline".
+- when the mode was armed, entry delay or alarm: an alarm notification "Tablet stopped reporting while armed";
+- when it was disarmed, night or exit delay: a condition notification "Tablet offline".
 
 Also:
 

@@ -1002,9 +1002,13 @@ STATEMENT: Arming the home, what causes an alarm, and how an alarm sounds and en
 
 [REQUIREMENT]
 UID: CUS-ALM-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Arm and disarm the home
-STATEMENT: The user shall be able to arm the home when everyone leaves and disarm it when they return, on the tablet or remotely. The tablet shall show whether the home is armed.
+STATEMENT: >>>
+The user shall be able to arm the home when everyone leaves and disarm it when they return, on the tablet or remotely. The tablet shall show whether the home is armed.
+
+In the web app, arming shall need no code; disarming shall need the user's personal code ([LINK: CUS-OWN-013, CUS-OWN-013]), so that a phone in the wrong hands cannot disarm the home.
+<<<
 COMMENT: Who may do it: a person with the home security permission (CUS-OWN-010), at the tablet with their personal code (CUS-OWN-013), or anyone at the tablet with the admin PIN (CUS-ACC-002).
 RELATIONS:
 - TYPE: Parent
@@ -1012,19 +1016,23 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ALM-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Time to leave and to disarm
-STATEMENT: After arming, the user shall have time to leave before motion causes an alarm. On return, the user shall have time to disarm before the siren sounds.
+STATEMENT: >>>
+- After arming, the user shall have time to leave: until it ends, motion and opened doors or windows cause no alarm.
+- When the user comes back by the way in, such as the front door, they shall have time to disarm before the siren sounds.
+- Both times shall be 30 seconds by default, and the admin PIN shall be needed to change them.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-001
 
 [REQUIREMENT]
 UID: CUS-ALM-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Check before arming
 STATEMENT: >>>
-When the user arms the home, at the tablet or in the web app, they shall first see a list of any sensors that are tampered, offline, faulty, paused or updating. The user shall then either:
+When the user arms the home, at the tablet or in the web app, they shall first see a list of any doors and windows that are open and any sensors that are tampered, offline, faulty, paused, calibrating or updating. The user shall then either:
 
 - fix them and arm;
 - or arm anyway: the listed sensors are left out of this arming, and the home screen shows that the home is armed with sensors left out.
@@ -1042,13 +1050,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ALM-004
-STATUS: Draft
+STATUS: Approved
 TITLE: What causes an alarm
 STATEMENT: >>>
 An alarm shall be caused:
 
-- only while the home is armed: by motion, a door or window being opened ([LINK: CUS-OSN-006, CUS-OSN-006]), tampering with a sensor or tampering with the tablet ([LINK: CUS-SNS-001, CUS-SNS-001], [LINK: CUS-SNS-008, CUS-SNS-008], [LINK: CUS-ALM-010, CUS-ALM-010]), or the tablet losing contact with all its sensors for 2 minutes ([LINK: CUS-SNS-003, CUS-SNS-003]);
-- whether the home is armed or not: by a water leak, smoke ([LINK: CUS-OSN-007, CUS-OSN-007]), high heat ([LINK: CUS-OSN-008, CUS-OSN-008]) or gas ([LINK: CUS-OSN-009, CUS-OSN-009]).
+- only while the home is armed: by motion (not in night mode), a door or window being opened ([LINK: CUS-OSN-006, CUS-OSN-006]), tampering with a sensor or tampering with the tablet ([LINK: CUS-SNS-001, CUS-SNS-001], [LINK: CUS-SNS-008, CUS-SNS-008], [LINK: CUS-ALM-010, CUS-ALM-010]), or the tablet losing contact with all its sensors for 2 minutes ([LINK: CUS-SNS-003, CUS-SNS-003]);
+- by 3 wrong codes in the time to disarm ([LINK: CUS-ALM-008, CUS-ALM-008]);
+- whether the home is armed or not: by the panic button ([LINK: CUS-ALM-007, CUS-ALM-007]), a water leak, smoke ([LINK: CUS-OSN-007, CUS-OSN-007]), high heat ([LINK: CUS-OSN-008, CUS-OSN-008]) or gas ([LINK: CUS-OSN-009, CUS-OSN-009]).
 
 A paused sensor ([LINK: CUS-SNS-007, CUS-SNS-007]) shall cause no alarm, and neither shall motion in a room with "Pets in this room" turned on ([LINK: CUS-MOT-005, CUS-MOT-005]).
 <<<
@@ -1060,14 +1069,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ALM-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Siren and ending an alarm
 STATEMENT: >>>
 A siren shall sound when an alarm starts ([LINK: CUS-ALM-004, CUS-ALM-004]). The siren shall stop by itself after 3 minutes, but the alarm shall stay active.
 
 - "Silence" shall stop the siren.
 - "Acknowledge" shall end the alarm.
-- Both shall need the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]) or the admin PIN at the tablet ([LINK: CUS-ACC-002, CUS-ACC-002]).
+- Both shall need the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]) or the admin PIN at the tablet ([LINK: CUS-ACC-002, CUS-ACC-002]), and in the web app the user's personal code ([LINK: CUS-OWN-013, CUS-OWN-013]).
 - Disarming the home shall also acknowledge an alarm caused while it was armed.
 <<<
 COMMENT: Open: where the siren sounds (tablet speaker, a separate siren, the sensors' own beepers); whether a country's noise rules need a shorter time than 3 minutes.
@@ -1077,7 +1086,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ALM-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Night mode
 STATEMENT: >>>
 The user shall be able to arm the home in night mode, for when people are at home: doors and windows are watched and tampering causes an alarm as when armed, but motion causes no alarm. A door on the way in, such as the front door, shall give the same time to disarm as when armed ([LINK: CUS-ALM-002, CUS-ALM-002]). The tablet shall show which mode is on.
@@ -1092,10 +1101,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ALM-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Panic button
 STATEMENT: >>>
-The tablet shall have a panic button that starts an alarm at once, without a PIN. The web app shall have it too, for people with the home security and remote control permissions ([LINK: CUS-OWN-010, CUS-OWN-010], [LINK: CUS-OWN-011, CUS-OWN-011]).
+The tablet shall have a panic button that starts an alarm at once, without a PIN, when it is held for 2 seconds. The web app shall have it too, for people with the home security and remote control permissions ([LINK: CUS-OWN-010, CUS-OWN-010], [LINK: CUS-OWN-011, CUS-OWN-011]).
 <<<
 COMMENT: For example when someone threatening is at the door. In the web app too, because the tablet may be out of reach, such as from the bedroom.
 RELATIONS:
@@ -1104,9 +1113,9 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ALM-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Wrong PIN
-STATEMENT: After 3 wrong PINs while disarming, the alarm shall start at once, without waiting for the rest of the entry delay.
+STATEMENT: After 3 wrong PINs or personal codes in the time to disarm, the alarm shall start at once, without waiting for the rest of the entry delay.
 COMMENT: >>>
 So nobody can try PINs during the entry delay.
 <<<
@@ -1116,7 +1125,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ALM-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Alarm without internet or power
 STATEMENT: >>>
 Detection, alarms and the siren shall work on the tablet alone, without internet and on the tablet's battery during a power cut. If the internet is down, alarm notifications shall be sent over the mobile network when the tablet has one ([LINK: CUS-SET, CUS-SET]).
@@ -1129,7 +1138,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ALM-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Tampering with the tablet
 STATEMENT: >>>
 Taking the tablet off the wall, opening it, or trying a reset without the PIN shall count as tampering with the tablet: an alarm while the home is armed, and a warning to review ([LINK: CUS-NTF-001, CUS-NTF-001]) while it is disarmed.
@@ -1145,21 +1154,24 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ALM-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Silent tablet
 STATEMENT: >>>
-If a tablet linked to the cloud stops reporting, the cloud shall tell all its users after 2 minutes: with an alarm notification ([LINK: CUS-NTF-001, CUS-NTF-001]) while the home is armed, also during the entry delay or an alarm, and with a condition notification "Tablet offline" while it is disarmed. The condition clears when the tablet reports again.
+If a tablet linked to the cloud stops reporting, the cloud shall tell all its users after 2 minutes. What it sends depends on what the tablet last reported:
+
+- an alarm notification ([LINK: CUS-NTF-001, CUS-NTF-001]), if the home was armed (not in night mode), if somebody had just come in and not disarmed yet ([LINK: CUS-ALM-002, CUS-ALM-002]), or if an alarm was active;
+- a condition notification "Tablet offline", if the home was in night mode, in the time to leave, or disarmed. It clears when the tablet reports again.
 
 The cloud shall not send this alarm notification when the tablet has told it that it is turning off because its battery is empty: the users already have the tablet's last notice.
 <<<
-COMMENT: Covers a tablet that is smashed, unplugged or reset during a break-in, or taken while nobody is watching. 2 minutes avoids false alarms from short internet or router outages.
+COMMENT: Covers a tablet that is smashed, unplugged or reset during a break-in, or taken while nobody is watching. 2 minutes avoids false alarms from short internet or router outages. Night mode gives no alarm, because people are at home and an internet outage at night would wake them with an SMS.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-005
 
 [REQUIREMENT]
 UID: CUS-ALM-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Duress PIN
 STATEMENT: >>>
 The user shall be able to set a duress PIN that disarms the home as usual but silently sends an alarm notification ([LINK: CUS-NTF-001, CUS-NTF-001]) to the other users.
@@ -1171,7 +1183,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ALM-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Emergency contacts
 STATEMENT: The user shall be able to choose emergency contacts who are called or sent a message when an alarm starts, including people without an account.
 COMMENT: Later: not in the first release.

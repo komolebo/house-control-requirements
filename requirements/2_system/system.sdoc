@@ -1336,7 +1336,7 @@ UID: SYS-ALM-004
 STATUS: Draft
 TITLE: Exit and entry delay
 STATEMENT: >>>
-**Exit delay:** after arming, the tablet shall start an exit delay during which detections cause no alarm.
+**Exit delay:** after arming, the tablet shall start an exit delay during which motion and opened doors or windows cause no alarm.
 
 **Entry delay:** when a sensor on an entry path detects while armed, or a door or window on an entry path is opened in night mode, the tablet shall start an entry delay and sound the alarm only if the home is not disarmed before it ends.
 
@@ -1351,7 +1351,7 @@ RELATIONS:
 UID: SYS-ALM-005
 STATUS: Draft
 TITLE: Check before arming
-STATEMENT: Before arming, the tablet shall list, on its own screen or in the web app, the sensors that are tampered, offline, faulty, paused, calibrating or updating. With "arm anyway" those sensors shall be excluded from this arming only, and the exclusion recorded. An excluded sensor shall be included again as soon as it returns to normal; any later change shall be handled like any other sensor's event. When a routine arms the home, it shall arm anyway and send a condition notification listing the excluded sensors.
+STATEMENT: Before arming, the tablet shall list, on its own screen or in the web app, the doors and windows that are open and the sensors that are tampered, offline, faulty, paused, calibrating or updating. With "arm anyway" those sensors shall be excluded from this arming only, and the exclusion recorded. An excluded sensor shall be included again as soon as it returns to normal; any later change shall be handled like any other sensor's event. When a routine arms the home, it shall arm anyway and send a condition notification listing the excluded sensors.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-003
@@ -1368,6 +1368,8 @@ The tablet shall decide whether an event starts an alarm from the event type and
 - Leak, smoke, high heat and gas: always.
 - Sensor tamper and tablet tamper: when armed or in night mode.
 - Contact lost with all sensors for 2 minutes ([LINK: SYS-SNS-016, SYS-SNS-016]): when armed or in night mode.
+- Panic button ([LINK: SYS-ALM-008, SYS-ALM-008]): always.
+- 3 wrong codes ([LINK: SYS-ALM-009, SYS-ALM-009]): during the entry delay.
 - Paused or excluded sensor: never.
 
 The rules shall run on the tablet only. They are fixed in the tablet software and cannot be changed by users. Users influence them only through:
@@ -1451,8 +1453,8 @@ TITLE: Tablet heartbeat
 STATEMENT: >>>
 A linked tablet shall send a heartbeat to the cloud every 30 seconds, including its arming mode. If heartbeats stop for 2 minutes, the cloud shall send all users:
 
-- when the last known state was armed, night, entry delay or alarm: an alarm notification "Tablet stopped reporting while armed", since an internet outage looks the same;
-- when it was disarmed or in exit delay: a condition notification "Tablet offline".
+- when the last known state was armed, entry delay or alarm: an alarm notification "Tablet stopped reporting while armed", since an internet outage looks the same;
+- when it was disarmed, night or exit delay: a condition notification "Tablet offline".
 
 A planned update restart shall be announced first and shall not trigger this. After a shutdown signal ([LINK: SYS-PWR-006, SYS-PWR-006]) the cloud shall not send "Tablet stopped reporting while armed"; if the signal never arrived, it shall.
 <<<
