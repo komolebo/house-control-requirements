@@ -34,7 +34,7 @@ STATEMENT: >>>
 The cloud shall pass a command from the web app to the tablet in these steps:
 
 1. check the user's session ([LINK: SYS-ACC-009, SYS-ACC-009]) and the message ([LINK: SYS-IFC-005, SYS-IFC-005]);
-2. check that the user is an active member of that tablet with the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]); setting the user's own personal code needs only the membership;
+2. check that the user is an active member of that tablet with the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]); setting the user's own personal code and the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]) need only the membership;
 3. wrap the PROTO.1 message, unchanged, in a PROTO.2 message with the user's account ID, and send it on the tablet's connection;
 4. pass the tablet's result back to that web app ([LINK: SYS-IFC-006, SYS-IFC-006]).
 <<<
@@ -138,7 +138,7 @@ UID: CLOUD-ALM-002
 STATUS: Draft
 TITLE: Panic button without the tablet
 STATEMENT: >>>
-When a user with the home security and remote control permissions sends alarm.panic and the tablet is offline, or does not answer within 10 seconds, the cloud shall:
+When a user of the tablet sends alarm.panic and the tablet is offline, or does not answer within 10 seconds, the cloud shall:
 
 - send all users of the tablet an alarm notification "Panic button pressed", with who pressed it and when, and the note that the siren at home may not have sounded;
 - tell the web app that the alarm was sent without the tablet;
@@ -546,6 +546,7 @@ STATUS: Draft
 TITLE: Removal and leaving
 STATEMENT: >>>
 - A removed user loses access at once, including their open web apps, and is notified.
+- A MEMBER or GUEST removed at the tablet ([LINK: SYS-OWN-009, SYS-OWN-009]) is removed in the cloud as soon as the tablet reports it.
 - The cloud unlinks the tablet, removes all memberships and notifies the former users:
 
   - right away, when the last OWNER leaves the tablet ("Leave" in the web app, after the warning and the password of [LINK: SYS-ACC-034, SYS-ACC-034]);

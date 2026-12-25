@@ -1592,7 +1592,7 @@ TITLE: Panic alarm
 STATEMENT: >>>
 **At the tablet:** the tablet shall show a panic button. Holding it for 2 seconds shall start an alarm at once, in any mode, without a PIN. The alarm shall be recorded as a panic alarm.
 
-**In the web app** the button shall work the same way, without a personal code, but only for users with the home security and remote control permissions ([LINK: SYS-OWN-014, SYS-OWN-014], [LINK: SYS-OWN-015, SYS-OWN-015]).
+**In the web app** the button shall work the same way for every user of the home, without any permission or personal code. The alarm shall show who pressed it.
 
 **When the tablet is offline or does not answer**, the button in the web app shall still work:
 
@@ -2532,7 +2532,7 @@ STATEMENT: Adding a tablet to an account and sharing it with other people.
 
 [REQUIREMENT]
 UID: SYS-OWN-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Ownership levels
 STATEMENT: Each user of a tablet shall have one role: OWNER, MEMBER or GUEST.
 COMMENT: A child is a MEMBER with security and remote access turned off (SYS-OWN-012).
@@ -2546,7 +2546,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-002
-STATUS: Draft
+STATUS: Approved
 TITLE: OWNER has full control
 STATEMENT: An OWNER shall have full control of the tablet, including its users.
 RELATIONS:
@@ -2559,10 +2559,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-003
-STATUS: Draft
+STATUS: Approved
 TITLE: OWNER removal
 STATEMENT: >>>
-An OWNER shall be removed from a tablet, or given another role, only by their own choice, by another OWNER after approval on the tablet with the admin PIN, or when the tablet is factory reset with the admin PIN or released ([LINK: SYS-SET-013, SYS-SET-013]). A factory reset without the PIN only suspends the membership. The cloud alone shall never remove an OWNER or change their role.
+An OWNER shall be removed from a tablet, or given another role, only:
+
+- by their own choice;
+- by another OWNER, after approval on the tablet with the admin PIN;
+- when the tablet is factory reset with the admin PIN, or released ([LINK: SYS-SET-013, SYS-SET-013]).
+
+A factory reset without the PIN only suspends the membership. The cloud alone shall never remove an OWNER or change their role.
 <<<
 COMMENT: Removing an OWNER needs the admin PIN, the same check as adding one (SYS-OWN-004).
 RELATIONS:
@@ -2571,10 +2577,11 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-004
-STATUS: Draft
+STATUS: Approved
 TITLE: First user becomes OWNER
 STATEMENT: >>>
-The first user added to a tablet shall become its OWNER. A tablet may have several OWNERs; each further OWNER shall be approved on the tablet with the admin PIN ([LINK: SYS-ACC-021, SYS-ACC-021]).
+- The first user added to a tablet shall become its OWNER.
+- A tablet may have several OWNERs. Each further OWNER shall be approved on the tablet with the admin PIN ([LINK: SYS-ACC-021, SYS-ACC-021]).
 <<<
 COMMENT: An OWNER cannot add another OWNER through the cloud alone.
 RELATIONS:
@@ -2583,7 +2590,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Confirm the first user on the tablet
 STATEMENT: >>>
 The first account shall be linked with the admin PIN, in the setup wizard or later in the settings:
@@ -2601,7 +2608,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Invite by email
 STATEMENT: >>>
 An invite shall be sent by email with a link. Access starts only when the invited person accepts.
@@ -2618,7 +2625,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Invites expire and can be cancelled
 STATEMENT: An invite shall expire after 7 days if it is not accepted. Every OWNER shall be able to see the tablet's pending invites and cancel them.
 RELATIONS:
@@ -2627,9 +2634,11 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Added user gets the tablet
-STATEMENT: When a user is added, the tablet shall appear in their list of connected tablets and they shall get a "DEVICE ADDED" notification.
+STATEMENT: >>>
+When a user is added, the tablet shall appear in their list of tablets, and they shall get an information notification.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-001
@@ -2638,9 +2647,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-009
-STATUS: Draft
-TITLE: Removed user is notified
-STATEMENT: A user removed from a tablet shall be notified.
+STATUS: Approved
+TITLE: Remove a user
+STATEMENT: >>>
+**Removing a MEMBER or GUEST** shall be possible:
+
+- in the web app, by an OWNER;
+- at the tablet, with the admin PIN, also while the tablet is offline. The tablet shall then tell the cloud as soon as it can.
+
+Removing an OWNER: [LINK: SYS-OWN-003, SYS-OWN-003].
+
+The removed user shall get an information notification.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-005
@@ -2649,19 +2667,23 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Who can change rights
-STATEMENT: Any OWNER shall be able to change the rights of users who are not OWNERs.
+STATEMENT: >>>
+Any OWNER shall be able to change the role and permissions of users who are not OWNERs. Making someone an OWNER shall need the admin PIN on the tablet ([LINK: SYS-OWN-004, SYS-OWN-004]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-004
 
 [REQUIREMENT]
 UID: SYS-OWN-011
-STATUS: Draft
-TITLE: The only OWNER leaves
+STATUS: Approved
+TITLE: Leave a tablet
 STATEMENT: >>>
-The only OWNER of a tablet shall be able to leave it after the same warning as in [LINK: CUS-ACC-024, CUS-ACC-024]; the tablet is then unlinked from the cloud ([LINK: SYS-ACC-034, SYS-ACC-034]).
+Any user shall be able to leave a tablet in the web app. The others stay as they are.
+
+When the only OWNER leaves, they shall first get the warning of [LINK: SYS-ACC-034, SYS-ACC-034]; the tablet is then unlinked from the cloud.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2669,11 +2691,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-012
-STATUS: Draft
+STATUS: Approved
 TITLE: MEMBER rights
-STATEMENT: A MEMBER shall be able to use the tablet's devices. An OWNER shall be able to allow or deny each MEMBER separately: controlling security (alarm, pausing sensors), remote access, and editing devices and rooms.
-COMMENT: >>>
-A new MEMBER gets every permission allowed; an OWNER can turn each off (CUS-OWN-009).
+STATEMENT: >>>
+A MEMBER shall be able to use the tablet's devices. An OWNER shall be able to allow or deny each MEMBER separately:
+
+- home security ([LINK: SYS-OWN-014, SYS-OWN-014]);
+- remote control ([LINK: SYS-OWN-015, SYS-OWN-015]);
+- editing devices and rooms ([LINK: SYS-OWN-016, SYS-OWN-016]).
+
+A new MEMBER shall have all three allowed.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2683,9 +2710,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-013
-STATUS: Draft
+STATUS: Approved
 TITLE: GUEST access is temporary
-STATEMENT: A GUEST shall have the rights of a MEMBER with every permission denied by default, and their access shall end at a date and time set by the OWNER. The end shall always be set; an OWNER can change it later.
+STATEMENT: >>>
+- A GUEST shall have the rights of a MEMBER, but with every permission denied until an OWNER allows it.
+- Their access shall end at a date and time set by the OWNER. The end shall always be set; an OWNER can change it later.
+<<<
 COMMENT: So that forgotten access closes by itself. A long-term helper can be a MEMBER with permissions turned off.
 RELATIONS:
 - TYPE: Parent
@@ -2693,10 +2723,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-014
-STATUS: Draft
+STATUS: Approved
 TITLE: Home security permission
 STATEMENT: >>>
-The tablet and the cloud shall allow arming, disarming, silencing and acknowledging an alarm, acknowledging a warning to review, pausing and resuming sensors, running a walk test, and changing "Pets in this room", sensitivity, entry path and door or window, only to users with the home security permission, or at the tablet with the admin PIN. The panic button in the web app shall need the same permission. Local users have their own limits ([LINK: SYS-OWN-019, SYS-OWN-019]).
+The tablet and the cloud shall allow these actions only to users with the home security permission, or at the tablet with the admin PIN:
+
+- arming and disarming;
+- silencing and acknowledging an alarm, and acknowledging a warning to review;
+- pausing and resuming sensors;
+- running a walk test;
+- changing "Pets in this room", sensitivity, entry path, and door or window.
+
+The panic button shall need no permission, at the tablet or in the web app ([LINK: SYS-ALM-008, SYS-ALM-008]). Local users have their own limits ([LINK: SYS-OWN-019, SYS-OWN-019]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2704,10 +2742,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-015
-STATUS: Draft
+STATUS: Approved
 TITLE: Remote control permission
 STATEMENT: >>>
-The cloud shall accept control commands for a tablet from outside the home only from users with the remote control permission. Users without it shall still receive notifications, and shall still be able to set and change their own personal code in the web app ([LINK: SYS-OWN-017, SYS-OWN-017]).
+The cloud shall accept control commands for a tablet from outside the home only from users with the remote control permission.
+
+**Without it**, a user shall still:
+
+- receive notifications;
+- be able to use the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]);
+- be able to set and change their own personal code in the web app ([LINK: SYS-OWN-017, SYS-OWN-017]).
+
+**Only at the tablet**, also with this permission:
+
+- the tablet's own settings, such as language, theme, screen, sound and weather;
+- everything that needs the admin PIN, unless a requirement gives an OWNER another way in the web app.
 <<<
 COMMENT: Setting one's own code does not control the home.
 RELATIONS:
@@ -2716,16 +2765,24 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-016
-STATUS: Draft
+STATUS: Approved
 TITLE: Edit devices and rooms permission
-STATEMENT: The tablet shall allow renaming devices, managing rooms, creating and changing routines, and changing climate limits, motion notifications and the power-cut setting of a plug or relay only to users with the edit devices and rooms permission. Adding, removing and resetting devices shall still need the admin PIN or OWNER approval.
+STATEMENT: >>>
+The tablet shall allow these actions only to users with the edit devices and rooms permission, or at the tablet with the admin PIN:
+
+- renaming devices, managing rooms and moving devices between them;
+- creating and changing routines;
+- changing climate limits, motion notifications and the power-cut setting of a plug or relay.
+
+Adding and removing devices shall still need the admin PIN or an OWNER's approval; resetting devices the admin PIN.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-012
 
 [REQUIREMENT]
 UID: SYS-OWN-017
-STATUS: Draft
+STATUS: Approved
 TITLE: Personal codes
 STATEMENT: >>>
 The tablet shall store a personal code for each user who sets one, as a salted hash.
@@ -2762,17 +2819,22 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-018
-STATUS: Draft
+STATUS: Approved
 TITLE: Leaving the tablet
 STATEMENT: >>>
-Logins at the tablet shall end by themselves:
+**Logins at the tablet shall end by themselves:**
 
-- a user logged in with a personal code shall be logged out after 1 minute without a touch, and always after 10 minutes, even while the tablet is in use;
-- the local admin shall be logged out after 2 minutes without a touch and when leaving the admin settings. During the first setup and while a link code is shown, it shall be 10 minutes without a touch;
-- while a walk test runs ([LINK: SYS-MOT-009, SYS-MOT-009]), nobody shall be logged out for not touching the screen; the time without a touch starts when the test ends;
-- locking the screen or choosing Log out shall end the login at once.
+- a user logged in with a personal code: after 1 minute without a touch, and always after 10 minutes, even while the tablet is in use;
+- the local admin: after 2 minutes without a touch, and when leaving the admin settings.
 
-Arming, disarming, and silencing or acknowledging an alarm shall always ask for a code again, even while someone is logged in. After a logout the tablet shall show the home status screen, with nothing private on it.
+**Exceptions:**
+
+- during the first setup and while a link code is shown, it shall be 10 minutes without a touch;
+- while a walk test runs ([LINK: SYS-MOT-009, SYS-MOT-009]), nobody shall be logged out for not touching the screen; the time without a touch starts when the test ends.
+
+**At once:** locking the screen or choosing "Log out" shall end the login.
+
+Arming, disarming, and silencing or acknowledging an alarm shall always ask for a code again, even while someone is logged in. After a logout the tablet shall show the home screen, with nothing private on it ([LINK: SYS-HOM-004, SYS-HOM-004]).
 <<<
 COMMENT: The tablet is shared and anyone can walk up to it, so a forgotten login must end by itself.
 RELATIONS:
@@ -2783,23 +2845,29 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-019
-STATUS: Draft
+STATUS: Approved
 TITLE: Local users
 STATEMENT: >>>
-The tablet shall support up to 10 local users for people without an account:
+The tablet shall support up to 10 local users, for people without an account. A local user has only a name (1 to 32 characters) and a code. They shall have no role, no permissions and no remote access.
 
-- a local user has only a name (1 to 32 characters) and a code;
-- they shall be added, renamed, given a new code or deleted at the tablet with the admin PIN, or by an OWNER in the web app while the tablet is online;
-- the tablet keeps the list; the web app reads it from the tablet when opened, and the cloud shall not store it;
-- a code set in the web app shall need a fresh confirmation ([LINK: PROTO-WEB-012, PROTO-WEB-012]) and be passed on by the cloud without storing or logging it ([LINK: PROTO-LOC-013, PROTO-LOC-013]);
-- the code shall follow the rules for personal codes: 4 to 6 digits, no obvious codes, not equal to the admin PIN, and the same waiting after wrong entries ([LINK: SYS-OWN-017, SYS-OWN-017]);
-- at the tablet they shall appear in the list of names, marked as local;
-- a local user shall be able to change their own code at the tablet with their current code, as in [LINK: SYS-OWN-017, SYS-OWN-017];
-- the code shall allow only arming, disarming and silencing an alarm;
-- the history and notifications shall show the local user's name; past history shall keep it after the local user is deleted;
-- an invite may name a local user that the new account replaces: when the invite is accepted, the tablet deletes that local user and their code, and the person sets a new personal code. Past history is not changed.
+**What the code allows:** only arming, disarming and silencing an alarm.
 
-Local users shall have no role, no permissions and no remote access.
+**Managing them:** they shall be added, renamed, given a new code or deleted:
+
+- at the tablet, with the admin PIN;
+- in the web app, by an OWNER, while the tablet is online.
+
+**The list** is kept on the tablet. The web app reads it from the tablet when opened, and the cloud shall not store it. At the tablet, local users appear in the list of names, marked as local.
+
+**The code:**
+
+- the same rules and the same waiting after wrong entries as for personal codes ([LINK: SYS-OWN-017, SYS-OWN-017]);
+- a local user shall be able to change it at the tablet with their current code;
+- when an OWNER sets it in the web app, it shall need a fresh confirmation ([LINK: PROTO-WEB-012, PROTO-WEB-012]), and the cloud shall pass it on without storing or logging it ([LINK: PROTO-LOC-013, PROTO-LOC-013]).
+
+**History** and notifications shall show the local user's name, also after they are deleted.
+
+**Changing to an account:** an invite may name a local user that the new account replaces. When it is accepted, the tablet deletes that local user and their code, and the person sets a new personal code. Past history is not changed.
 <<<
 COMMENT: Who did it matters for security actions. Kept minimal so nothing needs merging with cloud users. OWNERs may manage them remotely: a hacked OWNER account could already invite a MEMBER, so this adds no new risk.
 RELATIONS:
@@ -2808,18 +2876,24 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-020
-STATUS: Draft
+STATUS: Approved
 TITLE: Name in this home
 STATEMENT: >>>
-Each user of a tablet may have a name in this home, of 1 to 32 characters:
+Each user of a tablet may have a name in this home, of 1 to 32 characters.
+
+**Setting it:**
 
 - only an OWNER shall be able to set, change or remove it, in the web app, also while the tablet is offline;
-- the cloud shall refuse a name in this home that is already shown for another user of this tablet, also when only upper and lower case differ;
-- the cloud shall store it with the user's membership of this tablet, not in the account, and push it to the tablet ([LINK: SYS-ACC-023, SYS-ACC-023]);
+- the cloud shall refuse a name that is already shown for another user of this tablet, also when only upper and lower case differ;
+- the cloud shall store it with the user's membership of this tablet, not in the account, and send it to the tablet ([LINK: SYS-ACC-023, SYS-ACC-023]).
+
+**Showing it:**
+
 - the web app and the tablet shall show it instead of the account name everywhere in this home; without it they shall show the account name;
 - in the members list, OWNERs shall see both names;
-- after a change, past history shall show the new name in this home too;
-- when the membership ends, the cloud shall delete the name in this home; the tablet shall keep the last shown name only for past history.
+- after a change, past history shall show the new name too.
+
+**When the membership ends**, the cloud shall delete it; the tablet shall keep the last shown name only for past history.
 <<<
 COMMENT: >>>
 Set in the web app only, because the cloud keeps the memberships. Local users are renamed as in SYS-OWN-019.
@@ -2828,6 +2902,19 @@ The cloud does not know the local users, so a user and a local user can have the
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-015
+
+[REQUIREMENT]
+UID: SYS-OWN-021
+STATUS: Approved
+TITLE: Who sees the list of users
+STATEMENT: >>>
+- An OWNER shall see every user of the tablet with role, permissions and end of access, and also the local users, marked as local.
+- A MEMBER shall see only the names, pictures and roles of the users who have an account.
+- A GUEST shall not see the list.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-OWN-003
 
 [[/SECTION]]
 

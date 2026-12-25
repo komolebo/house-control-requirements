@@ -339,6 +339,8 @@ RELATIONS:
   VALUE: SYS-OWN-019
 - TYPE: Parent
   VALUE: SYS-OWN-020
+- TYPE: Parent
+  VALUE: SYS-OWN-021
 
 [REQUIREMENT]
 UID: WEB-OWN-003
@@ -547,7 +549,7 @@ The web app shall tell the tablet's pages the user's role and permissions, and t
 
 A user without the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]) shall:
 
-- see the tablet's pages with the live state, but with all controls disabled;
+- see the tablet's pages with the live state, but with all controls disabled, except the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]);
 - see a short text that says why, such as "You can control this home only at the tablet";
 - still get notifications;
 - still be able to set and change their own personal code ([LINK: WEB-OWN-006, WEB-OWN-006]).

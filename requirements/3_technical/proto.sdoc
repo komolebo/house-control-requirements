@@ -551,7 +551,7 @@ Codes:
 
 - At the tablet, alarm.arm, alarm.disarm, alarm.silence and alarm.acknowledge shall carry the user's id and code, or the admin PIN, also while someone is logged in ([LINK: SYS-OWN-018, SYS-OWN-018]).
 - From the web app, alarm.disarm, alarm.silence and alarm.acknowledge shall carry the user's personal code ([LINK: PROTO-LOC-013, PROTO-LOC-013]); alarm.arm shall not.
-- alarm.check and alarm.panic shall need no code.
+- alarm.check and alarm.panic shall need no code, and alarm.panic no permission.
 
 Core shall refuse:
 
@@ -870,6 +870,7 @@ A new code for a local user is set with code.set ([LINK: PROTO-LOC-020, PROTO-LO
 Account users, only for the local admin at the tablet:
 
 - member.list: each user with id, name, picture, role, permissions, end of access and whether they have a code, for example to set a first code;
+- member.remove: remove a MEMBER or GUEST, with the admin PIN in the message ([LINK: SYS-OWN-009, SYS-OWN-009]);
 - member.approve: approve or decline adding, removing or changing an OWNER, with the id of the request and always with the admin PIN in the message ([LINK: CORE-OWN-005, CORE-OWN-005]).
 
 Other changes to account users are made only in the web app ([LINK: PROTO-WEB-010, PROTO-WEB-010]). Requests waiting for approval shall be in the live state ([LINK: PROTO-LOC-005, PROTO-LOC-005]), so that the tablet can show them; while nobody is logged in, without the names.
@@ -883,6 +884,8 @@ RELATIONS:
   VALUE: SYS-ACC-021
 - TYPE: Parent
   VALUE: SYS-OWN-017
+- TYPE: Parent
+  VALUE: SYS-OWN-009
 
 [REQUIREMENT]
 UID: PROTO-LOC-026
@@ -1162,6 +1165,7 @@ STATEMENT: >>>
 - After link.state Linked, core shall send the cloud member.sync with its membership version; the cloud shall answer with member.list when the version differs.
 - Each change shall come as member.changed (acknowledged event, cloud to core) with the new version ([LINK: CLOUD-OWN-002, CLOUD-OWN-002]).
 - When an accepted invite replaces a local user ([LINK: SYS-OWN-019, SYS-OWN-019]), the change shall name that local user, so that core deletes them and their code.
+- When a MEMBER or GUEST is removed at the tablet, core shall send member.remove (acknowledged event, core to cloud); the cloud shall end the membership and answer with member.changed.
 - Core shall apply changes in version order and send member.sync again when one is missing.
 <<<
 RELATIONS:
@@ -1173,6 +1177,8 @@ RELATIONS:
   VALUE: SYS-OWN-019
 - TYPE: Parent
   VALUE: SYS-IFC-007
+- TYPE: Parent
+  VALUE: SYS-OWN-009
 
 [REQUIREMENT]
 UID: PROTO-CLD-010
@@ -1596,6 +1602,8 @@ RELATIONS:
   VALUE: SYS-OWN-020
 - TYPE: Parent
   VALUE: SYS-ACC-021
+- TYPE: Parent
+  VALUE: SYS-OWN-021
 
 [REQUIREMENT]
 UID: PROTO-WEB-011

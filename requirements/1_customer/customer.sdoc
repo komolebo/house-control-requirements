@@ -1109,7 +1109,7 @@ TITLE: Panic button
 STATEMENT: >>>
 The tablet shall have a panic button that starts an alarm at once, without a PIN, when it is held for 2 seconds.
 
-The web app shall have it too, for people with the home security and remote control permissions ([LINK: CUS-OWN-010, CUS-OWN-010], [LINK: CUS-OWN-011, CUS-OWN-011]). If the tablet is offline, the button in the web app shall still warn all users of the home, and the web app shall say that the siren at home may not have sounded.
+The web app shall have it too, for every user of the home, without any permission. If the tablet is offline, the button in the web app shall still warn all users of the home, and the web app shall say that the siren at home may not have sounded.
 <<<
 COMMENT: For example when someone threatening is at the door. In the web app too, because the tablet may be out of reach, such as from the bedroom.
 RELATIONS:
@@ -1874,8 +1874,7 @@ A person with the home security permission shall be able to:
 - silence and acknowledge an alarm ([LINK: CUS-ALM-005, CUS-ALM-005]), and acknowledge a warning to review ([LINK: CUS-NTF-001, CUS-NTF-001]);
 - pause and resume sensors ([LINK: CUS-SNS-007, CUS-SNS-007]);
 - change the sensor settings that affect the alarm: "Pets in this room", sensitivity, entry path, door or window;
-- run a walk test ([LINK: CUS-MOT-008, CUS-MOT-008]);
-- use the panic button in the web app ([LINK: CUS-ALM-007, CUS-ALM-007]).
+- run a walk test ([LINK: CUS-MOT-008, CUS-MOT-008]).
 <<<
 COMMENT: >>>
 At the tablet the person proves who they are with their personal code (CUS-OWN-013). The admin PIN (CUS-ACC-002) allows these actions without any permission.
@@ -1889,7 +1888,7 @@ UID: CUS-OWN-011
 STATUS: Approved
 TITLE: Permission: remote control
 STATEMENT: >>>
-A person with the remote control permission shall be able to do from away what they may do at home, such as switching devices and whatever their other permissions allow. Without it, they shall still get notifications but shall not be able to control the home from away.
+A person with the remote control permission shall be able to do from away what they may do at home, such as switching devices and whatever their other permissions allow. Without it, they shall still get notifications and be able to use the panic button ([LINK: CUS-ALM-007, CUS-ALM-007]), but shall not be able to control the home from away.
 
 Possible only at the tablet, also with this permission, are:
 

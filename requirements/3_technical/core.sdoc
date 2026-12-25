@@ -1416,12 +1416,16 @@ When core learns that a user was removed, it shall at once:
 - end their login at the tablet;
 - disable their personal code;
 - refuse their pending commands.
+
+A removal made at the tablet ([LINK: SYS-OWN-009, SYS-OWN-009]) shall stay in force until the cloud confirms it, also when the cloud sends an older full copy after a reconnect ([LINK: CORE-OWN-001, CORE-OWN-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-025
 - TYPE: Parent
   VALUE: SYS-OWN-017
+- TYPE: Parent
+  VALUE: SYS-OWN-009
 
 [REQUIREMENT]
 UID: CORE-OWN-005
