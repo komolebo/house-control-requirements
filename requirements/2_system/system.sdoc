@@ -490,10 +490,15 @@ STATEMENT: History and charts. The history lives only on the tablet; the web app
 
 [REQUIREMENT]
 UID: SYS-STA-001
-STATUS: Draft
+STATUS: Approved
 TITLE: History store
 STATEMENT: >>>
-The tablet shall record, with the time in UTC: sensor readings, smart plug and relay states, arming changes, alarms, battery levels and offline periods. It shall keep the raw records for 7 days and after that only hourly averages or counts, until the retention period ends ([LINK: SYS-STA-006, SYS-STA-006]).
+The tablet shall record, with the time in UTC: sensor readings, motion, smart plug, relay and valve states, commands ([LINK: SYS-CTL-006, SYS-CTL-006]), arming changes, alarms, battery levels and offline periods.
+
+- Readings, motion and device states shall be kept as recorded for 7 days, and after that only as hourly values (average, lowest and highest, count or on-time).
+- Everything else shall be kept as recorded, so that its exact times stay visible.
+
+Both shall be kept until the retention period ends ([LINK: SYS-STA-006, SYS-STA-006]).
 <<<
 COMMENT: >>>
 Raw and aggregated data, to limit flash wear and size.
@@ -510,10 +515,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-STA-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Charts
 STATEMENT: >>>
-The tablet shall build charts by room or by device for the last day, week and month: from the raw records for the last day and from the hourly data for longer periods, with times shown in local time. The same charts shall appear on the Statistics page and in the device details ([LINK: SYS-DVC-010, SYS-DVC-010]). A removed device shall appear as "(removed)" until its history expires.
+The tablet shall build charts by room or by device, and for alarms and arming for the whole home, for the last day, week and month: from the raw records for the last day and from the hourly data for longer periods, with times shown in local time. The same charts shall appear on the Statistics page and in the device details ([LINK: SYS-DVC-010, SYS-DVC-010]). A removed device shall appear as "(removed)" until its history expires.
 <<<
 COMMENT: Local time is applied only when showing, so daylight-saving days do not break daily charts.
 RELATIONS:
@@ -530,7 +535,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-STA-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Statistics in the web app
 STATEMENT: >>>
 The web app shall show the same charts by asking the tablet for them on demand through its cloud connection ([LINK: SYS-CTL-002, SYS-CTL-002]). The cloud shall pass the charts through without storing the history. When the tablet is offline, the web app shall say that statistics are not available.
@@ -542,7 +547,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-STA-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Who can see statistics
 STATEMENT: >>>
 In the web app, OWNERs and MEMBERs shall see statistics and GUESTs shall not. Motion activity and security history shall also need the home security permission ([LINK: SYS-OWN-014, SYS-OWN-014]). At the tablet they shall need a login with that permission or the admin PIN; the other statistics are visible to anyone there, like the rest of its screens.
@@ -553,7 +558,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-STA-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Appliance usage
 STATEMENT: The tablet shall count the on time of each smart plug and relay per day.
 RELATIONS:
@@ -562,7 +567,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-STA-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Retention
 STATEMENT: The tablet shall delete history older than 90 days (the retention period) automatically.
 RELATIONS:

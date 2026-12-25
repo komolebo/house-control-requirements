@@ -465,7 +465,7 @@ RELATIONS:
 UID: CORE-HST-004
 STATUS: Draft
 TITLE: Hourly summary
-STATEMENT: Once an hour, core shall make the hourly values of the last hour: minimum, average and maximum for readings, counts for events and on-time for switches. It shall delete raw records older than 7 days.
+STATEMENT: Once an hour, core shall make the hourly values of the last hour: minimum, average and maximum for readings, counts for events and on-time for switches. It shall delete raw readings, motion counts and device states older than 7 days; alarms, arming changes, commands, battery levels and offline periods stay as recorded until the nightly clean-up ([LINK: CORE-HST-005, CORE-HST-005]).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-001
