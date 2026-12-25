@@ -247,7 +247,7 @@ Appliances are third-party devices (later). The tablet owns the device register:
 
 [REQUIREMENT]
 UID: SYS-DVC-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Add a sensor
 STATEMENT: >>>
 The tablet shall pair a new sensor through the bridge after either:
@@ -270,7 +270,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-DVC-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Pairing window and identity
 STATEMENT: >>>
 To pair, the tablet shall:
@@ -293,7 +293,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-DVC-003
-STATUS: Draft
+STATUS: Approved
 TITLE: New device nearby hint
 STATEMENT: >>>
 While not searching, the bridge shall report to the tablet any supported device that advertises in pairing mode with a signal above a set threshold.
@@ -301,7 +301,7 @@ While not searching, the bridge shall report to the tablet any supported device 
 - The tablet shall show an information notification, one per device, removed when the device stops advertising.
 - When the tablet is linked, the same notification shall also appear quietly in the web app's notification list for OWNERs only: without a pop-up and without an Add action, since adding needs someone at the tablet.
 - Tapping it shall open adding with that device already selected; the admin PIN or OWNER approval ([LINK: SYS-DVC-001, SYS-DVC-001]) and the usual pairing ([LINK: SYS-DVC-002, SYS-DVC-002], [LINK: SYS-DVC-004, SYS-DVC-004]) still apply.
-- "Not mine" shall hide the hint for that device for 24 hours.
+- "Not mine" shall hide only the hint for that device, for 24 hours. The device can still be found and added with the usual search ([LINK: SYS-DVC-002, SYS-DVC-002]), for example after a tap by mistake.
 - No hints shall be shown while the home is armed.
 <<<
 COMMENT: >>>
@@ -314,26 +314,26 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-DVC-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Secure pairing
-STATEMENT: During pairing the tablet and the device shall exchange keys, so that afterwards the tablet accepts reports and the device accepts commands only from each other, and the radio traffic between them is encrypted. Reports from devices that are not paired shall be ignored.
-COMMENT: Method: Bluetooth LE Secure Connections with the 6-digit code on the sensor's label (PROTO-BLE-007).
+STATEMENT: During pairing the user shall type the 6-digit code from the sensor's label at the tablet, and the tablet and the device shall exchange keys, so that afterwards the tablet accepts reports and the device accepts commands only from each other, and the radio traffic between them is encrypted. Reports from devices that are not paired shall be ignored.
+COMMENT: Method: Bluetooth LE Secure Connections (PROTO-BLE-007).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-DVC-001
 
 [REQUIREMENT]
 UID: SYS-DVC-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Pairing failure
-STATEMENT: If pairing fails or times out, the tablet shall say why in plain words (device not found, unsupported model, too many devices, signal too weak) and suggest the next step. A device that was only partly paired shall not be kept.
+STATEMENT: If pairing fails or times out, the tablet shall say why in plain words (device not found, wrong code, unsupported model, too many devices, signal too weak) and suggest the next step. A device that was only partly paired shall not be kept.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-DVC-001
 
 [REQUIREMENT]
 UID: SYS-DVC-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Device limit
 STATEMENT: The tablet shall support up to 20 Bluetooth devices and refuse to pair more, with a clear message.
 COMMENT: The number comes from the bridge (PROTO-BLE-009) and may go up after a test.
@@ -343,7 +343,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-DVC-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Add an appliance
 STATEMENT: >>>
 Later: adding an appliance shall follow a procedure per kind (common standard, maker's app, infrared), to be specified. The sensor pairing ([LINK: SYS-DVC-001, SYS-DVC-001], [LINK: SYS-DVC-002, SYS-DVC-002]) does not apply to appliances.
@@ -360,13 +360,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-DVC-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Device list data
 STATEMENT: >>>
 For each sensor the tablet shall keep:
 
 - its type, online state, signal strength and last report time;
-- depending on the type: its reading (measuring sensors), its on or off state (smart plug and relay) and its battery level (Good, Low, Replace now) for battery-powered sensors.
+- depending on the type: its reading (measuring sensors), its on or off state (smart plug and relay), its position (valve) and its battery level (Good, Low, Replace now) for battery-powered sensors.
 
 A sensor is offline when it misses its check-ins ([LINK: SYS-SNS-016, SYS-SNS-016]). Signal strength shall be shown as a simple level (1 to 4 bars), not a number. Later, for each appliance, the tablet shall keep its state and online state as far as its interface allows ([LINK: SYS-INT-002, SYS-INT-002]).
 <<<
@@ -378,9 +378,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-DVC-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Switch and confirm
-STATEMENT: The tablet shall send on and off commands to a switching device (the smart plug or the relay; later also appliances) from the device list, and the web app shall send them through the cloud and the tablet. After a command, the tablet and the web app shall show the device as "switching" until the device confirms the new state. If no confirmation arrives within 5 seconds, they shall show that the command failed and show the device's real state again.
+STATEMENT: >>>
+The tablet shall send commands to a switching device (the smart plug, the relay or the valve; later also appliances) from the device list, and the web app shall send them through the cloud and the tablet.
+
+- After a command, the tablet and the web app shall show the device as "switching" until the device confirms the new state.
+- If no confirmation arrives within 5 seconds, they shall show that the command failed and the device's real state, or "unknown" while the device does not answer.
+- A valve needs longer to turn: it shall confirm within 5 seconds that it is moving, and then report its position as in [LINK: SYS-OSN-006, SYS-OSN-006].
+<<<
 COMMENT: >>>
 An appliance with only an assumed state, such as one controlled by infrared, cannot confirm; see SYS-INT-002.
 <<<
@@ -394,7 +400,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-DVC-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Device details
 STATEMENT: >>>
 The tablet shall show for each device its full state, its recent events, its charts, its settings and its help page from the built-in help ([LINK: SYS-SET-007, SYS-SET-007]).
@@ -405,7 +411,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-DVC-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Names
 STATEMENT: Each device shall have a name, unique on the tablet, that users can change. The name shall be used in notifications.
 RELATIONS:
@@ -414,7 +420,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-DVC-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Rooms
 STATEMENT: The tablet shall store rooms, each device in at most one room. Devices without a room shall be shown as "Unassigned"; deleting a room shall move its devices there.
 RELATIONS:
@@ -423,7 +429,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-DVC-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Changes to devices and rooms
 STATEMENT: >>>
 Renaming devices, editing rooms, moving devices between rooms and changing favourites shall need the edit devices and rooms permission ([LINK: SYS-OWN-016, SYS-OWN-016]) or the admin PIN. Each change shall be recorded with who made it and passed to the web app through the cloud.
@@ -438,7 +444,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-DVC-014
-STATUS: Draft
+STATUS: Approved
 TITLE: Unpairing
 STATEMENT: >>>
 Removing a device shall always be started by a person, never by the tablet itself:
@@ -457,7 +463,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-DVC-015
-STATUS: Draft
+STATUS: Approved
 TITLE: Setup questions
 STATEMENT: >>>
 Right after a sensor is paired, and before it is shown as added, the tablet shall ask:

@@ -176,7 +176,7 @@ RELATIONS:
 UID: CORE-DVC-006
 STATUS: Draft
 TITLE: Pairing failure and clean-up
-STATEMENT: If pairing or the setup after it fails or times out, core shall remove everything about that device (keys, record, settings) and report the reason (device not found, unsupported model, too many devices, signal too weak).
+STATEMENT: If pairing or the setup after it fails or times out, core shall remove everything about that device (keys, record, settings) and report the reason (device not found, wrong code, unsupported model, too many devices, signal too weak).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-005
@@ -252,9 +252,10 @@ UID: CORE-DVC-010
 STATUS: Draft
 TITLE: Switch and confirm
 STATEMENT: >>>
-Core shall send an on or off command to a switching device through the bridge and mark the device as "switching" until the device reports its real new state.
+Core shall send a command (on or off; for a valve open or close) to a switching device through the bridge and mark the device as "switching" until the device reports its real new state.
 
 - Commands to the same device shall be handled one at a time; a newer command shall replace one still waiting.
+- For a valve, the report "Moving" confirms the command; its final position follows [LINK: SYS-DVC-009, SYS-DVC-009].
 - If no confirmation arrives within 5 seconds, core shall read the device's state once:
 
   - if the device answers, core shall show that state and report the command as done or failed accordingly;
