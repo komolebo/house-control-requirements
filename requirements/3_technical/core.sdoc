@@ -834,7 +834,7 @@ RELATIONS:
 UID: CORE-SNS-011
 STATUS: Draft
 TITLE: Motion state
-STATEMENT: Core shall show a motion sensor as "Motion" on each detection and as "No motion" after 90 seconds without one, and keep the time of the last motion in memory only. It shall send at most one motion information notification per sensor every 10 minutes; detections while armed go to the alarm rules at once and are never limited.
+STATEMENT: Core shall show a motion sensor as "Motion" on each detection and as "No motion" after 90 seconds without one, and keep the time of the last motion in memory only. It shall send at most one motion information notification per sensor every 10 minutes, and only when the sensor has motion notifications turned on; detections while armed go to the alarm rules at once and are never limited.
 COMMENT: How motion is recorded: CORE-HST-003.
 RELATIONS:
 - TYPE: Parent
@@ -1112,6 +1112,8 @@ STATUS: Draft
 TITLE: Arming check consistency
 STATEMENT: >>>
 The check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]) shall return the list of problem sensors with a version. "Arm anyway" shall carry that version; if the list has changed in the meantime, core shall refuse and show the new list.
+
+When the exit delay ends, core shall look again for open doors and windows, leave out those that are not left out yet, and raise one condition notification that names them. It shall clear when all of them are closed or the home is disarmed.
 <<<
 COMMENT: So no sensor is excluded that the user never saw.
 RELATIONS:
@@ -1229,7 +1231,9 @@ When a notification is created, core shall decide who receives it from each user
 - alarms: every user of the home, whatever their role and permissions ([LINK: CUS-NTF-002, CUS-NTF-002]);
 - warnings to review and security events: only users with the home security permission;
 - conditions: OWNERs and MEMBERs, except reminders;
-- reminders: their chosen audience ([LINK: SYS-RMD-001, SYS-RMD-001]).
+- reminders: their chosen audience ([LINK: SYS-RMD-001, SYS-RMD-001]);
+- requests: OWNERs;
+- information: OWNERs and MEMBERs, unless its own requirement names others.
 <<<
 COMMENT: GUESTs have all permissions off by default, so they get no warnings to review and no security events. "Tablet offline" comes from the cloud (SYS-ALM-012).
 RELATIONS:

@@ -119,8 +119,10 @@ Also:
 - a planned restart announced by the tablet extends the wait by its announced length;
 - after a shutdown signal ([LINK: PROTO-CLD-012, PROTO-CLD-012]), the cloud does not send "Tablet stopped reporting while armed" until the tablet has connected again;
 - when the tablet connects again, the cloud resolves "Tablet offline" and tells the users it is back;
+- it adds the time the tablet came back to "Tablet stopped reporting while armed" and keeps that alarm open until a user with the home security permission acknowledges it and the tablet has confirmed their personal code;
 - after the cloud's own restart, every tablet gets 2 minutes to reconnect before anything is raised.
 <<<
+COMMENT: Open: the PROTO.2 message with which the tablet confirms the code for an alarm it does not know itself.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-012

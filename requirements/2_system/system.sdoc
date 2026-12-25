@@ -1005,8 +1005,10 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-MOT-003
 STATUS: Draft
-TITLE: Motion notification limit
+TITLE: Motion notifications
 STATEMENT: >>>
+The tablet shall keep a "Motion notifications" setting for each motion sensor, off by default, that applies to the whole home ([LINK: SYS-OWN-016, SYS-OWN-016]).
+
 The tablet shall send at most one motion information notification ([LINK: CUS-MOT-002, CUS-MOT-002]) per sensor every 10 minutes. This limit shall not apply to alarms: a detection while armed is always handled at once.
 <<<
 RELATIONS:
@@ -1351,7 +1353,9 @@ RELATIONS:
 UID: SYS-ALM-005
 STATUS: Draft
 TITLE: Check before arming
-STATEMENT: Before arming, the tablet shall list, on its own screen or in the web app, the doors and windows that are open and the sensors that are tampered, offline, faulty, paused, calibrating or updating. With "arm anyway" those sensors shall be excluded from this arming only, and the exclusion recorded. An excluded sensor shall be included again as soon as it returns to normal; any later change shall be handled like any other sensor's event. When a routine arms the home, it shall arm anyway and send a condition notification listing the excluded sensors.
+STATEMENT: >>>
+Before arming, the tablet shall list, on its own screen or in the web app, the doors and windows that are open and the sensors that are tampered, offline, faulty, paused, calibrating or updating. With "arm anyway" those sensors shall be excluded from this arming only, and the exclusion recorded. An excluded sensor shall be included again as soon as it returns to normal; any later change shall be handled like any other sensor's event. A door or window that is still open when the exit delay ([LINK: SYS-ALM-004, SYS-ALM-004]) ends shall be excluded in the same way, with a condition notification that names it, unless the user already chose "arm anyway" for it. When a routine arms the home, it shall arm anyway and send a condition notification listing the excluded sensors.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-003
@@ -1455,6 +1459,8 @@ A linked tablet shall send a heartbeat to the cloud every 30 seconds, including 
 
 - when the last known state was armed, entry delay or alarm: an alarm notification "Tablet stopped reporting while armed", since an internet outage looks the same;
 - when it was disarmed, night or exit delay: a condition notification "Tablet offline".
+
+When the tablet reports again, "Tablet offline" shall clear by itself. "Tablet stopped reporting while armed" shall show the time the tablet came back and stay open until someone acknowledges it ([LINK: SYS-ALM-007, SYS-ALM-007]). This is possible only once the tablet is back, because the tablet checks the code.
 
 A planned update restart shall be announced first and shall not trigger this. After a shutdown signal ([LINK: SYS-PWR-006, SYS-PWR-006]) the cloud shall not send "Tablet stopped reporting while armed"; if the signal never arrived, it shall.
 <<<
@@ -1593,7 +1599,9 @@ The tablet shall choose the receivers of a notification about the home by its ki
 
 - alarm: every user;
 - warning to review: users with the home security permission ([LINK: SYS-OWN-014, SYS-OWN-014]);
-- condition: OWNERs and MEMBERs, except a reminder, which goes to its own audience ([LINK: SYS-RMD-001, SYS-RMD-001]).
+- condition: OWNERs and MEMBERs, except a reminder, which goes to its own audience ([LINK: SYS-RMD-001, SYS-RMD-001]);
+- request: OWNERs;
+- information: OWNERs and MEMBERs, unless its own requirement names others.
 
 "Tablet offline" is sent by the cloud to all users ([LINK: SYS-ALM-012, SYS-ALM-012]).
 <<<

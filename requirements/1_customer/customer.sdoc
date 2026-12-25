@@ -698,7 +698,7 @@ UID: CUS-MOT-002
 STATUS: Approved
 TITLE: Tell me about motion
 STATEMENT: >>>
-The user shall be able to get an information notification ([LINK: CUS-NTF-001, CUS-NTF-001]) when motion is detected, if they choose so for that sensor. There shall be at most one such notification per sensor every 10 minutes.
+A motion sensor shall be able to send an information notification ([LINK: CUS-NTF-001, CUS-NTF-001]) when it detects motion. This is one setting per sensor for the whole home, off by default; changing it needs the edit devices and rooms permission ([LINK: CUS-OWN-012, CUS-OWN-012]). There shall be at most one such notification per sensor every 10 minutes.
 <<<
 COMMENT: Motion while the home is armed is an alarm instead (CUS-ALM-004), except in night mode (CUS-ALM-006) or with "Pets in this room" on (CUS-MOT-005).
 RELATIONS:
@@ -1037,6 +1037,8 @@ When the user arms the home, at the tablet or in the web app, they shall first s
 - fix them and arm;
 - or arm anyway: the listed sensors are left out of this arming, and the home screen shows that the home is armed with sensors left out.
 
+If a door or window is still open when the time to leave ([LINK: CUS-ALM-002, CUS-ALM-002]) ends, the home shall be armed without it, and the users shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) that names it.
+
 A left-out sensor shall be protected again as soon as it comes back to normal, such as a window that is closed; if it then changes again while the home is armed, it shall be treated like any other sensor ([LINK: CUS-ALM-004, CUS-ALM-004]).
 
 When a routine arms the home ([LINK: CUS-RTN-004, CUS-RTN-004]), it shall arm anyway and send a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) listing the sensors left out.
@@ -1159,12 +1161,12 @@ TITLE: Silent tablet
 STATEMENT: >>>
 If a tablet linked to the cloud stops reporting, the cloud shall tell all its users after 2 minutes. What it sends depends on what the tablet last reported:
 
-- an alarm notification ([LINK: CUS-NTF-001, CUS-NTF-001]), if the home was armed (not in night mode), if somebody had just come in and not disarmed yet ([LINK: CUS-ALM-002, CUS-ALM-002]), or if an alarm was active;
+- an alarm notification ([LINK: CUS-NTF-001, CUS-NTF-001]), if the home was armed (not in night mode), if somebody had just come in and not disarmed yet ([LINK: CUS-ALM-002, CUS-ALM-002]), or if an alarm was active. When the tablet reports again, the notification shall say so and since when, but it stays open until someone acknowledges it, like any other alarm ([LINK: CUS-ALM-005, CUS-ALM-005]);
 - a condition notification "Tablet offline", if the home was in night mode, in the time to leave, or disarmed. It clears when the tablet reports again.
 
 The cloud shall not send this alarm notification when the tablet has told it that it is turning off because its battery is empty: the users already have the tablet's last notice.
 <<<
-COMMENT: Covers a tablet that is smashed, unplugged or reset during a break-in, or taken while nobody is watching. 2 minutes avoids false alarms from short internet or router outages. Night mode gives no alarm, because people are at home and an internet outage at night would wake them with an SMS.
+COMMENT: Covers a tablet that is smashed, unplugged or reset during a break-in, or taken while nobody is watching. 2 minutes avoids false alarms from short internet or router outages. Night mode gives no alarm, because people are at home and an internet outage at night would wake them with an SMS. The alarm does not clear by itself, because a tablet that is back does not prove that nothing happened while it was silent.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-005
@@ -1204,7 +1206,7 @@ Messages about events at home and changes to the user's account and tablets. Not
 
 [REQUIREMENT]
 UID: CUS-NTF-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Kinds of notification
 STATEMENT: >>>
 Every notification shall be of one of these kinds:
@@ -1222,10 +1224,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-NTF-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Notifications about the home
 STATEMENT: >>>
-Every user of a tablet shall get an alarm notification ([LINK: CUS-NTF-001, CUS-NTF-001]) for each of its alarms ([LINK: CUS-ALM-004, CUS-ALM-004]). Warnings to review shall go only to people with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]). Condition notifications, such as a low battery or an offline sensor, shall go to OWNERs and MEMBERs, not to GUESTs; reminders ([LINK: CUS-RMD-003, CUS-RMD-003]) and "Tablet offline" ([LINK: CUS-ALM-011, CUS-ALM-011]) have their own receivers. A user shall get information notifications about other detections only for the sensors they choose.
+Who gets a notification about the home shall depend on its kind ([LINK: CUS-NTF-001, CUS-NTF-001]):
+
+- alarm ([LINK: CUS-ALM-004, CUS-ALM-004]): every user of the tablet;
+- warning to review: only people with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]);
+- condition, such as a low battery or an offline sensor: OWNERs and MEMBERs, not GUESTs. Reminders ([LINK: CUS-RMD-003, CUS-RMD-003]) and "Tablet offline" ([LINK: CUS-ALM-011, CUS-ALM-011]) have their own receivers;
+- request, such as adding a device ([LINK: CUS-DVC-001, CUS-DVC-001]): OWNERs;
+- information about the home, such as motion from a sensor that has this turned on ([LINK: CUS-MOT-002, CUS-MOT-002]) or a routine's message: OWNERs and MEMBERs, unless its own requirement names others.
 <<<
 COMMENT: A detection (a sensor noticed something) is not an alarm (the system judged it dangerous); notifying every detection would mean dozens of messages a day.
 RELATIONS:
@@ -1236,7 +1244,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-NTF-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Notifications about tablets and account
 STATEMENT: >>>
 The user shall get an information notification ([LINK: CUS-NTF-001, CUS-NTF-001]) when they are added to or removed from a tablet.
@@ -1247,14 +1255,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-NTF-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification list
-STATEMENT: The user shall see their notifications as a list, with new ones marked and counted until they are seen. The user shall be able to delete a notification or clear the list. Notifications shall be removed automatically after a set time.
-COMMENT: Notifications are kept as the home's history rather than deleted once read; there is no manual "mark unread". Kept 90 days (CLOUD-NTF-001).
+STATEMENT: >>>
+- The user shall see their notifications as a list, with new ones marked and counted until they are seen.
+- The user shall be able to delete a notification or clear the list. This changes only their own list; it ends no alarm and solves no problem.
+- Notifications shall be removed automatically after 90 days.
+<<<
+COMMENT: Notifications are kept as the home's history rather than deleted once read; there is no manual "mark unread".
 
 [REQUIREMENT]
 UID: CUS-NTF-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Choose how to be notified
 STATEMENT: >>>
 Every notification shall appear in the user's notification list ([LINK: CUS-NTF-004, CUS-NTF-004]).
@@ -1271,7 +1283,7 @@ Later: pop-ups from a phone app, once one exists (CLOUD-NTF-003).
 
 [REQUIREMENT]
 UID: CUS-NTF-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification actions
 STATEMENT: >>>
 A notification may offer actions the user can take straight from it (kinds: [LINK: CUS-NTF-001, CUS-NTF-001]), such as:
@@ -1280,9 +1292,9 @@ A notification may offer actions the user can take straight from it (kinds: [LIN
 - "Open guide" on a low-battery condition ([LINK: CUS-SNS-004, CUS-SNS-004]);
 - "Resume" on a long-paused-sensor condition ([LINK: CUS-SNS-007, CUS-SNS-007]);
 - "Turn off" for a plug on a leak alarm;
-- "Disarm" on an alarm.
+- "Silence", "Acknowledge" or "Disarm" on an alarm.
 
-An action shall be offered only to users with the permission it needs ([LINK: CUS-OWN-010, CUS-OWN-010]..012). Actions that weaken security, such as disarming, silencing an alarm or approving a device, shall ask for confirmation first. After someone takes an action, the notification shall show who did what, for everyone who received it.
+An action shall be offered only to users with the permission it needs ([LINK: CUS-OWN-010, CUS-OWN-010]..012). Actions that weaken security, such as disarming, silencing an alarm or approving a device, shall ask for confirmation first; on an alarm, the web app asks for the personal code instead ([LINK: CUS-ALM-005, CUS-ALM-005]). After someone takes an action, the notification shall show who did what, for everyone who received it.
 <<<
 COMMENT: >>>
 Term: notification action (see the glossary).
@@ -1294,13 +1306,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-NTF-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Notifications that clear themselves
 STATEMENT: >>>
 How a notification ends depends on its kind ([LINK: CUS-NTF-001, CUS-NTF-001]):
 
 - a condition or a request shall stop asking for attention once the reason is gone: another user acted or decided, the situation fixed itself, or the request expired. It shall then stay in the list as resolved, showing who or what resolved it, and its pop-up shall be removed or replaced by a silent "Resolved" one;
-- alarms and warnings to review never clear themselves: they end only when someone acknowledges them;
+- alarms and warnings to review never clear themselves: they end only when someone acknowledges them, or, for an alarm caused while the home was armed, disarms ([LINK: CUS-ALM-005, CUS-ALM-005]);
 - after an alarm has ended, its pop-up shall stay until the user has seen the alarm in their list, and say who ended it and when;
 - information stays in the list as history.
 <<<
@@ -1311,7 +1323,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-NTF-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Group repeated notifications
 STATEMENT: >>>
 Repeats of the same information notification or alarm notification ([LINK: CUS-NTF-001, CUS-NTF-001]) from the same device shall be shown as one entry with a count and the time of the latest one, for example "Motion in the hall, 12 times, last at 14:35".
