@@ -24,7 +24,7 @@ STATEMENT: Seeing and controlling the home, at home and away.
 UID: SYS-CTL-001
 STATUS: Draft
 TITLE: Local control
-STATEMENT: The tablet shall be the only part that talks to the home's devices, through the bridge. Seeing and controlling devices on the tablet shall work without internet and without the cloud.
+STATEMENT: The tablet shall be the only part that talks to the home's devices, and to its own sensors only through the bridge. Seeing and controlling devices on the tablet shall work without internet and without the cloud.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -44,7 +44,7 @@ RELATIONS:
 UID: SYS-CTL-003
 STATUS: Draft
 TITLE: Live state
-STATEMENT: The tablet shall push every change of a device's state to its own screen and, when linked, through the cloud to every open web app of the home's users.
+STATEMENT: The tablet shall push every change of a device's state to its own screen and, when linked, through the cloud to every open web app of the home's users, but only what each user may see.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -75,7 +75,7 @@ RELATIONS:
 UID: SYS-CTL-006
 STATUS: Draft
 TITLE: Control history
-STATEMENT: The tablet shall record every command with the user, where it came from (tablet or web app), the time and the result. The record shall be shown in the device's recent events.
+STATEMENT: The tablet shall record every command with who gave it (a user or a routine; when nobody is logged in, only "at the tablet"), where it came from (tablet or web app), the time and the result. The record shall be shown in the device's recent events.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -122,7 +122,7 @@ UID: SYS-HOM-002
 STATUS: Draft
 TITLE: Arm, disarm and panic
 STATEMENT: >>>
-The home screen shall have buttons to arm (away), arm for the night and disarm, and a panic button. They shall follow the same rules as everywhere else: PIN or personal code, check before arming and exit delay ([LINK: SYS-ALM-003, SYS-ALM-003], [LINK: SYS-ALM-004, SYS-ALM-004], [LINK: SYS-ALM-005, SYS-ALM-005]), and the panic alarm rules ([LINK: SYS-ALM-008, SYS-ALM-008]).
+The home screen shall have buttons to arm (away), arm for the night and disarm, and a panic button. They shall follow the same rules as everywhere else: a personal code, a local user's code or the admin PIN, check before arming and exit delay ([LINK: SYS-ALM-003, SYS-ALM-003], [LINK: SYS-ALM-004, SYS-ALM-004], [LINK: SYS-ALM-005, SYS-ALM-005]), and the panic alarm rules ([LINK: SYS-ALM-008, SYS-ALM-008]).
 <<<
 RELATIONS:
 - TYPE: Parent
