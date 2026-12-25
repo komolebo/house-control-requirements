@@ -1997,7 +1997,9 @@ RELATIONS:
 UID: SYS-ACC-026
 STATUS: Draft
 TITLE: Unlink and reset
-STATEMENT: Unlinking or a factory reset shall delete the membership copy on the tablet and tell the cloud, which shall then remove all memberships of the tablet.
+STATEMENT: >>>
+Unlinking or a factory reset shall delete the membership copy on the tablet and tell the cloud. The cloud shall then remove all memberships of the tablet, or, after a reset without the PIN, suspend them ([LINK: SYS-SET-010, SYS-SET-010]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-005
@@ -2133,7 +2135,7 @@ RELATIONS:
 UID: SYS-ACC-036
 STATUS: Draft
 TITLE: Google sign-in
-STATEMENT: The cloud shall support sign-up and login with Google (OAuth 2.0 / OpenID Connect). A Google login whose verified email matches an existing account shall be linked to that account. A Google user shall be able to set a password later.
+STATEMENT: The cloud shall support sign-up and login with Google (OAuth 2.0 / OpenID Connect). A Google login whose verified email matches an existing account shall be linked to that account. If that account never verified its email, its password and sessions shall be deleted first. A Google user shall be able to set a password later.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-011

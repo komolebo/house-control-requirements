@@ -1442,7 +1442,7 @@ STATEMENT: Using the tablet with or without a cloud account.
 
 [REQUIREMENT]
 UID: CUS-ACC-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Use the tablet without an account
 STATEMENT: The user shall be able to set up and use the tablet without creating an account.
 RELATIONS:
@@ -1451,7 +1451,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ACC-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Admin PIN
 STATEMENT: The user shall set an admin PIN during first setup of the tablet. The PIN shall protect security actions, adding and removing devices, network settings, linking to the cloud and factory reset. The admin PIN shall have 6 digits; PINs that are easy to guess, such as 000000 or 123456, shall not be accepted.
 COMMENT: A forgotten PIN is recovered only by a factory reset with physical access to the tablet (CUS-SET-010).
@@ -1461,16 +1461,25 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ACC-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Account adds remote features
-STATEMENT: A cloud account shall be needed only for remote control, notifications away from home, sharing with people outside the home, and backup.
+STATEMENT: >>>
+A cloud account shall be needed only for:
+
+- remote control;
+- notifications away from home;
+- sharing the home with other people's accounts;
+- backup;
+- the anti-theft lock ([LINK: CUS-SET-011, CUS-SET-011]);
+- the weather on the home screen ([LINK: CUS-HOM-005, CUS-HOM-005]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
 
 [REQUIREMENT]
 UID: CUS-ACC-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Link the tablet to an account
 STATEMENT: The user shall be able to link the tablet to their cloud account; the link shall be confirmed on the tablet with the admin PIN.
 RELATIONS:
@@ -1481,7 +1490,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ACC-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Unlink from the cloud
 STATEMENT: The local admin shall be able to unlink the tablet from the cloud at any time with the admin PIN, which removes all cloud access to the home.
 RELATIONS:
@@ -1498,7 +1507,7 @@ STATEMENT: Creating an account and confirming the user's contact details.
 
 [REQUIREMENT]
 UID: CUS-ACC-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Create an account
 STATEMENT: >>>
 The user shall be able to create a cloud account with an email address and an account name, either with a password or with a Google account ([LINK: CUS-ACC-011, CUS-ACC-011]).
@@ -1507,7 +1516,7 @@ COMMENT: The email address is the account identifier; there is no username.
 
 [REQUIREMENT]
 UID: CUS-ACC-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Accept terms and privacy policy
 STATEMENT: The user shall accept the terms of use and the privacy policy when they create an account.
 COMMENT: Open: the terms and the privacy policy do not exist yet.
@@ -1517,7 +1526,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ACC-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Add a phone number
 STATEMENT: >>>
 The user shall be able to add a phone number to the account, to log in with it ([LINK: CUS-ACC-013, CUS-ACC-013]) and to get SMS notifications ([LINK: CUS-NTF-005, CUS-NTF-005]). The phone number is optional.
@@ -1526,7 +1535,7 @@ COMMENT: Email is mandatory (CUS-ACC-006) and phone optional, so every account c
 
 [REQUIREMENT]
 UID: CUS-ACC-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Verify email
 STATEMENT: The user shall verify their email address before they can use the account, and again after changing it. An email address received from Google counts as verified.
 RELATIONS:
@@ -1537,7 +1546,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ACC-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Verify phone
 STATEMENT: The user shall verify a phone number before it can be used to log in or to receive SMS notifications, and again after changing it.
 COMMENT: Verification is a condition for using the phone, not for using the account.
@@ -1547,9 +1556,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ACC-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Use a Google account
-STATEMENT: The user shall be able to create an account and log in with their Google account instead of a password. If an account with the same email already exists, the Google account shall be linked to it. A Google user shall be able to set a password later.
+STATEMENT: >>>
+The user shall be able to create an account and log in with their Google account instead of a password. A Google user shall be able to set a password later.
+
+If an account with the same email already exists, the Google account shall be linked to it. If that email was never verified, the old password shall stop working, because somebody else may have set it.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-006
@@ -1564,7 +1577,7 @@ STATEMENT: Logging in and out, passwords, and keeping the account safe.
 
 [REQUIREMENT]
 UID: CUS-ACC-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Log in by email
 STATEMENT: >>>
 The user shall be able to log in to the HomeNET web app with their email address and password, or with their Google account ([LINK: CUS-ACC-011, CUS-ACC-011]).
@@ -1573,7 +1586,7 @@ COMMENT: Login happens in the web app, not on the tablet (SYS-ACC-019).
 
 [REQUIREMENT]
 UID: CUS-ACC-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Log in by phone
 STATEMENT: The user shall be able to log in to the HomeNET web app with their verified phone number and password.
 RELATIONS:
@@ -1582,7 +1595,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ACC-014
-STATUS: Draft
+STATUS: Approved
 TITLE: Log out
 STATEMENT: The user shall be able to log out of the web app on the device they are using, or on all their devices at once.
 COMMENT: Logging out everywhere is for a lost phone or a shared computer. A cloud account never logs in on the tablet.
@@ -1602,7 +1615,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ACC-016
-STATUS: Draft
+STATUS: Approved
 TITLE: Change password
 STATEMENT: A user who logs in with a password shall be able to change it.
 COMMENT: Google users have no HomeNET password.
@@ -1612,7 +1625,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ACC-017
-STATUS: Draft
+STATUS: Approved
 TITLE: Two-step login
 STATEMENT: The user shall be able to turn on a second login step in addition to the password.
 COMMENT: Later: not in the first release.
@@ -1624,10 +1637,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ACC-018
-STATUS: Draft
+STATUS: Approved
 TITLE: Security alerts
-STATEMENT: The user shall be told when their password, email or phone is changed, and when their account is used to log in on a new device. When the email changes, the old address shall be told too.
-COMMENT: The old email address is told too, so an attacker cannot hide the change.
+STATEMENT: The user shall be told when their password, email or phone is changed, and when their account is used to log in on a new device. When the email or the phone number changes, the old address or number shall be told too.
+COMMENT: The old email address and number are told too, so an attacker cannot hide the change.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-019
@@ -1644,14 +1657,14 @@ STATEMENT: What the user can change about their profile and the apps.
 
 [REQUIREMENT]
 UID: CUS-ACC-019
-STATUS: Draft
+STATUS: Approved
 TITLE: Edit profile
 STATEMENT: The user shall be able to change their account name, email address and phone number.
 COMMENT: A new email or phone is used only after it is verified (SYS-ACC-028).
 
 [REQUIREMENT]
 UID: CUS-ACC-020
-STATUS: Draft
+STATUS: Approved
 TITLE: Profile picture
 STATEMENT: The user shall be able to choose a default profile picture or upload their own, and remove it. Other users of their tablets see it next to their name.
 RELATIONS:
@@ -1660,13 +1673,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ACC-021
-STATUS: Draft
+STATUS: Approved
 TITLE: Choose language
 STATEMENT: The user shall be able to choose the interface language of the tablet (on the tablet) and of the web app (in their account). Emails and SMS shall use the account's language. Languages: English, Ukrainian, Russian, Polish, German, French. By default, the device or browser language is used, falling back to English.
 
 [REQUIREMENT]
 UID: CUS-ACC-022
-STATUS: Draft
+STATUS: Approved
 TITLE: Choose theme
 STATEMENT: The user shall be able to choose a light theme, a dark theme, or to follow the device setting, separately for the tablet and for the web app.
 
@@ -1680,23 +1693,23 @@ STATEMENT: Getting a copy of the user's data and deleting the account.
 
 [REQUIREMENT]
 UID: CUS-ACC-023
-STATUS: Draft
+STATUS: Approved
 TITLE: Get a copy of my personal data
-STATEMENT: The user shall be able to get a copy of the personal data the cloud holds about them, on request. Home history kept on the tablet is not part of it.
+STATEMENT: The user shall be able to get a copy of the personal data the cloud holds about them within 30 days of asking for it. Home history kept on the tablet is not part of it.
 COMMENT: Needed for GDPR (right of access and data portability). A self-service download button is recommended by GDPR but not required.
 
 [REQUIREMENT]
 UID: CUS-ACC-024
-STATUS: Draft
+STATUS: Approved
 TITLE: Delete account
 STATEMENT: The user shall be able to delete their account and their personal data. If they are the only OWNER of a tablet, they shall first be warned that the tablet will be disconnected from the cloud for all its other users, and told how to make someone else an OWNER instead.
 COMMENT: The last OWNER may delete their account; the tablet is then unlinked (SYS-ACC-034).
 
 [REQUIREMENT]
 UID: CUS-ACC-025
-STATUS: Draft
+STATUS: Approved
 TITLE: Change my mind about deletion
-STATEMENT: The user shall be able to cancel the deletion of their account for a period after asking for it.
+STATEMENT: The user shall be able to cancel the deletion of their account for 30 days after asking for it. During this time the account shall be frozen: it can be used only to cancel the deletion.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-024

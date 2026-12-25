@@ -410,7 +410,7 @@ RELATIONS:
 UID: CLOUD-ACC-012
 STATUS: Draft
 TITLE: Google sign-in
-STATEMENT: The cloud shall use the OpenID Connect authorization code flow with PKCE, check the ID token, and link a Google login to the account with the same verified email.
+STATEMENT: The cloud shall use the OpenID Connect authorization code flow with PKCE, check the ID token, and link a Google login to the account with the same email. If that account never verified the email, the cloud shall first delete its password and sessions.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-036
