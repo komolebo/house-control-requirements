@@ -192,7 +192,7 @@ UID: DEV-SNS-003
 STATUS: Draft
 TITLE: Tamper switch
 STATEMENT: >>>
-The sensor shall report the tamper switch as pressed or released when its state has been stable for 50 ms. It shall also read the switch after start-up and report its state, so that an open case or a sensor out of its mount is not missed.
+The sensor shall report "tampered" when its tamper switch is released (case opened, or sensor taken out of its mount) and "back in place" when the case and mount hold it down again, each after the switch has been stable for 50 ms. It shall also read the switch after start-up and report its state, so that an open case or a sensor out of its mount is not missed.
 <<<
 RELATIONS:
 - TYPE: Parent

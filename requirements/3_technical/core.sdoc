@@ -690,7 +690,7 @@ UID: CORE-SNS-001
 STATUS: Draft
 TITLE: Missing sensor
 STATEMENT: >>>
-Core shall expect a report from every paired sensor within its check-in interval ([LINK: PROTO-BLE-005, PROTO-BLE-005]). When a sensor misses its check-ins for a set time, core shall mark it offline and raise a condition notification, and clear it when the sensor reports again. A sensor in maintenance mode shall be shown as "In maintenance" instead, and one being updated as "Updating" ([LINK: CORE-UPD-009, CORE-UPD-009]).
+Core shall expect a report from every paired sensor within its check-in interval ([LINK: PROTO-BLE-005, PROTO-BLE-005]). When its link has been lost for 2 minutes, or it misses 2 check-ins, core shall mark it offline and raise a condition notification, and clear it when the sensor reports again. A sensor in maintenance mode shall be shown as "In maintenance" instead, and one being updated as "Updating" ([LINK: CORE-UPD-009, CORE-UPD-009]).
 
 When core has had no connection to any counted sensor for 2 minutes ([LINK: SYS-SNS-016, SYS-SNS-016]), it shall pass one "all sensors lost" event to the alarm rules ([LINK: CORE-ALM-003, CORE-ALM-003]).
 <<<
@@ -706,7 +706,7 @@ UID: CORE-SNS-002
 STATUS: Draft
 TITLE: Tamper
 STATEMENT: >>>
-Core shall pass every tamper report (pressed or released) from a sensor to the alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]) at once, as a tier 1 write ([LINK: CORE-HST-002, CORE-HST-002]): an alarm while armed or in night mode, a warning to review while disarmed. A sensor in maintenance mode ([LINK: CORE-SNS-010, CORE-SNS-010]) causes neither. Core shall show the sensor as "Tampered" until the switch is released.
+Core shall pass every tamper report from a sensor (opened or taken out of its mount, or back in place) to the alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]) at once, as a tier 1 write ([LINK: CORE-HST-002, CORE-HST-002]): an alarm while armed or in night mode, a warning to review while disarmed. A sensor in maintenance mode ([LINK: CORE-SNS-010, CORE-SNS-010]) causes neither. Core shall show the sensor as "Tampered" until it reports that everything is back in place.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -763,7 +763,7 @@ Core shall turn the battery voltage a sensor reports (in mV, [LINK: PROTO-BLE-00
 - using the lowest reading of each day; the level shall never go up except after a new battery ([LINK: CORE-SNS-008, CORE-SNS-008]), so that cold nights and radio load do not make it jump;
 - recording the level once a day ([LINK: CORE-HST-003, CORE-HST-003]).
 
-When a sensor reports a critically low battery, or its level reaches the start of the curve's knee (about one month left), core shall raise a condition notification "Low battery", send it again once a week, and clear it when the sensor reports a new battery. Users see only Good, Low or Replace.
+When a sensor reports a critically low battery, or its level reaches the start of the curve's knee (about one month left), core shall raise a condition notification "Low battery", send it again once a week, and clear it when the sensor reports a new battery. Users see only Good, Low (from the start of the knee) or Replace now (critically low).
 <<<
 COMMENT: Low is set at the start of the knee of the discharge curve, not at a fixed percentage.
 RELATIONS:
@@ -817,12 +817,12 @@ TITLE: Maintenance mode
 STATEMENT: >>>
 Core shall handle a sensor's maintenance mode as follows:
 
-- Start: when the battery guide or "Move sensor" starts, with the home security permission or the admin PIN. Refused while the home is armed.
+- Start: when the battery guide or "Move sensor" starts, with the home security permission or the admin PIN. Refused while the home is armed, also in night mode.
 - During: tamper and missed check-ins from that sensor cause no warning or alarm.
 - End, whichever comes first:
 
   - a new battery is detected ([LINK: CORE-SNS-008, CORE-SNS-008]) and the case is closed again;
-  - after "Move sensor": the tamper switch was released and is pressed again;
+  - after "Move sensor": the sensor was taken out of its mount and is back in place;
   - the user taps "Done";
   - 15 minutes have passed (a setting).
 
