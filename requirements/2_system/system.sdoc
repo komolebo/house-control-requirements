@@ -1067,10 +1067,10 @@ STATEMENT: How the motion sensor reports movement, and how it is set up and test
 
 [REQUIREMENT]
 UID: SYS-MOT-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Detection report
 STATEMENT: >>>
-The motion sensor shall report each detection to the tablet at once, subject to the hold-off time ([LINK: SYS-MOT-002, SYS-MOT-002]). The tablet works out "No motion" itself ([LINK: SYS-MOT-007, SYS-MOT-007]).
+The motion sensor shall report each detection to the tablet at once, subject to the hold-off time ([LINK: SYS-MOT-002, SYS-MOT-002]). It shall not report when the motion stops: the tablet shows "No motion" by itself after a time without a new detection ([LINK: SYS-MOT-007, SYS-MOT-007]).
 <<<
 COMMENT: The sensor reports detections only, not every state change.
 RELATIONS:
@@ -1081,7 +1081,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-MOT-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Hold-off time
 STATEMENT: >>>
 After reporting a detection, the motion sensor shall not report again for 1 minute (the hold-off time), to save battery. The hold-off is the same in every mode. A walk test ([LINK: SYS-MOT-009, SYS-MOT-009]) turns the hold-off off.
@@ -1092,12 +1092,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-MOT-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Motion notifications
 STATEMENT: >>>
 The tablet shall keep a "Motion notifications" setting for each motion sensor, off by default, that applies to the whole home ([LINK: SYS-OWN-016, SYS-OWN-016]).
 
-The tablet shall send at most one motion information notification ([LINK: CUS-MOT-002, CUS-MOT-002]) per sensor every 10 minutes. This limit shall not apply to alarms: a detection while armed is always handled at once.
+After a motion information notification ([LINK: CUS-MOT-002, CUS-MOT-002]), the tablet shall send no other one for the same sensor for 10 minutes. Detections in that time shall not be collected or sent later. How the sent notifications are grouped in the list: [LINK: SYS-NTF-008, SYS-NTF-008].
+
+This limit shall not apply to alarms: a detection while armed is always handled at once.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1105,7 +1107,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-MOT-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Coverage data
 STATEMENT: The tablet shall store the range and angle of each supported motion sensor model and show them in the sensor details and help.
 RELATIONS:
@@ -1114,7 +1116,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-MOT-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Sensitivity setting
 STATEMENT: The tablet shall send a sensitivity setting (Low, Normal, High; Normal by default) to a motion sensor, and the sensor shall apply it to its detection threshold.
 RELATIONS:
@@ -1123,10 +1125,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-MOT-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Pets in this room
 STATEMENT: >>>
 The tablet shall keep a "Pets in this room" setting for each motion sensor, off by default, and use it in the alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]). It shall not send the setting to the sensor, which detects and reports as usual.
+
+When the user turns the setting on, the tablet or the web app shall explain that motion in this room will cause no alarm, and that the room then depends on its door and window sensors.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1134,7 +1138,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-MOT-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Motion state timeout
 STATEMENT: The tablet shall show a motion sensor as "Motion" when it reports a detection, and as "No motion" after 90 seconds without a new detection.
 COMMENT: Longer than the hold-off (SYS-MOT-002), so that continuous movement stays "Motion".
@@ -1144,7 +1148,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-MOT-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Walk test
 STATEMENT: >>>
 The tablet shall start a walk test only while the home is disarmed.
@@ -1159,7 +1163,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-MOT-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Placement help
 STATEMENT: The motion sensor help shall include mounting height, angle and things to avoid: heaters, air conditioners and windows in direct sun.
 RELATIONS:
@@ -1168,7 +1172,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-MOT-011
-STATUS: Draft
+STATUS: Approved
 TITLE: No-activity check
 STATEMENT: The tablet shall send a condition notification when a chosen motion sensor reports no detection for a chosen time, and clear it at the next detection.
 COMMENT: Later: not in the first release.
