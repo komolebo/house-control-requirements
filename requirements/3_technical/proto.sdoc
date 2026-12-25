@@ -1825,7 +1825,7 @@ STATEMENT: >>>
 - Core shall check the bridge's package ([LINK: PROTO-UPD-003, PROTO-UPD-003]) and write it to the bridge over the UART through the bridge's bootloader, in chunks with a checksum ([LINK: PROTO-UPD-004, PROTO-UPD-004]).
 - Core shall keep the last working bridge firmware. If the new one does not start or answer, core shall write the old one back and report the update as failed ([LINK: PROTO-UPD-005, PROTO-UPD-005]).
 - An update shall never overwrite the bootloader, so a power cut during the update cannot break the bridge: core shall write the firmware again at the next start.
-- Core shall not update the bridge while the home is armed, and shall not report sensors as missing because of the update.
+- Core shall update the bridge only while the home is disarmed ([LINK: SYS-UPD-007, SYS-UPD-007]), and shall not report sensors as missing because of the update.
 <<<
 COMMENT: >>>
 The bridge has no signature check of its own (PROTO-UPD-003).
@@ -1839,6 +1839,8 @@ RELATIONS:
   VALUE: SYS-UPD-009
 - TYPE: Parent
   VALUE: SYS-UPD-008
+- TYPE: Parent
+  VALUE: SYS-UPD-007
 
 [REQUIREMENT]
 UID: PROTO-BRG-009

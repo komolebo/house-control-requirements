@@ -2815,7 +2815,7 @@ An update shall not skip a mandatory version.
 - A version shall be mandatory when it changes stored data, such as the tablet database or a sensor's settings memory, or when it drops support for a protocol version.
 - The list of mandatory versions shall be part of the signed release information on the update server.
 - An offline update file ([LINK: SYS-UPD-014, SYS-UPD-014]) shall include every mandatory version in between.
-- A release may set an "install by" date; after it, the tablet shall install that version in the next night window, even with "ask me first".
+- A release may set an "install by" date; after it, the tablet shall install that version in the next night window, even with "ask me first". The "Update available" notification shall show this date.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2876,6 +2876,8 @@ With "ask me first":
 - security updates still install automatically ([LINK: SYS-UPD-010, SYS-UPD-010]).
 
 Only an OWNER, at the tablet or in the web app, or the local admin shall be able to choose "Install now" or "Tonight".
+
+The bridge shall be updated only while the home is disarmed, because no sensor can be heard meanwhile. If the home is in night mode or armed during the whole window, the tablet shall update it the next time the home is disarmed, also outside the window.
 
 A sensor shall be updated only when the alarm does not need it:
 

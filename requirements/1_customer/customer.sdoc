@@ -2452,25 +2452,33 @@ STATEMENT: Software updates for every part of the system.
 
 [REQUIREMENT]
 UID: CUS-UPD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Keep the system up to date
 STATEMENT: Every part of the system shall be able to receive software updates.
 
 [REQUIREMENT]
 UID: CUS-UPD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Automatic updates
-STATEMENT: Updates for the tablet, the bridge and the sensors shall be installed automatically by default, at night within a quiet time window. Sensors have extra rules, so that the home stays protected (CUS-UPD-005). The local admin or an OWNER shall be able to choose "ask me first" instead, and to change the time window. The web app shall update itself without any action from the user.
+STATEMENT: >>>
+Updates for the tablet, the bridge and the sensors shall be installed automatically by default, at night within a quiet time window. Sensors have extra rules, so that the home stays protected ([LINK: CUS-UPD-005, CUS-UPD-005]). The local admin or an OWNER shall be able to choose "ask me first" instead, and to change the time window.
+
+Some updates are required, for example to keep working with the cloud. They may have a latest date: with "ask me first", the tablet shall show this date in advance, and install the update in the next time window after it.
+
+The web app shall update itself without any action from the user.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-001
 
 [REQUIREMENT]
 UID: CUS-UPD-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Security during updates
 STATEMENT: >>>
-An update shall never start during an alarm. After the tablet restarts for an update, it shall return to the same state, so an armed home stays armed. While the home is armed, the restart shall be as short as possible, and the cloud shall not report "Tablet offline" ([LINK: CUS-ALM-011, CUS-ALM-011]) for a planned update restart.
+An update shall never start during an alarm, an entry delay or an exit delay. After the tablet restarts for an update, it shall return to the same state, so an armed home stays armed. While the home is armed, the restart shall be as short as possible, and the cloud shall not report "Tablet offline" ([LINK: CUS-ALM-011, CUS-ALM-011]) for a planned update restart.
+
+The tablet hears no sensors while the bridge updates. The bridge shall therefore be updated only while the home is disarmed, not while it is armed or in night mode. If it is not disarmed during the whole time window, the bridge is updated the next time the home is disarmed.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2478,7 +2486,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-UPD-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Safe update
 STATEMENT: >>>
 If an update fails, the tablet shall go back to the previous version by itself and the home shall keep working. Users shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) "Update failed", which clears when a later update succeeds.
@@ -2489,13 +2497,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-UPD-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Sensor updates
 STATEMENT: >>>
 Sensors shall be updated in the background, one at a time, and only when their battery is Good ([LINK: CUS-DVC-002, CUS-DVC-002]). A sensor detects nothing during its own update, so the update shall be as short as possible and all other sensors shall keep working.
 
-- A sensor that is needed for the alarm at that moment shall not be updated: no motion or contact sensor while the home is armed, and no contact sensor in night mode.
-- Smoke, gas and leak sensors shall be updated only when a person starts it, because they matter at any time.
+- A sensor that is needed for the alarm at that moment shall not be updated: no motion or contact sensor while the home is armed, and no contact sensor in night mode. If this lasts for the whole time window, the sensor is updated the next time the home is disarmed.
+- Smoke, gas and leak sensors shall be updated only when a person starts it, because they matter at any time. The tablet shall remind about such an update once a week until it is installed.
 - The tablet shall show the sensor as "Updating" meanwhile.
 - If a sensor is not working again after 5 minutes, the user shall get a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]) that it is not protecting the home.
 <<<
@@ -2506,10 +2514,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-UPD-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Security updates
 STATEMENT: >>>
-Security updates shall not be refused. With "ask me first" ([LINK: CUS-UPD-002, CUS-UPD-002]), a security update may be postponed for a few days, after which it shall be installed in the next time window.
+Security updates shall not be refused. With "ask me first" ([LINK: CUS-UPD-002, CUS-UPD-002]), a security update may be postponed for up to 7 days, after which it shall be installed in the next time window. Smoke, gas and leak sensors are the exception: a person starts every update of theirs ([LINK: CUS-UPD-005, CUS-UPD-005]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2517,10 +2525,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-UPD-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Updates without an account
 STATEMENT: >>>
-A tablet not linked to the cloud, or locked ([LINK: CUS-SET-011, CUS-SET-011]), shall still get updates whenever it is online. Without internet, the tablet shall show that it is out of date when a newer version is known to it, or when it has not checked for updates for a long time.
+A tablet not linked to the cloud, or locked ([LINK: CUS-SET-011, CUS-SET-011]), shall still get updates whenever it is online. Without internet, the tablet shall show that it is out of date when a newer version is known to it, or when it has not been able to check for updates for 30 days.
 <<<
 COMMENT: Security fixes should not depend on having an account.
 RELATIONS:
@@ -2529,7 +2537,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-UPD-008
-STATUS: Draft
+STATUS: Approved
 TITLE: What's new
 STATEMENT: >>>
 After an update, users shall get an information notification ([LINK: CUS-NTF-001, CUS-NTF-001]) with a short list of what changed. The current versions of the tablet, the bridge and each sensor shall be shown in About this tablet ([LINK: CUS-SET-008, CUS-SET-008]).
@@ -2540,10 +2548,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-UPD-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Support period
 STATEMENT: >>>
-The product shall state for how many years it will receive security updates, at the time of sale and in About this tablet ([LINK: CUS-SET-008, CUS-SET-008]). When the end of the support period is near, users shall be told in advance.
+The product shall state for how many years it will receive security updates, at the time of sale and in About this tablet ([LINK: CUS-SET-008, CUS-SET-008]). Users shall be told 6 months before the support period ends.
 <<<
 COMMENT: The EU Cyber Resilience Act will require a stated support period for smart home products sold in the EU from December 2027, normally at least 5 years.
 RELATIONS:
@@ -2552,7 +2560,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-UPD-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Update from a USB stick
 STATEMENT: >>>
 Later: the local admin shall be able to update a tablet that never goes online from a USB stick, with the admin PIN. The steps shall be described in the user guide ([LINK: CUS-SET-013, CUS-SET-013]).

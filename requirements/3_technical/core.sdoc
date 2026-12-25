@@ -1817,7 +1817,7 @@ UID: CORE-UPD-006
 STATUS: Draft
 TITLE: Install time
 STATEMENT: >>>
-Core shall install updates in the night window (02:00 to 05:00 tablet time); for sensors, with the limits of [LINK: SYS-UPD-007, SYS-UPD-007]. With "ask me first", it shall show "Update available" with "Install now" and "Tonight" and install nothing until one is chosen; a security update not installed within 7 days, or a version past its "install by" date ([LINK: SYS-UPD-003, SYS-UPD-003]), shall install in the next night window.
+Core shall install updates in the night window (02:00 to 05:00 tablet time); for the bridge and the sensors, with the limits of [LINK: SYS-UPD-007, SYS-UPD-007]. With "ask me first", it shall show "Update available" with "Install now" and "Tonight" and install nothing until one is chosen; a security update not installed within 7 days, or a version past its "install by" date ([LINK: SYS-UPD-003, SYS-UPD-003]), shall install in the next night window.
 <<<
 RELATIONS:
 - TYPE: Parent
