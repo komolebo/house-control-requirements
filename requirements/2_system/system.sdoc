@@ -1866,14 +1866,20 @@ STATEMENT: Home calendar and maintenance reminders.
 
 [REQUIREMENT]
 UID: SYS-RMD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Calendar store
 STATEMENT: >>>
-The tablet shall store calendar events and maintenance items, each with an optional repeat rule (by time, or later by use), a reminder time and its audience: the whole home (all OWNERs and MEMBERs) or chosen users.
+The tablet shall store calendar events and maintenance items. Each shall have:
 
-Only OWNERs, MEMBERs and the local admin shall see and change them. A GUEST shall get only the reminders for which they were chosen.
+- an optional repeat rule (by time, or later by use);
+- an optional reminder time;
+- an audience: the whole home (all OWNERs and MEMBERs) or chosen users.
 
-The web app shall show them through the tablet's pages. A change from the web app shall need the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]) and shall be possible only while the tablet is online.
+A change to a repeating event shall apply to all its dates.
+
+**Who may see and change them:** only OWNERs, MEMBERs and the local admin. A GUEST shall get only the reminders for which they were chosen.
+
+**In the web app** they shall be shown through the tablet's pages. A change there shall need the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]) and shall be possible only while the tablet is online.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1885,10 +1891,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RMD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Reminder notifications
 STATEMENT: >>>
-At the reminder time the tablet shall send a condition notification to the audience, except users who turned that reminder off. "Done" shall restart a maintenance interval and "Snooze" postpone it; either shall resolve the notification for the whole audience. The reminder of a calendar event shall also be resolved when the event ends, for an all-day event at midnight (tablet time).
+At the reminder time the tablet shall send a condition notification to the audience, except users who turned that reminder off. It shall offer two actions:
+
+- **"Done"** resolves it for everyone. For a maintenance item, it also starts the interval again.
+- **"Snooze"** resolves it for everyone, and the reminder comes again after the chosen time, such as 1 day or 1 week.
+
+Without an action:
+
+- the reminder of a calendar event shall clear by itself when the event ends, for an all-day event at midnight (tablet time);
+- the reminder of a maintenance item shall stay until someone uses "Done" or "Snooze".
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1898,16 +1912,24 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RMD-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Maintenance templates
-STATEMENT: The tablet shall ship with maintenance item templates such as an air conditioner filter every 3 months, a yearly boiler service and a water filter change.
+STATEMENT: >>>
+The tablet shall offer ready-made maintenance items, such as:
+
+- an air conditioner filter every 3 months;
+- a yearly boiler service;
+- a water filter change.
+
+Users shall be able to change them and add their own. The items for a smoke sensor are created by the tablet itself ([LINK: SYS-OSN-009, SYS-OSN-009]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RMD-002
 
 [REQUIREMENT]
 UID: SYS-RMD-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Online calendar sync
 STATEMENT: The cloud shall import events from a connected online calendar, such as Google Calendar, into the home calendar.
 COMMENT: Later: not in the first release.
@@ -1917,7 +1939,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RMD-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Use-based repeat
 STATEMENT: A maintenance item shall be able to repeat after a counted number of uses of an appliance on a smart plug.
 COMMENT: >>>
