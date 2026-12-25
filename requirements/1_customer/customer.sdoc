@@ -2001,7 +2001,7 @@ STATEMENT: IP cameras that watch the home and its surroundings, and the door int
 
 [REQUIREMENT]
 UID: CUS-CAM-001
-STATUS: Draft
+STATUS: Approved
 TITLE: See cameras live
 STATEMENT: The user shall be able to watch the home's IP cameras live, on the tablet and from away in the web app.
 COMMENT: >>>
@@ -2015,7 +2015,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-CAM-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Intercom
 STATEMENT: The user shall be able to answer the door intercom from the tablet, and from away in the web app.
 COMMENT: >>>
@@ -2028,7 +2028,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-CAM-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Talk through a camera
 STATEMENT: If a camera has a speaker and a microphone, the user shall be able to talk through it while watching it live.
 COMMENT: Later: not in the first release.
@@ -2038,7 +2038,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-CAM-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Supported cameras
 STATEMENT: The system shall support IP cameras that use common standards, so that the user can add cameras from different makers.
 COMMENT: >>>
@@ -2053,10 +2053,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-CAM-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Camera events
 STATEMENT: >>>
-Motion detected by a camera shall be an information notification ([LINK: CUS-NTF-001, CUS-NTF-001]), and, if the user chooses so for that camera, an alarm while the home is armed ([LINK: CUS-ALM-004, CUS-ALM-004]).
+Motion detected by a camera shall be an information notification ([LINK: CUS-NTF-001, CUS-NTF-001]), and, if the user chooses so for that camera, an alarm while the home is armed, but not in night mode ([LINK: CUS-ALM-004, CUS-ALM-004]).
 <<<
 COMMENT: >>>
 Later: not in the first release.
@@ -2070,10 +2070,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-CAM-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Recordings
 STATEMENT: The user shall be able to record camera video and watch recordings later.
-COMMENT: Later: needs storage and raises privacy questions (where video is kept, for how long, who may watch it).
+COMMENT: >>>
+Later: not in the first release.
+Open: where video is kept, for how long, and who may watch it.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-001

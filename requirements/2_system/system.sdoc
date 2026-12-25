@@ -2522,7 +2522,7 @@ RELATIONS:
 UID: SYS-CAM-005
 STATUS: Draft
 TITLE: Camera motion events
-STATEMENT: The tablet shall receive motion events from a camera and turn them into information notifications, or into alarm events while armed if the user chose so for that camera.
+STATEMENT: The tablet shall receive motion events from a camera and turn them into information notifications, or into alarm events while armed (not in night mode) if the user chose so for that camera.
 COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
