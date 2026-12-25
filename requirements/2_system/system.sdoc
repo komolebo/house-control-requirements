@@ -585,7 +585,7 @@ STATEMENT: Automations that run on the tablet, also without internet. A routine 
 
 [REQUIREMENT]
 UID: SYS-RTN-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Routine engine
 STATEMENT: The tablet shall run routines made of one or more triggers, optional conditions and one or more actions, with no need for the cloud or an account. Any one of the triggers shall start the routine; the actions shall run only if all conditions hold at that moment.
 RELATIONS:
@@ -596,7 +596,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RTN-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Triggers
 STATEMENT: >>>
 The routine engine shall support these triggers:
@@ -616,7 +616,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RTN-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Conditions
 STATEMENT: The routine engine shall support conditions on time of day, day of week, arming mode, and the current state or value of a device: door or window open or closed, smart plug or relay on or off, valve open or closed, temperature or humidity above or below a value, sensor online or offline.
 RELATIONS:
@@ -625,7 +625,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RTN-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Actions
 STATEMENT: >>>
 The routine engine shall support switching a smart plug or a relay on or off and opening or closing a valve, optionally for a set time, sending an information notification, and arming the home in away or night mode ([LINK: SYS-RTN-008, SYS-RTN-008]).
@@ -639,10 +639,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RTN-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Forbidden actions
 STATEMENT: >>>
-The routine engine shall reject any routine that disarms, silences or acknowledges an alarm, or turns off a leak warning, both when the routine is saved and each time it runs. While a gas alarm is active, no routine shall switch anything ([LINK: SYS-OSN-011, SYS-OSN-011]).
+The routine engine shall reject any routine that disarms, silences or acknowledges an alarm, or turns off a leak warning, both when the routine is saved and each time it runs. While a gas alarm is active, no routine shall switch anything ([LINK: SYS-OSN-011, SYS-OSN-011]); while a leak alarm is active, no routine shall open a valve ([LINK: SYS-OSN-007, SYS-OSN-007]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -650,16 +650,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RTN-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Routine management
-STATEMENT: The tablet shall store routines with an enabled flag and their last run time, and allow creating and changing them only to users with the edit devices and rooms permission. It shall store up to 50 routines and refuse more, with a clear message.
+STATEMENT: The tablet shall store routines with an enabled flag and their last run time, and allow creating, changing, turning on or off and deleting them only to users with the edit devices and rooms permission or, at the tablet, with the admin PIN. It shall store up to 50 routines and refuse more, with a clear message.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-007
 
 [REQUIREMENT]
 UID: SYS-RTN-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Templates
 STATEMENT: The tablet shall ship with a few routine templates, such as turning off a plug on a leak and arming every night.
 COMMENT: Later: not in the first release.
@@ -669,7 +669,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RTN-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Arming by a routine
 STATEMENT: >>>
 A routine shall arm the home by the same rules as a person ([LINK: SYS-ALM-003, SYS-ALM-003], [LINK: SYS-ALM-004, SYS-ALM-004], [LINK: SYS-ALM-005, SYS-ALM-005]), including the exit delay. If the check before arming finds a problem, such as an open window, the routine shall arm anyway without those sensors and send a condition notification that lists them, because nobody is there to choose "arm anyway" and a home guarded without one sensor is safer than one not guarded. The arming history shall name the routine as who armed.
@@ -686,9 +686,9 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RTN-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Loops and conflicts
-STATEMENT: A routine shall run at most a set number of times per minute; beyond that, the tablet shall turn it off and tell the users who can edit routines. When two routines act on the same device at the same moment, the last action shall win and both runs shall be recorded.
+STATEMENT: A routine shall run at most 5 times per minute; beyond that, the tablet shall turn it off and tell the users who can edit routines. A chain of routines that start each other shall stop after 3 steps. When two routines act on the same device at the same moment, the last action shall win and both runs shall be recorded.
 COMMENT: >>>
 Prevents routines that trigger each other endlessly.
 <<<
@@ -698,7 +698,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RTN-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Failures and removed devices
 STATEMENT: If an action fails, for example because the device is offline, the routine's last run shall show the failure and the users who can edit routines shall get an information notification. If a device used by a routine is removed, the routine shall be turned off and those users told.
 RELATIONS:
@@ -707,10 +707,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RTN-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Time and restarts
 STATEMENT: >>>
-Running timers (such as "on for 30 minutes") shall survive a tablet restart. A scheduled trigger missed while the tablet was off shall still run if it was missed by less than 5 minutes; an older one shall be skipped, not run late. Time triggers shall use the tablet clock ([LINK: SYS-SET-004, SYS-SET-004]) and work without internet.
+When a routine is triggered again while its timer (such as "on for 30 minutes") is running, the time shall start again from the new trigger, so that a light does not go off while someone is still in the room. This shall not count as a new run for the limit in [LINK: SYS-RTN-009, SYS-RTN-009]. Running timers shall survive a tablet restart. A scheduled trigger missed while the tablet was off shall still run if it was missed by less than 5 minutes; an older one shall be skipped, not run late. Time triggers shall use the tablet clock ([LINK: SYS-SET-004, SYS-SET-004]) and work without internet.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -720,7 +720,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RTN-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Routines in the web app
 STATEMENT: >>>
 The web app shall show the home's routines with their last run and its result.
@@ -736,7 +736,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RTN-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Event sequences
 STATEMENT: Later: a routine shall be able to react to a sequence of events within a time, such as a door opened and then no motion within 5 minutes.
 COMMENT: Later: not in the first release.
