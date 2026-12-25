@@ -2583,7 +2583,7 @@ STATEMENT: How the service operator runs the cloud and helps users.
 
 [REQUIREMENT]
 UID: CUS-ADM-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Help without seeing my home
 STATEMENT: The service operator shall be able to help users, for example with a locked tablet, a data copy or account deletion, without seeing the home's data: devices, history, personal codes or camera images.
 RELATIONS:
