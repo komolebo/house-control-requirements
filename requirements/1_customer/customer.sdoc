@@ -1606,10 +1606,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-ACC-015
-STATUS: Draft
+STATUS: Approved
 TITLE: Reset a forgotten password
-STATEMENT: A user who has forgotten their password shall be able to set a new one using their verified email address or verified phone number. A user of a Google account restores access through Google.
-COMMENT: Losing access to the email account itself is handled by support, not by this requirement.
+STATEMENT: A user who has forgotten their password shall be able to set a new one with a link sent to their verified email address. A user of a Google account restores access through Google.
+COMMENT: No reset by phone: an SMS code can be stolen, and an old phone number can go to somebody else. Losing access to the email account itself is handled by support, not by this requirement.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-012
@@ -2312,7 +2312,7 @@ UID: CUS-SET-012
 STATUS: Draft
 TITLE: Recovery code and release by the service operator
 STATEMENT: >>>
-If no former OWNER can unlock a locked tablet ([LINK: CUS-SET-011, CUS-SET-011]), for example because the only OWNER lost access to their password, email and phone, the owner shall be able to unlock it with a recovery code.
+If no former OWNER can unlock a locked tablet ([LINK: CUS-SET-011, CUS-SET-011]), for example because the only OWNER lost access to their password and email, the owner shall be able to unlock it with a recovery code.
 
 - When the tablet is first linked to the cloud, the OWNER shall be shown a recovery code once, with a printable sheet, and asked to keep it safe.
 - Until an OWNER confirms that the code is saved, the web app shall keep telling the OWNERs so and offer to make a new one; the same after each new code.
@@ -2324,7 +2324,7 @@ If no former OWNER can unlock a locked tablet ([LINK: CUS-SET-011, CUS-SET-011])
 After a release by the service operator, the tablet shall be set up as new; its backups are deleted.
 <<<
 COMMENT: >>>
-Last resort when the only OWNER forgot the PIN and the password and has lost the email and phone, or has died or cannot be reached; same approach as phone activation locks and alarm makers' support. A recovery code instead of security questions, which are easy to guess or forget (NIST SP 800-63B advises against them).
+Last resort when the only OWNER forgot the PIN and the password and has lost the email, or has died or cannot be reached; same approach as phone activation locks and alarm makers' support. A recovery code instead of security questions, which are easy to guess or forget (NIST SP 800-63B advises against them).
 Open: which other proofs are accepted and how long the check takes.
 <<<
 RELATIONS:
@@ -2391,7 +2391,7 @@ This table is only an overview of the rules in [LINK: CUS-SET-010, CUS-SET-010],
    * - 4
      - Linked
      - Forgotten
-     - Lost (no email or phone)
+     - Lost (no email)
      - Has it
      - Physical reset, set up as new. Online it shows "Locked"; enter the recovery code ([LINK: CUS-SET-012, CUS-SET-012]).
      - Works offline at once; unlocked for the cloud with the code. The backup stays with the lost account.

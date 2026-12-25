@@ -1742,7 +1742,7 @@ RELATIONS:
 UID: SYS-ACC-005
 STATUS: Draft
 TITLE: Reset link
-STATEMENT: A password reset link or code shall work only once and shall expire 1 hour after it is sent.
+STATEMENT: A password reset link, sent by email, shall work only once and shall expire 1 hour after it is sent.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-015
@@ -1751,7 +1751,7 @@ RELATIONS:
 UID: SYS-ACC-006
 STATUS: Draft
 TITLE: Reset does not reveal accounts
-STATEMENT: A password reset request shall get the same answer whether or not an account exists for the given email or phone.
+STATEMENT: A password reset request shall get the same answer whether or not an account exists for the given email.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-015
@@ -2019,7 +2019,7 @@ RELATIONS:
 UID: SYS-ACC-028
 STATUS: Draft
 TITLE: Only verified contacts
-STATEMENT: An email address or phone number shall be usable for login and recovery only after it is verified.
+STATEMENT: An email address shall be usable for login and password reset, and a phone number for login and SMS, only after it is verified.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-009
@@ -2046,9 +2046,9 @@ RELATIONS:
 [REQUIREMENT]
 UID: SYS-ACC-030
 STATUS: Draft
-TITLE: Reassigned phone numbers
-STATEMENT: A password reset through the phone shall also require a code sent to the account's email address.
-COMMENT: Mobile operators give old numbers to new people, who could otherwise take over the account.
+TITLE: No password reset by phone
+STATEMENT: The phone number shall not be usable to reset the password.
+COMMENT: Mobile operators give old numbers to new people, who could otherwise take over the account; SMS codes can also be stolen.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ACC-015

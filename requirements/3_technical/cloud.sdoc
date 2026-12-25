@@ -340,7 +340,7 @@ TITLE: One-time links and codes
 STATEMENT: >>>
 Every reset link, email verification link and SMS code shall be random, stored only as a hash and work once:
 
-- reset link or code: 1 hour; the answer is the same whether or not the account exists; a reset by phone also needs a code sent to the email;
+- reset link, sent only by email: 1 hour; the answer is the same whether or not the account exists;
 - email verification link: 24 hours; a new one cancels the older ones;
 - SMS code: 10 minutes.
 <<<
@@ -360,7 +360,7 @@ RELATIONS:
 UID: CLOUD-ACC-008
 STATUS: Draft
 TITLE: Contacts
-STATEMENT: The cloud shall store emails in lower case and phone numbers in E.164 form, keep each verified one unique, and use only verified ones for login and recovery.
+STATEMENT: The cloud shall store emails in lower case and phone numbers in E.164 form, keep each verified one unique, and use only verified ones: the email for login and password reset, the phone for login and SMS.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-028
