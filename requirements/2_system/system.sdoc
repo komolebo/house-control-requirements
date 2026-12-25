@@ -1191,12 +1191,16 @@ STATEMENT: Smart plug, relay, climate (with heat alarm), leak, valve, contact, s
 
 [REQUIREMENT]
 UID: SYS-OSN-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Smart plug control
 STATEMENT: >>>
-The tablet shall switch a smart plug on and off through the bridge and read back its state. After a power cut, a smart plug shall return to the state set for it: off, on or its last state (default: last state).
+**Switching from the tablet:** the tablet shall switch a smart plug on and off through the bridge and read back its state.
 
-A button on the outside of the plug shall switch it by hand, without the tablet. The plug shall report its new state, and the tablet shall show it.
+**Switching by hand:** a button on the outside of the plug shall switch it without the tablet. The plug shall report its new state, and the tablet shall show it.
+
+**After a power cut:** the plug shall return to the state set for it: off, on or its last state (default: last state).
+
+When a plug is added, the tablet shall advise "off" for appliances that can be dangerous when nobody is watching, such as an iron or a heater.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1204,12 +1208,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OSN-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Relay control
 STATEMENT: >>>
-The tablet shall switch a relay on and off through the bridge and read back its state, like a smart plug ([LINK: SYS-DVC-009, SYS-DVC-009]). After a power cut, a relay shall return to the state set for it: off, on or its last state (default: off).
+**Switching from the tablet:** the tablet shall switch a relay on and off through the bridge and read back its state, like a smart plug ([LINK: SYS-DVC-009, SYS-DVC-009]).
 
-A relay shall have an input for an ordinary wall switch, which shall switch it by hand, without the tablet. The relay shall report its new state, and the tablet shall show it.
+**Switching by hand:** a relay shall have an input for an ordinary wall switch, which shall switch it without the tablet. The relay shall report its new state, and the tablet shall show it.
+
+**After a power cut:** the relay shall return to the state set for it: off, on or its last state (default: off).
+
+The help shall say that an electrician must install the relay.
 <<<
 COMMENT: Off by default, because a gate motor or a heater must not start unexpectedly. Open: a timed pulse mode for gates and dry contacts.
 RELATIONS:
@@ -1218,28 +1226,57 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OSN-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Climate readings
-STATEMENT: A climate sensor shall report temperature and humidity every 10 minutes, and earlier when the temperature changes by 0.3 °C or the humidity by 2 %, but at most once a minute. The tablet shall store values in degrees Celsius and show them in Celsius or Fahrenheit.
+STATEMENT: >>>
+A climate sensor shall report temperature and humidity:
+
+- every 10 minutes;
+- earlier when the temperature changes by 0.3 °C or the humidity by 2 %, but at most once a minute.
+
+The tablet shall store values in degrees Celsius and show them in Celsius or Fahrenheit.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-002
 
 [REQUIREMENT]
 UID: SYS-OSN-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Climate limits
-STATEMENT: The tablet shall compare each climate reading with the room's limits, send a condition notification when a limit is crossed and clear it when the value is back within the limit, with a small hysteresis. In a new room, the limit below 5 °C shall be on; the limits above 30 °C and above 70 % humidity shall be filled in but off.
+STATEMENT: >>>
+The tablet shall compare each climate reading with the room's limits:
+
+- when a limit is crossed, it shall send a condition notification;
+- when the value is back within the limit, with a small hysteresis, it shall clear the notification.
+
+In a new room:
+
+- the limit below 5 °C shall be on;
+- the limits above 30 °C and above 70 % humidity shall be filled in but off.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OSN-003
 
 [REQUIREMENT]
 UID: SYS-OSN-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Leak sensor
 STATEMENT: >>>
-A leak sensor shall report a leak at once and sound its own buzzer until it is dry or the alarm is silenced from the tablet or web app ([LINK: SYS-ALM-007, SYS-ALM-007]). After the first 3 minutes the buzzer shall only beep every 30 seconds, to save the battery. The tablet shall treat a leak as an alarm in every mode and show the sensor as "Dry" again when it reports dry. When a sensor reports dry after a leak, the tablet shall show a tip to clean and check the sensor, with a link to that help page.
+**During a leak:**
+
+- the sensor shall report the leak at once;
+- the tablet shall treat it as an alarm in every mode;
+- the sensor shall sound its own buzzer until it is dry or the alarm is silenced from the tablet or web app ([LINK: SYS-ALM-007, SYS-ALM-007]);
+- after the first 3 minutes the buzzer shall only beep every 30 seconds, to save the battery.
+
+**When the sensor reports dry**, the tablet shall:
+
+- show it as "Dry" again;
+- show a tip to clean and check the sensor, with a link to that help page.
+
+**Help:** it shall suggest where to place leak sensors, such as under the washing machine, dishwasher, boiler and sinks.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1247,7 +1284,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OSN-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Valve
 STATEMENT: >>>
 A valve shall open and close on a command from the tablet and report its state: Open, Closed, Moving or Stuck.
@@ -1265,7 +1302,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OSN-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Water shut-off
 STATEMENT: >>>
 When a leak alarm starts, the tablet shall close every paired valve ([LINK: SYS-OSN-006, SYS-OSN-006]). While the leak alarm is active, no routine shall open a valve; only a person can open it, with the same permissions as for switching devices.
@@ -1276,10 +1313,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OSN-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Contact
 STATEMENT: >>>
-A contact sensor shall report open and closed at once. The tablet shall show the state. While the home is armed or in night mode, opening shall start the entry delay if the sensor is on an entry path, and otherwise the alarm at once ([LINK: SYS-ALM-004, SYS-ALM-004]). The tablet shall store whether the sensor is on a door or a window, as chosen when it is added, and show a matching icon.
+A contact sensor shall report open and closed at once, and the tablet shall show the state.
+
+While the home is armed or in night mode, opening shall start ([LINK: SYS-ALM-004, SYS-ALM-004]):
+
+- the entry delay, if the sensor is on an entry path;
+- otherwise the alarm at once.
+
+The tablet shall store whether the sensor is on a door or a window, as chosen when it is added, and show a matching icon.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1287,12 +1331,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OSN-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Smoke
 STATEMENT: >>>
 A smoke sensor shall run on a battery, sound its own siren and report at once. The tablet shall treat it as an alarm in every mode.
 
 - The sensor shall work on its own and have a hush and test button ([LINK: SYS-OSN-013, SYS-OSN-013]).
+- The help shall explain where to mount smoke sensors and where not to, and how to test them.
 - The sensor is our own device and shall pass the EN 14604 tests before it is sold.
 - When a smoke sensor is added, the tablet shall create two maintenance reminders for it ([LINK: SYS-RMD-003, SYS-RMD-003]): a monthly test and a replacement 10 years after it was added; removing the sensor shall remove them.
 <<<
@@ -1305,10 +1350,20 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OSN-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Heat alarm
 STATEMENT: >>>
-A climate sensor shall measure the temperature every 10 seconds. When the temperature reaches 57 °C, or rises by 8 °C or more within a minute, and the next measurement confirms it, the sensor shall send a heat alarm to the tablet immediately, without waiting for its next regular climate report ([LINK: SYS-OSN-003, SYS-OSN-003]). The tablet shall treat this as an alarm in every mode.
+A climate sensor shall measure the temperature every 10 seconds. It shall send a heat alarm when either happens and the next measurement confirms it:
+
+- the temperature reaches 57 °C;
+- the temperature rises by 8 °C or more within a minute.
+
+It shall send the alarm immediately, without waiting for its next regular climate report ([LINK: SYS-OSN-003, SYS-OSN-003]). The tablet shall treat it as an alarm in every mode.
+
+The help shall say:
+
+- to mount the sensor high on the wall in kitchens and boiler rooms, but not close to an oven or a shower;
+- that it does not replace a smoke sensor or a certified heat detector.
 <<<
 COMMENT: >>>
 Checking locally costs little battery; only the report uses the radio.
@@ -1321,13 +1376,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OSN-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Gas sensor
 STATEMENT: >>>
 A gas sensor shall run on a battery, detect natural gas (methane), report a gas leak at once and sound its own siren. The tablet shall treat it as an alarm in every mode and show what to do.
 
 - While a gas alarm is active, the tablet shall not switch any smart plug or relay, including from routines and the web app, because switching can make a spark.
 - The sensor shall work on its own and have a hush and test button ([LINK: SYS-OSN-013, SYS-OSN-013]).
+- The help shall say to mount the sensor near the ceiling, and that it does not detect carbon monoxide.
 - The sensor is our own device and shall pass the EN 50194 tests before it is sold.
 <<<
 COMMENT: >>>
@@ -1340,7 +1396,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OSN-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Smoke and gas sensors work on their own
 STATEMENT: >>>
 Smoke and gas sensors shall detect and sound their own siren without the tablet, without Bluetooth and before they are paired. They cannot be paused ([LINK: SYS-SNS-009, SYS-SNS-009]).
@@ -1361,10 +1417,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OSN-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Water shut-off notice
 STATEMENT: >>>
-When a valve is added, the tablet shall show that it closes automatically on any leak alarm, with a link to help. When a leak alarm closes the valves ([LINK: SYS-OSN-007, SYS-OSN-007]), the leak alarm notification shall show the result for each valve: closed, or Stuck with advice to close the water by hand. It shall offer an "Open valve" action, with a confirmation, to people with the switching permission.
+**When a valve is added**, the tablet shall show that it closes automatically on any leak alarm, with a link to help.
+
+**When a leak alarm closes the valves** ([LINK: SYS-OSN-007, SYS-OSN-007]), the leak alarm notification shall:
+
+- show the result for each valve: closed, or Stuck with advice to close the water by hand;
+- offer an "Open valve" action, with a confirmation, to people with the switching permission.
 <<<
 RELATIONS:
 - TYPE: Parent
