@@ -1348,7 +1348,7 @@ STATEMENT: Household reminders on the tablet: a home calendar and house maintena
 
 [REQUIREMENT]
 UID: CUS-RMD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Home calendar
 STATEMENT: >>>
 The tablet shall have a home calendar shared by everyone who lives in the home. OWNERs, MEMBERs and the local admin shall be able to see it and to add, change and delete events, optionally repeating (for example "bins every Tuesday"), and choose when to be reminded. A change to a repeating event shall apply to all its dates.
@@ -1362,16 +1362,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-RMD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Maintenance reminders
-STATEMENT: The tablet shall offer ready-made maintenance items with a repeat interval, such as an air conditioner filter every 3 months, a yearly boiler service, a monthly smoke sensor test and a water filter change, and users shall be able to add their own. Marking an item "Done" shall restart its interval; "Snooze" shall postpone it.
+STATEMENT: >>>
+- The tablet shall offer ready-made maintenance items with a repeat interval, such as an air conditioner filter every 3 months, a yearly boiler service and a water filter change.
+- Users shall be able to add their own.
+- The items for a smoke sensor are added by the tablet itself ([LINK: CUS-OSN-007, CUS-OSN-007]).
+- Marking an item "Done" shall restart its interval; "Snooze" shall postpone it.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
 
 [REQUIREMENT]
 UID: CUS-RMD-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Who gets a reminder
 STATEMENT: Each calendar event and maintenance item shall be either for the whole home (all OWNERs and MEMBERs) or for chosen people. A GUEST shall get a reminder only when chosen by name, and shall be able to mark it "Done" or snooze it. Each user shall be able to turn off reminders they do not want.
 RELATIONS:
@@ -1380,10 +1385,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-RMD-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Reminders are condition notifications
 STATEMENT: >>>
-A reminder shall be a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]): it stays until someone marks it "Done" or snoozes it, and then shows as resolved. "Done" and "Snooze" shall be notification actions ([LINK: CUS-NTF-006, CUS-NTF-006]).
+A reminder shall be a condition notification ([LINK: CUS-NTF-001, CUS-NTF-001]). It stays until someone marks it "Done" or snoozes it, and then shows as resolved for everyone who got it.
+
+- A reminder of a calendar event, such as a plumber's visit at 15:00, shall also clear by itself when the event is over; for an all-day event, at the end of the day.
+- A reminder of a maintenance item, such as a filter change, shall never clear by itself.
+
+A reminder shall not turn on the warning icon ([LINK: CUS-HOM-004, CUS-HOM-004]), because nothing is wrong in the home. "Done" and "Snooze" shall be notification actions ([LINK: CUS-NTF-006, CUS-NTF-006]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1391,7 +1401,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-RMD-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Sync with an online calendar
 STATEMENT: The user shall be able to connect an online calendar, such as Google Calendar, and see its events in the home calendar.
 COMMENT: Later: needs account linking and an outside service.
@@ -1401,7 +1411,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-RMD-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Reminders based on use
 STATEMENT: A maintenance item shall be able to repeat after a set amount of use instead of time, for example after 30 runs of a washing machine on a smart plug.
 COMMENT: Later: needs the appliance usage from CUS-STA-004.

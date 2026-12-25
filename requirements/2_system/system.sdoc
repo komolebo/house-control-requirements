@@ -178,7 +178,7 @@ On every screen the tablet shall show:
 - its active connection (Ethernet, Wi-Fi or mobile network, [LINK: SYS-SET-003, SYS-SET-003]);
 - whether its connection to the cloud is up;
 - its battery level when running on battery;
-- a warning icon while an alarm, a warning to review or a condition is open ([LINK: SYS-NTF-001, SYS-NTF-001]).
+- a warning icon while an alarm, a warning to review or a condition other than a reminder ([LINK: SYS-RMD-002, SYS-RMD-002]) is open ([LINK: SYS-NTF-001, SYS-NTF-001]).
 
 The warning icon shall:
 
@@ -189,7 +189,7 @@ The warning icon shall:
 <<<
 COMMENT: >>>
 The cloud state comes from the tablet's own connection to the cloud, not from a separate internet check.
-Requests and information do not light the icon, so that people do not learn to ignore it.
+Requests, information and reminders do not light the icon, so that people do not learn to ignore it.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1643,7 +1643,9 @@ RELATIONS:
 UID: SYS-RMD-002
 STATUS: Draft
 TITLE: Reminder notifications
-STATEMENT: At the reminder time the tablet shall send a condition notification to the audience, except users who turned that reminder off. "Done" shall restart a maintenance interval and "Snooze" postpone it; either shall resolve the notification.
+STATEMENT: >>>
+At the reminder time the tablet shall send a condition notification to the audience, except users who turned that reminder off. "Done" shall restart a maintenance interval and "Snooze" postpone it; either shall resolve the notification for the whole audience. The reminder of a calendar event shall also be resolved when the event ends, for an all-day event at midnight (tablet time).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RMD-003
@@ -1654,7 +1656,7 @@ RELATIONS:
 UID: SYS-RMD-003
 STATUS: Draft
 TITLE: Maintenance templates
-STATEMENT: The tablet shall ship with maintenance item templates such as an air conditioner filter every 3 months, a yearly boiler service, a monthly smoke sensor test and a water filter change.
+STATEMENT: The tablet shall ship with maintenance item templates such as an air conditioner filter every 3 months, a yearly boiler service and a water filter change.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RMD-002

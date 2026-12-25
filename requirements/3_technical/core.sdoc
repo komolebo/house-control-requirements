@@ -1317,7 +1317,7 @@ UID: CORE-NTF-009
 STATUS: Draft
 TITLE: Reminder scheduler
 STATEMENT: >>>
-Reminders shall use the same scheduler as routines ([LINK: CORE-RTN-007, CORE-RTN-007]), with one difference: a reminder missed while core was not running shall be delivered at start-up, not skipped. "Done" shall restart the interval from that day; "Snooze" shall offer fixed choices, such as 1 day or 1 week.
+Reminders shall use the same scheduler as routines ([LINK: CORE-RTN-007, CORE-RTN-007]), with one difference: a reminder missed while core was not running shall be delivered at start-up, not skipped, unless its calendar event is already over. "Done" shall restart the interval from that day; "Snooze" shall offer fixed choices, such as 1 day or 1 week.
 <<<
 RELATIONS:
 - TYPE: Parent
