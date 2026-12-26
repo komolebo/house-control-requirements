@@ -34,7 +34,7 @@ STATEMENT: >>>
 The cloud shall pass a command from the web app to the tablet in these steps:
 
 1. check the user's session ([LINK: SYS-ACC-009, SYS-ACC-009]) and the message ([LINK: SYS-IFC-005, SYS-IFC-005]);
-2. check that the user is an active member of that tablet with the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]); setting the user's own personal code needs only the membership;
+2. check that the user is an active member of that tablet with the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]); setting the user's own personal code and the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]) need only the membership;
 3. wrap the PROTO.1 message, unchanged, in a PROTO.2 message with the user's account ID, and send it on the tablet's connection;
 4. pass the tablet's result back to that web app ([LINK: SYS-IFC-006, SYS-IFC-006]).
 <<<
@@ -77,7 +77,9 @@ RELATIONS:
 UID: CLOUD-CTL-004
 STATUS: Draft
 TITLE: Tablet offline
-STATEMENT: When a tablet's connection drops, the cloud shall tell its open web apps at once, with the time of the last state, and refuse commands for it as "Tablet offline". Commands are never kept to send later.
+STATEMENT: >>>
+When a tablet's connection drops, the cloud shall tell its open web apps at once, with the time of the last state, and refuse commands for it as "Tablet offline". Commands are never kept to send later. The only exception is the panic button ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-004
@@ -130,6 +132,23 @@ RELATIONS:
   VALUE: SYS-IFC-008
 - TYPE: Parent
   VALUE: SYS-PWR-006
+
+[REQUIREMENT]
+UID: CLOUD-ALM-002
+STATUS: Draft
+TITLE: Panic button without the tablet
+STATEMENT: >>>
+When a user of the tablet sends alarm.panic and the tablet is offline, or does not answer within 10 seconds, the cloud shall:
+
+- send all users of the tablet an alarm notification "Panic button pressed", with who pressed it and when, and the note that the siren at home may not have sounded;
+- tell the web app that the alarm was sent without the tablet;
+- tell the tablet at its next connect, so that core records the panic alarm without starting the siren;
+- keep the alarm open until it is acknowledged, in the same way as "Tablet stopped reporting while armed" ([LINK: CLOUD-ALM-001, CLOUD-ALM-001]).
+<<<
+COMMENT: Open: the PROTO.2 message that tells the tablet about it. After a missing answer the tablet may have started the alarm too; two notifications are better than none.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-008
 
 [[/SECTION]]
 
@@ -527,6 +546,7 @@ STATUS: Draft
 TITLE: Removal and leaving
 STATEMENT: >>>
 - A removed user loses access at once, including their open web apps, and is notified.
+- A MEMBER or GUEST removed at the tablet ([LINK: SYS-OWN-009, SYS-OWN-009]) is removed in the cloud as soon as the tablet reports it.
 - The cloud unlinks the tablet, removes all memberships and notifies the former users:
 
   - right away, when the last OWNER leaves the tablet ("Leave" in the web app, after the warning and the password of [LINK: SYS-ACC-034, SYS-ACC-034]);
@@ -702,11 +722,13 @@ TITLE: Restore
 STATEMENT: >>>
 When an OWNER enters a new tablet's link code, confirms with their password or a new Google login ([LINK: PROTO-WEB-012, PROTO-WEB-012]) and picks a backup ([LINK: SYS-SET-009, SYS-SET-009]), the cloud shall:
 
-1. offer only backups of tablets where the user is OWNER;
+1. offer only backups of tablets where the user is OWNER, or former OWNER if the tablet is Locked;
 2. move that home's memberships and backups to the new tablet's SN;
 3. unlink the old tablet's SN and, if it connects again, tell it that the home was moved to another tablet;
 4. send the backup to the new tablet;
 5. notify all users of the home that it was moved to a new tablet.
+
+When the "new" tablet is the home's own Locked tablet, restored by a former OWNER, the cloud shall unlock it ([LINK: CLOUD-CLD-004, CLOUD-CLD-004]) and send the backup; steps 2, 3 and 5 are left out.
 
 Restored memberships, OWNERs included, need no new admin-PIN approval: the new tablet's admin PIN holder approved the restore by showing the link code.
 <<<
@@ -835,7 +857,7 @@ UID: CLOUD-ADM-003
 STATUS: Draft
 TITLE: Service statistics
 STATEMENT: >>>
-A daily job shall count the totals of [LINK: SYS-ADM-002, SYS-ADM-002] and the spread of flash wear levels; no per-home view.
+A daily job shall count the totals of [LINK: SYS-ADM-002, SYS-ADM-002]; no per-home view.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -1080,7 +1080,7 @@ A siren shall sound when an alarm starts ([LINK: CUS-ALM-004, CUS-ALM-004]). The
 - "Acknowledge" shall end the alarm.
 - Both shall need the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]) or the admin PIN at the tablet ([LINK: CUS-ACC-002, CUS-ACC-002]), and in the web app the user's personal code ([LINK: CUS-OWN-013, CUS-OWN-013]).
 - A local user's code ([LINK: CUS-OWN-014, CUS-OWN-014]) shall allow "Silence" at the tablet, but not "Acknowledge".
-- Disarming the home shall also acknowledge an alarm caused while it was armed.
+- Disarming the home shall also acknowledge an alarm caused while it was armed, but never a leak, smoke, heat or gas alarm.
 <<<
 COMMENT: Open: where the siren sounds (tablet speaker, a separate siren, the sensors' own beepers); whether a country's noise rules need a shorter time than 3 minutes.
 RELATIONS:
@@ -1107,7 +1107,9 @@ UID: CUS-ALM-007
 STATUS: Approved
 TITLE: Panic button
 STATEMENT: >>>
-The tablet shall have a panic button that starts an alarm at once, without a PIN, when it is held for 2 seconds. The web app shall have it too, for people with the home security and remote control permissions ([LINK: CUS-OWN-010, CUS-OWN-010], [LINK: CUS-OWN-011, CUS-OWN-011]).
+The tablet shall have a panic button that starts an alarm at once, without a PIN, when it is held for 2 seconds.
+
+The web app shall have it too, for every user of the home, without any permission. If the tablet is offline, the button in the web app shall still warn all users of the home, and the web app shall say that the siren at home may not have sounded.
 <<<
 COMMENT: For example when someone threatening is at the door. In the web app too, because the tablet may be out of reach, such as from the bedroom.
 RELATIONS:
@@ -1232,7 +1234,7 @@ Who gets a notification about the home shall depend on its kind ([LINK: CUS-NTF-
 
 - alarm ([LINK: CUS-ALM-004, CUS-ALM-004]): every user of the tablet;
 - warning to review: only people with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]);
-- condition, such as a low battery or an offline sensor: OWNERs and MEMBERs, not GUESTs. Reminders ([LINK: CUS-RMD-003, CUS-RMD-003]) and "Tablet offline" ([LINK: CUS-ALM-011, CUS-ALM-011]) have their own receivers;
+- condition, such as a low battery or an offline sensor: OWNERs and MEMBERs, not GUESTs. Reminders ([LINK: CUS-RMD-003, CUS-RMD-003]) have their own receivers; "Tablet offline" ([LINK: CUS-ALM-011, CUS-ALM-011]) and the tablet's last notice before its battery is empty go to every user;
 - request, such as adding a device ([LINK: CUS-DVC-001, CUS-DVC-001]): OWNERs;
 - information about the home, such as motion from a sensor that has this turned on ([LINK: CUS-MOT-002, CUS-MOT-002]) or a routine's message: OWNERs and MEMBERs, unless its own requirement names others.
 <<<
@@ -1313,7 +1315,7 @@ STATEMENT: >>>
 How a notification ends depends on its kind ([LINK: CUS-NTF-001, CUS-NTF-001]):
 
 - a condition or a request shall stop asking for attention once the reason is gone: another user acted or decided, the situation fixed itself, or the request expired. It shall then stay in the list as resolved, showing who or what resolved it, and its pop-up shall be removed or replaced by a silent "Resolved" one;
-- alarms and warnings to review never clear themselves: they end only when someone acknowledges them, or, for an alarm caused while the home was armed, disarms ([LINK: CUS-ALM-005, CUS-ALM-005]);
+- alarms and warnings to review never clear themselves: they end only when someone acknowledges them, or, where [LINK: CUS-ALM-005, CUS-ALM-005] allows it, disarms;
 - after an alarm has ended, its pop-up shall stay until the user has seen the alarm in their list, and say who ended it and when;
 - information stays in the list as history.
 <<<
@@ -1872,8 +1874,7 @@ A person with the home security permission shall be able to:
 - silence and acknowledge an alarm ([LINK: CUS-ALM-005, CUS-ALM-005]), and acknowledge a warning to review ([LINK: CUS-NTF-001, CUS-NTF-001]);
 - pause and resume sensors ([LINK: CUS-SNS-007, CUS-SNS-007]);
 - change the sensor settings that affect the alarm: "Pets in this room", sensitivity, entry path, door or window;
-- run a walk test ([LINK: CUS-MOT-008, CUS-MOT-008]);
-- use the panic button in the web app ([LINK: CUS-ALM-007, CUS-ALM-007]).
+- run a walk test ([LINK: CUS-MOT-008, CUS-MOT-008]).
 <<<
 COMMENT: >>>
 At the tablet the person proves who they are with their personal code (CUS-OWN-013). The admin PIN (CUS-ACC-002) allows these actions without any permission.
@@ -1887,7 +1888,7 @@ UID: CUS-OWN-011
 STATUS: Approved
 TITLE: Permission: remote control
 STATEMENT: >>>
-A person with the remote control permission shall be able to do from away what they may do at home, such as switching devices and whatever their other permissions allow. Without it, they shall still get notifications but shall not be able to control the home from away.
+A person with the remote control permission shall be able to do from away what they may do at home, such as switching devices and whatever their other permissions allow. Without it, they shall still get notifications and be able to use the panic button ([LINK: CUS-ALM-007, CUS-ALM-007]), but shall not be able to control the home from away.
 
 Possible only at the tablet, also with this permission, are:
 

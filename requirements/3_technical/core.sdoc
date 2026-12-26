@@ -176,7 +176,7 @@ RELATIONS:
 UID: CORE-DVC-006
 STATUS: Draft
 TITLE: Pairing failure and clean-up
-STATEMENT: If pairing or the setup after it fails or times out, core shall remove everything about that device (keys, record, settings) and report the reason (device not found, unsupported model, too many devices, signal too weak).
+STATEMENT: If pairing or the setup after it fails or times out, core shall remove everything about that device (keys, record, settings) and report the reason (device not found, wrong code, unsupported model, too many devices, signal too weak).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-005
@@ -252,9 +252,10 @@ UID: CORE-DVC-010
 STATUS: Draft
 TITLE: Switch and confirm
 STATEMENT: >>>
-Core shall send an on or off command to a switching device through the bridge and mark the device as "switching" until the device reports its real new state.
+Core shall send a command (on or off; for a valve open or close) to a switching device through the bridge and mark the device as "switching" until the device reports its real new state.
 
 - Commands to the same device shall be handled one at a time; a newer command shall replace one still waiting.
+- For a valve, the report "Moving" confirms the command; its final position follows [LINK: SYS-DVC-009, SYS-DVC-009].
 - If no confirmation arrives within 5 seconds, core shall read the device's state once:
 
   - if the device answers, core shall show that state and report the command as done or failed accordingly;
@@ -464,7 +465,7 @@ RELATIONS:
 UID: CORE-HST-004
 STATUS: Draft
 TITLE: Hourly summary
-STATEMENT: Once an hour, core shall make the hourly values of the last hour: minimum, average and maximum for readings, counts for events and on-time for switches. It shall delete raw records older than 7 days.
+STATEMENT: Once an hour, core shall make the hourly values of the last hour: minimum, average and maximum for readings, counts for events and on-time for switches. It shall delete raw readings, motion counts and device states older than 7 days; alarms, arming changes, commands, battery levels and offline periods stay as recorded until the nightly clean-up ([LINK: CORE-HST-005, CORE-HST-005]).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-001
@@ -530,7 +531,7 @@ TITLE: Routine rules check
 STATEMENT: >>>
 Core shall check every new or changed routine before storing it, by the same rules whether it comes from the tablet or from the web app:
 
-- the user has the edit devices and rooms permission, and for a routine that arms the home also the home security permission ([LINK: SYS-RTN-008, SYS-RTN-008]);
+- the user has the edit devices and rooms permission or, at the tablet, the admin PIN, and for a routine that arms the home also the home security permission ([LINK: SYS-RTN-008, SYS-RTN-008]);
 - every device it names exists;
 - it has no forbidden action ([LINK: SYS-RTN-005, SYS-RTN-005]);
 - a new routine does not exceed the limit of 50 ([LINK: SYS-RTN-006, SYS-RTN-006]).
@@ -593,7 +594,7 @@ TITLE: Loop guard
 STATEMENT: >>>
 - Core shall run a routine at most 5 times per minute (a setting). The 6th start shall not run, and core shall turn the routine off until a user turns it on again ([LINK: SYS-RTN-009, SYS-RTN-009]).
 - A chain of routines starting each other shall stop after 3 steps, for that chain only.
-- A running routine shall not start again.
+- A routine whose actions are still being carried out shall not start again. A trigger during its timed action ([LINK: CORE-RTN-008, CORE-RTN-008]) only starts the time again and does not count as a run.
 
 Each stop or skip shall be recorded in the run log; users who can edit routines shall get an information notification at most once per routine per day.
 <<<
@@ -615,7 +616,9 @@ RELATIONS:
 UID: CORE-RTN-008
 STATUS: Draft
 TITLE: Timed actions
-STATEMENT: Core shall save the end time of each timed action (such as "on for 30 minutes") in the config database and continue it after a restart. If the end time passed while core was not running, the end action shall run at start-up.
+STATEMENT: >>>
+Core shall save the end time of each timed action (such as "on for 30 minutes") in the config database and continue it after a restart. When the routine is triggered again and its conditions hold, core shall set a new end time ([LINK: SYS-RTN-011, SYS-RTN-011]). If the end time passed while core was not running, the end action shall run at start-up.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-RTN-011
@@ -687,7 +690,7 @@ UID: CORE-SNS-001
 STATUS: Draft
 TITLE: Missing sensor
 STATEMENT: >>>
-Core shall expect a report from every paired sensor within its check-in interval ([LINK: PROTO-BLE-005, PROTO-BLE-005]). When a sensor misses its check-ins for a set time, core shall mark it offline and raise a condition notification, and clear it when the sensor reports again. A sensor in maintenance mode shall be shown as "In maintenance" instead, and one being updated as "Updating" ([LINK: CORE-UPD-009, CORE-UPD-009]).
+Core shall expect a report from every paired sensor within its check-in interval ([LINK: PROTO-BLE-005, PROTO-BLE-005]). When its link has been lost for 2 minutes, or it misses 2 check-ins, core shall mark it offline and raise a condition notification, and clear it when the sensor reports again. A sensor in maintenance mode shall be shown as "In maintenance" instead, and one being updated as "Updating" ([LINK: CORE-UPD-009, CORE-UPD-009]).
 
 When core has had no connection to any counted sensor for 2 minutes ([LINK: SYS-SNS-016, SYS-SNS-016]), it shall pass one "all sensors lost" event to the alarm rules ([LINK: CORE-ALM-003, CORE-ALM-003]).
 <<<
@@ -703,7 +706,7 @@ UID: CORE-SNS-002
 STATUS: Draft
 TITLE: Tamper
 STATEMENT: >>>
-Core shall pass every tamper report (pressed or released) from a sensor to the alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]) at once, as a tier 1 write ([LINK: CORE-HST-002, CORE-HST-002]): an alarm while armed or in night mode, a warning to review while disarmed. A sensor in maintenance mode ([LINK: CORE-SNS-010, CORE-SNS-010]) causes neither. Core shall show the sensor as "Tampered" until the switch is released.
+Core shall pass every tamper report from a sensor (opened or taken out of its mount, or back in place) to the alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]) at once, as a tier 1 write ([LINK: CORE-HST-002, CORE-HST-002]): an alarm while armed or in night mode, a warning to review while disarmed. A sensor in maintenance mode ([LINK: CORE-SNS-010, CORE-SNS-010]) causes neither. Core shall show the sensor as "Tampered" until it reports that everything is back in place.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -760,7 +763,7 @@ Core shall turn the battery voltage a sensor reports (in mV, [LINK: PROTO-BLE-00
 - using the lowest reading of each day; the level shall never go up except after a new battery ([LINK: CORE-SNS-008, CORE-SNS-008]), so that cold nights and radio load do not make it jump;
 - recording the level once a day ([LINK: CORE-HST-003, CORE-HST-003]).
 
-When a sensor reports a critically low battery, or its level reaches the start of the curve's knee (about one month left), core shall raise a condition notification "Low battery", send it again once a week, and clear it when the sensor reports a new battery. Users see only Good, Low or Replace.
+When a sensor reports a critically low battery, or its level reaches the start of the curve's knee (about one month left), core shall raise a condition notification "Low battery", send it again once a week, and clear it when the sensor reports a new battery. Users see only Good, Low (from the start of the knee) or Replace now (critically low).
 <<<
 COMMENT: Low is set at the start of the knee of the discharge curve, not at a fixed percentage.
 RELATIONS:
@@ -814,12 +817,12 @@ TITLE: Maintenance mode
 STATEMENT: >>>
 Core shall handle a sensor's maintenance mode as follows:
 
-- Start: when the battery guide or "Move sensor" starts, with the home security permission or the admin PIN. Refused while the home is armed.
+- Start: when the battery guide or "Move sensor" starts, with the home security permission or the admin PIN. Refused while the home is armed, also in night mode.
 - During: tamper and missed check-ins from that sensor cause no warning or alarm.
 - End, whichever comes first:
 
   - a new battery is detected ([LINK: CORE-SNS-008, CORE-SNS-008]) and the case is closed again;
-  - after "Move sensor": the tamper switch was released and is pressed again;
+  - after "Move sensor": the sensor was taken out of its mount and is back in place;
   - the user taps "Done";
   - 15 minutes have passed (a setting).
 
@@ -1101,7 +1104,9 @@ RELATIONS:
 UID: CORE-ALM-007
 STATUS: Draft
 TITLE: One alarm per incident
-STATEMENT: While an alarm is active, further alarm events shall be added to the same alarm and its notification, not start a new one. A new alarm shall start only after the previous one was acknowledged or the home was disarmed.
+STATEMENT: >>>
+While an alarm is active, further alarm events shall be added to the same alarm and its notification, not start a new one. A new alarm shall start only after the previous one has ended ([LINK: SYS-ALM-007, SYS-ALM-007]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-007
@@ -1230,7 +1235,7 @@ When a notification is created, core shall decide who receives it from each user
 
 - alarms: every user of the home, whatever their role and permissions ([LINK: CUS-NTF-002, CUS-NTF-002]);
 - warnings to review and security events: only users with the home security permission;
-- conditions: OWNERs and MEMBERs, except reminders;
+- conditions: OWNERs and MEMBERs, except reminders, and "Tablet is turning off: battery empty", which goes to every user ([LINK: SYS-PWR-006, SYS-PWR-006]);
 - reminders: their chosen audience ([LINK: SYS-RMD-001, SYS-RMD-001]);
 - requests: OWNERs;
 - information: OWNERs and MEMBERs, unless its own requirement names others.
@@ -1411,12 +1416,16 @@ When core learns that a user was removed, it shall at once:
 - end their login at the tablet;
 - disable their personal code;
 - refuse their pending commands.
+
+A removal made at the tablet ([LINK: SYS-OWN-009, SYS-OWN-009]) shall stay in force until the cloud confirms it, also when the cloud sends an older full copy after a reconnect ([LINK: CORE-OWN-001, CORE-OWN-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-025
 - TYPE: Parent
   VALUE: SYS-OWN-017
+- TYPE: Parent
+  VALUE: SYS-OWN-009
 
 [REQUIREMENT]
 UID: CORE-OWN-005
@@ -1619,7 +1628,7 @@ STATEMENT: >>>
 A command from the web app uses the same PROTO.1 message as the tablet screen, wrapped in a PROTO.2 message that adds the sender's account ID ([LINK: SYS-CAM-001, SYS-CAM-001]). Core shall:
 
 - pass them through the same command pipeline as local ones ([LINK: CORE-CTL-001, CORE-CTL-001]), with the permission check of [LINK: CORE-OWN-002, CORE-OWN-002];
-- refuse any message that needs the admin PIN;
+- refuse any message that is allowed only at the tablet ([LINK: PROTO-LOC-006, PROTO-LOC-006]), such as one that needs the admin PIN;
 - send the result back on the same connection.
 <<<
 RELATIONS:
@@ -2077,7 +2086,7 @@ TITLE: Shutdown
 STATEMENT: >>>
 When the battery drops to 5%, core shall, in this order:
 
-1. send the last notice;
+1. send the last notice to all users ([LINK: SYS-PWR-006, SYS-PWR-006]);
 2. write all data it holds in memory ([LINK: CORE-HST-002, CORE-HST-002]);
 3. when the cloud has confirmed the last notice, send it the shutdown signal ([LINK: PROTO-CLD-012, PROTO-CLD-012]);
 4. turn the tablet off through the operating system.
