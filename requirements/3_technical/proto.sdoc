@@ -371,10 +371,27 @@ TITLE: Device and room messages
 STATEMENT: >>>
 PROTO.1 shall have these messages:
 
-- devices: device.list, device.search (start the pairing window), device.found, device.add, device.remove, device.rename, device.switch and device.state (event);
-- rooms: room.list, room.create, room.rename, room.delete and room.assign (put a device in a room).
+**Adding and removing devices:**
 
-Each change shall be checked against the user's permission to edit devices and rooms ([LINK: PROTO-LOC-003, PROTO-LOC-003]).
+- device.request: ask the OWNERs to approve adding a device, or removing a named one; or cancel the request or its approval;
+- device.approve: approve or reject a request;
+- device.search: start the search;
+- device.found (event): a device found by the search;
+- device.add: pair a found device, with the code from its label and the answers to the setup questions;
+- device.remove;
+- device.ignore: "Not mine" on a hint ([LINK: CORE-DVC-003, CORE-DVC-003]).
+
+**Devices:** device.list, device.rename, device.switch and device.state (event).
+
+**Rooms:** room.list, room.create, room.rename, room.delete and room.assign (put a device in a room).
+
+**Who may send them:**
+
+- device.search and device.add: only at the tablet, by the local admin, or by a logged-in user after an OWNER's approval ([LINK: CORE-DVC-001, CORE-DVC-001]);
+- device.remove: the local admin, a logged-in user at the tablet after an OWNER's approval, or an OWNER from the web app ([LINK: CORE-DVC-015, CORE-DVC-015]);
+- device.approve: only an OWNER, from the web app;
+- device.request and device.ignore: only at the tablet, by a logged-in user or the local admin;
+- device.rename and all room changes: a user with the edit devices and rooms permission, or the local admin ([LINK: CORE-DVC-014, CORE-DVC-014]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -394,7 +411,7 @@ RELATIONS:
 UID: PROTO-LOC-010
 STATUS: Draft
 TITLE: Device record
-STATEMENT: In PROTO.1 messages a device shall be described by: id (given by core, never reused), type, name, room, state, whether the state is reported or assumed (third-party devices), detection on or off, battery (Good, Low or Replace), signal strength, last seen time and firmware version. Fields that a device type does not have shall be left out.
+STATEMENT: In PROTO.1 messages a device shall be described by: id (given by core, never reused), type, name, room, state, whether the state is reported or assumed (third-party devices), detection on or off, online or offline, battery (Good, Low or Replace now), signal level (1 to 4 bars), last report time and firmware version. Fields that a device type does not have shall be left out.
 COMMENT: Core today stores only id, name, on/off status, description and SN.
 RELATIONS:
 - TYPE: Parent
@@ -766,7 +783,7 @@ A stats.chart request shall name:
 Its answer shall hold the start and end of the period and the points ([LINK: CORE-STA-001, CORE-STA-001]), times in UTC:
 
 - temperature and humidity: average, lowest and highest;
-- battery: the level, Good, Low or Replace;
+- battery: the level, Good, Low or Replace now;
 - motion and alarms: how many;
 - on-time: minutes per day, by the home's time zone;
 - offline periods and arming: start and end of each period, and for arming also the mode.
@@ -1942,7 +1959,7 @@ STATUS: Draft
 TITLE: Pairing advertising
 STATEMENT: >>>
 - A sensor that is not paired shall advertise for pairing only during its pairing window: after a short button press (not on the smart plug, where it switches the plug, [LINK: DEV-OSN-009, DEV-OSN-009]), after power-on (pull-tab removed, or battery taken out and in), or after a factory reset.
-- The advertisement shall include its type and protocol version, so the tablet can show what was found before connecting.
+- The advertisement shall include its pairing-mode mark, type, model and protocol version, so the tablet can show what was found before connecting.
 - Outside the pairing window, a paired sensor shall talk only to the tablet it is bonded with.
 <<<
 COMMENT: Today's firmware advertises all the time, every 100 ms, which drains the battery.
