@@ -3346,10 +3346,11 @@ STATEMENT: Software updates for every part of the system.
 
 [REQUIREMENT]
 UID: SYS-UPD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Update one part at a time
 STATEMENT: >>>
-An update of one part shall not require updating the other parts, as long as the versions stay compatible ([LINK: SYS-UPD-002, SYS-UPD-002]). When an update would break compatibility, the other parts shall first be brought to a compatible version, in the required order and without skipping a mandatory version ([LINK: SYS-UPD-003, SYS-UPD-003]).
+- An update of one part shall not require updating the other parts, as long as their versions stay compatible ([LINK: SYS-UPD-002, SYS-UPD-002]).
+- When an update would break compatibility, the other parts shall first be brought to a compatible version, in the required order and without skipping a mandatory version ([LINK: SYS-UPD-003, SYS-UPD-003]).
 <<<
 COMMENT: Example: a leak sensor fix goes only to the leak sensors; if it needs a newer core, the tablet is updated first.
 RELATIONS:
@@ -3358,7 +3359,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Compatible versions
 STATEMENT: >>>
 Parts that talk to each other shall run versions that are compatible with each other.
@@ -3376,15 +3377,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Mandatory versions
 STATEMENT: >>>
 An update shall not skip a mandatory version.
 
-- A version shall be mandatory when it changes stored data, such as the tablet database or a sensor's settings memory, or when it drops support for a protocol version.
-- The list of mandatory versions shall be part of the signed release information on the update server.
-- An offline update file ([LINK: SYS-UPD-014, SYS-UPD-014]) shall include every mandatory version in between.
-- A release may set an "install by" date; after it, the tablet shall install that version in the next night window, even with "ask me first". The "Update available" notification shall show this date.
+**Which versions are mandatory:** a version that changes stored data, such as the tablet's database or a sensor's settings memory, or that drops support for a protocol version.
+
+**Where they are listed:** in the signed release information on the update server. An offline update file ([LINK: SYS-UPD-014, SYS-UPD-014]) shall include every mandatory version in between.
+
+**"Install by" date:** a release may set one.
+
+- The "Update available" notification shall show this date.
+- After the date, the tablet shall install the version in the next night window, even with "ask me first". Smoke, gas and leak sensors are the exception ([LINK: SYS-UPD-007, SYS-UPD-007]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -3392,9 +3397,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Firmware matches hardware variant and region
-STATEMENT: Each tablet, bridge and sensor shall report its hardware variant, and an update shall install only firmware built for that variant. Each tablet shall get a sales region in production that cannot be changed, and updates for the tablet, its bridge and its sensors shall install only if released for that region.
+STATEMENT: >>>
+**Hardware variant:** each tablet, bridge and sensor shall report its hardware variant. An update shall install only firmware built for that variant.
+
+**Region:** each tablet shall get a sales region in production that cannot be changed. Updates for the tablet, its bridge and its sensors shall install only if released for that region.
+<<<
 COMMENT: Example: leak sensors with board rev A and rev B need different firmware; firmware for rev B is never installed on rev A. Prototypes are flashed by hand, so samples need no rule here.
 RELATIONS:
 - TYPE: Parent
@@ -3402,9 +3411,11 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Version traceability
-STATEMENT: Every version shall be traceable from the Git tag and the build to the backend and to the version stored on the device.
+STATEMENT: >>>
+For every version stored on a device, it shall be possible to find the build and the Git tag it was made from.
+<<<
 COMMENT: Build chain: Git tag, Jenkins build, backend, version in the sensor's OAD NVM.
 RELATIONS:
 - TYPE: Parent
@@ -3412,15 +3423,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Sensor update
 STATEMENT: >>>
 A sensor detects nothing while its new firmware arrives, because it replaces the old one. The tablet shall therefore:
 
-- start a sensor update only while the sensor's battery is Good and its signal is good enough; otherwise the sensor keeps its current firmware, and the tablet tries again in the next update window ([LINK: SYS-UPD-007, SYS-UPD-007]);
+- start a sensor update only while the sensor's battery is Good and its signal is good enough; otherwise try again in the next update window ([LINK: SYS-UPD-007, SYS-UPD-007]);
 - update one sensor at a time, aiming for less than 1 minute per sensor;
-- continue a broken-off transfer at once where it stopped, and again every time the sensor can be reached, until the update is complete;
-- show a condition notification "Sensor is not protecting the home: update not finished" when the sensor is not working again 5 minutes after the start. It clears when the sensor works.
+- show the sensor as "Updating" meanwhile;
+- if the transfer breaks off, continue it at once where it stopped, and again every time the sensor can be reached, until the update is complete;
+- send a condition notification "Sensor is not protecting the home: update not finished" when the sensor is not working again 5 minutes after the start. It clears when the sensor works.
 
 A broken-off update shall never make a sensor unreachable: it shall always be able to receive firmware again, also after a battery change.
 <<<
@@ -3433,29 +3445,31 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Update window
 STATEMENT: >>>
-The tablet shall check for updates daily and install them for the tablet, the bridge and the sensors in a nightly time window (by default 02:00 to 05:00 tablet time), unless "ask me first" is chosen by the local admin or an OWNER.
+**Automatic by default:** the tablet shall check for updates daily and install them in a nightly time window, by default 02:00 to 05:00 tablet time.
 
-With "ask me first":
+**Choices of the local admin or an OWNER:**
 
-- the tablet shall show an "Update available" information notification as soon as an update is found, with the actions "Install now" and "Tonight";
-- it shall install nothing until one is chosen;
-- security updates still install automatically ([LINK: SYS-UPD-010, SYS-UPD-010]).
+- to change the time window;
+- to choose "ask me first" instead of automatic updates;
+- to start an update that waits for a person, with "Install now" or "Tonight"; an OWNER also in the web app.
 
-Only an OWNER, at the tablet or in the web app, or the local admin shall be able to choose "Install now" or "Tonight".
+**With "ask me first"**, the tablet shall send an "Update available" information notification as soon as an update is found, and install it only after one of the two is chosen. Security updates ([LINK: SYS-UPD-010, SYS-UPD-010]) and updates with an "install by" date ([LINK: SYS-UPD-003, SYS-UPD-003]) shall still install by themselves later.
 
-The bridge shall be updated only while the home is disarmed, because no sensor can be heard meanwhile. If the home is in night mode or armed during the whole window, the tablet shall update it the next time the home is disarmed, also outside the window.
+**When each part may be updated:**
 
-A sensor shall be updated only when the alarm does not need it:
+- the tablet: in the window;
+- the bridge: only while the home is disarmed, because no sensor can be heard meanwhile;
+- a motion sensor: only while the home is disarmed or in night mode;
+- a contact sensor: only while the home is disarmed;
+- a smoke, gas or leak sensor: never by itself, also not for a security update. The tablet shall send "Update available" with "Install now" and repeat it once a week until it is installed;
+- any other sensor: in the window.
 
-- a motion sensor while the home is disarmed or in night mode;
-- a contact sensor only while the home is disarmed. If the home is in night mode or armed during the whole window, the tablet shall update it the next time the home is disarmed, also outside the window;
-- a smoke, gas or leak sensor never automatically, also not for a security update: the tablet shall show "Update available" with "Install now" and repeat it once a week until it is installed;
-- any other sensor in the window.
+If the alarm mode does not allow an update of the bridge or a sensor during the whole window, the tablet shall install it the next time the home is disarmed, also outside the window.
 
-The web app shall be updated by the service operator with no user action.
+**The web app** shall be updated by the service operator, with no user action.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -3463,18 +3477,31 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-008
-STATUS: Draft
+STATUS: Approved
 TITLE: No update during an alarm
-STATEMENT: The tablet shall not start an update during an alarm, entry delay or exit delay, shall restore its arming mode after the restart, and shall announce a planned restart to the cloud first. While the home is armed, an update restart of the tablet shall take at most 60 seconds. Sensors shall resend any detection the tablet has not acknowledged, so that a detection during the restart is handled as soon as the tablet is back.
+STATEMENT: >>>
+**No start:** the tablet shall not start an update during an alarm, an entry delay or an exit delay.
+
+**Restart for an update:** the tablet shall:
+
+- tell the cloud before the planned restart, so that it does not report "Tablet offline";
+- return to the same alarm mode after the restart;
+- while the home is armed, take at most 60 seconds.
+
+**Nothing is missed:** sensors shall send a detection again until the tablet confirms it, so that a detection during the restart is handled as soon as the tablet is back.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-003
 
 [REQUIREMENT]
 UID: SYS-UPD-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Rollback
-STATEMENT: The tablet shall keep the previous software version and boot back into it if the new version fails to start or fails its self-check. It shall then send a condition notification "Update failed", which clears after a later successful update.
+STATEMENT: >>>
+- The tablet shall keep the previous software version, and go back to it by itself if the new version fails to start or fails its self-check.
+- It shall then send a condition notification "Update failed", which clears after a later successful update.
+<<<
 COMMENT: Two system partitions: SYS-TAB-009.
 RELATIONS:
 - TYPE: Parent
@@ -3482,36 +3509,54 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Security updates
-STATEMENT: The release list shall mark security updates. With "ask me first", a security update shall be offered like any other update; if it is not installed within 7 days, it shall be installed in the next night window. Its notification shall say "will be installed automatically on <date>". Without "ask me first", it shall be installed in the next night window like any other update.
+STATEMENT: >>>
+The release list shall mark security updates.
+
+- Normally, a security update shall be installed in the next night window, like any other update.
+- With "ask me first", it shall be offered like any other update. If it is not installed within 7 days, it shall be installed in the next night window. Its notification shall say "will be installed automatically on <date>".
+- Smoke, gas and leak sensors are the exception: a person starts every update of theirs ([LINK: SYS-UPD-007, SYS-UPD-007]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-006
 
 [REQUIREMENT]
 UID: SYS-UPD-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Updates without an account
-STATEMENT: The tablet shall fetch updates from the update server whether or not it is linked or locked. If it cannot reach the server for 30 days, or knows of a newer version it cannot get, it shall show that it is out of date.
+STATEMENT: >>>
+- The tablet shall get updates from the update server whether it is linked, not linked or locked.
+- It shall show that it is out of date when it cannot reach the server for 30 days, or knows of a newer version that it cannot get.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-007
 
 [REQUIREMENT]
 UID: SYS-UPD-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Release notes
-STATEMENT: Each release shall have short release notes in every product language. After an update, the tablet shall send them as an information notification and show the versions of the tablet, bridge and sensors in About this tablet.
+STATEMENT: >>>
+- Each release shall have short release notes in every language of the product.
+- After an update, the tablet shall send them as an information notification.
+- The versions of the tablet, the bridge and the sensors shall be shown in About this tablet ([LINK: SYS-SET-006, SYS-SET-006]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-008
 
 [REQUIREMENT]
 UID: SYS-UPD-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Support period
-STATEMENT: The tablet shall store the end date of its security support and show it in About this tablet. It shall send an information notification 6 months before the date. Security support shall last at least 5 years after the end of sales of the tablet model.
+STATEMENT: >>>
+- Security support shall last at least 5 years after the end of sales of the tablet model.
+- The support period shall be stated when the tablet is sold.
+- The tablet shall store the date when its security support ends and show it in About this tablet ([LINK: SYS-SET-006, SYS-SET-006]).
+- It shall send an information notification 6 months before that date.
+<<<
 COMMENT: 5 years follows the EU Cyber Resilience Act minimum.
 RELATIONS:
 - TYPE: Parent
@@ -3519,9 +3564,11 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-014
-STATUS: Draft
+STATUS: Approved
 TITLE: Offline update file
-STATEMENT: The tablet shall accept an update file from a USB stick, with the admin PIN, only if the file is signed by the maker.
+STATEMENT: >>>
+The tablet shall accept an update file from a USB stick, with the admin PIN, only if the file is signed by the maker.
+<<<
 COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
@@ -3529,10 +3576,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-UPD-015
-STATUS: Draft
+STATUS: Approved
 TITLE: Vulnerability handling
 STATEMENT: >>>
-The service operator shall publish a security contact for reporting vulnerabilities, watch the software used in every part for known vulnerabilities, and release fixes as security updates ([LINK: SYS-UPD-010, SYS-UPD-010]) for all versions still in support ([LINK: SYS-UPD-013, SYS-UPD-013]).
+The service operator shall:
+
+- publish a security contact, such as an email address on the product's website, where anyone can report a vulnerability;
+- watch the software used in every part for known vulnerabilities;
+- release fixes as security updates ([LINK: SYS-UPD-010, SYS-UPD-010]) for all versions still in support ([LINK: SYS-UPD-013, SYS-UPD-013]).
 <<<
 COMMENT: Process requirement, mostly for later in the project.
 RELATIONS:
