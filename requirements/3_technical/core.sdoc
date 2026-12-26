@@ -268,7 +268,7 @@ TITLE: Device record
 STATEMENT: >>>
 **Stored in the database** for each device:
 
-- an ID that core gives and never uses again;
+- an ID that core gives and never uses for another device;
 - type, model and serial number;
 - name and room;
 - Bluetooth address and settings;
@@ -487,10 +487,22 @@ Core's part of statistics ([LINK: SYS-STA, SYS-STA]): answering chart requests f
 
 [REQUIREMENT]
 UID: CORE-STA-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Chart requests
-STATEMENT: Core shall answer a chart request (device or room, value, day, week or month) with at most about 200 points, times in UTC: from raw records for a day and from hourly values for longer periods. The screen converts the times to local time. The web app sends the same request through the cloud.
+STATEMENT: >>>
+Core shall answer a chart request, from the tablet or from the web app through the cloud ([LINK: PROTO-LOC-023, PROTO-LOC-023]):
+
+- **Readings, motion and on-time:** from the raw records for a day, and from the hourly values for a week or a month ([LINK: CORE-HST-004, CORE-HST-004]).
+- **Alarms, arming, battery and offline periods:** always from the exact records.
+- **Size:** at most about 200 points. When there are more, core shall combine neighbouring points and keep their average, lowest and highest value.
+- **Gaps:** a time without data shall be left out, not sent as zero.
+- **Times:** in UTC. The screen converts them to local time.
+
+Core shall also give the recent events of one device, newest first, in batches.
+<<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-010
 - TYPE: Parent
   VALUE: SYS-STA-002
 - TYPE: Parent
@@ -498,18 +510,28 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-STA-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Who can see statistics
-STATEMENT: Core shall refuse all chart requests from the web app for GUESTs. Core shall refuse charts of motion, alarms and arming without the home security permission, also at the tablet, unless the local admin is logged in.
+STATEMENT: >>>
+**In the web app:** core shall refuse every statistics request from a GUEST.
+
+**Motion, alarms and arming:** core shall refuse their charts and events without the home security permission, in the web app and at the tablet. The local admin may see them.
+
+**Everything else** at the tablet: core shall show it to anyone, also when nobody is logged in.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-004
 
 [REQUIREMENT]
 UID: CORE-STA-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Appliance on-time
-STATEMENT: Core shall count the daily on-time of each smart plug and relay from its state.
+STATEMENT: >>>
+- Core shall count how long each smart plug and relay was on per day, from its recorded states.
+- A day shall start and end at midnight in the home's time zone.
+- Time when the device was offline shall not be counted, because core does not know its state then.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-005
@@ -527,9 +549,18 @@ How core stores every history it keeps (readings, states, arming changes, alarms
 
 [REQUIREMENT]
 UID: CORE-HST-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Separate history database
-STATEMENT: Core shall keep all history (readings, states, arming changes, alarms, battery levels, offline periods and the control history) in its own SQLite database file, separate from devices, users and settings, so that history can never damage the home's configuration and is left out of the backup.
+STATEMENT: >>>
+Core shall keep all history in its own SQLite database file, separate from devices, users and settings:
+
+- readings, motion and device states;
+- arming changes and alarms;
+- battery levels and offline periods;
+- the control history.
+
+This way history can never damage the home's configuration, and it is left out of the backup.
+<<<
 COMMENT: Other sections only say what they record; how it is stored is defined here.
 RELATIONS:
 - TYPE: Parent
@@ -539,19 +570,27 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-HST-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Writes by importance
 STATEMENT: >>>
 Core shall write data in three tiers:
 
-1. At once, with a full sync: arming and disarming, alarms, the control history and every change to devices, rooms, users, codes and settings.
-2. Batched: readings, motion counts and battery levels shall be kept in memory and written in one transaction every 5 minutes, and also together with any tier-1 write, on a clean shutdown and when the tablet's battery runs low.
-3. Never written: signal strength, last-seen time and other live values, which are rebuilt after a restart.
+- **Tier 1, at once,** so that a power cut cannot lose it: arming and disarming, alarms, the control history, device states (such as a plug on or off, or a door open or closed), offline periods, and every change to devices, rooms, users, codes and settings.
+- **Tier 2, every 5 minutes:** readings, motion counts and battery levels. Core shall keep them in memory and write them together.
+- **Tier 3, never:** signal level, last report time and other live values. Core shall build them again after a restart.
 
-Chart requests shall include records not yet written.
+Core shall also write the waiting tier 2 data:
+
+- together with any tier 1 write;
+- before a planned restart or shutdown;
+- when the tablet's battery runs low.
+
+Charts shall include data that is not written yet.
 <<<
-COMMENT: At one batch per 5 minutes flash wear is negligible (about 300 commits a day instead of tens of thousands); a longer interval saves little more and loses more readings on a power cut.
+COMMENT: One write every 5 minutes, about 300 a day, hardly wears the flash memory. A longer time would save little more and lose more readings in a power cut.
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-008
 - TYPE: Parent
   VALUE: SYS-STA-001
 - TYPE: Parent
@@ -559,17 +598,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-HST-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Record only real changes
 STATEMENT: >>>
 Core shall record:
 
-- on and off states, arming changes and alarms when they change;
-- every temperature and humidity report of a climate sensor, which reports only real changes and otherwise every 10 minutes ([LINK: DEV-OSN-005, DEV-OSN-005]);
-- battery levels once a day;
-- motion as counts: core shall count motion reports per sensor in memory and write one row per sensor per batch slot (sensor, slot start and end, count), skipping slots without motion, and reset the counter.
+- **Device states, arming changes and alarms:** when they change.
+- **Temperature and humidity:** every report of a climate sensor. The sensor reports only real changes, and otherwise every 10 minutes ([LINK: DEV-OSN-005, DEV-OSN-005]).
+- **Battery levels:** once a day.
+- **Motion:** as a count per sensor for every 5 minutes. Core shall write nothing for 5 minutes without motion.
 
-Motion while the home is armed is an alarm event and is written at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1); the time of the last motion is kept only in memory.
+Motion that starts an alarm or an entry delay shall also be recorded by itself, at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1). Core shall keep the time of the last motion only in memory.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -577,27 +616,50 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-HST-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Hourly summary
-STATEMENT: Once an hour, core shall make the hourly values of the last hour: minimum, average and maximum for readings, counts for events and on-time for switches. It shall delete raw readings, motion counts and device states older than 7 days; alarms, arming changes, commands, battery levels and offline periods stay as recorded until the nightly clean-up ([LINK: CORE-HST-005, CORE-HST-005]).
+STATEMENT: >>>
+**Every hour,** core shall make the hourly values of the last hour:
+
+- readings: average, lowest and highest;
+- motion and door or window openings: the count;
+- plugs and relays: how long they were on.
+
+**After 7 days,** core shall delete the detailed records of readings, motion counts and device states. Their hourly values shall stay.
+
+**Until 90 days** ([LINK: CORE-HST-005, CORE-HST-005]), core shall keep:
+
+- the hourly values;
+- the exact records of alarms, arming changes, the control history, battery levels and offline periods.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-001
 
 [REQUIREMENT]
 UID: CORE-HST-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Nightly clean-up
-STATEMENT: Core shall delete history older than 90 days every night, in small chunks, so that the tablet never stalls.
+STATEMENT: >>>
+Every night core shall delete history older than 90 days. It shall do this in small steps, so that the tablet never stops responding.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-006
 
 [REQUIREMENT]
 UID: CORE-HST-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Size limit
-STATEMENT: The history database shall have a fixed size budget (for example 200 MB). When it is reached, core shall delete the oldest raw records first. A full history shall never stop alarms or control.
+STATEMENT: >>>
+The history database shall have a size limit (for example 200 MB). When it is reached, core shall delete in this order, the oldest first:
+
+1. readings, motion counts and device states;
+2. hourly values;
+3. everything else.
+
+A full history shall never stop alarms or control.
+<<<
 COMMENT: Open: the budget, depending on the tablet's storage.
 RELATIONS:
 - TYPE: Parent
@@ -607,9 +669,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-HST-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Removed devices
-STATEMENT: History rows shall refer to a device only by its id. When a device is removed, core shall keep a small record of its id, name and type (without keys or settings) until its last history expires, so that its history is shown as "Name (removed)".
+STATEMENT: >>>
+- History shall refer to a device only by its ID.
+- When a device is removed, core shall keep a small record of its ID, serial number, name and type, without keys or settings, until its last history expires.
+- Until then, its history shall be shown as "Name (removed)".
+
+**Added again:** when a device with the same serial number is added while that record exists, core shall give it its old ID. Its old and new history shall then be shown together under its new name, without "(removed)". Its settings shall start new.
+<<<
 COMMENT: One small record instead of a copy of the name in every history row, so renames still update old entries (CORE-DVC-012).
 RELATIONS:
 - TYPE: Parent

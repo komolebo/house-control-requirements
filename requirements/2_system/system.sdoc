@@ -520,7 +520,7 @@ UID: SYS-STA-002
 STATUS: Approved
 TITLE: Charts
 STATEMENT: >>>
-The tablet shall build charts by room or by device, and for alarms and arming for the whole home, for the last day, week and month: from the raw records for the last day and from the hourly data for longer periods, with times shown in local time. The same charts shall appear on the Statistics page and in the device details ([LINK: SYS-DVC-010, SYS-DVC-010]). A removed device shall appear as "(removed)" until its history expires.
+The tablet shall build charts by room or by device, and for alarms and arming for the whole home, for the last day, week and month: from the raw records for the last day and from the hourly data for longer periods, with times shown in local time. The same charts shall appear on the Statistics page and in the device details ([LINK: SYS-DVC-010, SYS-DVC-010]). A removed device shall appear as "(removed)" until its history expires. If the same device is added again before that, its old and new history shall be shown together.
 <<<
 COMMENT: Local time is applied only when showing, so daylight-saving days do not break daily charts.
 RELATIONS:
