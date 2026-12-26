@@ -722,11 +722,13 @@ TITLE: Restore
 STATEMENT: >>>
 When an OWNER enters a new tablet's link code, confirms with their password or a new Google login ([LINK: PROTO-WEB-012, PROTO-WEB-012]) and picks a backup ([LINK: SYS-SET-009, SYS-SET-009]), the cloud shall:
 
-1. offer only backups of tablets where the user is OWNER;
+1. offer only backups of tablets where the user is OWNER, or former OWNER if the tablet is Locked;
 2. move that home's memberships and backups to the new tablet's SN;
 3. unlink the old tablet's SN and, if it connects again, tell it that the home was moved to another tablet;
 4. send the backup to the new tablet;
 5. notify all users of the home that it was moved to a new tablet.
+
+When the "new" tablet is the home's own Locked tablet, restored by a former OWNER, the cloud shall unlock it ([LINK: CLOUD-CLD-004, CLOUD-CLD-004]) and send the backup; steps 2, 3 and 5 are left out.
 
 Restored memberships, OWNERs included, need no new admin-PIN approval: the new tablet's admin PIN holder approved the restore by showing the link code.
 <<<

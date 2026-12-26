@@ -3054,10 +3054,19 @@ STATEMENT: First setup, connections, settings, backup and reset.
 
 [REQUIREMENT]
 UID: SYS-SET-001
-STATUS: Draft
+STATUS: Approved
 TITLE: First setup wizard
 STATEMENT: >>>
-On first start, and after a reset, the tablet shall run a setup wizard: language, network, date and time zone, admin PIN, optional account link or restore, and first devices. Only the admin PIN shall be mandatory. If the account step is skipped, the tablet shall show what is missing without an account, as listed in [LINK: CUS-SET-001, CUS-SET-001].
+On first start, and after a factory reset, the tablet shall guide the user through these steps:
+
+1. language;
+2. network;
+3. date and time zone;
+4. admin PIN;
+5. linking a cloud account or restoring a backup ([LINK: SYS-SET-009, SYS-SET-009]);
+6. first devices.
+
+Only the admin PIN shall be mandatory; every other step can be skipped and done later. If the account step is skipped, the tablet shall show what is missing without an account, as listed in [LINK: CUS-SET-001, CUS-SET-001].
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -3065,7 +3074,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SET-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Cloud account settings
 STATEMENT: >>>
 The settings shall have a "Cloud account" item showing:
@@ -3082,9 +3091,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SET-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Network interfaces
-STATEMENT: The tablet shall support Ethernet and Wi-Fi, and a mobile modem where fitted.
+STATEMENT: >>>
+The tablet shall connect to the internet by Ethernet or Wi-Fi.
+<<<
+COMMENT: Later: the mobile network, with a modem (SYS-TAB-006).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-002
@@ -3093,60 +3105,105 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SET-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Connection failover
-STATEMENT: The tablet shall use Ethernet, then Wi-Fi, then the mobile network, and switch automatically when the current one loses the internet. Changing network settings shall need the admin PIN.
+STATEMENT: >>>
+- The tablet shall use the first of these connections that reaches the internet: Ethernet, then Wi-Fi, then the mobile network.
+- It shall switch automatically when the connection in use loses the internet.
+- Changing network settings shall need the admin PIN, except during first setup, before the PIN is set.
+<<<
+COMMENT: Later: the mobile network, with a modem (SYS-TAB-006).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-005
+- TYPE: Parent
+  VALUE: CUS-SET-004
 
 [REQUIREMENT]
 UID: SYS-SET-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Time
-STATEMENT: The tablet shall set its clock by NTP when online, store the time zone chosen by the user, and accept a manual date and time when offline. Stored times shall be in UTC.
+STATEMENT: >>>
+- With internet, the tablet shall set its clock automatically from internet time (NTP).
+- Without internet, the user shall be able to set the date and time by hand.
+- The user shall be able to choose the time zone.
+- Changing the date, time or time zone shall need the admin PIN, except during first setup, before the PIN is set.
+- Stored times shall be in UTC.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-006
 
 [REQUIREMENT]
 UID: SYS-SET-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Display and sound settings
-STATEMENT: The tablet shall store brightness, screen dimming and off times, night dimming and volume. Alarm sounds shall ignore the volume setting and play at full volume. These settings, the language, the theme and the weather shall be changed only at the tablet, by a logged-in OWNER or MEMBER or by the local admin.
+STATEMENT: >>>
+**Settings:** the user shall be able to set:
+
+- the screen brightness;
+- when the screen dims and when it turns off;
+- a darker screen at night;
+- the sound volume. Alarms shall ignore it and always sound at full volume.
+
+**Who may change them:** these settings, the language, the theme and the weather shall be changed only at the tablet, by a logged-in OWNER or MEMBER or by the local admin.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-007
+- TYPE: Parent
+  VALUE: CUS-OWN-011
 
 [REQUIREMENT]
 UID: SYS-SET-006
-STATUS: Draft
+STATUS: Approved
 TITLE: About this tablet
-STATEMENT: The tablet shall show its SN, the versions of the tablet software, the bridge and each sensor, its current connection and the end of its security support.
+STATEMENT: >>>
+The tablet shall show:
+
+- its SN;
+- the software versions of the tablet, the bridge and each sensor;
+- its current connection;
+- the date when its security support ends.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-008
 
 [REQUIREMENT]
 UID: SYS-SET-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Built-in help
-STATEMENT: The tablet shall store its help pages locally, in every product language, so that they work without internet. The help shall cover at least first setup, recovering access, updates including the USB stick, and each device type (pairing, mounting, reset, battery). Each screen shall have a link to its own help page.
+STATEMENT: >>>
+The help pages shall be stored on the tablet, in every language of the product, so that they work without internet. They shall cover at least:
+
+- first setup;
+- recovering access;
+- updates, also from a USB stick;
+- each device type: pairing, mounting, reset and battery.
+
+The tablet's pages shall link to the help page that describes them.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-SET-013
 
 [REQUIREMENT]
 UID: SYS-SET-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Automatic backup
 STATEMENT: >>>
-A linked tablet shall send a backup of its devices, rooms, routines, settings and calendar to the cloud at least daily and after changes.
+A linked tablet shall send a backup to the cloud at least daily and after changes.
 
-- The cloud shall store it encrypted at rest.
-- The admin PIN, all codes, local users, stored passwords ([LINK: SYS-SET-014, SYS-SET-014]) and the history for statistics shall never be included.
-- An empty or newly set-up tablet shall not overwrite an existing backup.
-- When the tablet becomes Unlinked, the cloud shall delete its backups; a restore moves them to the new tablet ([LINK: SYS-SET-009, SYS-SET-009]).
+**In the backup:** devices, rooms, routines, settings and calendar.
+
+**Never in the backup:** the admin PIN, all codes, local users, stored passwords ([LINK: SYS-SET-014, SYS-SET-014]) and the history for statistics.
+
+**In the cloud:**
+
+- backups shall be stored encrypted;
+- an empty or newly set-up tablet shall not overwrite an existing backup;
+- when the tablet becomes Unlinked, the cloud shall delete its backups. A restore moves them to the new tablet instead ([LINK: SYS-SET-009, SYS-SET-009]).
 <<<
 COMMENT: Encrypted at rest by the cloud, which can technically read it; end-to-end encryption later.
 RELATIONS:
@@ -3155,18 +3212,20 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SET-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Restore
 STATEMENT: >>>
 During first setup, the local admin shall be able to choose "Restore from backup":
 
-1. the tablet shows its SN and a link code, as in [LINK: SYS-OWN-005, SYS-OWN-005];
-2. an OWNER enters them in the web app, confirms with their password or a new Google login, and picks a backup of one of their homes;
-3. the web app tells the OWNER what will not move (sensor pairing, personal codes, local users, history, camera passwords) and to keep the old tablet until everything is set up; nothing changes until the OWNER continues;
-4. the cloud moves that home's memberships to the new tablet, unlinks the old one and sends the backup;
-5. the tablet shows a to-do list: the devices to pair again and the cameras that need their password, with names and rooms filled in, and a reminder to set personal codes and add local users again.
+1. The tablet shows its SN and a link code, as in [LINK: SYS-OWN-005, SYS-OWN-005].
+2. In the web app, an OWNER enters them, confirms with their password or a new Google login, and picks a backup of one of their homes.
+3. The web app says what will not move: sensor pairing, personal codes, local users, history and camera passwords. It also advises to keep the old tablet until everything is set up. Nothing changes until the OWNER continues.
+4. The cloud moves all users of that home, with their roles and permissions, to the new tablet, unlinks the old tablet and sends the backup.
+5. The new tablet shows a to-do list: devices to pair again and cameras that need their password, with names and rooms filled in, and a reminder to set personal codes and add local users again.
 
-The admin PIN set in the wizard stays.
+**Same tablet after a reset without the PIN:** a former OWNER shall be able to restore its own backup onto it in the same way. This shall also unlock it ([LINK: SYS-SET-011, SYS-SET-011]).
+
+The admin PIN set during first setup shall stay.
 <<<
 COMMENT: The tablet cannot list the local users: the cloud never had them.
 RELATIONS:
@@ -3175,7 +3234,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SET-014
-STATUS: Draft
+STATUS: Approved
 TITLE: Stored passwords
 STATEMENT: >>>
 Passwords that the tablet stores to connect to other devices and networks (such as Wi-Fi and cameras) shall:
@@ -3198,15 +3257,25 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SET-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Factory reset
 STATEMENT: >>>
-The tablet shall offer a reset with the admin PIN in settings and a physical reset without it. Both shall erase all data, the admin PIN and the cloud link.
+A factory reset shall erase all data, the admin PIN and the cloud link.
 
-- The reset in settings shall be refused unless the home is disarmed; the tablet asks to disarm first. The physical reset shall always work.
-- A reset without the PIN shall first raise tablet tampering, tell all sirens to stop (but not while armed or in alarm; then they run to their own time limit) and report the reset to the cloud; the cloud shall then lock the tablet, suspend all memberships ([LINK: SYS-SET-011, SYS-SET-011]) and notify the users.
-- After a reset with the PIN, the cloud shall remove all memberships and notify the former users.
-- If the tablet is offline, it shall keep a signed reset report and any undelivered alarms through the reset and send them at its next connect; the cloud then unlinks it after a reset with the PIN, or locks it after one without.
+**In the settings, with the admin PIN:**
+
+- it shall be possible only while the home is disarmed; otherwise the tablet asks to disarm first;
+- the tablet shall tell all sirens to stop and report the reset to the cloud;
+- the cloud shall unlink the tablet, remove all memberships and backups, and notify the former users.
+
+**With the hidden reset button, without the PIN:**
+
+- it shall always work, also while the home is armed;
+- the tablet shall first raise tablet tampering ([LINK: SYS-ALM-011, SYS-ALM-011]) and report the reset to the cloud;
+- it shall tell all sirens to stop, but not while armed or in alarm: then they sound until their own time limit;
+- the cloud shall lock the tablet, suspend all memberships ([LINK: SYS-SET-011, SYS-SET-011]) and notify the users. This notification shall close the tampering warning about the same reset.
+
+**When the tablet is offline:** it shall keep a signed reset report and all undelivered alarms through the reset, and send them at its next connect. The cloud shall then unlink or lock the tablet as above.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -3214,22 +3283,30 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SET-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Anti-theft lock
 STATEMENT: >>>
-When a linked tablet is factory reset without the PIN (the physical reset, [LINK: SYS-SET-010, SYS-SET-010]), the cloud shall set its SN to Locked. Restarts, crash recovery and a factory reset with the PIN shall not lock it.
+When a linked tablet is reset without the PIN ([LINK: SYS-SET-010, SYS-SET-010]), the cloud shall set its SN to Locked. A restart, a recovery after a crash or a reset with the PIN shall not lock it.
 
 **While locked:**
 
-- the cloud shall keep the lock and the tablet's memberships on the tablet's SN, with all memberships suspended;
-- a locked tablet shall be refused linking to any account other than a former OWNER's, and refused backup, restore and remote access;
-- the tablet keeps nothing after the factory reset, so it shall check the lock when it next connects to the cloud;
-- until it is unlocked it shall still work locally without an account, and only the cloud features shall be blocked.
+- the cloud shall keep the memberships, but suspended, so nobody has access;
+- the cloud shall refuse linking to a new account, backup and remote access, and restore by anyone but a former OWNER ([LINK: SYS-SET-009, SYS-SET-009]);
+- the tablet shall work locally without an account. It keeps nothing after the reset, so it learns of the lock at its next connect and then shows "Locked".
 
-**Ending the lock:**
+**Unlock**, in one of these ways:
 
-- a former OWNER entering the tablet's link code in the web app ("Unlock", [LINK: SYS-SET-012, SYS-SET-012], steps as in [LINK: SYS-OWN-005, SYS-OWN-005]), or the recovery code entered on the tablet with "Unlock", shall make it Linked again, with the suspended memberships restored except GUESTs whose access ended meanwhile; restoring the backup is then offered;
-- a former OWNER releasing it in the web app ([LINK: SYS-SET-013, SYS-SET-013]), or the recovery code entered on the tablet with "Release and start fresh", shall make it Unlinked; the tablet keeps its local setup, and all former OWNERs are notified.
+- a former OWNER enters the tablet's link code in the web app ([LINK: SYS-SET-012, SYS-SET-012], steps as in [LINK: SYS-OWN-005, SYS-OWN-005]);
+- someone enters the recovery code on the tablet and chooses "Unlock".
+
+The tablet shall then be Linked again and the memberships come back, except GUESTs whose access ended meanwhile. Restoring the backup shall be offered.
+
+**Release**, in one of these ways:
+
+- a former OWNER releases the tablet in the web app ([LINK: SYS-SET-013, SYS-SET-013]);
+- someone enters the recovery code on the tablet and chooses "Release and start fresh".
+
+The tablet shall then be Unlinked and keep its local setup. All former OWNERs shall be notified.
 <<<
 COMMENT: The lock does not depend on the arming state. Only a factory reset can lock the tablet.
 RELATIONS:
@@ -3238,16 +3315,20 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-SET-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Release
 STATEMENT: >>>
-An OWNER of a Linked tablet, or a former OWNER of a Locked one, shall be able to release it in the web app, also while it is offline, after entering their password. A Linked tablet with other OWNERs shall not be released: the web app asks to remove them first, or ask them to leave. The cloud shall then:
+**Who:** an OWNER of a Linked tablet, or a former OWNER of a Locked one, shall be able to release it in the web app, also while it is offline. They shall confirm with their password or a new Google login.
+
+**Other OWNERs:** a Linked tablet with other OWNERs shall not be released. The web app shall ask to remove them first, or ask them to leave.
+
+**The cloud** shall then:
 
 - set the tablet to Unlinked;
 - remove all its memberships and backups;
 - notify the former users.
 
-The tablet learns of it at its next connect, removes its cloud users and keeps working locally, as when the last OWNER leaves ([LINK: SYS-ACC-034, SYS-ACC-034]).
+**The tablet** learns of it at its next connect, removes its cloud users and keeps working locally, as when the last OWNER leaves ([LINK: SYS-ACC-034, SYS-ACC-034]).
 <<<
 COMMENT: No release while other OWNERs exist, because removing an OWNER needs the admin PIN (SYS-OWN-003).
 RELATIONS:
