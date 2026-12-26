@@ -3702,19 +3702,24 @@ STATEMENT: Tablet hardware and operating system.
 
 [REQUIREMENT]
 UID: SYS-TAB-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Sensor radio
-STATEMENT: The tablet shall talk to sensors over Bluetooth Low Energy through the bridge. The bridge shall be connected to the core over UART using HCI (PROTO.4) and talk to the sensors over BLE GATT (PROTO.5).
+STATEMENT: >>>
+The tablet shall talk to the sensors over Bluetooth Low Energy, through the bridge:
+
+- between core and the bridge: UART with HCI (PROTO.4);
+- between the bridge and the sensors: BLE GATT (PROTO.5).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
 
 [REQUIREMENT]
 UID: SYS-TAB-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Microphone
 STATEMENT: The tablet shall have a microphone good enough for two-way talk through a camera and the intercom.
-COMMENT: Needed in the first release.
+COMMENT: Needed in the first release, although cameras come later: hardware cannot be added by an update.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-002
@@ -3723,9 +3728,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Speaker
-STATEMENT: The tablet shall have a speaker loud enough for alarm sounds, chimes, exit and entry delay beeps, and calls.
+STATEMENT: >>>
+The tablet shall have a speaker that is loud enough for:
+
+- alarm sounds;
+- short sounds, such as for a new notification or a reminder;
+- the beeps of the exit delay and the entry delay;
+- calls.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CAM-002
@@ -3734,11 +3746,11 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Video decoding
 STATEMENT: The tablet shall be able to show at least 2 camera streams at 1080p (H.264) at the same time.
 COMMENT: >>>
-Needed in the first release.
+Needed in the first release, although cameras come later: hardware cannot be added by an update.
 Open: number of streams, H.265.
 <<<
 RELATIONS:
@@ -3747,10 +3759,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Backup battery
 STATEMENT: >>>
-The tablet shall have a backup battery that keeps it working during a power cut, including alarms and sending them, for a set time. When the battery is nearly empty, the tablet shall send a notice and shut down safely ([LINK: SYS-PWR-006, SYS-PWR-006]), and start again by itself when power returns.
+- The tablet shall have a backup battery that keeps it working during a power cut for a set time, including the alarm and sending alarm notifications.
+- When the battery is nearly empty, the tablet shall send a notice and shut down safely ([LINK: SYS-PWR-006, SYS-PWR-006]).
+- When the wall power returns after such a shutdown, the tablet shall start again by itself, without anyone touching a button, in the same alarm mode as before ([LINK: SYS-TAB-008, SYS-TAB-008]).
 <<<
 COMMENT: Open: the time (for example 4 hours).
 RELATIONS:
@@ -3761,7 +3775,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Mobile modem
 STATEMENT: Later: the tablet shall connect to the internet with a mobile modem.
 RELATIONS:
@@ -3770,7 +3784,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Battery-backed clock
 STATEMENT: The tablet shall have a real-time clock with its own battery, so that the time is kept through restarts and power cuts while offline.
 RELATIONS:
@@ -3779,9 +3793,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Watchdog and crash recovery
-STATEMENT: A hardware watchdog shall restart the tablet if its software stops responding. After a crash or restart, the tablet shall come back with all its data and in the same arming mode. The tablet shall never reset itself to factory settings.
+STATEMENT: >>>
+- A hardware watchdog shall restart the tablet if its software stops responding.
+- After a crash or restart, the tablet shall come back in the same alarm mode, with any alarm still active, and with its data. Only the sensor readings of the last 5 minutes may be lost.
+- The tablet shall never reset itself to factory settings.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ALM-009
@@ -3790,10 +3808,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Two system partitions
 STATEMENT: >>>
-The tablet shall keep two system partitions, the running one and the previous one, so that a failed update can boot back into the previous version ([LINK: SYS-UPD-009, SYS-UPD-009]).
+The tablet shall keep two copies of its system: the running one and the previous one. If an update fails, it can start the previous one again ([LINK: SYS-UPD-009, SYS-UPD-009]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -3801,7 +3819,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet tamper switch
 STATEMENT: The tablet shall have a switch that detects opening its case or taking it off its wall mount.
 RELATIONS:
@@ -3810,7 +3828,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Reset button
 STATEMENT: The tablet shall have a hidden reset button that must be held for 10 seconds to start a factory reset without the PIN.
 COMMENT: Open: where it is.
@@ -3820,9 +3838,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet identity key
-STATEMENT: Each tablet shall get a unique identity key in production, kept in secure hardware so that it cannot be read out, and use it to prove its SN to the cloud.
+STATEMENT: >>>
+Each tablet shall have a unique identity key:
+
+- it gets the key in production;
+- the key is kept in secure hardware, so that nobody can read it out;
+- the tablet uses it to prove its SN to the cloud.
+<<<
 COMMENT: The anti-theft lock (SYS-SET-011) relies on it.
 RELATIONS:
 - TYPE: Parent
@@ -3830,11 +3854,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Secure boot
 STATEMENT: >>>
-- The tablet shall start only software signed by the maker: the chip checks the bootloader with the root key, and the bootloader checks the rest with the update key.
-- Updates for the tablet, the bridge and the sensors shall be signed with the update key and checked before they are installed.
+**Starting:** the tablet shall start only software signed by the maker:
+
+- the chip checks the bootloader with the root key;
+- the bootloader checks the rest with the update key.
+
+**Updating:** updates for the tablet, the bridge and the sensors shall be signed with the update key. The tablet shall check the signature before it installs them.
 <<<
 COMMENT: >>>
 The private keys are never on a device; the tablet holds only the public keys. Together with the identity key (SYS-TAB-012) it stops a reflashed stolen tablet from getting around the lock.
@@ -3848,9 +3876,11 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-014
-STATUS: Draft
+STATUS: Approved
 TITLE: Storage
-STATEMENT: The tablet shall store its data on built-in flash memory (eMMC), not a removable card, large enough for the device history and camera recordings it keeps.
+STATEMENT: >>>
+The tablet shall store its data on built-in flash memory (eMMC), not on a removable card. The memory shall be large enough for the device history and the camera recordings.
+<<<
 COMMENT: Open: the size.
 RELATIONS:
 - TYPE: Parent
@@ -3860,9 +3890,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-TAB-015
-STATUS: Draft
+STATUS: Approved
 TITLE: Operating system
-STATEMENT: The tablet shall run Linux. The core and the front end shall start at boot as system services and be restarted if they stop.
+STATEMENT: >>>
+- The tablet shall run Linux.
+- Core and the front end shall start by themselves when the tablet starts, and be restarted if they stop.
+<<<
 COMMENT: Core as a systemd service: house-control-core#5.
 RELATIONS:
 - TYPE: Parent
