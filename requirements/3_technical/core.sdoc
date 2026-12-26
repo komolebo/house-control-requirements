@@ -1235,7 +1235,7 @@ When a notification is created, core shall decide who receives it from each user
 
 - alarms: every user of the home, whatever their role and permissions ([LINK: CUS-NTF-002, CUS-NTF-002]);
 - warnings to review and security events: only users with the home security permission;
-- conditions: OWNERs and MEMBERs, except reminders;
+- conditions: OWNERs and MEMBERs, except reminders, and "Tablet is turning off: battery empty", which goes to every user ([LINK: SYS-PWR-006, SYS-PWR-006]);
 - reminders: their chosen audience ([LINK: SYS-RMD-001, SYS-RMD-001]);
 - requests: OWNERs;
 - information: OWNERs and MEMBERs, unless its own requirement names others.
@@ -2086,7 +2086,7 @@ TITLE: Shutdown
 STATEMENT: >>>
 When the battery drops to 5%, core shall, in this order:
 
-1. send the last notice;
+1. send the last notice to all users ([LINK: SYS-PWR-006, SYS-PWR-006]);
 2. write all data it holds in memory ([LINK: CORE-HST-002, CORE-HST-002]);
 3. when the cloud has confirmed the last notice, send it the shutdown signal ([LINK: PROTO-CLD-012, PROTO-CLD-012]);
 4. turn the tablet off through the operating system.

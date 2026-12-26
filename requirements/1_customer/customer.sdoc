@@ -1234,7 +1234,7 @@ Who gets a notification about the home shall depend on its kind ([LINK: CUS-NTF-
 
 - alarm ([LINK: CUS-ALM-004, CUS-ALM-004]): every user of the tablet;
 - warning to review: only people with the home security permission ([LINK: CUS-OWN-010, CUS-OWN-010]);
-- condition, such as a low battery or an offline sensor: OWNERs and MEMBERs, not GUESTs. Reminders ([LINK: CUS-RMD-003, CUS-RMD-003]) and "Tablet offline" ([LINK: CUS-ALM-011, CUS-ALM-011]) have their own receivers;
+- condition, such as a low battery or an offline sensor: OWNERs and MEMBERs, not GUESTs. Reminders ([LINK: CUS-RMD-003, CUS-RMD-003]) have their own receivers; "Tablet offline" ([LINK: CUS-ALM-011, CUS-ALM-011]) and the tablet's last notice before its battery is empty go to every user;
 - request, such as adding a device ([LINK: CUS-DVC-001, CUS-DVC-001]): OWNERs;
 - information about the home, such as motion from a sensor that has this turned on ([LINK: CUS-MOT-002, CUS-MOT-002]) or a routine's message: OWNERs and MEMBERs, unless its own requirement names others.
 <<<
