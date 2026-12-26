@@ -4014,9 +4014,13 @@ STATEMENT: What every interface between the parts of the system must do, whateve
 
 [REQUIREMENT]
 UID: SYS-IFC-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Named interfaces
-STATEMENT: Every interface between two parts of the system shall have a name (PROTO.1 to PROTO.5, see the glossary) and a written, versioned specification in the house-control-proto repository. Parts shall talk to each other only over these interfaces and only as their specification describes.
+STATEMENT: >>>
+- Every interface between two parts of the system shall have a name (PROTO.1 to PROTO.5, see the glossary).
+- Every interface shall have a written specification with a version, kept in the house-control-proto repository.
+- The parts shall talk to each other only over these interfaces, and only as the specification describes.
+<<<
 COMMENT: The message details of each interface are technical requirements (3_technical/proto.sdoc).
 RELATIONS:
 - TYPE: Parent
@@ -4026,10 +4030,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-IFC-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Version check on connect
 STATEMENT: >>>
-When two parts connect, each shall state the protocol versions it speaks, and they shall use the highest version both support. If they share none, the connection shall be refused with a clear reason, and the users shall get a condition notification that an update is needed. Which versions each part must support is set by [LINK: SYS-UPD-002, SYS-UPD-002].
+When two parts connect:
+
+- each shall say which protocol versions it speaks ([LINK: SYS-UPD-002, SYS-UPD-002]);
+- they shall use the highest version that both support;
+- if they share none, the connection shall be refused with a clear reason, and the users shall get a condition notification that an update is needed.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -4037,7 +4045,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-IFC-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Secured interfaces
 STATEMENT: >>>
 Every connection that leaves a device shall be encrypted, and each end shall prove who it is:
@@ -4057,19 +4065,31 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-IFC-004
-STATUS: Draft
+STATUS: Approved
 TITLE: No incoming connections to the home
-STATEMENT: The home shall need no incoming connection from the internet. The tablet shall open the connection to the cloud and keep it open, and the cloud shall reach the tablet only over that connection.
-COMMENT: No port forwarding in the home router. Remote control over this connection: SYS-CAM-001.
+STATEMENT: >>>
+- The tablet shall open the connection to the cloud and keep it open.
+- The cloud shall reach the tablet only over that connection.
+- The system shall need no incoming connection from the internet, so the user changes nothing in the home router.
+<<<
+COMMENT: Remote control over this connection: SYS-CAM-001.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-002
 
 [REQUIREMENT]
 UID: SYS-IFC-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Message checks
-STATEMENT: Each part shall check every message it receives against the specification of the interface (message type, fields, sizes) before acting on it. A message that fails the check shall get an error response and be logged, and shall not stop or crash the part.
+STATEMENT: >>>
+Each part shall check every message it receives before acting on it: does its type, its fields and its size match the specification?
+
+A message that fails the check shall:
+
+- not be acted on;
+- get an error response and be logged;
+- not stop or crash the part.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-CTL-001
@@ -4078,12 +4098,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-IFC-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Command results
-STATEMENT: Each command shall get a response that says whether it was done, refused (with the reason) or failed, within a set time. The sender shall show the result to the user, and treat no response in time as failed.
+STATEMENT: >>>
+Each command shall get a response that says whether it was done, refused (with the reason) or failed. The sender shall show the result to the user.
+
+If no response comes within a set time, the sender shall:
+
+- tell the user that there was no answer and that the command may still have been done;
+- show the real state as soon as it is known;
+- not send the command again by itself.
+<<<
 COMMENT: >>>
 Response times: SYS-CTL-007; confirmation of switching: SYS-DVC-009.
-Open: the timeout per interface.
+A command is not repeated, because a late one could surprise the user, such as a valve that opens minutes later.
+Waiting times: SYS-DVC-009 (devices), PROTO-WEB-008 (web app), PROTO-BRG-003 (bridge). Open: the waiting time on PROTO.1.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -4093,9 +4122,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-IFC-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Messages that must not be lost
-STATEMENT: Alarms, notifications, membership changes and command results shall be confirmed by the receiver and sent again until they are confirmed, also after a reconnect. Each such message shall carry a unique ID, so that a message received twice is acted on only once.
+STATEMENT: >>>
+**Which messages:** alarms, notifications, membership changes and reset reports ([LINK: SYS-SET-010, SYS-SET-010]).
+
+**How they are kept safe:**
+
+- the receiver shall confirm each one;
+- the sender shall send it again until it is confirmed, also after a reconnect;
+- each one shall have a unique ID, so that a message received twice is acted on only once.
+<<<
 COMMENT: Sensor side: SYS-SNS-003 keeps events while disconnected.
 RELATIONS:
 - TYPE: Parent
@@ -4105,9 +4142,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-IFC-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Lost connection and reconnect
-STATEMENT: Each long-lived connection shall notice a dead connection within a set time, using keep-alive messages when nothing else is sent. The side that opened the connection shall then reconnect by itself, waiting longer between attempts up to a set limit.
+STATEMENT: >>>
+For every connection that stays open:
+
+- both sides shall notice within a set time that it is dead, using keep-alive messages when nothing else is sent;
+- the side that opened it shall then reconnect by itself, waiting longer after each failed try, up to a set limit.
+<<<
 COMMENT: The heartbeat in SYS-ALM-012 also tells the cloud the tablet is offline. Times per interface: PROTO-COM-010.
 RELATIONS:
 - TYPE: Parent
