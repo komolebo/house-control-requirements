@@ -28,18 +28,20 @@ Core's part of home control and the home screen ([LINK: SYS-CTL, SYS-CTL], [LINK
 
 [REQUIREMENT]
 UID: CORE-CTL-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Command pipeline
 STATEMENT: >>>
-Core shall handle every command, from the tablet screens or remote through the cloud, in the same steps:
+Core shall handle every command in the same steps:
 
 1. check the message ([LINK: SYS-IFC-005, SYS-IFC-005]);
-2. check the user's permission;
-3. pass it to the service that owns it (devices, alarm, routines and so on);
-4. record it in the control history;
+2. check the user's permission ([LINK: CORE-OWN-002, CORE-OWN-002]);
+3. pass the command to the service that owns it, such as devices, alarm or routines;
+4. record it in the control history: who gave it, where it came from, the time and the result ([LINK: SYS-CTL-006, SYS-CTL-006]);
 5. answer with the result ([LINK: SYS-IFC-006, SYS-IFC-006]).
 
-Remote commands shall be marked with their origin and checked by core as any local command.
+**Remote commands:** a command from the web app shall go through the same steps and the same checks as one from the tablet screen.
+
+**Refused commands:** a command that fails step 1 or 2 shall not be carried out. Core shall answer with the reason.
 <<<
 COMMENT: Device-specific steps (sending to the sensor, waiting for its real state) are in Devices and rooms.
 RELATIONS:
@@ -51,22 +53,37 @@ RELATIONS:
   VALUE: SYS-CTL-006
 - TYPE: Parent
   VALUE: SYS-ACC-024
+- TYPE: Parent
+  VALUE: SYS-IFC-005
+- TYPE: Parent
+  VALUE: SYS-IFC-006
 
 [REQUIREMENT]
 UID: CORE-CTL-002
-STATUS: Draft
+STATUS: Approved
 TITLE: One source of truth
-STATEMENT: Core shall keep the current state of the home (devices, rooms, alarm state, active notifications) in one place in memory, saved to the database on change, and shall load it from the database at start. The screens and the cloud shall get the state only from there.
+STATEMENT: >>>
+Core shall keep the current state of the home in one place in memory: devices, rooms, alarm state, open notifications and the tablet's own state ([LINK: CORE-HOM-002, CORE-HOM-002]).
+
+- The screens and the cloud shall get the current state only from there.
+- Changes shall be saved to the database as [LINK: CORE-HST-002, CORE-HST-002] describes.
+- At start, core shall load the state from the database.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-003
 
 [REQUIREMENT]
 UID: CORE-CTL-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Numbered changes to every connection
 STATEMENT: >>>
-Each change of the home state shall get the next change number and shall be sent to every open connection (tablet screens and the cloud) in that order, as [LINK: PROTO-LOC-005, PROTO-LOC-005] describes.
+Core shall send each change of the home state to every open connection, in the order the changes happen:
+
+- **Tablet screens:** only what the current user may see.
+- **Cloud:** only while a web app of one of the home's users is open ([LINK: PROTO-CLD-008, PROTO-CLD-008]).
+
+Core shall number the changes separately for each connection, going up by one, so that a missing change is noticed ([LINK: PROTO-LOC-005, PROTO-LOC-005]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -74,28 +91,41 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CTL-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Local control without the cloud
-STATEMENT: Local commands and the live state shall never wait for or depend on the cloud connection; a missing or slow cloud connection shall not delay or block anything at the tablet.
+STATEMENT: >>>
+Local commands and the live state on the tablet shall not need the cloud connection. When that connection is slow or missing, nothing at the tablet shall wait for it or be blocked by it.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
 UID: CORE-HOM-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Favourites
-STATEMENT: Core shall store the tablet's favourites in the config database, and remove a favourite when its device is removed or its routine is deleted.
+STATEMENT: >>>
+Core shall store the tablet's favourites with its settings:
+
+- up to 6, in the order the user chose;
+- the same for everyone who uses the tablet.
+
+When a device is removed or a routine is deleted, core shall also remove it from the favourites.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-HOM-003
 
 [REQUIREMENT]
 UID: CORE-HOM-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet state
 STATEMENT: >>>
-Core shall keep the tablet's active network, cloud connection and battery state as part of the home state ([LINK: CORE-CTL-002, CORE-CTL-002]).
+Core shall keep the tablet's own state as part of the home state ([LINK: CORE-CTL-002, CORE-CTL-002]):
+
+- the active network: Ethernet, Wi-Fi or mobile network;
+- whether the connection to the cloud is up;
+- whether the tablet runs on wall power or on battery, and the battery level.
 <<<
 RELATIONS:
 - TYPE: Parent

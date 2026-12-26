@@ -315,8 +315,8 @@ UID: PROTO-LOC-005
 STATUS: Draft
 TITLE: Live state
 STATEMENT: >>>
-- When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, the home's time zone, devices, rooms, active alarms, open notifications and the screen's settings ([LINK: PROTO-LOC-022, PROTO-LOC-022]). The notification list is loaded in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]).
-- After that, core shall send only the changes. Each change shall carry a number that goes up by one.
+- When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, the home's time zone, devices, rooms, active alarms, open notifications, the tablet's own state ([LINK: CORE-HOM-002, CORE-HOM-002]) and the screen's settings ([LINK: PROTO-LOC-022, PROTO-LOC-022]). The notification list is loaded in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]).
+- After that, core shall send only the changes. Each change shall carry a number that goes up by one, counted separately for each connection.
 - If the front end finds a number missing, it shall ask core for the full state again, so the screen never shows outdated data.
 - Every keep-alive message from core shall carry the number of the latest change, so that a lost last change is also noticed.
 <<<
@@ -1147,7 +1147,7 @@ STATEMENT: >>>
 Core shall send the cloud the PROTO.1 live state ([LINK: PROTO-LOC-005, PROTO-LOC-005]):
 
 - state.full once after link.state Linked;
-- state.changed events, with the same numbering, only while a web app of one of the tablet's users is open. The cloud shall tell core with state.watch (on when the first one opens, off when the last one closes);
+- state.changed events, numbered in the same way, only while a web app of one of the tablet's users is open. The cloud shall tell core with state.watch (on when the first one opens, off when the last one closes);
 - state.full again each time state.watch turns on, and when the cloud asks for it because a number is missing.
 
 After each connect state.watch shall be off until the cloud turns it on. Alarms, notifications and the heartbeat shall not depend on it.
