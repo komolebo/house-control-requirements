@@ -597,8 +597,8 @@ TITLE: Alarm state and alarm record
 STATEMENT: >>>
 In the live state of PROTO.1, the alarm part shall hold:
 
-- the state: Disarmed, Exit delay, Armed, Night, Entry delay or Alarm ([LINK: CORE-ALM-001, CORE-ALM-001]);
-- the mode: disarmed, away or night, also during a delay or an alarm;
+- the arming state: Disarmed, Exit delay, Armed, Night or Entry delay ([LINK: CORE-ALM-001, CORE-ALM-001]);
+- the mode: disarmed, away or night, also during a delay;
 - when it last changed, and who changed it;
 - during a delay: when it ends;
 - the sensors left out of this arming.
@@ -1238,7 +1238,7 @@ UID: PROTO-CLD-012
 STATUS: Draft
 TITLE: Heartbeat
 STATEMENT: >>>
-- heartbeat (event, core to cloud) every 30 seconds, with the arming mode and the flash wear level ([LINK: CORE-CLD-005, CORE-CLD-005]). It is PROTO.2's keep-alive ([LINK: PROTO-COM-010, PROTO-COM-010]).
+- heartbeat (event, core to cloud) every 30 seconds, with the arming state, whether an alarm is active, and the flash wear level ([LINK: CORE-CLD-005, CORE-CLD-005]). It is PROTO.2's keep-alive ([LINK: PROTO-COM-010, PROTO-COM-010]).
 - heartbeat.restart (event, core to cloud): a planned restart and its expected length.
 - heartbeat.shutdown (acknowledged event, core to cloud): the tablet is turning off because its battery is empty ([LINK: CORE-PWR-004, CORE-PWR-004]).
 <<<

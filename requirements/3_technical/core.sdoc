@@ -1373,9 +1373,22 @@ Core's part of the alarm ([LINK: SYS-ALM, SYS-ALM]): arming and disarming, entry
 
 [REQUIREMENT]
 UID: CORE-ALM-001
-STATUS: Draft
-TITLE: Alarm state machine
-STATEMENT: Core shall keep the home in exactly one of these states: Disarmed, Exit delay, Armed, Night, Entry delay or Alarm, with a "silenced" flag in Alarm. Every arm, disarm, silence, acknowledge and alarm shall go through this one state machine; nothing else shall change the mode.
+STATUS: Approved
+TITLE: Arming state and alarm
+STATEMENT: >>>
+Core shall keep two things apart, so that for example a leak alarm does not stop a running entry delay:
+
+- **The arming state,** exactly one of: Disarmed, Exit delay, Armed, Night or Entry delay.
+- **The alarm:** none or active. While it is active, the siren is sounding, silenced by a person, or stopped after its time limit.
+
+When the entry delay ends without disarming, core shall start an alarm and the arming state shall go back to Armed or Night.
+
+When an alarm ends, the arming state shall stay as it is, unless the alarm ended by disarming.
+
+**One way in:** arming, disarming, silencing, acknowledging and starting an alarm shall all go through one state machine in core. Nothing else shall change the arming state or the alarm.
+
+**Record:** core shall record each change with who made it, how and when.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-003
@@ -1392,12 +1405,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-002
-STATUS: Draft
+STATUS: Approved
 TITLE: State after a restart
 STATEMENT: >>>
-Core shall write each state change at once (tier 1, [LINK: CORE-HST-002, CORE-HST-002]) and come back in the same state after a restart. Running exit and entry delays shall continue from their saved end time. An active alarm shall stay active after a restart.
+Core shall save each change of the arming state and the alarm at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1). After a restart:
+
+- the arming state, the left out sensors and any active alarm shall be the same as before;
+- a running exit or entry delay shall go on until its saved end time; if that time has passed, core shall do at once what the end of the delay causes;
+- the siren of an alarm that is not silenced shall sound for the rest of its 3 minutes ([LINK: CORE-ALM-006, CORE-ALM-006]).
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-008
 - TYPE: Parent
   VALUE: SYS-ALM-007
 - TYPE: Parent
@@ -1405,10 +1424,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Fixed rule table
 STATEMENT: >>>
-The alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]) shall be one table in core's code: for each event type and mode, the result is nothing, a warning to review, an entry delay or an alarm.
+The alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]) shall be one fixed table in core's code. For each type of event and each arming state, the table shall give one result:
+
+- nothing;
+- a warning to review;
+- an entry delay;
+- an alarm.
+
+**During the exit delay,** the results shall be the same as when disarmed. **During the entry delay,** they shall be the same as in the mode that is on, armed or night.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1416,12 +1442,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Entry path
 STATEMENT: >>>
-Each contact and motion sensor shall have an "entry path" setting, set when it is added ([LINK: CORE-DVC-005, CORE-DVC-005]). Only an entry path sensor shall start the entry delay; while an entry delay runs, other entry path sensors shall not start the alarm. Any other sensor whose detection causes an alarm in the current mode ([LINK: SYS-ALM-006, SYS-ALM-006]) shall start it at once, except as in [LINK: CORE-ALM-011, CORE-ALM-011].
+Each contact and motion sensor shall have an "entry path" setting, set when it is added ([LINK: CORE-DVC-005, CORE-DVC-005]).
+
+- **Length:** the exit and entry delays shall be 30 seconds by default. Only the local admin can change them.
+- **Starts the entry delay:** while armed, any sensor on the entry path; in night mode, only a door or window on it.
+- **While the entry delay runs:** other sensors on the entry path shall not start the alarm.
+- **Any other sensor:** when its detection causes an alarm in the current mode ([LINK: SYS-ALM-006, SYS-ALM-006]), core shall start it at once, also during an entry delay.
+- **"Pets in this room":** see [LINK: CORE-ALM-011, CORE-ALM-011].
 <<<
-COMMENT: For example a hallway motion sensor that sees the person who just opened the front door.
+COMMENT: Example: a hallway motion sensor on the entry path sees the person who just opened the front door.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-015
@@ -1430,12 +1462,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Pets in this room
 STATEMENT: >>>
-Motion from a sensor with "Pets in this room" turned on shall start neither an entry delay nor an alarm. Core shall still use it for the motion state ([LINK: CORE-SNS-011, CORE-SNS-011]), history and routines.
+Motion from a sensor with "Pets in this room" turned on shall start neither an entry delay nor an alarm. Core shall still use it for the motion state ([LINK: CORE-SNS-011, CORE-SNS-011]), the history and routines.
 
-Core shall allow changing the setting under the same conditions as pausing a sensor ([LINK: CORE-SNS-004, CORE-SNS-004]), and shall record who changed it and when.
+Changing the setting shall follow the same rules as pausing a sensor ([LINK: CORE-SNS-004, CORE-SNS-004]). Core shall record who changed it and when.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1447,9 +1479,11 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Alarm first
-STATEMENT: Core shall handle alarm events before any other work: history writes, cloud sync, charts and routines shall never delay the decision or the siren command.
+STATEMENT: >>>
+Core shall handle alarm events before any other work. Saving history, sending data to the cloud, charts and routines shall never delay the alarm decision or the siren.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-010
@@ -1458,9 +1492,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Siren time limit
-STATEMENT: Core shall stop the sirens after 3 minutes while the alarm stays active. A new detection that starts an alarm by the rules shall sound them again.
+STATEMENT: >>>
+- Core shall sound the siren for every alarm, and for no other kind of notification. The only exception is a panic alarm reported later by the cloud ([LINK: CORE-ALM-013, CORE-ALM-013]).
+- Core shall stop the siren after 3 minutes. The alarm shall stay active.
+- Silencing shall stop the siren and the buzzers of the leak sensors that core can reach.
+- A new detection that causes an alarm by the rules shall sound the siren again for 3 minutes, also after someone silenced it.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-001
@@ -1469,10 +1508,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-007
-STATUS: Draft
+STATUS: Approved
 TITLE: One alarm per incident
 STATEMENT: >>>
-While an alarm is active, further alarm events shall be added to the same alarm and its notification, not start a new one. A new alarm shall start only after the previous one has ended ([LINK: SYS-ALM-007, SYS-ALM-007]).
+While an alarm is active, core shall add further alarm events to the same alarm and its notification, and not start a new one.
+
+An alarm shall end when a person acknowledges it, or by disarming, as [LINK: SYS-ALM-007, SYS-ALM-007] says. Only after that can a new alarm start.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1480,24 +1521,32 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Arming check consistency
 STATEMENT: >>>
-The check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]) shall return the list of problem sensors with a version. "Arm anyway" shall carry that version; if the list has changed in the meantime, core shall refuse and show the new list.
+**The check:** core shall give the list of sensors with a problem ([LINK: SYS-ALM-005, SYS-ALM-005]) with a version number. "Arm anyway" shall carry that version. If the list has changed meanwhile, core shall refuse and show the new list, so that no sensor is left out that the user never saw.
 
-When the exit delay ends, core shall look again for open doors and windows, leave out those that are not left out yet, and raise one condition notification that names them. It shall clear when all of them are closed or the home is disarmed.
+**When a routine arms the home,** core shall arm anyway ([LINK: SYS-RTN-008, SYS-RTN-008]).
+
+**When the exit delay ends,** core shall look again for open doors and windows. It shall leave out those that are not left out yet, and send one condition notification that names them. Core shall clear it when all of them are closed or the home is disarmed.
+
+**Back again:** core shall watch a left out sensor again as soon as it is back to normal, for example when the window is closed.
 <<<
-COMMENT: So no sensor is excluded that the user never saw.
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RTN-008
 - TYPE: Parent
   VALUE: SYS-ALM-005
 
 [REQUIREMENT]
 UID: CORE-ALM-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Codes checked in core
 STATEMENT: >>>
-Core shall check the admin PIN and personal codes against their slow hashes and never store a code itself; the front end and the web app shall only pass the code on. A code from the web app arrives as in [LINK: PROTO-LOC-013, PROTO-LOC-013]. Core shall count wrong entries, keep the count and the waiting time over a restart, and apply [LINK: SYS-ALM-009, SYS-ALM-009] and [LINK: SYS-OWN-017, SYS-OWN-017].
+- Core shall check the admin PIN, personal codes and the codes of local users. The front end, the web app and the cloud shall only pass a code on ([LINK: PROTO-LOC-013, PROTO-LOC-013]).
+- Core shall store only slow hashes of the codes, never a code itself.
+- Core shall count wrong entries and make the person wait as [LINK: SYS-OWN-017, SYS-OWN-017] says. It shall keep the count and the waiting time over a restart.
+- During an entry delay, 3 wrong entries shall start the alarm ([LINK: SYS-ALM-009, SYS-ALM-009]).
 <<<
 COMMENT: Hashing in the app would not help: the hash would become the password.
 RELATIONS:
@@ -1514,10 +1563,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Alarm delivery to the cloud
 STATEMENT: >>>
-Core shall send alarm notifications to the cloud as acknowledged events ([LINK: PROTO-COM, PROTO-COM]) and resend them until the cloud confirms, over the mobile connection when the main internet is down.
+Core shall send every alarm to the cloud at once and send it again until the cloud confirms it ([LINK: CORE-CLD-006, CORE-CLD-006]). When the main internet connection is down, core shall use the mobile connection, if the tablet has one.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1525,18 +1574,36 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet tampering
 STATEMENT: >>>
-Core shall pass tablet tampering (case opened, taken off the wall, reset without the PIN) to the alarm rules at once: an alarm while armed or in night mode, a warning to review while disarmed.
+**Tampering:** the case is opened, the tablet is taken off the wall, or it is reset without the PIN. Core shall pass it to the alarm rules at once:
 
-When only the wall power is lost, core shall raise a warning to review in every mode and not start the alarm.
+- armed or in night mode: an alarm;
+- disarmed: a warning to review.
+
+Core shall report a reset without the PIN to the cloud before it acts on the reset ([LINK: CORE-CLD-007, CORE-CLD-007]).
+
+**Only the wall power is lost:** core shall send a warning to review in every mode, without an alarm or siren.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-TAB-010
 - TYPE: Parent
   VALUE: SYS-ALM-011
+
+[REQUIREMENT]
+UID: CORE-ALM-013
+STATUS: Approved
+TITLE: Panic alarm
+STATEMENT: >>>
+- When the panic button is used at the tablet or in the web app, core shall start an alarm at once, in every arming state, without a code or permission.
+- Core shall record it as a panic alarm, with who started it, or "at the tablet" when nobody is logged in.
+- When the cloud reports a panic alarm from the time the tablet was offline ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]), core shall record it and keep it open until someone acknowledges it, but not sound the siren.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-008
 
 [[/SECTION]]
 
@@ -2009,7 +2076,7 @@ UID: CORE-CLD-005
 STATUS: Draft
 TITLE: Heartbeat
 STATEMENT: >>>
-Core shall send a keep-alive to the cloud every 30 seconds carrying the arming mode and the flash wear level ([LINK: CORE-PLT-004, CORE-PLT-004]), so that the cloud can raise "Tablet offline" ([LINK: SYS-ALM-012, SYS-ALM-012]). Before a planned restart, such as an update, core shall announce it with the expected length, so the cloud waits that long before raising anything.
+Core shall send a keep-alive to the cloud every 30 seconds carrying the arming state, whether an alarm is active ([LINK: CORE-ALM-001, CORE-ALM-001]) and the flash wear level ([LINK: CORE-PLT-004, CORE-PLT-004]), so that the cloud can raise "Tablet offline" ([LINK: SYS-ALM-012, SYS-ALM-012]). Before a planned restart, such as an update, core shall announce it with the expected length, so the cloud waits that long before raising anything.
 <<<
 RELATIONS:
 - TYPE: Parent
