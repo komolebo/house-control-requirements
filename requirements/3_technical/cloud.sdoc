@@ -857,7 +857,7 @@ UID: CLOUD-ADM-003
 STATUS: Draft
 TITLE: Service statistics
 STATEMENT: >>>
-A daily job shall count the totals of [LINK: SYS-ADM-002, SYS-ADM-002] and the spread of flash wear levels; no per-home view.
+A daily job shall count the totals of [LINK: SYS-ADM-002, SYS-ADM-002]; no per-home view.
 <<<
 RELATIONS:
 - TYPE: Parent

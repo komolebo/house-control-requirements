@@ -3601,7 +3601,7 @@ STATEMENT: Managing the cloud service.
 
 [REQUIREMENT]
 UID: SYS-ADM-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Admin console
 STATEMENT: >>>
 The service operator shall have an admin console with a fixed list of actions:
@@ -3609,8 +3609,8 @@ The service operator shall have an admin console with a fixed list of actions:
 - find an account by email;
 - see a tablet's link state and software versions;
 - release a locked tablet after proof of ownership ([LINK: CUS-SET-012, CUS-SET-012]);
-- handle data copy and account deletion requests;
-- block an abusive account;
+- handle requests for a data copy or account deletion;
+- block an abusive account, and unblock it again;
 - import the signed list of newly produced tablets.
 
 It shall not allow editing customer data or logging in as a user.
@@ -3621,19 +3621,33 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ADM-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Service statistics
-STATEMENT: The admin console shall show totals only, never per home: active tablets, software versions in use, update failure rate and sign-ups.
-COMMENT: Totals are what is needed to plan updates (SYS-UPD-002, SYS-UPD-013).
+STATEMENT: >>>
+The admin console shall show only totals, never the numbers of one home:
+
+- active tablets;
+- software versions in use;
+- how many updates fail;
+- new accounts;
+- how worn the tablets' flash memory is.
+<<<
+COMMENT: Totals are enough to plan updates (SYS-UPD-002, SYS-UPD-013).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ADM-001
 
 [REQUIREMENT]
 UID: SYS-ADM-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Online user guide
-STATEMENT: The service operator shall publish a user guide on the web with the same content as the tablet help, in every product language, and keep it in step with the released software versions.
+STATEMENT: >>>
+The service operator shall publish a user guide on the web:
+
+- with the same content as the help on the tablet ([LINK: SYS-SET-007, SYS-SET-007]);
+- in every language of the product;
+- kept up to date with the released software versions.
+<<<
 COMMENT: Open: where it is hosted; whether the web app links to it.
 RELATIONS:
 - TYPE: Parent
@@ -3641,30 +3655,38 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-ADM-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Test environment
-STATEMENT: The cloud shall have a separate test environment with its own database, test tablets and test users. A tool to create and edit test data shall exist only there and shall never reach production data. Tablets, builds and keys belong to one environment, test or production, and never cross.
+STATEMENT: >>>
+- The cloud shall have a test environment, separate from the real one (production), with its own database, test tablets and test users.
+- A tool to create and edit test data shall exist only there, and shall never reach production data.
+- Each tablet, build and key shall belong to one environment only, test or production.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ADM-001
 
 [REQUIREMENT]
 UID: SYS-ADM-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Operator privacy
 STATEMENT: >>>
-The service operator shall not be able to see a home's data: devices, history, personal codes or camera images. The admin console shall show only what the listed actions need ([LINK: SYS-ADM-001, SYS-ADM-001]).
+- The service operator shall not be able to see a home's data: devices, history, personal codes or camera images.
+- The admin console shall show only what its actions need ([LINK: SYS-ADM-001, SYS-ADM-001]).
 <<<
-COMMENT: The cloud does not store most home data anyway (history stays on the tablet, codes only as hashes on the tablet).
+COMMENT: The cloud keeps little home data. The history and the codes stay on the tablet; the backup is stored encrypted (SYS-SET-008), and the admin console cannot open it.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ADM-001
 
 [REQUIREMENT]
 UID: SYS-ADM-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Operator login and audit log
-STATEMENT: Logging in to the admin console shall need two-factor authentication. Every admin action shall be logged with who did it, when, and on which account or tablet.
+STATEMENT: >>>
+- Logging in to the admin console shall need two-factor authentication.
+- Every action there shall be logged: who did it, when, and on which account or tablet.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-ADM-001
