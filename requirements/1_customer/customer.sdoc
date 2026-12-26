@@ -461,6 +461,28 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-001
 
+[REQUIREMENT]
+UID: CUS-RTN-010
+STATUS: Draft
+TITLE: Built-in safety rules
+STATEMENT: >>>
+The Routines page shall show, apart from the user's own routines, a list of what the system always does by itself:
+
+- when a leak is detected, it closes every valve ([LINK: CUS-OSN-005, CUS-OSN-005]);
+- during a gas alarm, it switches no smart plug or relay ([LINK: CUS-OSN-009, CUS-OSN-009]);
+- once a month, it moves each valve a little, so that it does not get stuck.
+
+Nobody shall be able to change, turn off or delete these rules.
+<<<
+COMMENT: So that people know what already happens, and do not build a routine for it. The rules are not routines: they always work and do not count towards the 50.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-OSN-005
+- TYPE: Parent
+  VALUE: CUS-OSN-009
+
 [[/SECTION]]
 
 [[SECTION]]

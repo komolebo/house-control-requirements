@@ -696,10 +696,17 @@ Core's part of routines ([LINK: SYS-RTN, SYS-RTN]): storing routines, running tr
 
 [REQUIREMENT]
 UID: CORE-RTN-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Stored definition
 STATEMENT: >>>
-Core shall store each routine as one row in the config database, holding its definition (JSON), a revision number ([LINK: CORE-RTN-003, CORE-RTN-003]), the enabled flag and its last run. When a newer core changes the definition format, the database migration at upgrade shall also convert all stored routine definitions.
+Core shall store each routine as one row in the config database, with:
+
+- its definition (JSON);
+- a revision number ([LINK: CORE-RTN-003, CORE-RTN-003]);
+- whether it is turned on;
+- its last run ([LINK: CORE-RTN-010, CORE-RTN-010]).
+
+When a new version of core changes the format of the definition, the database update shall also convert all stored routines.
 <<<
 COMMENT: No per-routine schema version: the config database's own schema version covers the definitions.
 RELATIONS:
@@ -708,17 +715,24 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-RTN-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Routine rules check
 STATEMENT: >>>
-Core shall check every new or changed routine before storing it, by the same rules whether it comes from the tablet or from the web app:
+Core shall check every change to a routine by the same rules, whether it comes from the tablet or from the web app.
 
-- the user has the edit devices and rooms permission or, at the tablet, the admin PIN, and for a routine that arms the home also the home security permission ([LINK: SYS-RTN-008, SYS-RTN-008]);
-- every device it names exists;
-- it has no forbidden action ([LINK: SYS-RTN-005, SYS-RTN-005]);
-- a new routine does not exceed the limit of 50 ([LINK: SYS-RTN-006, SYS-RTN-006]).
+**Creating, changing, turning on or off, and deleting:**
 
-A routine that fails a check shall be refused with the reason, and nothing shall be stored.
+- the user shall have the edit devices and rooms permission or, at the tablet, the admin PIN;
+- for a routine that arms the home, the user shall also have the home security permission or, at the tablet, the admin PIN ([LINK: SYS-RTN-008, SYS-RTN-008]).
+
+**Creating, changing and turning on:**
+
+- every device the routine names shall exist;
+- the routine shall have no forbidden action ([LINK: SYS-RTN-005, SYS-RTN-005]).
+
+**Creating:** there shall be at most 50 routines ([LINK: SYS-RTN-006, SYS-RTN-006]).
+
+When a check fails, core shall refuse the change with the reason and store nothing.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -732,19 +746,32 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-RTN-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Edit conflicts
-STATEMENT: Each save shall carry the revision number it was based on. If the stored routine has a newer revision, core shall refuse the save with "changed elsewhere, reload", and nothing shall be changed. Each accepted save shall increase the revision by one.
+STATEMENT: >>>
+This keeps two people from overwriting each other's changes to the same routine:
+
+- Each change shall carry the revision number it was based on.
+- If the stored routine has a newer revision, core shall refuse the change with "changed elsewhere, reload" and change nothing.
+- Each accepted change shall increase the revision by one.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-RTN-012
 
 [REQUIREMENT]
 UID: CORE-RTN-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Event driven
 STATEMENT: >>>
-The routine engine shall react to the same events that core publishes for everything else (device reports, state changes, arming changes, alarms, camera events, manual starts) and check conditions against core's one live state ([LINK: CORE-CTL-002, CORE-CTL-002]). It shall not poll devices.
+The routine engine shall react to the same events that core uses for everything else:
+
+- device reports and state changes;
+- arming changes and alarms;
+- manual starts;
+- Later: camera events.
+
+It shall check the conditions against core's one live state ([LINK: CORE-CTL-002, CORE-CTL-002]). It shall not ask the devices again and again for their state.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -756,12 +783,23 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-RTN-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Same path as a person
 STATEMENT: >>>
-Routine actions shall go through the normal command pipeline ([LINK: CORE-CTL-001, CORE-CTL-001]) with the routine as the source, so the same checks apply as for a person: permissions, forbidden actions, the gas lock ([LINK: SYS-OSN-011, SYS-OSN-011]), arming rules ([LINK: SYS-RTN-008, SYS-RTN-008]) and the control history, which names the routine. Core shall have no separate path for routine actions.
+Core shall have no separate path for routine actions. Each action shall go through the command pipeline ([LINK: CORE-CTL-001, CORE-CTL-001]) with the routine as the source, so these rules hold for it too:
+
+- the forbidden actions ([LINK: SYS-RTN-005, SYS-RTN-005]);
+- the gas lock ([LINK: SYS-OSN-011, SYS-OSN-011]), and no opening of a valve during a leak alarm ([LINK: SYS-OSN-007, SYS-OSN-007]);
+- the arming rules ([LINK: SYS-RTN-008, SYS-RTN-008]);
+- the control history, which names the routine.
+
+**Permissions:** core checks them when a person saves the routine or starts it by hand. A routine that starts by itself needs no permission.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-007
+- TYPE: Parent
+  VALUE: SYS-OSN-011
 - TYPE: Parent
   VALUE: SYS-RTN-004
 - TYPE: Parent
@@ -771,14 +809,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-RTN-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Loop guard
 STATEMENT: >>>
-- Core shall run a routine at most 5 times per minute (a setting). The 6th start shall not run, and core shall turn the routine off until a user turns it on again ([LINK: SYS-RTN-009, SYS-RTN-009]).
-- A chain of routines starting each other shall stop after 3 steps, for that chain only.
-- A routine whose actions are still being carried out shall not start again. A trigger during its timed action ([LINK: CORE-RTN-008, CORE-RTN-008]) only starts the time again and does not count as a run.
+- **Too many runs:** core shall run a routine at most 5 times per minute (a setting). The 6th start shall not run, and core shall turn the routine off until a user turns it on again ([LINK: SYS-RTN-009, SYS-RTN-009]).
+- **Chains:** when routines start each other, core shall stop that chain after 3 steps. Other routines shall go on.
+- **Still running:** while core is still carrying out a routine's actions, a new trigger shall not start the routine a second time.
+- **Timer running:** while a routine's timer is running, such as "light on for 30 minutes", a new trigger shall only set the timer back to its full time ([LINK: CORE-RTN-008, CORE-RTN-008]). This shall not count as one of the 5 runs per minute.
+- **Two routines, one device:** when two routines act on the same device at the same moment, the last action shall win, and core shall record both runs.
 
-Each stop or skip shall be recorded in the run log; users who can edit routines shall get an information notification at most once per routine per day.
+Core shall record each stop or skip in the run log. It shall send the users who can edit routines an information notification about it, at most once per routine per day.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -786,9 +826,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-RTN-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Scheduled triggers
-STATEMENT: A scheduled trigger missed while core was not running shall still run at start-up if it was missed by less than 5 minutes; older ones shall be skipped until their next time. A clock correction or daylight saving time change shall not make a scheduled trigger fire twice or be lost.
+STATEMENT: >>>
+**Missed while core was not running:**
+
+- by less than 5 minutes: core shall run the routine at start-up;
+- by more: core shall skip it until its next time.
+
+**Clock changes:** when the clock is corrected, or summer time starts or ends, a scheduled trigger shall neither run twice nor be lost.
+<<<
 COMMENT: The 5-minute grace period keeps a quick restart (for example an update) from losing a night arming routine.
 RELATIONS:
 - TYPE: Parent
@@ -796,30 +843,55 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-RTN-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Timed actions
 STATEMENT: >>>
-Core shall save the end time of each timed action (such as "on for 30 minutes") in the config database and continue it after a restart. When the routine is triggered again and its conditions hold, core shall set a new end time ([LINK: SYS-RTN-011, SYS-RTN-011]). If the end time passed while core was not running, the end action shall run at start-up.
+Core shall save the end time of each timed action, such as "on for 30 minutes", in the config database.
+
+- **Triggered again:** when the conditions hold, core shall set a new end time ([LINK: SYS-RTN-011, SYS-RTN-011]).
+- **Switched by hand:** when a person switches the device meanwhile, at the tablet, in the web app or on the device itself, core shall stop the time and not do the end action.
+- **After a restart:** core shall continue the time. If the end time has passed meanwhile, core shall do the end action at start-up.
+- **Timer ends during a gas alarm:** core shall not switch the device then ([LINK: SYS-OSN-011, SYS-OSN-011]). It shall do the end action as soon as the gas alarm has ended.
+- **Timer ends during a leak alarm:** when the end action would open a valve, core shall not do it, also not later. The valve stays closed until a person or a new run opens it.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-007
+- TYPE: Parent
+  VALUE: SYS-OSN-011
 - TYPE: Parent
   VALUE: SYS-RTN-011
 
 [REQUIREMENT]
 UID: CORE-RTN-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Value triggers
-STATEMENT: A value trigger shall fire when the value crosses the limit and shall fire again only after the value has gone back past the limit by a fixed hysteresis: 0.5 °C for temperature and 3 % for humidity.
+STATEMENT: >>>
+A value trigger shall start the routine once, when the value crosses the limit. It shall start it again only after the value has gone back past the limit by a fixed amount:
+
+- temperature: 0.5 °C;
+- humidity: 3 %.
+
+For example, with "above 25 °C" the routine starts at 25.1 °C, and can start again only after the temperature has fallen to 24.5 °C.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-RTN-002
 
 [REQUIREMENT]
 UID: CORE-RTN-010
-STATUS: Draft
-TITLE: Run log
+STATUS: Approved
+TITLE: Run log and failures
 STATEMENT: >>>
-Core shall store each routine's last run with its time, trigger and result (done, partly failed, skipped, refused). Each run shall be written to history as a tier 2 write ([LINK: CORE-HST-002, CORE-HST-002]); a run that arms the home shall be a tier 1 write.
+**Run log:** core shall record each run at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1) with its time, trigger and result: done, partly failed, failed, skipped or refused. It shall keep the last run with the routine.
+
+**When an action fails,** for example because the device is offline, core shall:
+
+- carry out the other actions of the routine;
+- name the failed action in the result;
+- send the users who can edit routines an information notification.
+
+**When a device is removed,** core shall turn off every routine that uses it and tell the same users.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -842,7 +914,7 @@ Core's part of controlling devices from other makers ([LINK: SYS-INT, SYS-INT]).
 
 [REQUIREMENT]
 UID: CORE-INT-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Third-party adapters
 STATEMENT: >>>
 Later:

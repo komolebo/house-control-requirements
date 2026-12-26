@@ -712,7 +712,7 @@ UID: SYS-RTN-011
 STATUS: Approved
 TITLE: Time and restarts
 STATEMENT: >>>
-When a routine is triggered again while its timer (such as "on for 30 minutes") is running, the time shall start again from the new trigger, so that a light does not go off while someone is still in the room. This shall not count as a new run for the limit in [LINK: SYS-RTN-009, SYS-RTN-009]. Running timers shall survive a tablet restart. A scheduled trigger missed while the tablet was off shall still run if it was missed by less than 5 minutes; an older one shall be skipped, not run late. Time triggers shall use the tablet clock ([LINK: SYS-SET-004, SYS-SET-004]) and work without internet.
+When a routine is triggered again while its timer (such as "on for 30 minutes") is running, the time shall start again from the new trigger, so that a light does not go off while someone is still in the room. This shall not count as a new run for the limit in [LINK: SYS-RTN-009, SYS-RTN-009]. When a person switches the device by hand while the timer is running, the timer shall stop, so that the person's choice stays. Running timers shall survive a tablet restart. A scheduled trigger missed while the tablet was off shall still run if it was missed by less than 5 minutes; an older one shall be skipped, not run late. Time triggers shall use the tablet clock ([LINK: SYS-SET-004, SYS-SET-004]) and work without internet.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -745,6 +745,27 @@ COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-009
+
+[REQUIREMENT]
+UID: SYS-RTN-014
+STATUS: Draft
+TITLE: Built-in safety rules
+STATEMENT: >>>
+The Routines page, on the tablet and in the web app, shall show at the top a read-only list "Built-in safety rules":
+
+- "Leak: closes every valve. No routine can open a valve during the alarm." ([LINK: SYS-OSN-007, SYS-OSN-007]);
+- "Gas alarm: no smart plug or relay is switched." ([LINK: SYS-OSN-011, SYS-OSN-011]);
+- "Once a month: moves each valve a little, so that it does not get stuck." ([LINK: SYS-OSN-006, SYS-OSN-006]).
+
+**Who sees it:** everyone who can see the Routines page.
+
+**Not routines:** the rules shall work without the routine engine. They shall not count towards the limit of [LINK: SYS-RTN-006, SYS-RTN-006], and shall have no buttons to change, turn off, delete or start them.
+
+**Links to the list:** the help page of the valve and the leak alarm notification shall link to it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RTN-010
 
 [[/SECTION]]
 
