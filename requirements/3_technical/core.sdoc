@@ -343,7 +343,7 @@ Core shall send a command (on or off; for a valve open or close) to a switching 
 - If the device answers, core shall show that state and report the command as done or failed.
 - If it does not answer, core shall report the command as failed and show the state as "unknown" until the device reports again.
 
-Core shall not send a failed command again by itself, also not when the device comes back.
+Core shall not send a failed command again by itself, also not when the device comes back. The only exception is closing a valve during a leak alarm ([LINK: CORE-SNS-017, CORE-SNS-017]).
 <<<
 COMMENT: On timeout core asks the device instead of showing the old state, which may be wrong.
 RELATIONS:
@@ -941,12 +941,19 @@ Core's part of how paired sensors work ([LINK: SYS-SNS, SYS-SNS], [LINK: SYS-MOT
 
 [REQUIREMENT]
 UID: CORE-SNS-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Missing sensor
 STATEMENT: >>>
-Core shall expect a report from every paired sensor within its check-in interval ([LINK: PROTO-BLE-005, PROTO-BLE-005]). When its link has been lost for 2 minutes, or it misses 2 check-ins, core shall mark it offline and raise a condition notification, and clear it when the sensor reports again. A sensor in maintenance mode shall be shown as "In maintenance" instead, and one being updated as "Updating" ([LINK: CORE-UPD-009, CORE-UPD-009]).
+Core shall expect a report from every paired sensor within its check-in interval ([LINK: PROTO-BLE-005, PROTO-BLE-005]).
 
-When core has had no connection to any counted sensor for 2 minutes ([LINK: SYS-SNS-016, SYS-SNS-016]), it shall pass one "all sensors lost" event to the alarm rules ([LINK: CORE-ALM-003, CORE-ALM-003]).
+**One sensor:** when its connection has been lost for 2 minutes, or it misses 2 check-ins, core shall mark it offline and send a condition notification. Core shall clear it when the sensor reports again.
+
+There shall be no notification while the sensor is shown as:
+
+- "In maintenance" ([LINK: CORE-SNS-010, CORE-SNS-010]);
+- "Updating" ([LINK: CORE-UPD-009, CORE-UPD-009]).
+
+**All sensors:** when core has had no connection to any sensor for 2 minutes, it shall pass one "all sensors lost" event to the alarm rules ([LINK: CORE-ALM-003, CORE-ALM-003]). Which sensors count: [LINK: SYS-SNS-016, SYS-SNS-016].
 <<<
 COMMENT: >>>
 Core already has LostCommHandler.
@@ -957,10 +964,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Tamper
 STATEMENT: >>>
-Core shall pass every tamper report from a sensor (opened or taken out of its mount, or back in place) to the alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]) at once, as a tier 1 write ([LINK: CORE-HST-002, CORE-HST-002]): an alarm while armed or in night mode, a warning to review while disarmed. A sensor in maintenance mode ([LINK: CORE-SNS-010, CORE-SNS-010]) causes neither. Core shall show the sensor as "Tampered" until it reports that everything is back in place.
+A sensor sends two kinds of report:
+
+- "Tampered": its case is opened, or it is taken out of its mount;
+- "Back in place": the case is closed and the sensor is in its mount again.
+
+Core shall pass each report to the alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]) and save it, both at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1). A "Tampered" report causes:
+
+- **Armed or in night mode:** an alarm.
+- **Disarmed:** a warning to review.
+- **Sensor in maintenance mode** ([LINK: CORE-SNS-010, CORE-SNS-010]): neither.
+
+Core shall show the sensor as "Tampered" until its "Back in place" report.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -968,13 +986,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Late reports
 STATEMENT: >>>
-Reports a sensor sends late or again ([LINK: PROTO-BLE-006, PROTO-BLE-006]) shall be handled in counter order like live ones, and marked "delayed" in the history and in any notification. When the counter shows a gap, core shall read the sensor's current state. A delayed report shall start an alarm only as follows; otherwise it shall only be recorded:
+Some reports arrive late or again, for example after a lost connection ([LINK: PROTO-BLE-006, PROTO-BLE-006]). Core shall:
 
-- leak, smoke, gas or heat: in every mode, unless the sensor has since reported that the danger is over;
-- any other detection: only if it happened while the home was armed and the home is still armed.
+- handle them in the order of their counter, like live ones;
+- mark them "delayed" in the history and in notifications;
+- read the sensor's current state when the counter shows that a report is missing.
+
+**A late report shall start an alarm only when:**
+
+- it is leak, smoke, gas or heat: in every mode, unless the sensor has since reported that the danger is over;
+- it is any other detection: only if it happened while the home was armed and the home is still armed.
+
+Otherwise core shall only record it.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -982,14 +1008,25 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Pause detection
 STATEMENT: >>>
-Core shall refuse to pause a smoke or gas sensor. It shall pause or resume any other sensor's detection only with the home security permission or the admin PIN, and shall record who did it and when. Unless the home is disarmed, core shall refuse a pause from the web app without the user's personal code, with error pin.required, and shall notify the users with the home security permission. A paused sensor shall never start an alarm and shall be listed in the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]).
+**Who may pause or resume** a sensor's detection: a user with the home security permission, or the local admin. Core shall record who did it and when.
 
-- When the user chose a pause time, core shall save its end time and resume the sensor then; after a restart or while the sensor is unreachable, as soon as it can.
-- When a sensor has been paused for 24 hours, core shall raise a condition notification with a "Resume" action, and clear it when the sensor is resumed.
-- Core shall never resume a sensor in any other case.
+**Never:** core shall refuse to pause a smoke or gas sensor.
+
+**While the home is not disarmed:**
+
+- core shall refuse a pause from the web app without the user's personal code, with the error pin.required ([LINK: PROTO-LOC-013, PROTO-LOC-013]);
+- core shall tell the users with the home security permission about each pause.
+
+**While a sensor is paused:**
+
+- it shall never start an alarm, but an entry delay or alarm that is already running shall go on;
+- it shall be listed in the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]);
+- after 24 hours, core shall send a condition notification with a "Resume" action, and clear it when the sensor is resumed.
+
+**Resuming by itself:** core shall do this only when the user chose a time for the pause. It shall save the end time and resume the sensor then. If core was off or could not reach the sensor, it shall resume it as soon as it can.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -997,10 +1034,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Calibration
 STATEMENT: >>>
-Core shall show a sensor as "Calibrating" from its report that calibration started until its report that it ended, and shall list it in the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]) meanwhile.
+Core shall show a sensor as "Calibrating" from its report that calibration started until its report that it ended. Meanwhile core shall list it in the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1008,18 +1045,25 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Battery level
 STATEMENT: >>>
-Core shall turn the battery voltage a sensor reports (in mV, [LINK: PROTO-BLE-002, PROTO-BLE-002]) into a level:
+Core shall turn the battery voltage that a sensor reports (in mV, [LINK: PROTO-BLE-002, PROTO-BLE-002]) into a level:
 
-- using a discharge curve for the sensor's battery type, taken from the model table ([LINK: CORE-SNS-012, CORE-SNS-012]), not a straight line;
-- using the lowest reading of each day; the level shall never go up except after a new battery ([LINK: CORE-SNS-008, CORE-SNS-008]), so that cold nights and radio load do not make it jump;
-- recording the level once a day ([LINK: CORE-HST-003, CORE-HST-003]).
+- **Good;**
+- **Low:** about one month left, where the voltage starts to fall fast;
+- **Replace now:** the sensor reports a critically low battery.
 
-When a sensor reports a critically low battery, or its level reaches the start of the curve's knee (about one month left), core shall raise a condition notification "Low battery", send it again once a week, and clear it when the sensor reports a new battery. Users see only Good, Low (from the start of the knee) or Replace now (critically low).
+**How core finds the level:**
+
+- It shall use the discharge curve of the sensor's battery type ([LINK: CORE-SNS-012, CORE-SNS-012]), not a straight line.
+- It shall use the lowest reading of each day.
+- The level shall go up only after a new battery ([LINK: CORE-SNS-008, CORE-SNS-008]), so that a cold night does not make it jump.
+- It shall record the level once a day ([LINK: CORE-HST-003, CORE-HST-003]).
+
+**Notification:** when the level leaves Good, core shall send a condition notification "Low battery", repeat it once a week, and clear it after a new battery.
 <<<
-COMMENT: Low is set at the start of the knee of the discharge curve, not at a fixed percentage.
+COMMENT: Low starts at the knee of the discharge curve, the point where the voltage begins to fall fast, not at a fixed percentage.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-011
@@ -1028,9 +1072,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Battery life estimate
-STATEMENT: Core shall estimate each sensor's remaining battery life from its position on the discharge curve and the trend since the last new battery, and show it only coarsely: "more than 6 months", "a few months" or "less than a month". Until there are enough days of data (for example 14), it shall be shown as "not known yet".
+STATEMENT: >>>
+Core shall estimate how long each sensor's battery will last, from the discharge curve and from how fast the voltage has fallen since the last new battery. It shall show only a rough value:
+
+- "more than 6 months";
+- "a few months";
+- "less than a month";
+- "not known yet", until there are enough days of data (for example 14).
+<<<
 COMMENT: Coarse steps, because lithium cells stay flat for most of their life and then drop fast.
 RELATIONS:
 - TYPE: Parent
@@ -1038,10 +1089,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-008
-STATUS: Draft
+STATUS: Approved
 TITLE: New battery
 STATEMENT: >>>
-Core shall treat a sensor as having a new battery when the sensor reports a restart by power-on ([LINK: PROTO-BLE-006, PROTO-BLE-006]) and then a battery voltage at least 100 mV above its last daily lowest reading. It shall then restart the life estimate, clear "Low battery" and let maintenance mode end once the case is closed ([LINK: CORE-SNS-010, CORE-SNS-010]).
+Core shall know that a sensor has a new battery when both are true:
+
+- the sensor reports a restart by power-on ([LINK: PROTO-BLE-006, PROTO-BLE-006]);
+- its battery voltage is then at least 100 mV above its last daily lowest reading.
+
+Core shall then:
+
+- start the battery life estimate again;
+- clear "Low battery";
+- end maintenance mode, once the case is closed ([LINK: CORE-SNS-010, CORE-SNS-010]).
 <<<
 COMMENT: >>>
 Used by CORE-SNS-006, 007, 009 and 010.
@@ -1055,10 +1115,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Battery guide
 STATEMENT: >>>
-The battery guide for each sensor type (battery type, how to open the case) shall be part of core's software and served to the front end without internet. Its last step shall wait for core to detect a new battery ([LINK: CORE-SNS-008, CORE-SNS-008]).
+The pages of the battery guide are help pages of the front end ([LINK: FRONT-PLT-004, FRONT-PLT-004]). Core shall give the front end what they need:
+
+- the sensor's model and battery type ([LINK: CORE-SNS-012, CORE-SNS-012]);
+- for the last step, the moment core detects a new battery ([LINK: CORE-SNS-008, CORE-SNS-008]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1066,21 +1129,23 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Maintenance mode
 STATEMENT: >>>
-Core shall handle a sensor's maintenance mode as follows:
+**Start:** when the user starts the battery guide or "Move sensor", at the tablet or in the web app. It shall need the home security permission or the admin PIN. Core shall refuse it while the home is armed, also in night mode.
 
-- Start: when the battery guide or "Move sensor" starts, with the home security permission or the admin PIN. Refused while the home is armed, also in night mode.
-- During: tamper and missed check-ins from that sensor cause no warning or alarm.
-- End, whichever comes first:
+**While it lasts:** tamper and missed check-ins from that sensor shall cause no warning or alarm.
 
-  - a new battery is detected ([LINK: CORE-SNS-008, CORE-SNS-008]) and the case is closed again;
-  - after "Move sensor": the sensor was taken out of its mount and is back in place;
-  - the user taps "Done";
-  - 15 minutes have passed (a setting).
+**End,** whichever comes first:
 
-Core shall record in the history who started maintenance mode, when it started and ended, and why it ended. After a move, core shall tell the screen to offer a room change and, for a motion sensor, a walk test ([LINK: CORE-SNS-013, CORE-SNS-013]).
+- a new battery is detected ([LINK: CORE-SNS-008, CORE-SNS-008]) and the case is closed again;
+- after "Move sensor": the sensor was taken out of its mount and is back in place;
+- the user taps "Done";
+- 15 minutes have passed (a setting).
+
+**History:** core shall record who started maintenance mode, when it started and ended, and why it ended.
+
+**After a move:** core shall tell the screen to offer a room change and, for a motion sensor, a walk test ([LINK: CORE-SNS-013, CORE-SNS-013]).
 <<<
 COMMENT: Refused while armed, otherwise maintenance would mute a security sensor's tamper. Ends only after the case is closed, so the open case after a battery change raises no tamper warning.
 RELATIONS:
@@ -1089,9 +1154,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Motion state
-STATEMENT: Core shall show a motion sensor as "Motion" on each detection and as "No motion" after 90 seconds without one, and keep the time of the last motion in memory only. It shall send at most one motion information notification per sensor every 10 minutes, and only when the sensor has motion notifications turned on; detections while armed go to the alarm rules at once and are never limited.
+STATEMENT: >>>
+**State:** core shall show a motion sensor as "Motion" on each detection, and as "No motion" after 90 seconds without one. It shall keep the time of the last motion only in memory.
+
+**Notifications:** core shall send a motion notification only when motion notifications are turned on for that sensor, and at most one per sensor every 10 minutes.
+
+**Alarm:** detections while armed shall go to the alarm rules at once and never be limited.
+<<<
 COMMENT: How motion is recorded: CORE-HST-003.
 RELATIONS:
 - TYPE: Parent
@@ -1103,15 +1174,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Model table
 STATEMENT: >>>
-Core shall ship with a table of supported sensor models, by sensor type and hardware variant:
+Core shall have a table of the supported sensor models, by sensor type and hardware variant:
 
-- for every model: its battery type and discharge curve;
-- for motion sensors: their range and angle.
+- for every model with a battery: its battery type and discharge curve;
+- for motion sensors: their range and angle, and whether the sensitivity can be set.
 
-Core shall offer the sensitivity setting (Low, Normal, High) only where the model supports it, and write it as a device setting ([LINK: CORE-DVC-011, CORE-DVC-011]).
+Core shall offer the sensitivity setting (Low, Normal or High; Normal by default) only where the model supports it, and write it as a device setting ([LINK: CORE-DVC-011, CORE-DVC-011]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1121,15 +1192,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Walk test
 STATEMENT: >>>
 Core shall start a walk test only while the home is disarmed. During the test core shall:
 
-- tell the sensor to report every detection without hold-off and blink on each;
-- pass each detection live to the screen without recording it or sending notifications.
+- tell the sensor to report every detection without hold-off, and to blink on each;
+- pass each detection live to the screen, without recording it or sending notifications.
 
-The test shall end after 3 minutes or when the user stops it. Core shall then set the sensor back to normal; if that fails, core shall do it at the next reconnect.
+**End,** whichever comes first:
+
+- 3 minutes have passed;
+- the user stops the test;
+- someone arms the home.
+
+Core shall then set the sensor back to normal. If that fails, core shall do it at the next reconnect.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1137,10 +1214,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-014
-STATUS: Draft
+STATUS: Approved
 TITLE: Climate readings and limits
 STATEMENT: >>>
-Core shall store climate readings in degrees Celsius; conversion to Fahrenheit is done only on the screens. Core shall compare each reading with its room's limits and raise a condition notification when a limit is crossed, clearing it when the value is back past the limit by the hysteresis of [LINK: CORE-RTN-009, CORE-RTN-009] (0.5 °C, 3 %).
+**Unit:** core shall store climate readings in degrees Celsius. Only the screens convert them to Fahrenheit.
+
+**Limits:** core shall compare each reading with the limits of the sensor's room.
+
+- When a limit is crossed, core shall send a condition notification.
+- Core shall clear it when the value is back past the limit by 0.5 °C or 3 % ([LINK: CORE-RTN-009, CORE-RTN-009]).
+
+**In a new room:** the limit below 5 °C shall be on. The limits above 30 °C and above 70 % humidity shall be filled in but off.
 <<<
 COMMENT: What is recorded: CORE-HST-003.
 RELATIONS:
@@ -1151,17 +1235,24 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-015
-STATUS: Draft
+STATUS: Approved
 TITLE: Safety sensors
 STATEMENT: >>>
-Leak, smoke, gas and heat alarm reports shall go to the alarm rules at once as tier 1 writes, in every mode, and never be batched or limited.
+**Alarm:** core shall pass leak, smoke, gas and heat alarm reports to the alarm rules and save them, both at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1), in every mode. It shall never collect or limit them.
 
-- A test report from a smoke or gas sensor ([LINK: SYS-OSN-013, SYS-OSN-013]) shall be shown and recorded as "Test passed" or "Test failed", and shall not go to the alarm rules.
-- When a leak alarm is silenced, core shall tell every leak sensor that is wet to silence its buzzer.
-- When a leak sensor reports dry again, core shall show it as "Dry" and send the clean-up tip.
-- When a smoke sensor is added, core shall create its monthly test and 10-year replacement reminders, and remove them when the sensor is removed.
+**Test by a person:** a person can test a smoke or gas sensor with the button on it ([LINK: SYS-OSN-013, SYS-OSN-013]). The sensor then sends a test report. Core shall show and record it as "Test passed" or "Test failed". It shall not start an alarm.
+
+**Leak sensor:**
+
+- When a leak alarm is silenced, core shall tell every wet leak sensor to silence its buzzer.
+- When a leak sensor reports dry, core shall show it as "Dry" and send the clean-up tip.
+
+**Smoke sensor:** when one is added, core shall create its monthly test reminder and its 10-year replacement reminder. It shall remove them when the sensor is removed.
 <<<
-COMMENT: Siren muting by the hush button happens in the sensor only.
+COMMENT: >>>
+What the button test does: the sensor checks its detecting part and sounds its siren briefly, so that a person can hear that it works (DEV-OSN-002). The sensor also checks its detecting part by itself once a day, without sound (DEV-SNS-013).
+Siren muting by the hush button happens in the sensor only.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OSN-013
@@ -1176,10 +1267,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-016
-STATUS: Draft
+STATUS: Approved
 TITLE: Gas lock
 STATEMENT: >>>
-While a gas alarm is active, the command pipeline ([LINK: CORE-CTL-001, CORE-CTL-001]) shall refuse every command to a smart plug or relay, from any source, with the reason "gas alarm".
+While a gas alarm is active, core shall refuse every command to a smart plug or relay with the reason "gas alarm": from the tablet, from the web app and from a routine. The check shall be in the command pipeline ([LINK: CORE-CTL-001, CORE-CTL-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1187,14 +1278,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-017
-STATUS: Draft
+STATUS: Approved
 TITLE: Water shut-off
 STATEMENT: >>>
-When a leak alarm starts, core shall close every paired valve through the command pipeline, with the leak alarm as the source.
+**Closing:** when a leak alarm starts, core shall close every paired valve through the command pipeline, with the leak alarm as the source.
 
-- From the start of the leak alarm until every leak sensor reports dry and a user has acknowledged the alarm, core shall refuse a command from a routine to open a valve; silencing the alarm does not end this.
+**A valve that does not answer:** core shall close it as soon as it is back, while the leak alarm is active, unless a person has opened it meanwhile.
+
+**Opening again:**
+
+- Core shall refuse a command from a routine to open a valve until every leak sensor reports dry and a user has acknowledged the alarm. Silencing the alarm is not enough.
 - A person with the switching permission may open a valve at any time.
-- Core shall add the result for each valve (closed or Stuck) to the leak alarm notification ([LINK: SYS-OSN-012, SYS-OSN-012]).
+
+**Result:** core shall add the result for each valve to the leak alarm notification: closed, Stuck or no answer ([LINK: SYS-OSN-012, SYS-OSN-012]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1204,17 +1300,24 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-018
-STATUS: Draft
+STATUS: Approved
 TITLE: Plug, relay and valve
 STATEMENT: >>>
-Smart plugs, relays and valves shall be switched as in [LINK: CORE-DVC-010, CORE-DVC-010].
+Core shall switch smart plugs, relays and valves as in [LINK: CORE-DVC-010, CORE-DVC-010].
 
-**Smart plug and relay:** each shall have a setting that says what it does when mains power comes back: stay off (default for a relay), switch on, or return to its last state (default for a smart plug). Core shall write this setting to the device like any other device setting ([LINK: CORE-DVC-011, CORE-DVC-011]), and the device shall apply it by itself, before core can reach it.
+**After a power cut:** each smart plug and relay shall have a setting for what it does when the power comes back:
+
+- stay off (default for a relay);
+- switch on;
+- return to its last state (default for a smart plug).
+
+Core shall write this setting to the device ([LINK: CORE-DVC-011, CORE-DVC-011]). The device shall apply it by itself, before core can reach it.
 
 **Valve:**
 
-- core shall show a valve as Open, Closed, Moving or Stuck and send a warning to review when it reports Stuck;
-- once a month, at a quiet time (for example 03:00 on the 1st), core shall tell each valve to move a short way and back so it does not seize, and record the result; it shall skip this while a leak alarm is active or while the valve is being switched.
+- Core shall show a valve as Open, Closed, Moving or Stuck, and send a warning to review when it reports Stuck.
+- Once a month, at a quiet time (for example 03:00 on the 1st), core shall tell each valve to move a short way and back, so that it does not get stuck, and record the result.
+- Core shall skip this while a leak alarm is active or while the valve is being switched.
 <<<
 COMMENT: Core starts the monthly exercise, because the valve has no real clock.
 RELATIONS:
@@ -1227,21 +1330,31 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-019
-STATUS: Draft
+STATUS: Approved
 TITLE: Contact sensor
-STATEMENT: Core shall store whether a contact sensor is on a door or a window (chosen when it is added) in its device record, and pass every opening to the alarm rules at once.
+STATEMENT: >>>
+- Core shall store in the device record whether a contact sensor is on a door or a window, as chosen when it is added.
+- Core shall show the sensor as "Open" or "Closed".
+- Core shall pass every opening to the alarm rules at once.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OSN-008
 
 [REQUIREMENT]
 UID: CORE-SNS-020
-STATUS: Draft
+STATUS: Approved
 TITLE: Sensor fault
 STATEMENT: >>>
-When a sensor reports a fault, core shall show it as "Faulty", raise a condition notification "Sensor fault" with the advice of [LINK: CUS-SNS-009, CUS-SNS-009], and list the sensor in the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]). Core shall clear all of this when the sensor reports that the fault is gone. A fault shall never start an alarm.
+**When a sensor reports a fault,** core shall:
 
-Core shall record every sensor restart with its reason ([LINK: PROTO-BLE-006, PROTO-BLE-006]). After 3 watchdog restarts of the same sensor within 24 hours, core shall treat it as a fault, until 24 hours have passed without another one.
+- show it as "Faulty";
+- send a condition notification "Sensor fault" with the advice of [LINK: CUS-SNS-009, CUS-SNS-009];
+- list the sensor in the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]).
+
+Core shall clear all of this when the sensor reports that the fault is gone. A fault shall never start an alarm.
+
+**Restarts:** core shall record every sensor restart with its reason ([LINK: PROTO-BLE-006, PROTO-BLE-006]). After 3 restarts within 24 hours because its firmware hung, core shall treat the sensor as faulty, until 24 hours have passed without another one.
 <<<
 RELATIONS:
 - TYPE: Parent
