@@ -575,7 +575,7 @@ TITLE: Writes by importance
 STATEMENT: >>>
 Core shall write data in three tiers:
 
-- **Tier 1, at once,** so that a power cut cannot lose it: arming and disarming, alarms, the control history, device states (such as a plug on or off, or a door open or closed), offline periods, and every change to devices, rooms, users, codes and settings.
+- **Tier 1, at once,** so that a power cut cannot lose it: arming and disarming, alarms, notifications, the control history, device states (such as a plug on or off, or a door open or closed), offline periods, and every change to devices, rooms, users, codes and settings.
 - **Tier 2, every 5 minutes:** readings, motion counts and battery levels. Core shall keep them in memory and write them together.
 - **Tier 3, never:** signal level, last report time and other live values. Core shall build them again after a restart.
 
@@ -1618,18 +1618,21 @@ Core's part of notifications and reminders ([LINK: SYS-NTF, SYS-NTF], [LINK: SYS
 
 [REQUIREMENT]
 UID: CORE-NTF-001
-STATUS: Draft
+STATUS: Approved
 TITLE: One notification service
 STATEMENT: >>>
-Every part of core shall create, update and resolve notifications only through one notification service. A notification shall store data, not text:
+Every part of core shall create, change and resolve notifications only through one notification service.
 
-- kind: alarm, warning to review, condition, request or information ([LINK: SYS-NTF-001, SYS-NTF-001]);
-- event type: what happened, from a fixed list such as motion, door opened, leak, low battery or sensor offline ([LINK: SYS-NTF-004, SYS-NTF-004]);
-- source: the device and its room;
-- values, such as a temperature;
-- time of the event.
+A notification shall store data, not text:
 
-The text shall be built on screen in each user's language.
+- **Kind:** alarm, warning to review, condition, request or information ([LINK: SYS-NTF-001, SYS-NTF-001]).
+- **Event type:** what happened, from a fixed list, such as motion, door opened, leak, low battery or sensor offline ([LINK: SYS-NTF-004, SYS-NTF-004]).
+- **Source:** the device and its room, if there is one.
+- **Values,** such as a temperature.
+- **Time** of the event.
+- **End:** when it ended, and who or what ended it.
+
+The tablet's pages and the web app shall build the text from this data in each user's language.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1645,13 +1648,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-NTF-002
-STATUS: Draft
+STATUS: Approved
 TITLE: No duplicate notifications
 STATEMENT: >>>
-Each notification shall have a key made of its event type and source, such as low battery of sensor 7. With this key:
+Core shall recognise a repeat by its event type and source, such as "low battery, sensor 7".
 
-- a condition, warning or request raised again while it is still open shall update the same entry with a fresh time, not create a new one, and clearing, answering or expiry shall resolve that entry;
-- repeats of an information or alarm notification shall be grouped into one entry with a count and the latest time, until the user has seen it or a new day starts ([LINK: SYS-NTF-008, SYS-NTF-008]); every alarm repeat shall still alert.
+**Condition, warning to review or request:** when it is raised again while still open, core shall give the same entry a new time and not create a second one.
+
+**Information or alarm** ([LINK: SYS-NTF-008, SYS-NTF-008]): core shall group repeats into one entry with a count and the latest time, and keep the time of each one.
+
+- The group shall end when a new day starts, and for each user also when that user has seen it. The next repeat then starts a new entry.
+- Repeats of information shall send no new pop-up.
+- Every new alarm shall send a pop-up and SMS again, also in a group.
 <<<
 COMMENT: Requests update one entry and are never stacked, because one answer settles them.
 RELATIONS:
@@ -1662,19 +1670,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-NTF-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Audience
 STATEMENT: >>>
-When a notification is created, core shall decide who receives it from each user's permissions:
+When core creates a notification, it shall choose the receivers by its kind ([LINK: SYS-NTF-010, SYS-NTF-010]):
 
-- alarms: every user of the home, whatever their role and permissions ([LINK: CUS-NTF-002, CUS-NTF-002]);
-- warnings to review and security events: only users with the home security permission;
-- conditions: OWNERs and MEMBERs, except reminders, and "Tablet is turning off: battery empty", which goes to every user ([LINK: SYS-PWR-006, SYS-PWR-006]);
-- reminders: their chosen audience ([LINK: SYS-RMD-001, SYS-RMD-001]);
-- requests: OWNERs;
-- information: OWNERs and MEMBERs, unless its own requirement names others.
+- **Alarm:** every user of the home.
+- **Warning to review:** users with the home security permission.
+- **Condition:** OWNERs and MEMBERs. "Tablet is turning off: battery empty" goes to every user ([LINK: SYS-PWR-006, SYS-PWR-006]).
+- **Reminder:** its chosen audience ([LINK: SYS-RMD-001, SYS-RMD-001]), except users who turned that reminder off.
+- **Request:** OWNERs.
+- **Information:** OWNERs and MEMBERs, unless its own requirement names others.
 <<<
-COMMENT: GUESTs have all permissions off by default, so they get no warnings to review and no security events. "Tablet offline" comes from the cloud (SYS-ALM-012).
+COMMENT: GUESTs have all permissions off by default, so they get no warnings to review. "Tablet offline" comes from the cloud (SYS-ALM-012).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-010
@@ -1685,10 +1693,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-NTF-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Read state
 STATEMENT: >>>
-Core shall store for each user whether a notification is new, read or deleted from their list. It shall send changes made at the tablet to the cloud and take over changes made in the web app ([LINK: PROTO-CLD-011, PROTO-CLD-011]), so that the tablet and the web app show the same state. While the tablet is offline, they may differ until the next connect.
+Core shall store for each user whether a notification is new, read or deleted from their list. Deleting shall change only that user's list. It shall not end an alarm or resolve anything.
+
+**Same state in both places:** core shall send changes made at the tablet to the cloud and take over changes made in the web app ([LINK: PROTO-CLD-011, PROTO-CLD-011]). While the tablet is offline, the two may differ until the next connect.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1696,10 +1706,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-NTF-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification actions
 STATEMENT: >>>
-A notification action shall run as a normal command through the command pipeline ([LINK: CORE-CTL-001, CORE-CTL-001]), with the user's permissions. The first action shall resolve the notification; a later action on it shall be refused with who already handled it.
+Core shall handle a notification action, such as "Approve", as a normal command ([LINK: CORE-CTL-001, CORE-CTL-001]) with the permissions of the user who takes it.
+
+- **Actions that end it:** "Approve", "Done", "Snooze" or "Acknowledge" shall resolve the notification for everyone.
+- **Actions that do not end it:** "Silence" and "Open guide" shall leave the notification open.
+- **Too late:** when someone has already ended the notification, core shall refuse a later action and say who ended it.
+- **Code:** silencing, acknowledging an alarm and disarming shall need the code ([LINK: SYS-ALM-003, SYS-ALM-003]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1709,12 +1724,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-NTF-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification storage
 STATEMENT: >>>
-Active notifications shall be kept in the config database; alarms and warnings shall be tier 1 writes ([LINK: CORE-HST-002, CORE-HST-002]). Resolved notifications shall move to the history database and expire with it.
-
-Core shall give the notification list in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]), newest first, with active and resolved notifications in one list and only those the current user may see.
+- **When saved:** core shall save every new notification and every change to it at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1).
+- **Open notifications** shall be kept in the config database, but not in the backup.
+- **Resolved notifications and information** shall be kept in the history database and deleted after 90 days.
+- **The list:** core shall give it in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]), newest first, with open and resolved ones together, and only those the current user may see.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1724,15 +1740,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-NTF-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification delivery to the cloud
 STATEMENT: >>>
-Notifications shall be sent to the cloud as messages that must not be lost ([LINK: SYS-IFC-007, SYS-IFC-007]). In addition, core shall:
+Core shall send every notification and every change to it to the cloud through the outbox ([LINK: CORE-CLD-006, CORE-CLD-006]), so that none is lost while offline or in a restart.
 
-- keep unconfirmed notification changes in an outbox stored on disk, so that they survive a restart, not only a reconnect;
-- send the changes of a notification in the order they happened, so that "resolved" never arrives before the notification itself.
-
-The outbox itself is described in [LINK: CORE-CLD-006, CORE-CLD-006].
+The changes of one notification shall be sent in the order they happened, so that "resolved" never arrives before the notification itself.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1744,19 +1757,29 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-NTF-008
-STATUS: Draft
+STATUS: Approved
 TITLE: No stale pop-ups or SMS
-STATEMENT: After an offline period, information notifications older than 1 hour (a setting) shall reach the notification list but shall not send a pop-up or SMS. Alarms shall always send them.
+STATEMENT: >>>
+When the tablet was offline, late notifications shall be handled like this:
+
+- **Information older than 1 hour:** core shall mark it as stale. It shall appear in the notification list, but send no pop-up.
+- **Alarms:** they shall always send a pop-up and SMS, however late.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-008
 
 [REQUIREMENT]
 UID: CORE-NTF-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Reminder scheduler
 STATEMENT: >>>
-Reminders shall use the same scheduler as routines ([LINK: CORE-RTN-007, CORE-RTN-007]), with one difference: a reminder missed while core was not running shall be delivered at start-up, not skipped, unless its calendar event is already over. "Done" shall restart the interval from that day; "Snooze" shall offer fixed choices, such as 1 day or 1 week.
+Reminders shall use the same scheduler as routines ([LINK: CORE-RTN-007, CORE-RTN-007]), with one difference: a reminder missed while core was not running shall be sent at start-up, however late.
+
+- If a calendar event is already over, its reminder shall not be sent.
+- If a repeating item was due several times while core was not running, core shall send one reminder for it, not one for each missed date. For example: "Water the plants" every day, tablet off for 5 days, one reminder.
+
+**"Done"** on a maintenance item shall start its interval again from that day. **"Snooze"** shall offer fixed times, such as 1 day or 1 week.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1766,10 +1789,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-NTF-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Templates and automatic reminders
 STATEMENT: >>>
-Core shall ship the maintenance templates. Adding a smoke sensor shall create its test and replacement reminders ([LINK: SYS-OSN-009, SYS-OSN-009]); removing the sensor shall delete them.
+Core shall include the ready-made maintenance items ([LINK: SYS-RMD-003, SYS-RMD-003]). Users can change them and add their own.
+
+**Smoke sensor** ([LINK: SYS-OSN-009, SYS-OSN-009]): when one is added, core shall create two reminders for it: a test every month and a replacement after 10 years. When the sensor is removed, core shall delete both.
 <<<
 RELATIONS:
 - TYPE: Parent
