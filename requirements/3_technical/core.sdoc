@@ -2613,10 +2613,15 @@ How core itself runs: process and service, local database, logging, flash wear, 
 
 [REQUIREMENT]
 UID: CORE-PLT-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Local database
 STATEMENT: >>>
-Core shall store its data in SQLite on the tablet's built-in flash: one database for the configuration (devices, rooms, users, codes, settings) with full sync, and one for history ([LINK: CORE-HST-001, CORE-HST-001]) with normal sync, both in WAL mode.
+Core shall store its data in two SQLite databases on the tablet's built-in flash:
+
+- **configuration:** devices, rooms, users, codes and settings;
+- **history** ([LINK: CORE-HST-001, CORE-HST-001]).
+
+Both shall use WAL mode with full sync, so that a power cut never loses data that must be saved at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1).
 <<<
 COMMENT: MySQL, PostgreSQL and Redis are not used on the tablet. Write tiers: CORE-HST-002.
 RELATIONS:
@@ -2627,7 +2632,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PLT-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Process and service
 STATEMENT: Core shall run as one Python process (FastAPI + Uvicorn) started by systemd, with its background jobs as tasks inside it.
 COMMENT: house-control-core#5.
@@ -2639,9 +2644,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PLT-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Logs in memory
-STATEMENT: Core shall write its logs to memory (RAM) with rotation, not to flash. Only warnings and errors shall be kept on flash, in a small file with a size limit.
+STATEMENT: >>>
+Core shall write its logs to memory (RAM), not to flash, and overwrite the oldest entries when their space is full.
+
+Only warnings and errors shall also be kept on flash, in at most 10 MB, so that they are still there after a restart.
+<<<
 COMMENT: Logs are a common hidden cause of flash wear.
 RELATIONS:
 - TYPE: Parent
@@ -2649,10 +2658,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PLT-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Flash wear check
 STATEMENT: >>>
-Core shall read the eMMC's own wear indicator once a day and raise a warning to the OWNERs when the flash reaches 80% of its expected life. Core shall send the wear level with the heartbeat ([LINK: CORE-CLD-005, CORE-CLD-005]) for the service operator.
+Core shall read the flash memory's own wear indicator once a day.
+
+- **At 80% of its expected life** or more, core shall send the condition notification "The tablet's memory is wearing out" ([LINK: SYS-NTF-010, SYS-NTF-010]).
+- **For the service operator,** core shall send the wear level with every heartbeat ([LINK: CORE-CLD-005, CORE-CLD-005]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2660,9 +2672,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PLT-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Start-up and recovery
-STATEMENT: Core shall report to systemd that it is alive, so systemd restarts it if it stops or hangs. systemd shall feed the hardware watchdog. At start-up, core shall restore the arming mode and alarm state before it accepts commands.
+STATEMENT: >>>
+**When core stops or hangs:**
+
+- core shall report to systemd regularly that it is alive;
+- without this report, or when core stops, systemd shall start it again, and never give up trying;
+- if systemd or Linux itself hangs, the hardware watchdog shall restart the tablet.
+
+**At every start,** core shall restore the arming state and any alarm ([LINK: CORE-ALM-002, CORE-ALM-002]) before it accepts commands.
+<<<
+COMMENT: By default systemd stops trying after several quick failures; this must be turned off, or the home stays without a guard.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-TAB-008
@@ -2671,9 +2692,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PLT-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Time
-STATEMENT: At start-up, core shall take the time from the battery-backed clock. When online, it shall sync with internet time (NTP) and write the result back to that clock.
+STATEMENT: >>>
+- **At start-up,** the tablet shall take the time from its battery-backed clock.
+- **With internet,** it shall take the time from internet time (NTP).
+- **Without internet,** core shall set the time that the user enters by hand ([LINK: SYS-SET-004, SYS-SET-004]).
+- Every new time shall also be written to the battery-backed clock.
+
+If that clock has lost its time, for example because its battery is empty, core shall go on from the latest time it saved, so that the time never jumps back by years.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-TAB-007
@@ -2682,10 +2710,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PLT-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Stored passwords
 STATEMENT: >>>
-Core shall accept a new Wi-Fi or camera password but never return one: answers shall only say whether a password is set. Core shall leave passwords out of its logs, error messages and backups ([LINK: CORE-CLD-008, CORE-CLD-008]).
+This applies to passwords that the tablet must keep, such as for Wi-Fi and cameras:
+
+- Core shall accept a new password but never return one. Answers shall only say whether a password is set.
+- Core shall leave passwords out of its logs, error messages and backups ([LINK: CORE-CLD-008, CORE-CLD-008]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2693,9 +2724,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PLT-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Network
-STATEMENT: Core shall set up Ethernet and Wi-Fi through NetworkManager, with Ethernet first. NetworkManager shall check the internet every minute and switch to the next network when the check fails.
+STATEMENT: >>>
+Core shall set up Ethernet and Wi-Fi through NetworkManager, the network service of Linux.
+
+- Ethernet shall be used first, then Wi-Fi.
+- NetworkManager shall check every minute whether the connection reaches the internet. If not, it shall switch to the next one.
+- When Ethernet reaches the internet again, it shall switch back.
+<<<
 COMMENT: Later: the mobile modem as the third network (SYS-TAB-006).
 RELATIONS:
 - TYPE: Parent
@@ -2705,20 +2742,34 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PLT-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Display and sound
-STATEMENT: Core shall store the display and sound settings and set the screen brightness and volume through the operating system. When an alarm starts, core shall turn the screen on and set full volume.
+STATEMENT: >>>
+Core shall store the display and sound settings ([LINK: SYS-SET-005, SYS-SET-005]) and set the screen brightness and the volume through the operating system.
+
+**When an alarm starts,** core shall turn the screen on and set full volume. When the alarm sound ends, it shall go back to the user's volume.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-005
 
 [REQUIREMENT]
 UID: CORE-PLT-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Reset button
-STATEMENT: Core shall watch the reset button and start a factory reset without the PIN when it is held for 10 seconds. A shorter press shall do nothing.
+STATEMENT: >>>
+Core shall watch the hidden reset button. When it is held for 10 seconds, core shall do a factory reset without the PIN, in this order:
+
+1. raise tablet tampering ([LINK: CORE-ALM-012, CORE-ALM-012]);
+2. report the reset to the cloud ([LINK: CORE-CLD-007, CORE-CLD-007]);
+3. erase everything ([LINK: SYS-SET-010, SYS-SET-010]).
+
+When it is let go earlier, nothing shall happen.
+<<<
 COMMENT: This reset also counts as tampering (CORE-ALM-012), so that a burglar cannot use the button quietly.
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-010
 - TYPE: Parent
   VALUE: SYS-TAB-011
 
