@@ -336,16 +336,15 @@ The local interface between the tablet screens and core. Remote control from the
 
 [REQUIREMENT]
 UID: PROTO-LOC-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Transport
 STATEMENT: >>>
-- PROTO.1 shall run over a WebSocket served by core at ws://127.0.0.1:8000/proto1, reachable only on the tablet itself. Because the connection never leaves the tablet, it shall not need TLS.
-- Core shall accept a connection only from the front end's own page (the Origin header).
+PROTO.1 shall run over a WebSocket that core serves at ws://127.0.0.1:8000/proto1.
+
+- **Only on the tablet:** nothing outside the tablet shall be able to reach this address. The connection never leaves the tablet, so it needs no encryption (TLS).
+- **Only our own page:** core shall accept a connection only from the front end's page. It shall check this with the Origin header.
 <<<
-COMMENT: >>>
-The Origin check stops any other web page opened on the tablet from talking to core.
-Core today listens on ws://<ip>:8000/ws/sensors, reachable from the network; to be changed.
-<<<
+COMMENT: The Origin check stops any other web page opened on the tablet from talking to core.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-003
@@ -354,29 +353,31 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Who is at the tablet
 STATEMENT: >>>
-Core shall track, separately for each PROTO.1 connection, who is at that screen:
+Core shall know, for each PROTO.1 connection, who is at that screen:
 
-- nobody when the connection opens;
-- then the user who logged in with their name and personal code ([LINK: SYS-OWN-017, SYS-OWN-017]), or the local admin with the admin PIN. A login response shall give that user's role and permissions;
-- a new login shall replace the current user;
-- logout, screen lock or the timeouts of [LINK: SYS-OWN-018, SYS-OWN-018] shall set it back to nobody.
+- **nobody,** when the connection opens;
+- **a user,** after logging in with name and personal code ([LINK: SYS-OWN-017, SYS-OWN-017]);
+- **the local admin,** after logging in with the admin PIN.
 
-Without a user, core shall accept only messages to:
+A new login shall replace the one before. After a logout, a screen lock or the times of [LINK: SYS-OWN-018, SYS-OWN-018], it is nobody again.
 
-- see the home status, the devices and the open notifications of [LINK: SYS-HOM-004, SYS-HOM-004];
+**While nobody is logged in,** core shall accept only messages to:
+
+- see the home status, the devices and the open notifications that [LINK: SYS-HOM-004, SYS-HOM-004] allows;
 - switch lights, plugs and other appliances;
 - start a routine by its button, with a code if it arms the home ([LINK: SYS-RTN-002, SYS-RTN-002]);
-- see the statistics except motion and security history ([LINK: SYS-STA-004, SYS-STA-004]);
-- press the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]);
+- see the statistics, except motion and security history ([LINK: SYS-STA-004, SYS-STA-004]);
+- check the sensors before arming, and use the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]);
+- arm, disarm, silence or acknowledge, because these messages carry a code themselves ([LINK: PROTO-LOC-017, PROTO-LOC-017]);
 - report that the screen is touched or idle ([LINK: PROTO-LOC-021, PROTO-LOC-021]);
 - log in.
 
-Before the admin PIN is set for the first time, core shall accept only the messages of [LINK: PROTO-LOC-027, PROTO-LOC-027].
+Everything else shall need a login: for example pausing sensors, adding or removing devices, editing routines and rooms, the settings and the full notification list.
 
-Everything else shall need a personal code or the admin PIN: for example arming, disarming, silencing or acknowledging an alarm, pausing sensors, adding or removing devices, editing routines and rooms, settings and the notification list.
+**Before the first admin PIN is set,** core shall accept only the messages of [LINK: PROTO-LOC-027, PROTO-LOC-027].
 <<<
 COMMENT: The user is a state of the connection.
 RELATIONS:
@@ -393,9 +394,23 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Permission per message type
-STATEMENT: The schema of each request type shall state what it needs: nothing, a user, a permission (home security, edit devices and rooms) or the admin PIN. Core shall check this for every request and answer permission.denied or pin.required otherwise.
+STATEMENT: >>>
+The schema of each request type shall state what the sender needs:
+
+- nothing;
+- a login;
+- a role, such as OWNER;
+- a permission: home security, or edit devices and rooms;
+- the admin PIN.
+
+Core shall check this for every request and refuse it otherwise:
+
+- with auth.required when nobody is logged in;
+- with permission.denied when the user does not have the right role or permission;
+- with pin.required when a code or the admin PIN is missing.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-005
@@ -404,9 +419,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Message groups
-STATEMENT: Each PROTO.1 message type shall start with the name of its group, such as alarm.arm or device.switch. Each group shall be defined in its own schema file. Groups: session, code, home, device, room, alarm, notification, routine, reminder, stats, settings, member, update, setup, link, camera.
+STATEMENT: >>>
+Each PROTO.1 message type shall start with the name of its group, for example alarm.arm or device.switch. Each group shall have its own schema file.
+
+The groups are:
+
+- **Login and people:** session, code, member;
+- **Home:** state, device, room, alarm, notification, routine, reminder, stats;
+- **Tablet:** settings, update, setup, link.
+<<<
+COMMENT: Later: the group camera, with the cameras.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-001
@@ -415,13 +439,22 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Live state
 STATEMENT: >>>
-- When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, the home's time zone, devices, rooms, active alarms, open notifications, the tablet's own state ([LINK: CORE-HOM-002, CORE-HOM-002]) and the screen's settings ([LINK: PROTO-LOC-022, PROTO-LOC-022]). The notification list is loaded in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]).
-- After that, core shall send only the changes. Each change shall carry a number that goes up by one, counted separately for each connection.
-- If the front end finds a number missing, it shall ask core for the full state again, so the screen never shows outdated data.
-- Every keep-alive message from core shall carry the number of the latest change, so that a lost last change is also noticed.
+**Full state:** core shall send state.full when the front end connects, and again after each login and logout. It shall be one single message with everything that the current user may see:
+
+- the home status and the home's time zone;
+- devices and rooms;
+- active alarms and open notifications (the full list is loaded in batches, [LINK: PROTO-LOC-014, PROTO-LOC-014]);
+- the tablet's own state ([LINK: CORE-HOM-002, CORE-HOM-002]) and the screen's settings ([LINK: PROTO-LOC-022, PROTO-LOC-022]).
+
+**Changes:** after that, core shall send only what changes, as state.changed events. Each shall carry a number that goes up by one, counted separately for each connection.
+
+**Nothing is missed:**
+
+- If the front end finds a number missing, it shall ask for the full state with state.get.
+- Every pong from core shall carry the number of the latest change, so that a lost last change is noticed too.
 <<<
 COMMENT: A hash of the full state was considered and left out.
 RELATIONS:
@@ -430,10 +463,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Local and remote messages
 STATEMENT: >>>
-The schema of each request type shall state whether it may also come remotely, carried over PROTO.2 ([LINK: SYS-CAM-001, SYS-CAM-001]). Requests that need the admin PIN shall be local only. Core shall refuse a local-only request that arrives remotely with permission.denied.
+The schema of each request type shall state whether the request may also come from the web app ([LINK: SYS-CAM-001, SYS-CAM-001]).
+
+- A request that needs the admin PIN shall be possible only at the tablet.
+- Core shall refuse a request from the web app that is possible only at the tablet, with permission.denied.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -443,10 +479,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Several connections
 STATEMENT: >>>
-Core shall accept more than one PROTO.1 connection at a time and send state changes to all of them. Two commands on the same device shall be handled as [LINK: SYS-CTL-005, SYS-CTL-005] states.
+Core shall accept more than one PROTO.1 connection at a time and send every change to all of them, limited to what the user of each may see.
+
+Commands from several screens for the same device shall be carried out in the order they arrive, so the last one wins ([LINK: SYS-CTL-005, SYS-CTL-005]).
 <<<
 COMMENT: >>>
 Example: the tablet screen and a service tool during development.
@@ -458,18 +496,22 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Resume after reconnect
 STATEMENT: >>>
-After a short connection loss, such as a core restart, the front end shall reconnect by itself and show that it is reconnecting. A session token from [LINK: PROTO-LOC-002, PROTO-LOC-002] shall let the user continue without entering the code again, as long as the session has not timed out.
+**When the connection is lost for a short time,** the front end shall connect again by itself and show "Reconnecting" meanwhile.
+
+- It shall send the session token that it got at the login ([LINK: PROTO-LOC-019, PROTO-LOC-019]). If the login time ([LINK: SYS-OWN-018, SYS-OWN-018]) has not run out, the user stays logged in without entering the code again.
+- After a restart of core or of the tablet, old tokens shall not be valid any more, so the user logs in again.
 <<<
+COMMENT: A login lasts only a few minutes, so keeping tokens over a restart is not worth the effort.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-008
 
 [REQUIREMENT]
 UID: PROTO-LOC-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Device and room messages
 STATEMENT: >>>
 PROTO.1 shall have these messages:
@@ -512,7 +554,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Device record
 STATEMENT: In PROTO.1 messages a device shall be described by: id (given by core, never used for another device), type, model, battery type, range and angle (motion sensors), name, room, state, whether the state is reported or assumed (third-party devices), detection on or off, online or offline, battery (Good, Low or Replace now), signal level (1 to 4 bars), last report time and firmware version. Fields that a device type does not have shall be left out.
 COMMENT: Core today stores only id, name, on/off status, description and SN.
@@ -526,7 +568,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Routine messages
 STATEMENT: >>>
 PROTO.1 shall have these routine messages:
@@ -555,7 +597,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Routine record
 STATEMENT: In PROTO.1 messages a routine shall be described by: id (given by core, never reused), name, revision, enabled, triggers, conditions, actions, and its last run (time, trigger and result).
 RELATIONS:
@@ -566,7 +608,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Codes from the web app
 STATEMENT: >>>
 A message from the web app that needs a personal code (disarm, silence, acknowledge, or pause a sensor while the home is not disarmed) or sets a new code (a personal code or a local user's code, [LINK: SYS-OWN-019, SYS-OWN-019]) shall carry the code in a field of its own, marked as secret in its schema. The code travels over the encrypted connections of PROTO.3 and PROTO.2. The cloud shall only pass it on and never store or log it; core shall check it.
@@ -585,15 +627,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-014
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification list in batches
 STATEMENT: >>>
-PROTO.1 shall have a notification.list request that returns one batch of notifications, newest first:
+The screen shall load the notification list in batches, with the request notification.list. A batch is a part of the list, for example 15 notifications ([LINK: SYS-HOM-004, SYS-HOM-004]).
 
-- the request shall carry the batch size and, except for the first batch, the id of the last notification received;
-- the answer shall hold the next older notifications and say whether more are left.
+- **First request:** says only how many notifications the screen wants. Core answers with the newest ones.
+- **Next request,** when the user scrolls to the end: also carries the id of the last notification received. Core answers with the next older ones.
+- **Every answer** shall also say whether older notifications are left.
 
-Without a user, the answer shall hold only the notifications that [LINK: SYS-HOM-004, SYS-HOM-004] allows.
+While nobody is logged in, the answer shall hold only the notifications that [LINK: SYS-HOM-004, SYS-HOM-004] allows.
 <<<
 COMMENT: Asking by the last id, not by a page number, avoids repeated or skipped items when a new notification arrives while the user scrolls.
 RELATIONS:
@@ -602,7 +645,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-015
-STATUS: Draft
+STATUS: Approved
 TITLE: Calendar messages
 STATEMENT: >>>
 PROTO.1 shall have these messages for calendar events and maintenance items:
@@ -631,7 +674,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-016
-STATUS: Draft
+STATUS: Approved
 TITLE: Calendar record
 STATEMENT: >>>
 In PROTO.1 messages a calendar event or maintenance item shall be described by:
@@ -655,7 +698,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-017
-STATUS: Draft
+STATUS: Approved
 TITLE: Arming and alarm messages
 STATEMENT: >>>
 PROTO.1 shall have these messages for arming and alarms:
@@ -695,7 +738,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-018
-STATUS: Draft
+STATUS: Approved
 TITLE: Alarm state and alarm record
 STATEMENT: >>>
 In the live state of PROTO.1, the alarm part shall hold:
@@ -726,7 +769,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-019
-STATUS: Draft
+STATUS: Approved
 TITLE: Login messages
 STATEMENT: >>>
 PROTO.1 shall have these messages for logging in at the tablet:
@@ -738,7 +781,9 @@ PROTO.1 shall have these messages for logging in at the tablet:
 - session.logout: also sent when the screen is locked;
 - session.ended (event): the login has ended, with the reason: logout, no touch, time limit, another login, access ended or code changed.
 
-A local user shall not be able to log in; their code only goes with the messages of [LINK: PROTO-LOC-017, PROTO-LOC-017]. Wrong codes shall be refused as there.
+**Local users** shall not log in. They only enter their code when they arm, disarm or silence, and the code is sent with that message ([LINK: PROTO-LOC-017, PROTO-LOC-017]), or when they change it ([LINK: PROTO-LOC-020, PROTO-LOC-020]). If a local user tries session.login, core shall refuse it with permission.denied.
+
+**Wrong codes** shall be refused as in [LINK: PROTO-LOC-017, PROTO-LOC-017].
 
 All these messages shall be local only ([LINK: PROTO-LOC-006, PROTO-LOC-006]). After a login and after its end, core shall send the full state again ([LINK: PROTO-LOC-005, PROTO-LOC-005]).
 <<<
@@ -753,7 +798,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-020
-STATUS: Draft
+STATUS: Approved
 TITLE: Code messages
 STATEMENT: >>>
 PROTO.1 shall have these messages for setting codes:
@@ -782,7 +827,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-021
-STATUS: Draft
+STATUS: Approved
 TITLE: Settings messages
 STATEMENT: >>>
 PROTO.1 shall have these messages for the tablet's settings:
@@ -831,7 +876,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-022
-STATUS: Draft
+STATUS: Approved
 TITLE: Settings record
 STATEMENT: >>>
 In PROTO.1 messages the settings shall be:
@@ -869,7 +914,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-023
-STATUS: Draft
+STATUS: Approved
 TITLE: Statistics messages
 STATEMENT: >>>
 PROTO.1 shall have two messages for statistics:
@@ -914,7 +959,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-024
-STATUS: Draft
+STATUS: Approved
 TITLE: Device settings messages
 STATEMENT: >>>
 PROTO.1 shall have these messages for a device's settings:
@@ -973,7 +1018,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-025
-STATUS: Draft
+STATUS: Approved
 TITLE: User messages
 STATEMENT: >>>
 PROTO.1 shall have these messages for the people of the home.
@@ -1009,7 +1054,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-026
-STATUS: Draft
+STATUS: Approved
 TITLE: Update messages
 STATEMENT: >>>
 PROTO.1 shall have these messages for updates:
@@ -1052,7 +1097,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-027
-STATUS: Draft
+STATUS: Approved
 TITLE: First setup messages
 STATEMENT: >>>
 PROTO.1 shall have these messages for the first setup:
@@ -1083,7 +1128,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-028
-STATUS: Draft
+STATUS: Approved
 TITLE: Account link messages
 STATEMENT: >>>
 PROTO.1 shall have these messages for linking a cloud account, also used to unlock and to restore ([LINK: CORE-CLD-002, CORE-CLD-002]):
