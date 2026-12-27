@@ -141,10 +141,10 @@ When a user of the tablet sends alarm.panic and the tablet is offline, or does n
 
 - send all users of the tablet an alarm notification "Panic button pressed", with who pressed it and when, and the note that the siren at home may not have sounded;
 - tell the web app that the alarm was sent without the tablet;
-- tell the tablet at its next connect, so that core records the panic alarm without starting the siren;
+- tell the tablet at its next connect ([LINK: PROTO-CLD-016, PROTO-CLD-016]), so that core records the panic alarm without starting the siren;
 - keep the alarm open until it is acknowledged, in the same way as "Tablet stopped reporting while armed" ([LINK: CLOUD-ALM-001, CLOUD-ALM-001]).
 <<<
-COMMENT: Open: the PROTO.2 message that tells the tablet about it. After a missing answer the tablet may have started the alarm too; two notifications are better than none.
+COMMENT: After a missing answer the tablet may have started the alarm too; two notifications are better than none.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-008
@@ -168,7 +168,7 @@ STATEMENT: >>>
 The cloud shall take notifications and their changes (new, read, deleted, resolved, action taken) from the tablet's outbox ([LINK: CORE-CLD-006, CORE-CLD-006]):
 
 - confirm each message only after storing it;
-- act on each message ID once;
+- act on each notification and each change of it only once, even if it arrives twice: it compares them with the stored notifications ([LINK: PROTO-COM-003, PROTO-COM-003]);
 - keep each tablet's notification list in step with the tablet;
 - delete notifications older than 90 days.
 <<<
@@ -661,7 +661,7 @@ UID: CLOUD-CLD-005
 STATUS: Draft
 TITLE: Reset report
 STATEMENT: >>>
-A reset report is the tablet's signed message, sent just before a factory reset or at the next connect after it, saying whether the reset was with or without the admin PIN ([LINK: CORE-CLD-007, CORE-CLD-007]). The cloud shall check a reset report's signature with the tablet's public key, confirm it, act on each report once, and then unlink the tablet (with the PIN) or lock it (without), and notify the users. Alarms kept through the reset are handled first.
+A reset report is the tablet's signed message, sent just before a factory reset or at the next connect after it, saying whether the reset was with or without the admin PIN ([LINK: CORE-CLD-007, CORE-CLD-007]). The cloud shall check a reset report's signature with the tablet's public key, confirm it, act on each report once (it keeps the id of the last report with the tablet), and then unlink the tablet (with the PIN) or lock it (without), and notify the users. Alarms kept through the reset are handled first.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -835,6 +835,7 @@ STATEMENT: >>>
 - Reachable only from allowed addresses or through a VPN, never from the open internet.
 - Only the fixed actions of [LINK: SYS-ADM-001, SYS-ADM-001], each its own API call; no general data editor and no login as a user.
 - Shows only what those actions need, never home data.
+- Part of the cloud: its requests are described in one OpenAPI file in the cloud repository, not in the protocol files (PROTO.1 to PROTO.5).
 <<<
 RELATIONS:
 - TYPE: Parent

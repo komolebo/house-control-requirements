@@ -1503,6 +1503,25 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-HOM-007
 
+[REQUIREMENT]
+UID: PROTO-CLD-016
+STATUS: Draft
+TITLE: Panic alarm while the tablet was offline
+STATEMENT: >>>
+When the cloud has raised a panic alarm without the tablet ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]), it shall tell core at the next connect with notification.panic (acknowledged event, cloud to core). It shall hold:
+
+- the id of the cloud's notification, so that both use the same one and acknowledging it ends it in both places;
+- the id of the web app's alarm.panic request. Core keeps this id with each panic alarm it records, so it does not record the same one twice if it did get the request;
+- who started the alarm, by account ID, and when.
+
+Core shall record it without sounding the siren ([LINK: CORE-ALM-013, CORE-ALM-013]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-008
+- TYPE: Parent
+  VALUE: SYS-IFC-007
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -1516,15 +1535,13 @@ The web app's only interface to the cloud. The cloud's side is in [LINK: CLOUD-A
 
 [REQUIREMENT]
 UID: PROTO-WEB-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Transport
 STATEMENT: >>>
 PROTO.3 shall have two parts, both encrypted ([LINK: CLOUD-PLT-002, CLOUD-PLT-002]):
 
-- HTTPS requests for what a browser can do only that way: login, registration, email links, Google sign-in and uploading a picture ([LINK: PROTO-WEB-002, PROTO-WEB-002]);
-- one WSS connection, opened by the web app after login, for everything else.
-
-The cloud's addresses for the web app, on port 443, shall be https://app.<domain>/api for the requests and wss://app.<domain>/proto3 for the connection.
+- **HTTPS requests** for what a browser can do only that way: login, registration, email links, Google sign-in and uploading a picture ([LINK: PROTO-WEB-002, PROTO-WEB-002]). Address: https://app.<domain>/api, port 443.
+- **One encrypted WebSocket (WSS)** for everything else, opened by the web app after login. Address: wss://app.<domain>/proto3, port 443.
 
 The admin console shall not use PROTO.3 ([LINK: CLOUD-ADM-001, CLOUD-ADM-001]).
 <<<
@@ -1536,21 +1553,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-WEB-002
-STATUS: Draft
+STATUS: Approved
 TITLE: HTTPS requests
 STATEMENT: >>>
 PROTO.3 shall have these HTTPS requests:
 
-- register, and accept the terms;
-- log in with a password or Google, and the second login step;
-- renew the access token, with the refresh token in its cookie ([LINK: CLOUD-ACC-004, CLOUD-ACC-004]);
-- log out;
-- ask for a password reset, and set a new password;
-- use a link from an email: verify an email address or open an invite;
-- confirm who the user is ([LINK: PROTO-WEB-012, PROTO-WEB-012]);
-- upload or load a picture ([LINK: CLOUD-ACC-001, CLOUD-ACC-001]).
+- **Account:** register and accept the terms; ask for a password reset; set a new password.
+- **Login:** log in with a password or Google, the second login step, and log out.
+- **Access token:** get a new one with the refresh token in the cookie ([LINK: CLOUD-ACC-004, CLOUD-ACC-004]).
+- **Links from emails:** verify an email address, have that email sent again, or open an invite.
+- **Fresh confirmation:** confirm who the user is ([LINK: PROTO-WEB-012, PROTO-WEB-012]).
+- **Pictures:** upload or load one ([LINK: CLOUD-ACC-001, CLOUD-ACC-001]).
 
-Requests and answers shall be JSON, except pictures, with the same error codes as messages ([LINK: PROTO-COM-006, PROTO-COM-006]). Passwords, codes and tokens shall be sent only in the request body or the cookie, never in the address. The token of an email link is the exception: the web app takes it from the link and sends it in the body.
+**Format:** requests and answers shall be JSON, except pictures, with the same error codes as messages ([LINK: PROTO-COM-006, PROTO-COM-006]).
+
+**Nothing secret in the address:** passwords, codes and tokens shall be sent only in the request body or the cookie. An email link has its token in the address, because a link cannot work otherwise. The web app takes it from there and sends it in the body.
 <<<
 COMMENT: Addresses end up in logs and in the browser history.
 RELATIONS:
@@ -1569,14 +1586,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-WEB-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Opening the connection
 STATEMENT: >>>
-1. The cloud shall accept a WSS connection only from the web app's own address (the Origin header).
-2. Right after the handshake ([LINK: PROTO-COM-004, PROTO-COM-004]), the web app shall send session.open with its access token.
-3. The cloud shall answer ok, or auth.required and close.
+1. The web app opens the connection. The cloud shall accept it only from the web app's own address (the Origin header).
+2. Right after the handshake ([LINK: PROTO-COM-004, PROTO-COM-004]), the web app sends session.open with its access token.
+3. The cloud answers ok, or auth.required and closes the connection.
 
-No other message shall be accepted before ok.
+Before ok, no other message shall be accepted.
 <<<
 COMMENT: The Origin check stops another website from opening a connection in the user's browser.
 RELATIONS:
@@ -1587,11 +1604,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-WEB-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Session on an open connection
 STATEMENT: >>>
-- Before its access token expires, the web app shall get a new one over HTTPS and send it as session.renew; the connection stays open. The cloud shall close a connection whose token has expired.
-- When the session ends, for example by logout, a password change or from another device, the cloud shall send session.ended with the reason and close its connections at once, without waiting for the token to expire.
+**Access token about to expire:** the web app shall get a new one over HTTPS and send it as session.renew (request). The connection stays open. The cloud shall close a connection whose token has expired.
+
+**Login session ends,** for example by logout, a password change, or from another device: the cloud shall send session.ended (event) with the reason and close the connections of that login session at once. It shall not wait for the token to expire.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1603,22 +1621,22 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-WEB-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Message groups
 STATEMENT: >>>
-PROTO.3 message types shall be grouped as PROTO.1's ([LINK: PROTO-LOC-004, PROTO-LOC-004]). Groups:
+PROTO.3 message types shall be named by group, as in PROTO.1 ([LINK: PROTO-LOC-004, PROTO-LOC-004]). The groups are:
 
-- session: opening, renewing and ending;
-- account: profile, contacts, security and the user's sessions;
-- tablet: tablet list, linking, backups and release;
-- remote: PROTO.1 requests to a tablet;
-- state: live state of the tablets;
-- member: members of a tablet;
-- invite: invites sent and received;
-- notification: notification list and actions;
-- popup: this browser's address for pop-ups.
+- **session:** opening, renewing and ending;
+- **account:** profile, contacts, security and the user's login sessions;
+- **tablet:** tablet list, linking, backups and release;
+- **remote:** PROTO.1 requests to a tablet;
+- **state:** live state of the tablets;
+- **member:** members of a tablet;
+- **invite:** invites sent and received;
+- **notification:** notification list and actions;
+- **popup:** this browser's address for pop-ups.
 
-The schema of each request type shall state what it needs: a session, a role or permission on the tablet, or a fresh confirmation ([LINK: PROTO-WEB-012, PROTO-WEB-012]).
+The schema of each request shall say what it needs: a login, a role or permission on the tablet, or a fresh confirmation ([LINK: PROTO-WEB-012, PROTO-WEB-012]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1628,10 +1646,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-WEB-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Several tablets
 STATEMENT: >>>
-One connection shall serve all tablets of the user. Each message about a tablet shall carry its SN. The cloud shall answer not.found for a tablet where the user is not an active member, the same as for an SN that does not exist ([LINK: CLOUD-CTL-002, CLOUD-CTL-002]).
+One connection shall serve all tablets of the user. Each message about a tablet shall carry its SN.
+
+The cloud shall answer not.found when the user is not an active member of that tablet, the same as for an SN that does not exist ([LINK: CLOUD-CTL-002, CLOUD-CTL-002]).
 <<<
 COMMENT: The same answer in both cases, so that nobody can find out which SNs exist. Adding, restoring and unlocking a tablet have their own checks (PROTO-WEB-007).
 RELATIONS:
@@ -1642,7 +1662,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-WEB-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablets and linking
 STATEMENT: >>>
 Requests from the web app, who may send them, and whether they need the password again (a fresh confirmation, [LINK: PROTO-WEB-012, PROTO-WEB-012]):
@@ -1713,14 +1733,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-WEB-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Remote messages
 STATEMENT: >>>
-- remote.request shall carry the tablet's SN and a PROTO.1 request; the cloud passes it on unchanged ([LINK: CLOUD-CTL-001, CLOUD-CTL-001], [LINK: PROTO-CLD-007, PROTO-CLD-007]) and answers with core's PROTO.1 response, unchanged.
-- When the tablet is offline, the cloud shall answer tablet.offline at once ([LINK: CLOUD-CTL-004, CLOUD-CTL-004]).
-- When the tablet does not answer within 10 seconds, the cloud shall answer timeout.
-- alarm.panic is the exception to the two rules above: the cloud shall raise the alarm itself ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]) and answer that it was sent without the tablet.
-- Neither the web app nor the cloud shall resend a remote request by itself, except one that only reads ([LINK: PROTO-COM-003, PROTO-COM-003]).
+Requests to a tablet shall go through the cloud as remote.request (request, web app to cloud). It shall hold the tablet's SN and a PROTO.1 request.
+
+- **Normal case:** the cloud passes the PROTO.1 request on unchanged ([LINK: CLOUD-CTL-001, CLOUD-CTL-001], [LINK: PROTO-CLD-007, PROTO-CLD-007]) and answers with core's PROTO.1 response, unchanged.
+- **Tablet offline:** the cloud shall answer tablet.offline at once ([LINK: CLOUD-CTL-004, CLOUD-CTL-004]).
+- **No answer from the tablet within 10 seconds:** the cloud shall answer timeout.
+- **Panic button (alarm.panic):** in both of these cases the cloud shall raise the alarm itself ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]) and answer that it was sent without the tablet.
+
+Neither the web app nor the cloud shall send a remote request again by itself, except one that only reads ([LINK: PROTO-COM-003, PROTO-COM-003]).
 <<<
 COMMENT: After a timeout the command may still have been done; the live state shows it.
 RELATIONS:
@@ -1735,13 +1758,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-WEB-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Live state
 STATEMENT: >>>
-- After session.open, the cloud shall send state.full for each of the user's tablets: the latest state it has, with its time, limited to what the user may see. When a newer one arrives from the tablet ([LINK: PROTO-CLD-008, PROTO-CLD-008]), the cloud shall send it too.
-- After that it shall send state.changed events. The cloud shall number them itself for each connection and tablet, going up by one.
-- If the web app finds a number missing, it shall ask for the full state with state.get.
-- When the user's permissions on a tablet change, the cloud shall send its state.full again.
+The state always comes from core. Core sends it to the cloud ([LINK: PROTO-CLD-008, PROTO-CLD-008]), and the cloud passes it on to the web apps:
+
+**Full state:** after session.open, the cloud shall send state.full (event) for each of the user's tablets. It holds the latest state the cloud has, with its time, but only what this user may see. The cloud shall send it again:
+
+- when a newer full state arrives from the tablet ([LINK: PROTO-CLD-008, PROTO-CLD-008]);
+- when the user's permissions on that tablet change.
+
+**Changes:** after that, the cloud shall send only what changes, as state.changed (event). The cloud shall number these itself, for each connection and tablet, going up by one.
+
+**Nothing is missed:** if the web app finds a number missing, it shall ask the cloud for the full state with state.get (request).
 <<<
 COMMENT: Core's own numbers (PROTO-CLD-008) cannot be passed on: the cloud leaves out what the user may not see, which would look like missing messages.
 RELATIONS:
@@ -1752,7 +1781,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-WEB-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Members and invites
 STATEMENT: >>>
 Requests from the web app, who may send them, and whether they need the admin PIN holder's approval on the tablet ([LINK: CLOUD-OWN-004, CLOUD-OWN-004]):
@@ -1794,23 +1823,25 @@ Requests from the web app, who may send them, and whether they need the admin PI
      - The invited person
      - Only to accept as a new OWNER
 
-The end of access is a UTC time, for a GUEST only. The cloud shall refuse a time in the past. It is not the expiry of the invite, which the cloud sets itself ([LINK: CLOUD-OWN-003, CLOUD-OWN-003]).
+**End of access** (GUEST only):
 
-invite.create shall need a fresh confirmation ([LINK: PROTO-WEB-012, PROTO-WEB-012]), and so shall member.change when it gives someone more: a higher role, another permission or a later end of access. Taking rights away shall not need it.
+- It shall be a UTC time. The cloud shall refuse a time in the past.
+- It is not the expiry of the invite, which the cloud sets itself ([LINK: CLOUD-OWN-003, CLOUD-OWN-003]).
+- A GUEST whose access has ended shall stay in member.list for 30 days, marked "Access ended" and only for OWNERs. An OWNER may set a new end with member.change ([LINK: SYS-OWN-013, SYS-OWN-013]).
 
-The cloud shall answer member.change with name.taken when the name in this home is already shown for another member ([LINK: SYS-OWN-020, SYS-OWN-020]).
+**Fresh confirmation** ([LINK: PROTO-WEB-012, PROTO-WEB-012]):
 
-The last OWNER shall not be able to give themselves another role; they can only leave the tablet.
+- invite.create shall always need it;
+- member.change shall need it only to give someone more: a higher role, another permission or a later end of access.
 
-When a request needs the approval:
+**Other rules:**
 
-- the cloud shall answer at once with the status "waiting for approval" and change nothing yet;
-- member.list (for an OWNER) and invite.list shall show this status until the tablet answers;
-- the cloud shall then send the result, approved or declined, in member.changed or invite.changed.
+- The answer to invite.create shall never show whether the email has an account ([LINK: SYS-OWN-006, SYS-OWN-006]).
+- When the name in this home is already shown for another member, the cloud shall refuse member.change with name.taken ([LINK: SYS-OWN-020, SYS-OWN-020]).
+- The last OWNER shall not be able to give themselves another role. They can only leave the tablet.
+- Local users are not in these messages: the web app reads and changes them on the tablet with remote messages ([LINK: SYS-OWN-019, SYS-OWN-019]).
 
-The cloud shall send member.changed and invite.changed to the users they concern, also for changes without an approval.
-
-Local users are not in these messages: the web app reads and changes them on the tablet with remote messages ([LINK: SYS-OWN-019, SYS-OWN-019]).
+**Events from the cloud:** member.changed and invite.changed, after every change, to the users it concerns.
 <<<
 COMMENT: The confirmation stops someone with an OWNER's unlocked phone from inviting themselves and then disarming the home.
 RELATIONS:
@@ -1823,34 +1854,54 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-010
 - TYPE: Parent
+  VALUE: SYS-OWN-013
+- TYPE: Parent
   VALUE: SYS-OWN-019
 - TYPE: Parent
   VALUE: SYS-OWN-020
 - TYPE: Parent
-  VALUE: SYS-ACC-021
-- TYPE: Parent
   VALUE: SYS-OWN-021
 
 [REQUIREMENT]
+UID: PROTO-WEB-014
+STATUS: Approved
+TITLE: Changes that wait for the tablet
+STATEMENT: >>>
+Some requests of [LINK: PROTO-WEB-010, PROTO-WEB-010] need a yes at the tablet, with the admin PIN ([LINK: CLOUD-OWN-004, CLOUD-OWN-004]). For them:
+
+1. The cloud answers at once with the status "waiting for approval" and changes nothing yet.
+2. Until the tablet answers, member.list (for an OWNER) and invite.list show this status.
+3. When the tablet answers, the cloud makes the change or drops it. It sends the result, approved or declined, in member.changed or invite.changed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-021
+- TYPE: Parent
+  VALUE: SYS-OWN-003
+- TYPE: Parent
+  VALUE: SYS-OWN-010
+
+[REQUIREMENT]
 UID: PROTO-WEB-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Notifications
 STATEMENT: >>>
-Requests from the web app, sent by any logged-in user for their own notifications:
+**Requests from the web app,** sent by any logged-in user for their own notifications:
 
-- notification.list: in pages of 50, newest first, for one tablet or all, and only the open ones if asked;
-- notification.seen: the list was opened;
-- notification.delete: one or all, only from this user's list;
-- notification.action: the user takes an action in the web app, only if their permissions allow it, with a personal code where needed ([LINK: PROTO-LOC-013, PROTO-LOC-013]); the cloud passes it to the tablet ([LINK: CLOUD-NTF-005, CLOUD-NTF-005]);
-- popup.register: this browser's address for pop-ups, sent after each login and whenever it changes, once the user allows pop-ups in the browser ([LINK: CLOUD-NTF-003, CLOUD-NTF-003]).
+- **notification.list:** 50 at a time, newest first, for one tablet or all, and only the open ones if asked. The next request carries the id of the last notification received, as in [LINK: PROTO-LOC-014, PROTO-LOC-014].
+- **notification.seen:** the user has opened the list.
+- **notification.delete:** remove one or all from this user's own list.
+- **notification.action:** the notification's id and the chosen action, only if the user's permissions allow it, with a personal code where needed ([LINK: PROTO-LOC-013, PROTO-LOC-013]). The cloud passes it to the tablet ([LINK: CLOUD-NTF-005, CLOUD-NTF-005]). For an alarm that only the cloud knows, the cloud has the tablet check the code ([LINK: PROTO-CLD-011, PROTO-CLD-011]).
+- **popup.register:** this browser's address for pop-ups, sent after each login and whenever it changes, once the user has allowed pop-ups ([LINK: CLOUD-NTF-003, CLOUD-NTF-003]). When the login session ends, the cloud shall delete the address, so the pop-ups stop.
 
-Events from the cloud: notification.new and notification.changed (seen, deleted, resolved or action taken, in the web app or on the tablet).
+**Events from the cloud:**
 
-The cloud shall pass notification.seen and notification.delete on to the tablet ([LINK: PROTO-CLD-011, PROTO-CLD-011]), so that both show the same list.
+- **notification.new:** a new notification.
+- **notification.changed:** seen, deleted, resolved or action taken, in the web app or on the tablet.
 
-The cloud shall not resend these events. After a reconnect the web app shall load the list again.
+The cloud shall not send these events again. After a reconnect the web app shall load the list again.
 
-When a session ends, the cloud shall delete that browser's address, so its pop-ups stop.
+**Same list on the tablet:** the cloud shall pass notification.seen and notification.delete on to the tablet ([LINK: PROTO-CLD-011, PROTO-CLD-011]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1864,42 +1915,70 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-WEB-012
-STATUS: Draft
-TITLE: Account
+STATUS: Approved
+TITLE: Fresh confirmation
 STATEMENT: >>>
-Requests from the web app:
+Some requests are so sensitive that being logged in is not enough: the user shall first confirm again who they are.
 
-- account.get and account.update: name, picture, language, theme and SMS alarms;
-- account.contact (group): add, verify or remove an email or phone number;
-- account.password: set a new password;
-- account.two-step (group): turn the second login step on or off;
-- account.sessions (group): list the user's sessions and end one or all others;
-- account.delete and account.delete.cancel.
+**These requests need it:**
 
-A group stands for several messages; its schema shall define them.
+- changing contacts, the password or the second login step, and deleting the account ([LINK: PROTO-WEB-015, PROTO-WEB-015]);
+- restoring a home onto a new tablet, releasing a tablet, leaving it as the last OWNER, and renewing its recovery code ([LINK: PROTO-WEB-007, PROTO-WEB-007]);
+- inviting a person, and giving someone more rights ([LINK: PROTO-WEB-010, PROTO-WEB-010]);
+- setting a personal code or a local user's code ([LINK: PROTO-LOC-013, PROTO-LOC-013]). The cloud checks the confirmation before it passes the message on.
 
-Event from the cloud: account.changed, to the user's other open web apps when the account changes.
+**How it works:**
 
-These shall need a fresh confirmation:
-
-- changing contacts, the password or the second login step;
-- deleting the account;
-- restoring a home onto a new tablet, releasing a tablet, leaving it as the last OWNER and renewing its recovery code ([LINK: PROTO-WEB-007, PROTO-WEB-007]);
-- inviting a person and giving someone more rights ([LINK: PROTO-WEB-010, PROTO-WEB-010]);
-- setting a personal code or a local user's code ([LINK: PROTO-LOC-013, PROTO-LOC-013]); the cloud checks the confirmation before it passes the message on.
-
-A fresh confirmation is the password, or a new Google login, sent over HTTPS ([LINK: PROTO-WEB-002, PROTO-WEB-002]) and valid for this session for 5 minutes. Without it the cloud shall answer confirm.required. After 5 wrong passwords in a row the cloud shall end the session ([LINK: SYS-ACC-010, SYS-ACC-010]).
-
-A frozen account shall accept only account.get and account.delete.cancel ([LINK: SYS-ACC-014, SYS-ACC-014]).
+- The user enters the password or logs in with Google again. The web app sends this over HTTPS ([LINK: PROTO-WEB-002, PROTO-WEB-002]).
+- It is then valid for 5 minutes, only for this login session.
+- Without it, the cloud shall refuse the request with confirm.required.
+- After 5 wrong passwords in a row, the cloud shall end the login session ([LINK: SYS-ACC-010, SYS-ACC-010]).
 <<<
 COMMENT: The fresh confirmation stops someone with an unlocked phone or browser from taking over the account or moving the home to their own tablet.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-004
 - TYPE: Parent
-  VALUE: SYS-ACC-011
+  VALUE: SYS-ACC-010
 - TYPE: Parent
   VALUE: SYS-ACC-013
+- TYPE: Parent
+  VALUE: SYS-ACC-034
+- TYPE: Parent
+  VALUE: SYS-SET-009
+- TYPE: Parent
+  VALUE: SYS-SET-013
+- TYPE: Parent
+  VALUE: SYS-OWN-017
+- TYPE: Parent
+  VALUE: SYS-OWN-019
+
+[REQUIREMENT]
+UID: PROTO-WEB-015
+STATUS: Approved
+TITLE: Account
+STATEMENT: >>>
+**Requests from the web app:**
+
+- **account.get** and **account.update:** name, picture, language, theme and SMS alarms;
+- **account.contact** (group): add, verify or remove an email or phone number;
+- **account.password:** set a new password;
+- **account.two-step** (group): turn the second login step on or off;
+- **account.sessions** (group): list the user's login sessions, and end one, all others or all;
+- **account.delete** and **account.delete.cancel**.
+
+A group stands for several messages, which its schema shall define.
+
+**Event from the cloud:** account.changed, to the user's other open web apps when the account changes.
+
+**A frozen account** shall accept only account.get and account.delete.cancel ([LINK: SYS-ACC-014, SYS-ACC-014]).
+<<<
+COMMENT: Later: the second login step (SYS-ACC-011).
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-008
+- TYPE: Parent
+  VALUE: SYS-ACC-011
 - TYPE: Parent
   VALUE: SYS-ACC-014
 - TYPE: Parent
@@ -1913,10 +1992,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-WEB-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Outdated web app
 STATEMENT: >>>
-When the cloud no longer supports the web app's version of PROTO.3 ([LINK: PROTO-COM-005, PROTO-COM-005]), it shall refuse the handshake with version.unsupported ([LINK: PROTO-COM-004, PROTO-COM-004]). The web app shall then reload itself once to get the current version, and if that does not help, ask the user to reload.
+When the cloud no longer supports the web app's version of PROTO.3 ([LINK: PROTO-COM-005, PROTO-COM-005]):
+
+1. The cloud refuses the handshake with version.unsupported ([LINK: PROTO-COM-004, PROTO-COM-004]).
+2. The web app reloads itself once, to get the current version.
+3. If that does not help, it asks the user to reload.
 <<<
 COMMENT: The web app comes from the cloud, so a reload always updates it; a page left open for weeks is the usual case.
 RELATIONS:
