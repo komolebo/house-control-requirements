@@ -215,7 +215,7 @@ TITLE: Weather
 STATEMENT: >>>
 When turned on, the tablet shall get the weather forecast through the cloud: the cloud fetches it from a weather service and passes it to the tablet, so the weather service never sees the home and its key stays in the cloud.
 
-- The weather shall be off by default and hidden when the cloud is not reachable.
+- The weather shall be off by default. Without the cloud, the tablet shall show the last forecast for up to 3 hours, then hide it.
 - When the user turns the weather on, the cloud shall suggest a city estimated from the tablet's internet address, and the user shall confirm or change it.
 - On a tablet that is not linked, turning it on shall say that it needs an account and offer to link one.
 <<<

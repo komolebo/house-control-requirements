@@ -2038,24 +2038,26 @@ Core's part of the connection to the cloud ([LINK: SYS-SET, SYS-SET], [LINK: SYS
 
 [REQUIREMENT]
 UID: CORE-CLD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Cloud connection
 STATEMENT: >>>
-Core shall keep one outgoing, encrypted PROTO.2 connection to the cloud:
+Core shall keep one encrypted PROTO.2 connection to the cloud.
 
-- opened by core at start-up, over whichever network is active ([LINK: SYS-SET-003, SYS-SET-003]); nothing shall connect to the tablet from outside;
-- to the cloud address of the tablet's environment ([LINK: SYS-ADM-004, SYS-ADM-004]), which the user cannot change;
-- on every connect, also a reconnect, core proves the tablet's SN with its identity key ([LINK: SYS-TAB-012, SYS-TAB-012]):
+**Opening it:**
 
-  1. in production, the private key is made in the tablet's secure hardware and never leaves it; the cloud stores the matching public key with the tablet's SN;
-  2. the cloud sends a new random challenge;
-  3. the secure hardware signs it, and core sends the signature back;
-  4. the cloud checks the signature with the stored public key;
+- Core shall open it at start-up, over the network that is active ([LINK: SYS-SET-003, SYS-SET-003]). Nothing shall connect to the tablet from outside.
+- The cloud address shall be fixed by the tablet's environment, test or production ([LINK: SYS-ADM-004, SYS-ADM-004]). The user cannot change it.
 
-- the cloud proves its own identity with its certificate;
-- when the connection is lost, core reconnects by itself, waiting longer between attempts, up to about 5 minutes, with a small random spread.
+**Both sides prove who they are, on every connect:**
 
-An unlinked or locked tablet shall connect only for linking and the lock check ([LINK: CORE-CLD-003, CORE-CLD-003]). It sends only the proof of its SN and its software version, never home data.
+1. The cloud shows its certificate, and core checks it.
+2. The cloud sends a new random number.
+3. The tablet's secure hardware signs it with the identity key ([LINK: SYS-TAB-012, SYS-TAB-012]), and core sends the signature back.
+4. The cloud checks the signature with the public key it has for this SN since production.
+
+**When the connection is lost,** core shall connect again by itself, waiting longer after each failed try, up to 5 minutes ([LINK: PROTO-COM-010, PROTO-COM-010]). When the tablet's network comes back or changes, core shall try at once.
+
+**A tablet that is not linked, or is locked,** shall use the connection only for linking, unlocking, the link state and its software versions. It shall never send home data.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2073,28 +2075,28 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Linking
 STATEMENT: >>>
-The first account shall be linked as in [LINK: SYS-OWN-005, SYS-OWN-005], in these steps:
+Core shall link the first account ([LINK: SYS-OWN-005, SYS-OWN-005]) in these steps:
 
-1. At the tablet, the local admin chooses "Link account", in the setup wizard ([LINK: SYS-SET-001, SYS-SET-001]) or in the "Cloud account" settings ([LINK: SYS-SET-012, SYS-SET-012]), and enters the admin PIN.
-2. Core asks the cloud for a link code over the cloud connection ([LINK: CORE-CLD-001, CORE-CLD-001]).
-3. The cloud makes a random one-time link code, keeps it with the tablet's SN for 10 minutes, and sends it to core.
-4. The tablet shows on its screen its SN, the link code, a QR code holding both, and the time left.
-5. In the web app, the user enters the tablet's SN and the link code, or scans the QR code.
-6. The cloud checks that the code is valid and belongs to that SN, links the tablet to the user's account as its first OWNER, and deletes the code.
-7. The cloud sends core the link state Linked and the new OWNER.
-8. Core stores both ([LINK: CORE-OWN-001, CORE-OWN-001]), and the tablet shows which account it is linked to.
+1. At the tablet, the local admin chooses "Link account", in the setup wizard ([LINK: SYS-SET-001, SYS-SET-001]) or in the settings ([LINK: SYS-SET-012, SYS-SET-012]), and enters the admin PIN.
+2. Core asks the cloud for a link code.
+3. The cloud makes a random code, keeps it with the tablet's SN and sends it to core.
+4. The tablet shows its SN, the link code, a QR code with both, and the time left.
+5. In the web app, the user enters the SN and the code, or scans the QR code.
+6. The cloud checks the code, links the tablet to the user's account as its first OWNER, and deletes the code.
+7. The cloud tells core the link state Linked and the new OWNER.
+8. Core saves both ([LINK: CORE-OWN-001, CORE-OWN-001]), and the tablet shows which account it is linked to.
 
-Rules:
+**The link code:**
 
-- a link code works once and for 10 minutes only; when it expires while the screen is open, core asks for a new one and the tablet shows it;
-- a tablet has at most one valid link code; a new one replaces the old one;
-- when the local admin leaves the screen, core tells the cloud to delete the code;
-- linking needs the tablet to be online; when it is offline, the tablet says so and shows no code.
+- It shall work once and for 10 minutes. When it runs out while the page is open, core shall ask for a new one.
+- A tablet shall have only one valid code. A new one replaces the old one.
+- When the local admin leaves the page, core shall tell the cloud to delete the code.
+- When the tablet is offline, it shall say so and show no code.
 
-Restore ([LINK: SYS-SET-009, SYS-SET-009]) and unlock ([LINK: SYS-SET-011, SYS-SET-011]) use the same steps; in step 6 the cloud restores or unlocks instead.
+**Restore ([LINK: SYS-SET-009, SYS-SET-009]) and unlock ([LINK: SYS-SET-011, SYS-SET-011])** shall use the same steps. In step 6 the cloud then restores or unlocks instead.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2110,14 +2112,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Link state on every connect
 STATEMENT: >>>
-After each connect, the cloud shall tell core the tablet's link state, which the cloud keeps on the tablet's SN (not the state of the connection). The cloud is the source of truth for the link state; core keeps only a copy. Core shall follow it:
+The cloud decides the tablet's link state and keeps it with the tablet's SN. After each connect it tells core the state. Core shall keep only a copy and follow it:
 
-- Linked: core syncs the memberships ([LINK: CORE-OWN-001, CORE-OWN-001]) and sends what is waiting in its outbox ([LINK: CORE-CLD-006, CORE-CLD-006]);
-- Locked (anti-theft lock after a reset without the PIN, [LINK: SYS-SET-011, SYS-SET-011]): core keeps working locally and blocks only the cloud features: remote access, backup, restore and linking to a new account ([LINK: SYS-SET-011, SYS-SET-011]);
-- Unlinked while core thought it was linked (the tablet was released, or the last OWNER left): core removes the memberships and their codes and the cloud link, keeps the local admin, local users and the home, and shows that the tablet is no longer linked ([LINK: SYS-ACC-034, SYS-ACC-034]).
+- **Linked:** core shall update its copy of the users ([LINK: CORE-OWN-001, CORE-OWN-001]) and send what waits in the outbox ([LINK: CORE-CLD-006, CORE-CLD-006]).
+- **Locked** (after a reset without the PIN, [LINK: SYS-SET-011, SYS-SET-011]): the tablet shall keep working at home and show "Locked". Remote access, backup and linking to a new account shall not work. Restore shall work only for a former OWNER.
+- **Unlinked, after it was linked:** an OWNER released the tablet, or the last OWNER left. The cloud sends the reason with the state ([LINK: PROTO-CLD-003, PROTO-CLD-003]). Core shall delete the cloud users and their codes ([LINK: CORE-OWN-009, CORE-OWN-009]) and show that the tablet is no longer linked, and why.
+
+**Recovery code:** on a locked tablet, the local admin can also type the recovery code and choose "Unlock" or "Release and start fresh" ([LINK: SYS-SET-011, SYS-SET-011]). Core shall send both to the cloud, which checks the code. Core shall not store it.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2127,14 +2131,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Remote messages
 STATEMENT: >>>
-A command from the web app uses the same PROTO.1 message as the tablet screen, wrapped in a PROTO.2 message that adds the sender's account ID ([LINK: SYS-CAM-001, SYS-CAM-001]). Core shall:
+A command from the web app is the same PROTO.1 message as one from the tablet's own pages. The cloud packs it into a PROTO.2 message and adds the sender's account ID ([LINK: SYS-CAM-001, SYS-CAM-001]).
 
-- pass them through the same command pipeline as local ones ([LINK: CORE-CTL-001, CORE-CTL-001]), with the permission check of [LINK: CORE-OWN-002, CORE-OWN-002];
-- refuse any message that is allowed only at the tablet ([LINK: PROTO-LOC-006, PROTO-LOC-006]), such as one that needs the admin PIN;
-- send the result back on the same connection.
+Core shall:
+
+- pass it through the same command pipeline as a local command ([LINK: CORE-CTL-001, CORE-CTL-001]), with the same permission check ([LINK: CORE-OWN-002, CORE-OWN-002]);
+- refuse it if it is allowed only at the tablet ([LINK: PROTO-LOC-006, PROTO-LOC-006]), such as one that needs the admin PIN;
+- send the result back over the same connection.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2144,10 +2150,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Heartbeat
 STATEMENT: >>>
-Core shall send a keep-alive to the cloud every 30 seconds carrying the arming state, whether an alarm is active ([LINK: CORE-ALM-001, CORE-ALM-001]) and the flash wear level ([LINK: CORE-PLT-004, CORE-PLT-004]), so that the cloud can raise "Tablet offline" ([LINK: SYS-ALM-012, SYS-ALM-012]). Before a planned restart, such as an update, core shall announce it with the expected length, so the cloud waits that long before raising anything.
+While the tablet is linked, core shall send the cloud a heartbeat every 30 seconds, so that the cloud notices when the tablet goes silent ([LINK: SYS-ALM-012, SYS-ALM-012]). It shall contain:
+
+- the arming state and whether an alarm is active ([LINK: CORE-ALM-001, CORE-ALM-001]);
+- how worn the flash memory is ([LINK: CORE-PLT-004, CORE-PLT-004]).
+
+**Before a planned restart,** such as for an update, core shall tell the cloud how long it will take. The cloud then waits that long before it raises anything.
+
+**Before a shutdown on an empty battery:** see [LINK: CORE-PWR-004, CORE-PWR-004].
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2159,17 +2172,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Outbox
 STATEMENT: >>>
-Every message to the cloud that must not be lost ([LINK: SYS-IFC-007, SYS-IFC-007]) shall go through one outbox:
+Core shall send every message that must not be lost ([LINK: SYS-IFC-007, SYS-IFC-007]), such as alarms and notifications, through one outbox:
 
-- stored on disk, so it survives a restart, not only a reconnect;
-- sent in order, with alarms first ([LINK: CORE-ALM-010, CORE-ALM-010]);
-- each message kept until the cloud confirms it, and carrying a unique ID so the cloud acts on it only once;
-- with a size limit: when it is full, the oldest information notifications are dropped first, never alarms.
-
-Notifications ([LINK: CORE-NTF-007, CORE-NTF-007]) and alarms ([LINK: CORE-ALM-010, CORE-ALM-010]) use this outbox.
+- **On disk:** the outbox shall survive a restart.
+- **Order:** alarms first, then the others in the order they happened.
+- **Until confirmed:** core shall keep each message until the cloud confirms it. Each message has its own ID, so the cloud acts on it only once.
+- **When the outbox is full:** core shall drop the oldest information notifications first, and never an alarm.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2177,15 +2188,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Reset report
 STATEMENT: >>>
-On a factory reset, core shall report it to the cloud before erasing ([LINK: SYS-SET-010, SYS-SET-010]):
+On a factory reset, core shall report it to the cloud before it erases anything ([LINK: SYS-SET-010, SYS-SET-010]). The report says whether the reset was with or without the PIN, and is signed with the identity key ([LINK: SYS-TAB-012, SYS-TAB-012]).
 
-- the report says with or without the PIN and is signed with the identity key ([LINK: SYS-TAB-012, SYS-TAB-012]);
-- online: core waits up to 5 seconds for the cloud's confirmation, then erases; without it, core acts as offline;
-- offline: core keeps only the report and any undelivered alarms ([LINK: CORE-CLD-006, CORE-CLD-006]) through the erase and sends them at the next connect, alarms first; the cloud then unlinks the tablet after a reset with the PIN, or locks it after one without;
-- if nothing was kept (for example, power lost during the reset), the tablet connects with no link state and no report, and the cloud treats it as a reset without the PIN.
+- **Online:** core shall wait up to 5 seconds for the cloud to confirm, then erase. Without an answer, it shall act as if offline.
+- **Offline:** core shall keep only the report and the unsent alarms, and erase the rest. At the next connect it shall send the alarms first, then the report. The cloud then unlinks the tablet, or locks it if the reset was without the PIN.
+- **Nothing was kept,** for example because the power went out during the reset: the tablet connects without a report, and the cloud treats it as a reset without the PIN.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2199,16 +2209,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Backup
 STATEMENT: >>>
-Core shall build the backup from the config database: devices, rooms, routines, settings and calendar. It shall never include the admin PIN, any code, stored passwords, local users or the history ([LINK: SYS-SET-008, SYS-SET-008], [LINK: SYS-OWN-019, SYS-OWN-019]). Core shall send it:
+**In the backup:** devices, rooms, routines, settings and calendar.
 
-- at least once a day, and about 10 minutes after the last change;
-- only when its content changed since the last backup;
-- never from an empty or newly set-up tablet.
+**Never in the backup** ([LINK: SYS-SET-008, SYS-SET-008]): the admin PIN, any code, stored passwords, users, local users, notifications and the history.
+
+**When:** core shall send a backup at least once a day and about 10 minutes after the last change, but only when something in it changed since the last one. An empty or newly set-up tablet shall never send one.
 <<<
-COMMENT: Encrypted at rest by the cloud (SYS-SET-008); end to end later. Local users never go to the cloud.
+COMMENT: Later: end-to-end encryption. The cloud keeps the account users itself.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-008
@@ -2217,16 +2227,20 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Restore
 STATEMENT: >>>
-When an OWNER picks a backup during first setup ([LINK: SYS-SET-009, SYS-SET-009], [LINK: CORE-CLD-002, CORE-CLD-002]), core shall:
+When an OWNER picks a backup ([LINK: SYS-SET-009, SYS-SET-009], [LINK: CORE-CLD-002, CORE-CLD-002]), core shall:
 
-1. check the backup's database schema version and convert it if it is older;
+1. check the version of the backup and convert it if it is older;
 2. import it into the config database;
-3. mark every sensor and other paired device as "pair again" and every camera as "password needed", with its name and room kept;
-4. keep the admin PIN set in the setup wizard;
-5. keep the to-do list ([LINK: SYS-SET-009, SYS-SET-009]) until each item is done or dismissed.
+3. mark each sensor and other paired device "pair again" and each camera "password needed", with its name and room kept;
+4. keep the admin PIN that was set in the setup wizard;
+5. keep the to-do list until each item is done or dismissed.
+
+**Newer backup:** if the backup comes from newer software than the tablet has, core shall not import it, but ask the user to update the tablet first.
+
+**All or nothing:** if the import fails, core shall undo it, so that the tablet is as before, and offer to try again.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2234,10 +2248,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Weather
 STATEMENT: >>>
-When the weather is turned on ([LINK: SYS-HOM-007, SYS-HOM-007]), core shall ask the cloud for the forecast for the confirmed city about once an hour, keep the last answer, and hide it when it is more than 3 hours old.
+When the weather is turned on ([LINK: SYS-HOM-007, SYS-HOM-007]), core shall:
+
+- ask the cloud about once an hour for the forecast of the chosen city;
+- keep the last forecast and show it for up to 3 hours, also when the cloud cannot be reached;
+- hide the weather when the forecast is older than that.
 <<<
 RELATIONS:
 - TYPE: Parent
