@@ -315,8 +315,8 @@ UID: PROTO-LOC-005
 STATUS: Draft
 TITLE: Live state
 STATEMENT: >>>
-- When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, the home's time zone, devices, rooms, active alarms, open notifications and the screen's settings ([LINK: PROTO-LOC-022, PROTO-LOC-022]). The notification list is loaded in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]).
-- After that, core shall send only the changes. Each change shall carry a number that goes up by one.
+- When the front end connects, and again after each login or logout, core shall send the full current state that the current user may see: home status, the home's time zone, devices, rooms, active alarms, open notifications, the tablet's own state ([LINK: CORE-HOM-002, CORE-HOM-002]) and the screen's settings ([LINK: PROTO-LOC-022, PROTO-LOC-022]). The notification list is loaded in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]).
+- After that, core shall send only the changes. Each change shall carry a number that goes up by one, counted separately for each connection.
 - If the front end finds a number missing, it shall ask core for the full state again, so the screen never shows outdated data.
 - Every keep-alive message from core shall carry the number of the latest change, so that a lost last change is also noticed.
 <<<
@@ -371,10 +371,27 @@ TITLE: Device and room messages
 STATEMENT: >>>
 PROTO.1 shall have these messages:
 
-- devices: device.list, device.search (start the pairing window), device.found, device.add, device.remove, device.rename, device.switch and device.state (event);
-- rooms: room.list, room.create, room.rename, room.delete and room.assign (put a device in a room).
+**Adding and removing devices:**
 
-Each change shall be checked against the user's permission to edit devices and rooms ([LINK: PROTO-LOC-003, PROTO-LOC-003]).
+- device.request: ask the OWNERs to approve adding a device, or removing a named one; or cancel the request or its approval;
+- device.approve: approve or reject a request;
+- device.search: start the search;
+- device.found (event): a device found by the search;
+- device.add: pair a found device, with the code from its label and the answers to the setup questions;
+- device.remove;
+- device.ignore: "Not mine" on a hint ([LINK: CORE-DVC-003, CORE-DVC-003]).
+
+**Devices:** device.list, device.rename, device.switch and device.state (event).
+
+**Rooms:** room.list, room.create, room.rename, room.delete and room.assign (put a device in a room).
+
+**Who may send them:**
+
+- device.search and device.add: only at the tablet, by the local admin, or by a logged-in user after an OWNER's approval ([LINK: CORE-DVC-001, CORE-DVC-001]);
+- device.remove: the local admin, a logged-in user at the tablet after an OWNER's approval, or an OWNER from the web app ([LINK: CORE-DVC-015, CORE-DVC-015]);
+- device.approve: only an OWNER, from the web app;
+- device.request and device.ignore: only at the tablet, by a logged-in user or the local admin;
+- device.rename and all room changes: a user with the edit devices and rooms permission, or the local admin ([LINK: CORE-DVC-014, CORE-DVC-014]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -394,7 +411,7 @@ RELATIONS:
 UID: PROTO-LOC-010
 STATUS: Draft
 TITLE: Device record
-STATEMENT: In PROTO.1 messages a device shall be described by: id (given by core, never reused), type, name, room, state, whether the state is reported or assumed (third-party devices), detection on or off, battery (Good, Low or Replace), signal strength, last seen time and firmware version. Fields that a device type does not have shall be left out.
+STATEMENT: In PROTO.1 messages a device shall be described by: id (given by core, never used for another device), type, model, battery type, range and angle (motion sensors), name, room, state, whether the state is reported or assumed (third-party devices), detection on or off, online or offline, battery (Good, Low or Replace now), signal level (1 to 4 bars), last report time and firmware version. Fields that a device type does not have shall be left out.
 COMMENT: Core today stores only id, name, on/off status, description and SN.
 RELATIONS:
 - TYPE: Parent
@@ -580,8 +597,8 @@ TITLE: Alarm state and alarm record
 STATEMENT: >>>
 In the live state of PROTO.1, the alarm part shall hold:
 
-- the state: Disarmed, Exit delay, Armed, Night, Entry delay or Alarm ([LINK: CORE-ALM-001, CORE-ALM-001]);
-- the mode: disarmed, away or night, also during a delay or an alarm;
+- the arming state: Disarmed, Exit delay, Armed, Night or Entry delay ([LINK: CORE-ALM-001, CORE-ALM-001]);
+- the mode: disarmed, away or night, also during a delay;
 - when it last changed, and who changed it;
 - during a delay: when it ends;
 - the sensors left out of this arming.
@@ -766,7 +783,7 @@ A stats.chart request shall name:
 Its answer shall hold the start and end of the period and the points ([LINK: CORE-STA-001, CORE-STA-001]), times in UTC:
 
 - temperature and humidity: average, lowest and highest;
-- battery: the level, Good, Low or Replace;
+- battery: the level, Good, Low or Replace now;
 - motion and alarms: how many;
 - on-time: minutes per day, by the home's time zone;
 - offline periods and arming: start and end of each period, and for arming also the mode.
@@ -908,6 +925,7 @@ Each update in update.list shall have:
 update.install may be sent by an OWNER, also from the web app, or by the local admin.
 
 - Core shall refuse it during an alarm, entry delay or exit delay ([LINK: CORE-UPD-008, CORE-UPD-008]).
+- For the tablet and the bridge, core shall also refuse "now" while the arming state does not allow it ([LINK: CORE-UPD-014, CORE-UPD-014]).
 - For a sensor, core shall also refuse it while the alarm needs that sensor ([LINK: SYS-UPD-007, SYS-UPD-007]) or its battery or signal is too low ([LINK: CORE-UPD-009, CORE-UPD-009]).
 - A refusal shall carry a code of [LINK: PROTO-UPD-001, PROTO-UPD-001].
 - When other parts must be updated first, core shall install them too, in the order of [LINK: CORE-UPD-007, CORE-UPD-007], and the answer shall list them.
@@ -1147,7 +1165,7 @@ STATEMENT: >>>
 Core shall send the cloud the PROTO.1 live state ([LINK: PROTO-LOC-005, PROTO-LOC-005]):
 
 - state.full once after link.state Linked;
-- state.changed events, with the same numbering, only while a web app of one of the tablet's users is open. The cloud shall tell core with state.watch (on when the first one opens, off when the last one closes);
+- state.changed events, numbered in the same way, only while a web app of one of the tablet's users is open. The cloud shall tell core with state.watch (on when the first one opens, off when the last one closes);
 - state.full again each time state.watch turns on, and when the cloud asks for it because a number is missing.
 
 After each connect state.watch shall be off until the cloud turns it on. Alarms, notifications and the heartbeat shall not depend on it.
@@ -1221,7 +1239,7 @@ UID: PROTO-CLD-012
 STATUS: Draft
 TITLE: Heartbeat
 STATEMENT: >>>
-- heartbeat (event, core to cloud) every 30 seconds, with the arming mode and the flash wear level ([LINK: CORE-CLD-005, CORE-CLD-005]). It is PROTO.2's keep-alive ([LINK: PROTO-COM-010, PROTO-COM-010]).
+- heartbeat (event, core to cloud) every 30 seconds, with the arming state, whether an alarm is active, and the flash wear level ([LINK: CORE-CLD-005, CORE-CLD-005]). It is PROTO.2's keep-alive ([LINK: PROTO-COM-010, PROTO-COM-010]).
 - heartbeat.restart (event, core to cloud): a planned restart and its expected length.
 - heartbeat.shutdown (acknowledged event, core to cloud): the tablet is turning off because its battery is empty ([LINK: CORE-PWR-004, CORE-PWR-004]).
 <<<
@@ -1942,7 +1960,7 @@ STATUS: Draft
 TITLE: Pairing advertising
 STATEMENT: >>>
 - A sensor that is not paired shall advertise for pairing only during its pairing window: after a short button press (not on the smart plug, where it switches the plug, [LINK: DEV-OSN-009, DEV-OSN-009]), after power-on (pull-tab removed, or battery taken out and in), or after a factory reset.
-- The advertisement shall include its type and protocol version, so the tablet can show what was found before connecting.
+- The advertisement shall include its pairing-mode mark, type, model and protocol version, so the tablet can show what was found before connecting.
 - Outside the pairing window, a paired sensor shall talk only to the tablet it is bonded with.
 <<<
 COMMENT: Today's firmware advertises all the time, every 100 ms, which drains the battery.
@@ -2135,7 +2153,7 @@ The update messages of every interface shall use one shared list of update error
 - transfer broken;
 - checksum wrong;
 - install failed and rolled back;
-- not now (alarm, entry or exit delay);
+- not now (alarm, entry or exit delay, or the arming state does not allow it);
 - cancelled;
 - timeout.
 <<<
@@ -2149,7 +2167,18 @@ RELATIONS:
 UID: PROTO-UPD-002
 STATUS: Draft
 TITLE: Update description
-STATEMENT: Every update package shall come with a description (manifest): part (tablet software, core, bridge firmware or sensor firmware and type), version, hardware variants and regions it fits, whether it is mandatory or a security update, its "install by" date if any, size, checksum (SHA-256) and the maker's signature over all of this.
+STATEMENT: >>>
+Every update package shall come with a description (manifest), signed by the maker as a whole:
+
+- **Part:** tablet software, core, bridge firmware, or sensor firmware and the sensor's type.
+- **Version,** and whether it is mandatory ([LINK: SYS-UPD-003, SYS-UPD-003]).
+- **Kind:** normal or security. It shall always be set.
+- **"Install by" date,** only if the update has one. A normal and a security update can both have it.
+- **Hardware variants and regions** it fits.
+- **Size and checksum** (SHA-256).
+
+A package without a kind shall be refused.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-003
@@ -2222,6 +2251,7 @@ The release list shall be one JSON file, signed with the update key ([LINK: PROT
 - a list number that only goes up;
 - every package: its description ([LINK: PROTO-UPD-002, PROTO-UPD-002]) and download path;
 - the mandatory versions of each part, and any "install by" date ([LINK: SYS-UPD-003, SYS-UPD-003]);
+- the version of every security release of the tablet's software, also when its package is no longer offered, so that core knows when the previous version must go ([LINK: SYS-UPD-016, SYS-UPD-016]);
 - the end of security support per tablet model ([LINK: SYS-UPD-013, SYS-UPD-013]);
 - release notes in every product language ([LINK: SYS-UPD-012, SYS-UPD-012]).
 

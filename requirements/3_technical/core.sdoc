@@ -28,18 +28,20 @@ Core's part of home control and the home screen ([LINK: SYS-CTL, SYS-CTL], [LINK
 
 [REQUIREMENT]
 UID: CORE-CTL-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Command pipeline
 STATEMENT: >>>
-Core shall handle every command, from the tablet screens or remote through the cloud, in the same steps:
+Core shall handle every command in the same steps:
 
 1. check the message ([LINK: SYS-IFC-005, SYS-IFC-005]);
-2. check the user's permission;
-3. pass it to the service that owns it (devices, alarm, routines and so on);
-4. record it in the control history;
+2. check the user's permission ([LINK: CORE-OWN-002, CORE-OWN-002]);
+3. pass the command to the service that owns it, such as devices, alarm or routines;
+4. record it in the control history: who gave it, where it came from, the time and the result ([LINK: SYS-CTL-006, SYS-CTL-006]);
 5. answer with the result ([LINK: SYS-IFC-006, SYS-IFC-006]).
 
-Remote commands shall be marked with their origin and checked by core as any local command.
+**Remote commands:** a command from the web app shall go through the same steps and the same checks as one from the tablet screen.
+
+**Refused commands:** a command that fails step 1 or 2 shall not be carried out. Core shall answer with the reason.
 <<<
 COMMENT: Device-specific steps (sending to the sensor, waiting for its real state) are in Devices and rooms.
 RELATIONS:
@@ -51,22 +53,37 @@ RELATIONS:
   VALUE: SYS-CTL-006
 - TYPE: Parent
   VALUE: SYS-ACC-024
+- TYPE: Parent
+  VALUE: SYS-IFC-005
+- TYPE: Parent
+  VALUE: SYS-IFC-006
 
 [REQUIREMENT]
 UID: CORE-CTL-002
-STATUS: Draft
+STATUS: Approved
 TITLE: One source of truth
-STATEMENT: Core shall keep the current state of the home (devices, rooms, alarm state, active notifications) in one place in memory, saved to the database on change, and shall load it from the database at start. The screens and the cloud shall get the state only from there.
+STATEMENT: >>>
+Core shall keep the current state of the home in one place in memory: devices, rooms, alarm state, open notifications and the tablet's own state ([LINK: CORE-HOM-002, CORE-HOM-002]).
+
+- The screens and the cloud shall get the current state only from there.
+- Changes shall be saved to the database as [LINK: CORE-HST-002, CORE-HST-002] describes.
+- At start, core shall load the state from the database.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-003
 
 [REQUIREMENT]
 UID: CORE-CTL-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Numbered changes to every connection
 STATEMENT: >>>
-Each change of the home state shall get the next change number and shall be sent to every open connection (tablet screens and the cloud) in that order, as [LINK: PROTO-LOC-005, PROTO-LOC-005] describes.
+Core shall send each change of the home state to every open connection, in the order the changes happen:
+
+- **Tablet screens:** only what the current user may see.
+- **Cloud:** only while a web app of one of the home's users is open ([LINK: PROTO-CLD-008, PROTO-CLD-008]).
+
+Core shall number the changes separately for each connection, going up by one, so that a missing change is noticed ([LINK: PROTO-LOC-005, PROTO-LOC-005]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -74,28 +91,41 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CTL-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Local control without the cloud
-STATEMENT: Local commands and the live state shall never wait for or depend on the cloud connection; a missing or slow cloud connection shall not delay or block anything at the tablet.
+STATEMENT: >>>
+Local commands and the live state on the tablet shall not need the cloud connection. When that connection is slow or missing, nothing at the tablet shall wait for it or be blocked by it.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-001
 
 [REQUIREMENT]
 UID: CORE-HOM-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Favourites
-STATEMENT: Core shall store the tablet's favourites in the config database, and remove a favourite when its device is removed or its routine is deleted.
+STATEMENT: >>>
+Core shall store the tablet's favourites with its settings:
+
+- up to 6, in the order the user chose;
+- the same for everyone who uses the tablet.
+
+When a device is removed or a routine is deleted, core shall also remove it from the favourites.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-HOM-003
 
 [REQUIREMENT]
 UID: CORE-HOM-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet state
 STATEMENT: >>>
-Core shall keep the tablet's active network, cloud connection and battery state as part of the home state ([LINK: CORE-CTL-002, CORE-CTL-002]).
+Core shall keep the tablet's own state as part of the home state ([LINK: CORE-CTL-002, CORE-CTL-002]):
+
+- the active network: Ethernet, Wi-Fi or mobile network;
+- whether the connection to the cloud is up;
+- whether the tablet runs on wall power or on battery, and the battery level.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -116,10 +146,25 @@ Core's part of adding, removing and showing sensors, and of rooms ([LINK: SYS-DV
 
 [REQUIREMENT]
 UID: CORE-DVC-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Approval to pair
 STATEMENT: >>>
-Core shall start pairing only after the admin PIN was entered at the tablet or an OWNER approved the request from the web app ([LINK: SYS-DVC-001, SYS-DVC-001]). Core shall keep at most one open request per tablet, shall not let an approval start the search by itself, and shall refuse pairing while the home is armed.
+Core shall start pairing only after one of these ([LINK: SYS-DVC-001, SYS-DVC-001]):
+
+- the admin PIN is entered at the tablet;
+- an OWNER approves the request in the web app.
+
+**The request:**
+
+- Core shall keep at most one open request per tablet.
+- It shall stay open until an OWNER approves or rejects it, someone cancels it at the tablet, or the device is added with the PIN.
+
+**The approval:**
+
+- It shall allow adding one device, and stay valid until that device is added or someone cancels it at the tablet.
+- It shall not start the search by itself.
+
+Core shall refuse pairing while the home is armed (away or night).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -127,10 +172,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-DVC-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Search window
 STATEMENT: >>>
-Core shall tell the bridge to search for devices only when the user starts the search at the tablet, and shall stop the search after 60 seconds. Core shall recognise each device found from the type and model in its advertisement ([LINK: PROTO-BLE-004, PROTO-BLE-004]) and offer only supported models.
+- Core shall tell the bridge to search for devices only when the user starts the search at the tablet, and shall stop the search after 60 seconds.
+- Core shall recognise each device found from the type and model in its advertisement ([LINK: PROTO-BLE-004, PROTO-BLE-004]).
+- Core shall offer only supported models.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -138,31 +185,49 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-DVC-003
-STATUS: Draft
+STATUS: Approved
 TITLE: New device nearby
 STATEMENT: >>>
-When the bridge reports one of our sensors in pairing mode nearby (signal above a set level) while no search is running, core shall show one information notification for that sensor, such as "New leak sensor nearby", and remove it when the sensor stops advertising. For this, core shall set the bridge to listen in the background with a low duty cycle (for example a 30 ms window once per second), and to listen continuously only during a search ([LINK: CORE-DVC-002, CORE-DVC-002]).
+**The hint:** when no search is running and the bridge reports a supported sensor in pairing mode with a signal above a set level, core shall show one information notification for it, such as "New leak sensor nearby".
+
+- Core shall remove the notification when the sensor stops advertising.
+- In the web app, only OWNERs shall see it.
+- After "Not mine", core shall show no hint for that sensor for 24 hours. The search shall still find it.
+- Core shall show no hints while the home is armed (away or night).
+
+**Listening:** core shall set the bridge to listen only a short part of the time (for example 30 ms every second), and all the time only during a search ([LINK: CORE-DVC-002, CORE-DVC-002]).
 <<<
-COMMENT: Duty-cycled, so the radio stays free for the paired sensors. Information, not request: nobody has to answer it; a request is used only when someone must decide (for example an OWNER approving pairing).
+COMMENT: Listening only part of the time keeps the radio free for the paired sensors. Information, not request: nobody has to answer it; a request is used only when someone must decide (for example an OWNER approving pairing).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-003
 
 [REQUIREMENT]
 UID: CORE-DVC-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Secure pairing and keys
-STATEMENT: Core shall pair each sensor with Bluetooth LE Secure Connections and bonding, using the 6-digit code from its label that the user types at the tablet, store the device's keys only on the tablet, and ignore reports from devices that are not paired.
+STATEMENT: >>>
+- Core shall pair each sensor with Bluetooth LE Secure Connections and bonding, using the 6-digit code from its label, which the user types at the tablet.
+- The sensor's keys shall be stored only on the tablet ([LINK: PROTO-BRG-005, PROTO-BRG-005]).
+- Core shall ignore reports from devices that are not paired.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-004
 
 [REQUIREMENT]
 UID: CORE-DVC-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Setup after pairing
 STATEMENT: >>>
-Right after pairing, core shall find the sensor's services by the UUID table ([LINK: PROTO-BLE-001, PROTO-BLE-001]), turn on its BLE notifications, and read its device information and current settings. Core shall then store the answers to the setup questions ([LINK: SYS-DVC-015, SYS-DVC-015]), including the entry path ([LINK: CORE-ALM-004, CORE-ALM-004]), before the device is shown as added.
+Right after pairing, core shall:
+
+1. find the sensor's services by the UUID table ([LINK: PROTO-BLE-001, PROTO-BLE-001]);
+2. turn on its BLE notifications;
+3. read its device information and current settings;
+4. store the answers to the setup questions ([LINK: SYS-DVC-015, SYS-DVC-015]), including the entry path ([LINK: CORE-ALM-004, CORE-ALM-004]).
+
+Only then shall core show the device as added.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -174,16 +239,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-DVC-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Pairing failure and clean-up
-STATEMENT: If pairing or the setup after it fails or times out, core shall remove everything about that device (keys, record, settings) and report the reason (device not found, wrong code, unsupported model, too many devices, signal too weak).
+STATEMENT: >>>
+If pairing or the setup after it fails or times out, core shall:
+
+- remove everything about that device: keys, record and settings;
+- report the reason: device not found, wrong code, unsupported model, too many devices or signal too weak.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-005
 
 [REQUIREMENT]
 UID: CORE-DVC-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Device limit
 STATEMENT: Core shall refuse to pair more than 20 Bluetooth devices, with the reason "too many devices".
 COMMENT: The number is the bridge's limit (PROTO-BLE-009); keep it in one setting.
@@ -193,29 +263,32 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-DVC-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Device record
 STATEMENT: >>>
-Core shall store for each device:
+**Stored in the database** for each device:
 
-- an id it gives (never reused);
-- type, model, name and room;
+- an ID that core gives and never uses for another device;
+- type, model and serial number;
+- name and room;
 - Bluetooth address and settings;
 - firmware and protocol version;
-- for a third-party device, whether its state is reported or assumed;
-- the time it was added.
+- the time it was added;
+- Later: for a third-party device, whether its state is reported or assumed.
 
-Core shall keep in memory only:
+**Kept only in memory:**
 
-- online state;
+- online or offline;
 - signal level (1 to 4 bars);
 - last report time;
 - battery level;
 - current state or reading.
 
-Records shall be loaded at start.
+Core shall load the stored records at start.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-002
 - TYPE: Parent
   VALUE: SYS-DVC-008
 - TYPE: Parent
@@ -225,17 +298,24 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-DVC-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Incoming reports
 STATEMENT: >>>
-Core shall handle every report from a paired sensor: check it, update the device's state in the home state ([LINK: CORE-CTL-002, CORE-CTL-002]), record it in the history and pass it on as a numbered change ([LINK: CORE-CTL-003, CORE-CTL-003]).
+For every report from a paired sensor, core shall:
 
-Core shall confirm each event to the sensor ([LINK: PROTO-BLE-006, PROTO-BLE-006]):
+1. check it;
+2. update the device's state in the home state ([LINK: CORE-CTL-002, CORE-CTL-002]);
+3. record it in the history;
+4. pass it on as a numbered change ([LINK: CORE-CTL-003, CORE-CTL-003]).
+
+**Confirmation:** core shall confirm each event to the sensor ([LINK: PROTO-BLE-006, PROTO-BLE-006]):
 
 - an event that is written at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1): after it is saved together with its number;
 - any other event, such as motion while disarmed: after it is handled in memory.
 
-Core shall act on each event number only once. Alarm decisions and the siren shall not wait for the saving or the confirmation ([LINK: CORE-ALM-005, CORE-ALM-005]).
+**Only once:** core shall act on each event number only once.
+
+**Alarm first:** alarm decisions and the siren shall not wait for the saving or the confirmation ([LINK: CORE-ALM-005, CORE-ALM-005]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -249,20 +329,28 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-DVC-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Switch and confirm
 STATEMENT: >>>
-Core shall send a command (on or off; for a valve open or close) to a switching device through the bridge and mark the device as "switching" until the device reports its real new state.
+Core shall send a command (on or off; for a valve open or close) to a switching device through the bridge. It shall show the device as "switching" until the device reports its real new state.
 
-- Commands to the same device shall be handled one at a time; a newer command shall replace one still waiting.
-- For a valve, the report "Moving" confirms the command; its final position follows [LINK: SYS-DVC-009, SYS-DVC-009].
-- If no confirmation arrives within 5 seconds, core shall read the device's state once:
+**Several commands:** core shall handle commands to the same device one at a time. A newer command shall replace one that is still waiting, and core shall answer the replaced one with that reason.
 
-  - if the device answers, core shall show that state and report the command as done or failed accordingly;
-  - if it does not answer, core shall report the command as failed and show the state as unknown until the device reports again.
+**Valve:** the report "Moving" confirms the command. The final position follows [LINK: SYS-OSN-006, SYS-OSN-006].
+
+**No confirmation within 5 seconds:** core shall read the device's state once.
+
+- If the device answers, core shall show that state and report the command as done or failed.
+- If it does not answer, core shall report the command as failed and show the state as "unknown" until the device reports again.
+
+Core shall not send a failed command again by itself, also not when the device comes back. The only exception is closing a valve during a leak alarm ([LINK: CORE-SNS-017, CORE-SNS-017]).
 <<<
 COMMENT: On timeout core asks the device instead of showing the old state, which may be wrong.
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-IFC-006
+- TYPE: Parent
+  VALUE: SYS-OSN-006
 - TYPE: Parent
   VALUE: SYS-DVC-009
 - TYPE: Parent
@@ -270,26 +358,32 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-DVC-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Device settings
 STATEMENT: >>>
-Core shall read and change a device's settings (for example sensitivity, detection on or off) by their names from the UUID table, write them to the device, and keep them only after the device confirms them. The sensor shall store its settings itself and act on them; core keeps a copy for the screens, the web app and the backup. After a reconnect, settings are resynced as in [LINK: CORE-DVC-016, CORE-DVC-016].
+**Settings the device uses itself**, such as sensitivity or detection on and off:
+
+- core shall read and write them by their names from the UUID table ([LINK: PROTO-BLE-001, PROTO-BLE-001]);
+- core shall keep a change only after the device confirms it, and refuse it while the device is offline ([LINK: PROTO-LOC-024, PROTO-LOC-024]);
+- the device shall store them itself; core shall keep a copy for the screens, the web app and the backup;
+- after a reconnect, core shall compare them again ([LINK: CORE-DVC-016, CORE-DVC-016]).
+
+**Settings only core uses**, such as the entry path: core shall store them at once, also while the device is offline.
 <<<
-COMMENT: Resync after reconnect: CORE-DVC-016.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-010
 
 [REQUIREMENT]
 UID: CORE-DVC-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Names
 STATEMENT: >>>
-Each device shall have a display name, chosen when it is added (default: type and number, such as "Leak sensor 2"), stored only in core and used on every screen, in notifications, in the history and in the web app.
+Each device shall have a name, chosen when it is added (default: type and number, such as "Leak sensor 2"). Core shall store it and use it on every screen, in notifications, in the history and in the web app.
 
-- Users shall be able to rename a device at any time (with the permission of [LINK: CORE-DVC-014, CORE-DVC-014]); the new name shall be shown everywhere at once, also for past history entries.
-- A name shall have 1 to 32 characters after trimming spaces.
-- Core shall keep names unique on the tablet, ignoring letter case, and refuse a name already in use.
+- **Rename:** users with the permission of [LINK: CORE-DVC-014, CORE-DVC-014] can rename a device at any time. The new name shall be shown everywhere at once, also for past history entries.
+- **Length:** 1 to 32 characters, without spaces at the start and end.
+- **Unique:** core shall refuse a name that another device on the tablet already has. Capital and small letters count as the same.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -297,19 +391,32 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-DVC-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Rooms
-STATEMENT: Core shall store rooms and let a device be in at most one room. Deleting a room shall move its devices to "Unassigned".
+STATEMENT: >>>
+- Core shall store rooms and let a device be in at most one room.
+- A device without a room shall be shown as "Unassigned".
+- Deleting a room shall move its devices to "Unassigned".
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-012
 
 [REQUIREMENT]
 UID: CORE-DVC-014
-STATUS: Draft
+STATUS: Approved
 TITLE: Changes need permission
 STATEMENT: >>>
-Core shall accept renaming devices, editing rooms, moving devices and changing favourites only with the edit devices and rooms permission or the admin PIN, and shall record who made each change. For the settings of a device or room, the permission shall be as in [LINK: SYS-OWN-014, SYS-OWN-014] and [LINK: SYS-OWN-016, SYS-OWN-016].
+Core shall accept these changes only with the edit devices and rooms permission or the admin PIN:
+
+- renaming devices;
+- creating, renaming and deleting rooms;
+- moving devices between rooms;
+- changing favourites.
+
+For the settings of a device or room, the permission shall be as in [LINK: SYS-OWN-014, SYS-OWN-014] and [LINK: SYS-OWN-016, SYS-OWN-016].
+
+Core shall record who made each change.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -323,14 +430,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-DVC-015
-STATUS: Draft
+STATUS: Approved
 TITLE: Remove a device
 STATEMENT: >>>
-Core shall remove a device only when a person asks for it (admin PIN at the tablet, or an OWNER from the web app), and shall refuse it while the home is armed, also in night mode. Core shall then:
+Core shall remove a device only when a person asks for it:
 
-1. tell the device to forget its keys and disconnect it; if the device cannot be reached, remove it anyway;
+- at the tablet, with the admin PIN or after an OWNER approves the request in the web app; the request works as in [LINK: CORE-DVC-001, CORE-DVC-001];
+- directly in the web app, by an OWNER.
+
+Core shall refuse it while the home is armed (away or night).
+
+Core shall then:
+
+1. tell the device to forget its keys, and disconnect it; if the device cannot be reached, remove it anyway;
 2. delete its settings, and its keys from BlueZ's storage ([LINK: PROTO-BRG-005, PROTO-BRG-005]);
-3. keep its history.
+3. keep its history until it expires.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -338,16 +452,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-DVC-016
-STATUS: Draft
+STATUS: Approved
 TITLE: After a reconnect
 STATEMENT: >>>
-Each time a device connects again (after a power cut, a battery change or lost radio contact), and after each restart of core, core shall:
+Core shall do these steps each time a device connects again (after a power cut, a battery change or lost radio contact), and after each restart of core:
 
-1. first send the device the number of the last event it has ([LINK: PROTO-BLE-006, PROTO-BLE-006]) and handle the events the device kept ([LINK: CORE-SNS-003, CORE-SNS-003]);
-2. then read its current state once and update the live state;
-3. then compare the device's settings with its copy and write back any that differ ([LINK: CORE-DVC-011, CORE-DVC-011]).
+1. send the device the number of the last event core has ([LINK: PROTO-BLE-006, PROTO-BLE-006]), and handle the events the device kept ([LINK: CORE-SNS-003, CORE-SNS-003]);
+2. read its current state once and update the live state;
+3. compare the device's settings with core's copy and write back any that differ ([LINK: CORE-DVC-011, CORE-DVC-011]).
 
-A state that differs from core's last known state shall be recorded with the reason "after reconnect".
+When the state differs from the last one core knew, core shall record it with the reason "after reconnect".
 <<<
 COMMENT: For example a relay that switched by its power-cut setting (SYS-OSN-002) while core could not see it.
 RELATIONS:
@@ -373,10 +487,22 @@ Core's part of statistics ([LINK: SYS-STA, SYS-STA]): answering chart requests f
 
 [REQUIREMENT]
 UID: CORE-STA-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Chart requests
-STATEMENT: Core shall answer a chart request (device or room, value, day, week or month) with at most about 200 points, times in UTC: from raw records for a day and from hourly values for longer periods. The screen converts the times to local time. The web app sends the same request through the cloud.
+STATEMENT: >>>
+Core shall answer a chart request, from the tablet or from the web app through the cloud ([LINK: PROTO-LOC-023, PROTO-LOC-023]):
+
+- **Readings, motion and on-time:** from the raw records for a day, and from the hourly values for a week or a month ([LINK: CORE-HST-004, CORE-HST-004]).
+- **Alarms, arming, battery and offline periods:** always from the exact records.
+- **Size:** at most about 200 points. When there are more, core shall combine neighbouring points and keep their average, lowest and highest value.
+- **Gaps:** a time without data shall be left out, not sent as zero.
+- **Times:** in UTC. The screen converts them to local time.
+
+Core shall also give the recent events of one device, newest first, in batches.
+<<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-010
 - TYPE: Parent
   VALUE: SYS-STA-002
 - TYPE: Parent
@@ -384,18 +510,28 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-STA-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Who can see statistics
-STATEMENT: Core shall refuse all chart requests from the web app for GUESTs. Core shall refuse charts of motion, alarms and arming without the home security permission, also at the tablet, unless the local admin is logged in.
+STATEMENT: >>>
+**In the web app:** core shall refuse every statistics request from a GUEST.
+
+**Motion, alarms and arming:** core shall refuse their charts and events without the home security permission, in the web app and at the tablet. The local admin may see them.
+
+**Everything else** at the tablet: core shall show it to anyone, also when nobody is logged in.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-004
 
 [REQUIREMENT]
 UID: CORE-STA-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Appliance on-time
-STATEMENT: Core shall count the daily on-time of each smart plug and relay from its state.
+STATEMENT: >>>
+- Core shall count how long each smart plug and relay was on per day, from its recorded states.
+- A day shall start and end at midnight in the home's time zone.
+- Time when the device was offline shall not be counted, because core does not know its state then.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-005
@@ -413,9 +549,18 @@ How core stores every history it keeps (readings, states, arming changes, alarms
 
 [REQUIREMENT]
 UID: CORE-HST-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Separate history database
-STATEMENT: Core shall keep all history (readings, states, arming changes, alarms, battery levels, offline periods and the control history) in its own SQLite database file, separate from devices, users and settings, so that history can never damage the home's configuration and is left out of the backup.
+STATEMENT: >>>
+Core shall keep all history in its own SQLite database file, separate from devices, users and settings:
+
+- readings, motion and device states;
+- arming changes and alarms;
+- battery levels and offline periods;
+- the control history.
+
+This way history can never damage the home's configuration, and it is left out of the backup.
+<<<
 COMMENT: Other sections only say what they record; how it is stored is defined here.
 RELATIONS:
 - TYPE: Parent
@@ -425,19 +570,27 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-HST-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Writes by importance
 STATEMENT: >>>
 Core shall write data in three tiers:
 
-1. At once, with a full sync: arming and disarming, alarms, the control history and every change to devices, rooms, users, codes and settings.
-2. Batched: readings, motion counts and battery levels shall be kept in memory and written in one transaction every 5 minutes, and also together with any tier-1 write, on a clean shutdown and when the tablet's battery runs low.
-3. Never written: signal strength, last-seen time and other live values, which are rebuilt after a restart.
+- **Tier 1, at once,** so that a power cut cannot lose it: arming and disarming, alarms, notifications, the control history, device states (such as a plug on or off, or a door open or closed), offline periods, and every change to devices, rooms, users, codes and settings.
+- **Tier 2, every 5 minutes:** readings, motion counts and battery levels. Core shall keep them in memory and write them together.
+- **Tier 3, never:** signal level, last report time and other live values. Core shall build them again after a restart.
 
-Chart requests shall include records not yet written.
+Core shall also write the waiting tier 2 data:
+
+- together with any tier 1 write;
+- before a planned restart or shutdown;
+- when the tablet's battery runs low.
+
+Charts shall include data that is not written yet.
 <<<
-COMMENT: At one batch per 5 minutes flash wear is negligible (about 300 commits a day instead of tens of thousands); a longer interval saves little more and loses more readings on a power cut.
+COMMENT: One write every 5 minutes, about 300 a day, hardly wears the flash memory. A longer time would save little more and lose more readings in a power cut.
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-008
 - TYPE: Parent
   VALUE: SYS-STA-001
 - TYPE: Parent
@@ -445,17 +598,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-HST-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Record only real changes
 STATEMENT: >>>
 Core shall record:
 
-- on and off states, arming changes and alarms when they change;
-- every temperature and humidity report of a climate sensor, which reports only real changes and otherwise every 10 minutes ([LINK: DEV-OSN-005, DEV-OSN-005]);
-- battery levels once a day;
-- motion as counts: core shall count motion reports per sensor in memory and write one row per sensor per batch slot (sensor, slot start and end, count), skipping slots without motion, and reset the counter.
+- **Device states, arming changes and alarms:** when they change.
+- **Temperature and humidity:** every report of a climate sensor. The sensor reports only real changes, and otherwise every 10 minutes ([LINK: DEV-OSN-005, DEV-OSN-005]).
+- **Battery levels:** once a day.
+- **Motion:** as a count per sensor for every 5 minutes. Core shall write nothing for 5 minutes without motion.
 
-Motion while the home is armed is an alarm event and is written at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1); the time of the last motion is kept only in memory.
+Motion that starts an alarm or an entry delay shall also be recorded by itself, at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1). Core shall keep the time of the last motion only in memory.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -463,27 +616,50 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-HST-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Hourly summary
-STATEMENT: Once an hour, core shall make the hourly values of the last hour: minimum, average and maximum for readings, counts for events and on-time for switches. It shall delete raw readings, motion counts and device states older than 7 days; alarms, arming changes, commands, battery levels and offline periods stay as recorded until the nightly clean-up ([LINK: CORE-HST-005, CORE-HST-005]).
+STATEMENT: >>>
+**Every hour,** core shall make the hourly values of the last hour:
+
+- readings: average, lowest and highest;
+- motion and door or window openings: the count;
+- plugs and relays: how long they were on.
+
+**After 7 days,** core shall delete the detailed records of readings, motion counts and device states. Their hourly values shall stay.
+
+**Until 90 days** ([LINK: CORE-HST-005, CORE-HST-005]), core shall keep:
+
+- the hourly values;
+- the exact records of alarms, arming changes, the control history, battery levels and offline periods.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-001
 
 [REQUIREMENT]
 UID: CORE-HST-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Nightly clean-up
-STATEMENT: Core shall delete history older than 90 days every night, in small chunks, so that the tablet never stalls.
+STATEMENT: >>>
+Every night core shall delete history older than 90 days. It shall do this in small steps, so that the tablet never stops responding.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-006
 
 [REQUIREMENT]
 UID: CORE-HST-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Size limit
-STATEMENT: The history database shall have a fixed size budget (for example 200 MB). When it is reached, core shall delete the oldest raw records first. A full history shall never stop alarms or control.
+STATEMENT: >>>
+The history database shall have a size limit (for example 200 MB). When it is reached, core shall delete in this order, the oldest first:
+
+1. readings, motion counts and device states;
+2. hourly values;
+3. everything else.
+
+A full history shall never stop alarms or control.
+<<<
 COMMENT: Open: the budget, depending on the tablet's storage.
 RELATIONS:
 - TYPE: Parent
@@ -493,9 +669,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-HST-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Removed devices
-STATEMENT: History rows shall refer to a device only by its id. When a device is removed, core shall keep a small record of its id, name and type (without keys or settings) until its last history expires, so that its history is shown as "Name (removed)".
+STATEMENT: >>>
+- History shall refer to a device only by its ID.
+- When a device is removed, core shall keep a small record of its ID, serial number, name and type, without keys or settings, until its last history expires.
+- Until then, its history shall be shown as "Name (removed)".
+
+**Added again:** when a device with the same serial number is added while that record exists, core shall give it its old ID. Its old and new history shall then be shown together under its new name, without "(removed)". Its settings shall start new.
+<<<
 COMMENT: One small record instead of a copy of the name in every history row, so renames still update old entries (CORE-DVC-012).
 RELATIONS:
 - TYPE: Parent
@@ -514,10 +696,17 @@ Core's part of routines ([LINK: SYS-RTN, SYS-RTN]): storing routines, running tr
 
 [REQUIREMENT]
 UID: CORE-RTN-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Stored definition
 STATEMENT: >>>
-Core shall store each routine as one row in the config database, holding its definition (JSON), a revision number ([LINK: CORE-RTN-003, CORE-RTN-003]), the enabled flag and its last run. When a newer core changes the definition format, the database migration at upgrade shall also convert all stored routine definitions.
+Core shall store each routine as one row in the config database, with:
+
+- its definition (JSON);
+- a revision number ([LINK: CORE-RTN-003, CORE-RTN-003]);
+- whether it is turned on;
+- its last run ([LINK: CORE-RTN-010, CORE-RTN-010]).
+
+When a new version of core changes the format of the definition, the database update shall also convert all stored routines.
 <<<
 COMMENT: No per-routine schema version: the config database's own schema version covers the definitions.
 RELATIONS:
@@ -526,17 +715,24 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-RTN-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Routine rules check
 STATEMENT: >>>
-Core shall check every new or changed routine before storing it, by the same rules whether it comes from the tablet or from the web app:
+Core shall check every change to a routine by the same rules, whether it comes from the tablet or from the web app.
 
-- the user has the edit devices and rooms permission or, at the tablet, the admin PIN, and for a routine that arms the home also the home security permission ([LINK: SYS-RTN-008, SYS-RTN-008]);
-- every device it names exists;
-- it has no forbidden action ([LINK: SYS-RTN-005, SYS-RTN-005]);
-- a new routine does not exceed the limit of 50 ([LINK: SYS-RTN-006, SYS-RTN-006]).
+**Creating, changing, turning on or off, and deleting:**
 
-A routine that fails a check shall be refused with the reason, and nothing shall be stored.
+- the user shall have the edit devices and rooms permission or, at the tablet, the admin PIN;
+- for a routine that arms the home, the user shall also have the home security permission or, at the tablet, the admin PIN ([LINK: SYS-RTN-008, SYS-RTN-008]).
+
+**Creating, changing and turning on:**
+
+- every device the routine names shall exist;
+- the routine shall have no forbidden action ([LINK: SYS-RTN-005, SYS-RTN-005]).
+
+**Creating:** there shall be at most 50 routines ([LINK: SYS-RTN-006, SYS-RTN-006]).
+
+When a check fails, core shall refuse the change with the reason and store nothing.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -550,19 +746,32 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-RTN-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Edit conflicts
-STATEMENT: Each save shall carry the revision number it was based on. If the stored routine has a newer revision, core shall refuse the save with "changed elsewhere, reload", and nothing shall be changed. Each accepted save shall increase the revision by one.
+STATEMENT: >>>
+This keeps two people from overwriting each other's changes to the same routine:
+
+- Each change shall carry the revision number it was based on.
+- If the stored routine has a newer revision, core shall refuse the change with "changed elsewhere, reload" and change nothing.
+- Each accepted change shall increase the revision by one.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-RTN-012
 
 [REQUIREMENT]
 UID: CORE-RTN-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Event driven
 STATEMENT: >>>
-The routine engine shall react to the same events that core publishes for everything else (device reports, state changes, arming changes, alarms, camera events, manual starts) and check conditions against core's one live state ([LINK: CORE-CTL-002, CORE-CTL-002]). It shall not poll devices.
+The routine engine shall react to the same events that core uses for everything else:
+
+- device reports and state changes;
+- arming changes and alarms;
+- manual starts;
+- Later: camera events.
+
+It shall check the conditions against core's one live state ([LINK: CORE-CTL-002, CORE-CTL-002]). It shall not ask the devices again and again for their state.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -574,12 +783,23 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-RTN-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Same path as a person
 STATEMENT: >>>
-Routine actions shall go through the normal command pipeline ([LINK: CORE-CTL-001, CORE-CTL-001]) with the routine as the source, so the same checks apply as for a person: permissions, forbidden actions, the gas lock ([LINK: SYS-OSN-011, SYS-OSN-011]), arming rules ([LINK: SYS-RTN-008, SYS-RTN-008]) and the control history, which names the routine. Core shall have no separate path for routine actions.
+Core shall have no separate path for routine actions. Each action shall go through the command pipeline ([LINK: CORE-CTL-001, CORE-CTL-001]) with the routine as the source, so these rules hold for it too:
+
+- the forbidden actions ([LINK: SYS-RTN-005, SYS-RTN-005]);
+- the gas lock ([LINK: SYS-OSN-011, SYS-OSN-011]), and no opening of a valve during a leak alarm ([LINK: SYS-OSN-007, SYS-OSN-007]);
+- the arming rules ([LINK: SYS-RTN-008, SYS-RTN-008]);
+- the control history, which names the routine.
+
+**Permissions:** core checks them when a person saves the routine or starts it by hand. A routine that starts by itself needs no permission.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-007
+- TYPE: Parent
+  VALUE: SYS-OSN-011
 - TYPE: Parent
   VALUE: SYS-RTN-004
 - TYPE: Parent
@@ -589,14 +809,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-RTN-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Loop guard
 STATEMENT: >>>
-- Core shall run a routine at most 5 times per minute (a setting). The 6th start shall not run, and core shall turn the routine off until a user turns it on again ([LINK: SYS-RTN-009, SYS-RTN-009]).
-- A chain of routines starting each other shall stop after 3 steps, for that chain only.
-- A routine whose actions are still being carried out shall not start again. A trigger during its timed action ([LINK: CORE-RTN-008, CORE-RTN-008]) only starts the time again and does not count as a run.
+- **Too many runs:** core shall run a routine at most 5 times per minute (a setting). The 6th start shall not run, and core shall turn the routine off until a user turns it on again ([LINK: SYS-RTN-009, SYS-RTN-009]).
+- **Chains:** when routines start each other, core shall stop that chain after 3 steps. Other routines shall go on.
+- **Still running:** while core is still carrying out a routine's actions, a new trigger shall not start the routine a second time.
+- **Timer running:** while a routine's timer is running, such as "light on for 30 minutes", a new trigger shall only set the timer back to its full time ([LINK: CORE-RTN-008, CORE-RTN-008]). This shall not count as one of the 5 runs per minute.
+- **Two routines, one device:** when two routines act on the same device at the same moment, the last action shall win, and core shall record both runs.
 
-Each stop or skip shall be recorded in the run log; users who can edit routines shall get an information notification at most once per routine per day.
+Core shall record each stop or skip in the run log. It shall send the users who can edit routines an information notification about it, at most once per routine per day.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -604,9 +826,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-RTN-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Scheduled triggers
-STATEMENT: A scheduled trigger missed while core was not running shall still run at start-up if it was missed by less than 5 minutes; older ones shall be skipped until their next time. A clock correction or daylight saving time change shall not make a scheduled trigger fire twice or be lost.
+STATEMENT: >>>
+**Missed while core was not running:**
+
+- by less than 5 minutes: core shall run the routine at start-up;
+- by more: core shall skip it until its next time.
+
+**Clock changes:** when the clock is corrected, or summer time starts or ends, a scheduled trigger shall neither run twice nor be lost.
+<<<
 COMMENT: The 5-minute grace period keeps a quick restart (for example an update) from losing a night arming routine.
 RELATIONS:
 - TYPE: Parent
@@ -614,30 +843,55 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-RTN-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Timed actions
 STATEMENT: >>>
-Core shall save the end time of each timed action (such as "on for 30 minutes") in the config database and continue it after a restart. When the routine is triggered again and its conditions hold, core shall set a new end time ([LINK: SYS-RTN-011, SYS-RTN-011]). If the end time passed while core was not running, the end action shall run at start-up.
+Core shall save the end time of each timed action, such as "on for 30 minutes", in the config database.
+
+- **Triggered again:** when the conditions hold, core shall set a new end time ([LINK: SYS-RTN-011, SYS-RTN-011]).
+- **Switched by hand:** when a person switches the device meanwhile, at the tablet, in the web app or on the device itself, core shall stop the time and not do the end action.
+- **After a restart:** core shall continue the time. If the end time has passed meanwhile, core shall do the end action at start-up.
+- **Timer ends during a gas alarm:** core shall not switch the device then ([LINK: SYS-OSN-011, SYS-OSN-011]). It shall do the end action as soon as the gas alarm has ended.
+- **Timer ends during a leak alarm:** when the end action would open a valve, core shall not do it, also not later. The valve stays closed until a person or a new run opens it.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-007
+- TYPE: Parent
+  VALUE: SYS-OSN-011
 - TYPE: Parent
   VALUE: SYS-RTN-011
 
 [REQUIREMENT]
 UID: CORE-RTN-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Value triggers
-STATEMENT: A value trigger shall fire when the value crosses the limit and shall fire again only after the value has gone back past the limit by a fixed hysteresis: 0.5 °C for temperature and 3 % for humidity.
+STATEMENT: >>>
+A value trigger shall start the routine once, when the value crosses the limit. It shall start it again only after the value has gone back past the limit by a fixed amount:
+
+- temperature: 0.5 °C;
+- humidity: 3 %.
+
+For example, with "above 25 °C" the routine starts at 25.1 °C, and can start again only after the temperature has fallen to 24.5 °C.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-RTN-002
 
 [REQUIREMENT]
 UID: CORE-RTN-010
-STATUS: Draft
-TITLE: Run log
+STATUS: Approved
+TITLE: Run log and failures
 STATEMENT: >>>
-Core shall store each routine's last run with its time, trigger and result (done, partly failed, skipped, refused). Each run shall be written to history as a tier 2 write ([LINK: CORE-HST-002, CORE-HST-002]); a run that arms the home shall be a tier 1 write.
+**Run log:** core shall record each run at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1) with its time, trigger and result: done, partly failed, failed, skipped or refused. It shall keep the last run with the routine.
+
+**When an action fails,** for example because the device is offline, core shall:
+
+- carry out the other actions of the routine;
+- name the failed action in the result;
+- send the users who can edit routines an information notification.
+
+**When a device is removed,** core shall turn off every routine that uses it and tell the same users.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -660,7 +914,7 @@ Core's part of controlling devices from other makers ([LINK: SYS-INT, SYS-INT]).
 
 [REQUIREMENT]
 UID: CORE-INT-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Third-party adapters
 STATEMENT: >>>
 Later:
@@ -687,12 +941,19 @@ Core's part of how paired sensors work ([LINK: SYS-SNS, SYS-SNS], [LINK: SYS-MOT
 
 [REQUIREMENT]
 UID: CORE-SNS-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Missing sensor
 STATEMENT: >>>
-Core shall expect a report from every paired sensor within its check-in interval ([LINK: PROTO-BLE-005, PROTO-BLE-005]). When its link has been lost for 2 minutes, or it misses 2 check-ins, core shall mark it offline and raise a condition notification, and clear it when the sensor reports again. A sensor in maintenance mode shall be shown as "In maintenance" instead, and one being updated as "Updating" ([LINK: CORE-UPD-009, CORE-UPD-009]).
+Core shall expect a report from every paired sensor within its check-in interval ([LINK: PROTO-BLE-005, PROTO-BLE-005]).
 
-When core has had no connection to any counted sensor for 2 minutes ([LINK: SYS-SNS-016, SYS-SNS-016]), it shall pass one "all sensors lost" event to the alarm rules ([LINK: CORE-ALM-003, CORE-ALM-003]).
+**One sensor:** when its connection has been lost for 2 minutes, or it misses 2 check-ins, core shall mark it offline and send a condition notification. Core shall clear it when the sensor reports again.
+
+There shall be no notification while the sensor is shown as:
+
+- "In maintenance" ([LINK: CORE-SNS-010, CORE-SNS-010]);
+- "Updating" ([LINK: CORE-UPD-009, CORE-UPD-009]).
+
+**All sensors:** when core has had no connection to any sensor for 2 minutes, it shall pass one "all sensors lost" event to the alarm rules ([LINK: CORE-ALM-003, CORE-ALM-003]). Which sensors count: [LINK: SYS-SNS-016, SYS-SNS-016].
 <<<
 COMMENT: >>>
 Core already has LostCommHandler.
@@ -703,10 +964,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Tamper
 STATEMENT: >>>
-Core shall pass every tamper report from a sensor (opened or taken out of its mount, or back in place) to the alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]) at once, as a tier 1 write ([LINK: CORE-HST-002, CORE-HST-002]): an alarm while armed or in night mode, a warning to review while disarmed. A sensor in maintenance mode ([LINK: CORE-SNS-010, CORE-SNS-010]) causes neither. Core shall show the sensor as "Tampered" until it reports that everything is back in place.
+A sensor sends two kinds of report:
+
+- "Tampered": its case is opened, or it is taken out of its mount;
+- "Back in place": the case is closed and the sensor is in its mount again.
+
+Core shall pass each report to the alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]) and save it, both at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1). A "Tampered" report causes:
+
+- **Armed or in night mode:** an alarm.
+- **Disarmed:** a warning to review.
+- **Sensor in maintenance mode** ([LINK: CORE-SNS-010, CORE-SNS-010]): neither.
+
+Core shall show the sensor as "Tampered" until its "Back in place" report.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -714,13 +986,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Late reports
 STATEMENT: >>>
-Reports a sensor sends late or again ([LINK: PROTO-BLE-006, PROTO-BLE-006]) shall be handled in counter order like live ones, and marked "delayed" in the history and in any notification. When the counter shows a gap, core shall read the sensor's current state. A delayed report shall start an alarm only as follows; otherwise it shall only be recorded:
+Some reports arrive late or again, for example after a lost connection ([LINK: PROTO-BLE-006, PROTO-BLE-006]). Core shall:
 
-- leak, smoke, gas or heat: in every mode, unless the sensor has since reported that the danger is over;
-- any other detection: only if it happened while the home was armed and the home is still armed.
+- handle them in the order of their counter, like live ones;
+- mark them "delayed" in the history and in notifications;
+- read the sensor's current state when the counter shows that a report is missing.
+
+**A late report shall start an alarm only when:**
+
+- it is leak, smoke, gas or heat: in every mode, unless the sensor has since reported that the danger is over;
+- it is any other detection: only if it happened while the home was armed and the home is still armed.
+
+Otherwise core shall only record it.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -728,14 +1008,25 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Pause detection
 STATEMENT: >>>
-Core shall refuse to pause a smoke or gas sensor. It shall pause or resume any other sensor's detection only with the home security permission or the admin PIN, and shall record who did it and when. Unless the home is disarmed, core shall refuse a pause from the web app without the user's personal code, with error pin.required, and shall notify the users with the home security permission. A paused sensor shall never start an alarm and shall be listed in the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]).
+**Who may pause or resume** a sensor's detection: a user with the home security permission, or the local admin. Core shall record who did it and when.
 
-- When the user chose a pause time, core shall save its end time and resume the sensor then; after a restart or while the sensor is unreachable, as soon as it can.
-- When a sensor has been paused for 24 hours, core shall raise a condition notification with a "Resume" action, and clear it when the sensor is resumed.
-- Core shall never resume a sensor in any other case.
+**Never:** core shall refuse to pause a smoke or gas sensor.
+
+**While the home is not disarmed:**
+
+- core shall refuse a pause from the web app without the user's personal code, with the error pin.required ([LINK: PROTO-LOC-013, PROTO-LOC-013]);
+- core shall tell the users with the home security permission about each pause.
+
+**While a sensor is paused:**
+
+- it shall never start an alarm, but an entry delay or alarm that is already running shall go on;
+- it shall be listed in the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]);
+- after 24 hours, core shall send a condition notification with a "Resume" action, and clear it when the sensor is resumed.
+
+**Resuming by itself:** core shall do this only when the user chose a time for the pause. It shall save the end time and resume the sensor then. If core was off or could not reach the sensor, it shall resume it as soon as it can.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -743,10 +1034,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Calibration
 STATEMENT: >>>
-Core shall show a sensor as "Calibrating" from its report that calibration started until its report that it ended, and shall list it in the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]) meanwhile.
+Core shall show a sensor as "Calibrating" from its report that calibration started until its report that it ended. Meanwhile core shall list it in the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -754,18 +1045,25 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Battery level
 STATEMENT: >>>
-Core shall turn the battery voltage a sensor reports (in mV, [LINK: PROTO-BLE-002, PROTO-BLE-002]) into a level:
+Core shall turn the battery voltage that a sensor reports (in mV, [LINK: PROTO-BLE-002, PROTO-BLE-002]) into a level:
 
-- using a discharge curve for the sensor's battery type, taken from the model table ([LINK: CORE-SNS-012, CORE-SNS-012]), not a straight line;
-- using the lowest reading of each day; the level shall never go up except after a new battery ([LINK: CORE-SNS-008, CORE-SNS-008]), so that cold nights and radio load do not make it jump;
-- recording the level once a day ([LINK: CORE-HST-003, CORE-HST-003]).
+- **Good;**
+- **Low:** about one month left, where the voltage starts to fall fast;
+- **Replace now:** the sensor reports a critically low battery.
 
-When a sensor reports a critically low battery, or its level reaches the start of the curve's knee (about one month left), core shall raise a condition notification "Low battery", send it again once a week, and clear it when the sensor reports a new battery. Users see only Good, Low (from the start of the knee) or Replace now (critically low).
+**How core finds the level:**
+
+- It shall use the discharge curve of the sensor's battery type ([LINK: CORE-SNS-012, CORE-SNS-012]), not a straight line.
+- It shall use the lowest reading of each day.
+- The level shall go up only after a new battery ([LINK: CORE-SNS-008, CORE-SNS-008]), so that a cold night does not make it jump.
+- It shall record the level once a day ([LINK: CORE-HST-003, CORE-HST-003]).
+
+**Notification:** when the level leaves Good, core shall send a condition notification "Low battery", repeat it once a week, and clear it after a new battery.
 <<<
-COMMENT: Low is set at the start of the knee of the discharge curve, not at a fixed percentage.
+COMMENT: Low starts at the knee of the discharge curve, the point where the voltage begins to fall fast, not at a fixed percentage.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-011
@@ -774,9 +1072,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Battery life estimate
-STATEMENT: Core shall estimate each sensor's remaining battery life from its position on the discharge curve and the trend since the last new battery, and show it only coarsely: "more than 6 months", "a few months" or "less than a month". Until there are enough days of data (for example 14), it shall be shown as "not known yet".
+STATEMENT: >>>
+Core shall estimate how long each sensor's battery will last, from the discharge curve and from how fast the voltage has fallen since the last new battery. It shall show only a rough value:
+
+- "more than 6 months";
+- "a few months";
+- "less than a month";
+- "not known yet", until there are enough days of data (for example 14).
+<<<
 COMMENT: Coarse steps, because lithium cells stay flat for most of their life and then drop fast.
 RELATIONS:
 - TYPE: Parent
@@ -784,10 +1089,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-008
-STATUS: Draft
+STATUS: Approved
 TITLE: New battery
 STATEMENT: >>>
-Core shall treat a sensor as having a new battery when the sensor reports a restart by power-on ([LINK: PROTO-BLE-006, PROTO-BLE-006]) and then a battery voltage at least 100 mV above its last daily lowest reading. It shall then restart the life estimate, clear "Low battery" and let maintenance mode end once the case is closed ([LINK: CORE-SNS-010, CORE-SNS-010]).
+Core shall know that a sensor has a new battery when both are true:
+
+- the sensor reports a restart by power-on ([LINK: PROTO-BLE-006, PROTO-BLE-006]);
+- its battery voltage is then at least 100 mV above its last daily lowest reading.
+
+Core shall then:
+
+- start the battery life estimate again;
+- clear "Low battery";
+- end maintenance mode, once the case is closed ([LINK: CORE-SNS-010, CORE-SNS-010]).
 <<<
 COMMENT: >>>
 Used by CORE-SNS-006, 007, 009 and 010.
@@ -801,10 +1115,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Battery guide
 STATEMENT: >>>
-The battery guide for each sensor type (battery type, how to open the case) shall be part of core's software and served to the front end without internet. Its last step shall wait for core to detect a new battery ([LINK: CORE-SNS-008, CORE-SNS-008]).
+The pages of the battery guide are help pages of the front end ([LINK: FRONT-PLT-004, FRONT-PLT-004]). Core shall give the front end what they need:
+
+- the sensor's model and battery type ([LINK: CORE-SNS-012, CORE-SNS-012]);
+- for the last step, the moment core detects a new battery ([LINK: CORE-SNS-008, CORE-SNS-008]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -812,21 +1129,23 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Maintenance mode
 STATEMENT: >>>
-Core shall handle a sensor's maintenance mode as follows:
+**Start:** when the user starts the battery guide or "Move sensor", at the tablet or in the web app. It shall need the home security permission or the admin PIN. Core shall refuse it while the home is armed, also in night mode.
 
-- Start: when the battery guide or "Move sensor" starts, with the home security permission or the admin PIN. Refused while the home is armed, also in night mode.
-- During: tamper and missed check-ins from that sensor cause no warning or alarm.
-- End, whichever comes first:
+**While it lasts:** tamper and missed check-ins from that sensor shall cause no warning or alarm.
 
-  - a new battery is detected ([LINK: CORE-SNS-008, CORE-SNS-008]) and the case is closed again;
-  - after "Move sensor": the sensor was taken out of its mount and is back in place;
-  - the user taps "Done";
-  - 15 minutes have passed (a setting).
+**End,** whichever comes first:
 
-Core shall record in the history who started maintenance mode, when it started and ended, and why it ended. After a move, core shall tell the screen to offer a room change and, for a motion sensor, a walk test ([LINK: CORE-SNS-013, CORE-SNS-013]).
+- a new battery is detected ([LINK: CORE-SNS-008, CORE-SNS-008]) and the case is closed again;
+- after "Move sensor": the sensor was taken out of its mount and is back in place;
+- the user taps "Done";
+- 15 minutes have passed (a setting).
+
+**History:** core shall record who started maintenance mode, when it started and ended, and why it ended.
+
+**After a move:** core shall tell the screen to offer a room change and, for a motion sensor, a walk test ([LINK: CORE-SNS-013, CORE-SNS-013]).
 <<<
 COMMENT: Refused while armed, otherwise maintenance would mute a security sensor's tamper. Ends only after the case is closed, so the open case after a battery change raises no tamper warning.
 RELATIONS:
@@ -835,9 +1154,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Motion state
-STATEMENT: Core shall show a motion sensor as "Motion" on each detection and as "No motion" after 90 seconds without one, and keep the time of the last motion in memory only. It shall send at most one motion information notification per sensor every 10 minutes, and only when the sensor has motion notifications turned on; detections while armed go to the alarm rules at once and are never limited.
+STATEMENT: >>>
+**State:** core shall show a motion sensor as "Motion" on each detection, and as "No motion" after 90 seconds without one. It shall keep the time of the last motion only in memory.
+
+**Notifications:** core shall send a motion notification only when motion notifications are turned on for that sensor, and at most one per sensor every 10 minutes.
+
+**Alarm:** detections while armed shall go to the alarm rules at once and never be limited.
+<<<
 COMMENT: How motion is recorded: CORE-HST-003.
 RELATIONS:
 - TYPE: Parent
@@ -849,15 +1174,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Model table
 STATEMENT: >>>
-Core shall ship with a table of supported sensor models, by sensor type and hardware variant:
+Core shall have a table of the supported sensor models, by sensor type and hardware variant:
 
-- for every model: its battery type and discharge curve;
-- for motion sensors: their range and angle.
+- for every model with a battery: its battery type and discharge curve;
+- for motion sensors: their range and angle, and whether the sensitivity can be set.
 
-Core shall offer the sensitivity setting (Low, Normal, High) only where the model supports it, and write it as a device setting ([LINK: CORE-DVC-011, CORE-DVC-011]).
+Core shall offer the sensitivity setting (Low, Normal or High; Normal by default) only where the model supports it, and write it as a device setting ([LINK: CORE-DVC-011, CORE-DVC-011]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -867,15 +1192,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Walk test
 STATEMENT: >>>
 Core shall start a walk test only while the home is disarmed. During the test core shall:
 
-- tell the sensor to report every detection without hold-off and blink on each;
-- pass each detection live to the screen without recording it or sending notifications.
+- tell the sensor to report every detection without hold-off, and to blink on each;
+- pass each detection live to the screen, without recording it or sending notifications.
 
-The test shall end after 3 minutes or when the user stops it. Core shall then set the sensor back to normal; if that fails, core shall do it at the next reconnect.
+**End,** whichever comes first:
+
+- 3 minutes have passed;
+- the user stops the test;
+- someone arms the home.
+
+Core shall then set the sensor back to normal. If that fails, core shall do it at the next reconnect.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -883,10 +1214,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-014
-STATUS: Draft
+STATUS: Approved
 TITLE: Climate readings and limits
 STATEMENT: >>>
-Core shall store climate readings in degrees Celsius; conversion to Fahrenheit is done only on the screens. Core shall compare each reading with its room's limits and raise a condition notification when a limit is crossed, clearing it when the value is back past the limit by the hysteresis of [LINK: CORE-RTN-009, CORE-RTN-009] (0.5 °C, 3 %).
+**Unit:** core shall store climate readings in degrees Celsius. Only the screens convert them to Fahrenheit.
+
+**Limits:** core shall compare each reading with the limits of the sensor's room.
+
+- When a limit is crossed, core shall send a condition notification.
+- Core shall clear it when the value is back past the limit by 0.5 °C or 3 % ([LINK: CORE-RTN-009, CORE-RTN-009]).
+
+**In a new room:** the limit below 5 °C shall be on. The limits above 30 °C and above 70 % humidity shall be filled in but off.
 <<<
 COMMENT: What is recorded: CORE-HST-003.
 RELATIONS:
@@ -897,17 +1235,24 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-015
-STATUS: Draft
+STATUS: Approved
 TITLE: Safety sensors
 STATEMENT: >>>
-Leak, smoke, gas and heat alarm reports shall go to the alarm rules at once as tier 1 writes, in every mode, and never be batched or limited.
+**Alarm:** core shall pass leak, smoke, gas and heat alarm reports to the alarm rules and save them, both at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1), in every mode. It shall never collect or limit them.
 
-- A test report from a smoke or gas sensor ([LINK: SYS-OSN-013, SYS-OSN-013]) shall be shown and recorded as "Test passed" or "Test failed", and shall not go to the alarm rules.
-- When a leak alarm is silenced, core shall tell every leak sensor that is wet to silence its buzzer.
-- When a leak sensor reports dry again, core shall show it as "Dry" and send the clean-up tip.
-- When a smoke sensor is added, core shall create its monthly test and 10-year replacement reminders, and remove them when the sensor is removed.
+**Test by a person:** a person can test a smoke or gas sensor with the button on it ([LINK: SYS-OSN-013, SYS-OSN-013]). The sensor then sends a test report. Core shall show and record it as "Test passed" or "Test failed". It shall not start an alarm.
+
+**Leak sensor:**
+
+- When a leak alarm is silenced, core shall tell every wet leak sensor to silence its buzzer.
+- When a leak sensor reports dry, core shall show it as "Dry" and send the clean-up tip.
+
+**Smoke sensor:** when one is added, core shall create its monthly test reminder and its 10-year replacement reminder. It shall remove them when the sensor is removed.
 <<<
-COMMENT: Siren muting by the hush button happens in the sensor only.
+COMMENT: >>>
+What the button test does: the sensor checks its detecting part and sounds its siren briefly, so that a person can hear that it works (DEV-OSN-002). The sensor also checks its detecting part by itself once a day, without sound (DEV-SNS-013).
+Siren muting by the hush button happens in the sensor only.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OSN-013
@@ -922,10 +1267,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-016
-STATUS: Draft
+STATUS: Approved
 TITLE: Gas lock
 STATEMENT: >>>
-While a gas alarm is active, the command pipeline ([LINK: CORE-CTL-001, CORE-CTL-001]) shall refuse every command to a smart plug or relay, from any source, with the reason "gas alarm".
+While a gas alarm is active, core shall refuse every command to a smart plug or relay with the reason "gas alarm": from the tablet, from the web app and from a routine. The check shall be in the command pipeline ([LINK: CORE-CTL-001, CORE-CTL-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -933,14 +1278,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-017
-STATUS: Draft
+STATUS: Approved
 TITLE: Water shut-off
 STATEMENT: >>>
-When a leak alarm starts, core shall close every paired valve through the command pipeline, with the leak alarm as the source.
+**Closing:** when a leak alarm starts, core shall close every paired valve through the command pipeline, with the leak alarm as the source.
 
-- From the start of the leak alarm until every leak sensor reports dry and a user has acknowledged the alarm, core shall refuse a command from a routine to open a valve; silencing the alarm does not end this.
+**A valve that does not answer:** core shall close it as soon as it is back, while the leak alarm is active, unless a person has opened it meanwhile.
+
+**Opening again:**
+
+- Core shall refuse a command from a routine to open a valve until every leak sensor reports dry and a user has acknowledged the alarm. Silencing the alarm is not enough.
 - A person with the switching permission may open a valve at any time.
-- Core shall add the result for each valve (closed or Stuck) to the leak alarm notification ([LINK: SYS-OSN-012, SYS-OSN-012]).
+
+**Result:** core shall add the result for each valve to the leak alarm notification: closed, Stuck or no answer ([LINK: SYS-OSN-012, SYS-OSN-012]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -950,17 +1300,24 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-018
-STATUS: Draft
+STATUS: Approved
 TITLE: Plug, relay and valve
 STATEMENT: >>>
-Smart plugs, relays and valves shall be switched as in [LINK: CORE-DVC-010, CORE-DVC-010].
+Core shall switch smart plugs, relays and valves as in [LINK: CORE-DVC-010, CORE-DVC-010].
 
-**Smart plug and relay:** each shall have a setting that says what it does when mains power comes back: stay off (default for a relay), switch on, or return to its last state (default for a smart plug). Core shall write this setting to the device like any other device setting ([LINK: CORE-DVC-011, CORE-DVC-011]), and the device shall apply it by itself, before core can reach it.
+**After a power cut:** each smart plug and relay shall have a setting for what it does when the power comes back:
+
+- stay off (default for a relay);
+- switch on;
+- return to its last state (default for a smart plug).
+
+Core shall write this setting to the device ([LINK: CORE-DVC-011, CORE-DVC-011]). The device shall apply it by itself, before core can reach it.
 
 **Valve:**
 
-- core shall show a valve as Open, Closed, Moving or Stuck and send a warning to review when it reports Stuck;
-- once a month, at a quiet time (for example 03:00 on the 1st), core shall tell each valve to move a short way and back so it does not seize, and record the result; it shall skip this while a leak alarm is active or while the valve is being switched.
+- Core shall show a valve as Open, Closed, Moving or Stuck, and send a warning to review when it reports Stuck.
+- Once a month, at a quiet time (for example 03:00 on the 1st), core shall tell each valve to move a short way and back, so that it does not get stuck, and record the result.
+- Core shall skip this while a leak alarm is active or while the valve is being switched.
 <<<
 COMMENT: Core starts the monthly exercise, because the valve has no real clock.
 RELATIONS:
@@ -973,21 +1330,31 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-SNS-019
-STATUS: Draft
+STATUS: Approved
 TITLE: Contact sensor
-STATEMENT: Core shall store whether a contact sensor is on a door or a window (chosen when it is added) in its device record, and pass every opening to the alarm rules at once.
+STATEMENT: >>>
+- Core shall store in the device record whether a contact sensor is on a door or a window, as chosen when it is added.
+- Core shall show the sensor as "Open" or "Closed".
+- Core shall pass every opening to the alarm rules at once.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OSN-008
 
 [REQUIREMENT]
 UID: CORE-SNS-020
-STATUS: Draft
+STATUS: Approved
 TITLE: Sensor fault
 STATEMENT: >>>
-When a sensor reports a fault, core shall show it as "Faulty", raise a condition notification "Sensor fault" with the advice of [LINK: CUS-SNS-009, CUS-SNS-009], and list the sensor in the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]). Core shall clear all of this when the sensor reports that the fault is gone. A fault shall never start an alarm.
+**When a sensor reports a fault,** core shall:
 
-Core shall record every sensor restart with its reason ([LINK: PROTO-BLE-006, PROTO-BLE-006]). After 3 watchdog restarts of the same sensor within 24 hours, core shall treat it as a fault, until 24 hours have passed without another one.
+- show it as "Faulty";
+- send a condition notification "Sensor fault" with the advice of [LINK: CUS-SNS-009, CUS-SNS-009];
+- list the sensor in the check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]).
+
+Core shall clear all of this when the sensor reports that the fault is gone. A fault shall never start an alarm.
+
+**Restarts:** core shall record every sensor restart with its reason ([LINK: PROTO-BLE-006, PROTO-BLE-006]). After 3 restarts within 24 hours because its firmware hung, core shall treat the sensor as faulty, until 24 hours have passed without another one.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1006,9 +1373,22 @@ Core's part of the alarm ([LINK: SYS-ALM, SYS-ALM]): arming and disarming, entry
 
 [REQUIREMENT]
 UID: CORE-ALM-001
-STATUS: Draft
-TITLE: Alarm state machine
-STATEMENT: Core shall keep the home in exactly one of these states: Disarmed, Exit delay, Armed, Night, Entry delay or Alarm, with a "silenced" flag in Alarm. Every arm, disarm, silence, acknowledge and alarm shall go through this one state machine; nothing else shall change the mode.
+STATUS: Approved
+TITLE: Arming state and alarm
+STATEMENT: >>>
+Core shall keep two things apart, so that for example a leak alarm does not stop a running entry delay:
+
+- **The arming state,** exactly one of: Disarmed, Exit delay, Armed, Night or Entry delay.
+- **The alarm:** none or active. While it is active, the siren is sounding, silenced by a person, or stopped after its time limit.
+
+When the entry delay ends without disarming, core shall start an alarm and the arming state shall go back to Armed or Night.
+
+When an alarm ends, the arming state shall stay as it is, unless the alarm ended by disarming.
+
+**One way in:** arming, disarming, silencing, acknowledging and starting an alarm shall all go through one state machine in core. Nothing else shall change the arming state or the alarm.
+
+**Record:** core shall record each change with who made it, how and when.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-003
@@ -1025,12 +1405,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-002
-STATUS: Draft
+STATUS: Approved
 TITLE: State after a restart
 STATEMENT: >>>
-Core shall write each state change at once (tier 1, [LINK: CORE-HST-002, CORE-HST-002]) and come back in the same state after a restart. Running exit and entry delays shall continue from their saved end time. An active alarm shall stay active after a restart.
+Core shall save each change of the arming state and the alarm at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1). After a restart:
+
+- the arming state, the left out sensors and any active alarm shall be the same as before;
+- a running exit or entry delay shall go on until its saved end time; if that time has passed, core shall do at once what the end of the delay causes;
+- the siren of an alarm that is not silenced shall sound for the rest of its 3 minutes ([LINK: CORE-ALM-006, CORE-ALM-006]).
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-008
 - TYPE: Parent
   VALUE: SYS-ALM-007
 - TYPE: Parent
@@ -1038,10 +1424,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Fixed rule table
 STATEMENT: >>>
-The alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]) shall be one table in core's code: for each event type and mode, the result is nothing, a warning to review, an entry delay or an alarm.
+The alarm rules ([LINK: SYS-ALM-006, SYS-ALM-006]) shall be one fixed table in core's code. For each type of event and each arming state, the table shall give one result:
+
+- nothing;
+- a warning to review;
+- an entry delay;
+- an alarm.
+
+**During the exit delay,** the results shall be the same as when disarmed. **During the entry delay,** they shall be the same as in the mode that is on, armed or night.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1049,12 +1442,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Entry path
 STATEMENT: >>>
-Each contact and motion sensor shall have an "entry path" setting, set when it is added ([LINK: CORE-DVC-005, CORE-DVC-005]). Only an entry path sensor shall start the entry delay; while an entry delay runs, other entry path sensors shall not start the alarm. Any other sensor whose detection causes an alarm in the current mode ([LINK: SYS-ALM-006, SYS-ALM-006]) shall start it at once, except as in [LINK: CORE-ALM-011, CORE-ALM-011].
+Each contact and motion sensor shall have an "entry path" setting, set when it is added ([LINK: CORE-DVC-005, CORE-DVC-005]).
+
+- **Length:** the exit and entry delays shall be 30 seconds by default. Only the local admin can change them.
+- **Starts the entry delay:** while armed, any sensor on the entry path; in night mode, only a door or window on it.
+- **While the entry delay runs:** other sensors on the entry path shall not start the alarm.
+- **Any other sensor:** when its detection causes an alarm in the current mode ([LINK: SYS-ALM-006, SYS-ALM-006]), core shall start it at once, also during an entry delay.
+- **"Pets in this room":** see [LINK: CORE-ALM-011, CORE-ALM-011].
 <<<
-COMMENT: For example a hallway motion sensor that sees the person who just opened the front door.
+COMMENT: Example: a hallway motion sensor on the entry path sees the person who just opened the front door.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-015
@@ -1063,12 +1462,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Pets in this room
 STATEMENT: >>>
-Motion from a sensor with "Pets in this room" turned on shall start neither an entry delay nor an alarm. Core shall still use it for the motion state ([LINK: CORE-SNS-011, CORE-SNS-011]), history and routines.
+Motion from a sensor with "Pets in this room" turned on shall start neither an entry delay nor an alarm. Core shall still use it for the motion state ([LINK: CORE-SNS-011, CORE-SNS-011]), the history and routines.
 
-Core shall allow changing the setting under the same conditions as pausing a sensor ([LINK: CORE-SNS-004, CORE-SNS-004]), and shall record who changed it and when.
+Changing the setting shall follow the same rules as pausing a sensor ([LINK: CORE-SNS-004, CORE-SNS-004]). Core shall record who changed it and when.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1080,9 +1479,11 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Alarm first
-STATEMENT: Core shall handle alarm events before any other work: history writes, cloud sync, charts and routines shall never delay the decision or the siren command.
+STATEMENT: >>>
+Core shall handle alarm events before any other work. Saving history, sending data to the cloud, charts and routines shall never delay the alarm decision or the siren.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-010
@@ -1091,9 +1492,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Siren time limit
-STATEMENT: Core shall stop the sirens after 3 minutes while the alarm stays active. A new detection that starts an alarm by the rules shall sound them again.
+STATEMENT: >>>
+- Core shall sound the siren for every alarm, and for no other kind of notification. The only exception is a panic alarm reported later by the cloud ([LINK: CORE-ALM-013, CORE-ALM-013]).
+- Core shall stop the siren after 3 minutes. The alarm shall stay active.
+- Silencing shall stop the siren and the buzzers of the leak sensors that core can reach.
+- A new detection that causes an alarm by the rules shall sound the siren again for 3 minutes, also after someone silenced it.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-001
@@ -1102,10 +1508,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-007
-STATUS: Draft
+STATUS: Approved
 TITLE: One alarm per incident
 STATEMENT: >>>
-While an alarm is active, further alarm events shall be added to the same alarm and its notification, not start a new one. A new alarm shall start only after the previous one has ended ([LINK: SYS-ALM-007, SYS-ALM-007]).
+While an alarm is active, core shall add further alarm events to the same alarm and its notification, and not start a new one.
+
+An alarm shall end when a person acknowledges it, or by disarming, as [LINK: SYS-ALM-007, SYS-ALM-007] says. Only after that can a new alarm start.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1113,24 +1521,32 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Arming check consistency
 STATEMENT: >>>
-The check before arming ([LINK: SYS-ALM-005, SYS-ALM-005]) shall return the list of problem sensors with a version. "Arm anyway" shall carry that version; if the list has changed in the meantime, core shall refuse and show the new list.
+**The check:** core shall give the list of sensors with a problem ([LINK: SYS-ALM-005, SYS-ALM-005]) with a version number. "Arm anyway" shall carry that version. If the list has changed meanwhile, core shall refuse and show the new list, so that no sensor is left out that the user never saw.
 
-When the exit delay ends, core shall look again for open doors and windows, leave out those that are not left out yet, and raise one condition notification that names them. It shall clear when all of them are closed or the home is disarmed.
+**When a routine arms the home,** core shall arm anyway ([LINK: SYS-RTN-008, SYS-RTN-008]).
+
+**When the exit delay ends,** core shall look again for open doors and windows. It shall leave out those that are not left out yet, and send one condition notification that names them. Core shall clear it when all of them are closed or the home is disarmed.
+
+**Back again:** core shall watch a left out sensor again as soon as it is back to normal, for example when the window is closed.
 <<<
-COMMENT: So no sensor is excluded that the user never saw.
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RTN-008
 - TYPE: Parent
   VALUE: SYS-ALM-005
 
 [REQUIREMENT]
 UID: CORE-ALM-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Codes checked in core
 STATEMENT: >>>
-Core shall check the admin PIN and personal codes against their slow hashes and never store a code itself; the front end and the web app shall only pass the code on. A code from the web app arrives as in [LINK: PROTO-LOC-013, PROTO-LOC-013]. Core shall count wrong entries, keep the count and the waiting time over a restart, and apply [LINK: SYS-ALM-009, SYS-ALM-009] and [LINK: SYS-OWN-017, SYS-OWN-017].
+- Core shall check the admin PIN, personal codes and the codes of local users. The front end, the web app and the cloud shall only pass a code on ([LINK: PROTO-LOC-013, PROTO-LOC-013]).
+- Core shall store only slow hashes of the codes, never a code itself.
+- Core shall count wrong entries and make the person wait as [LINK: SYS-OWN-017, SYS-OWN-017] says. It shall keep the count and the waiting time over a restart.
+- During an entry delay, 3 wrong entries shall start the alarm ([LINK: SYS-ALM-009, SYS-ALM-009]).
 <<<
 COMMENT: Hashing in the app would not help: the hash would become the password.
 RELATIONS:
@@ -1147,10 +1563,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Alarm delivery to the cloud
 STATEMENT: >>>
-Core shall send alarm notifications to the cloud as acknowledged events ([LINK: PROTO-COM, PROTO-COM]) and resend them until the cloud confirms, over the mobile connection when the main internet is down.
+Core shall send every alarm to the cloud at once and send it again until the cloud confirms it ([LINK: CORE-CLD-006, CORE-CLD-006]). When the main internet connection is down, core shall use the mobile connection, if the tablet has one.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1158,18 +1574,36 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-ALM-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet tampering
 STATEMENT: >>>
-Core shall pass tablet tampering (case opened, taken off the wall, reset without the PIN) to the alarm rules at once: an alarm while armed or in night mode, a warning to review while disarmed.
+**Tampering:** the case is opened, the tablet is taken off the wall, or it is reset without the PIN. Core shall pass it to the alarm rules at once:
 
-When only the wall power is lost, core shall raise a warning to review in every mode and not start the alarm.
+- armed or in night mode: an alarm;
+- disarmed: a warning to review.
+
+Core shall report a reset without the PIN to the cloud before it acts on the reset ([LINK: CORE-CLD-007, CORE-CLD-007]).
+
+**Only the wall power is lost:** core shall send a warning to review in every mode, without an alarm or siren.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-TAB-010
 - TYPE: Parent
   VALUE: SYS-ALM-011
+
+[REQUIREMENT]
+UID: CORE-ALM-013
+STATUS: Approved
+TITLE: Panic alarm
+STATEMENT: >>>
+- When the panic button is used at the tablet or in the web app, core shall start an alarm at once, in every arming state, without a code or permission.
+- Core shall record it as a panic alarm, with who started it, or "at the tablet" when nobody is logged in.
+- When the cloud reports a panic alarm from the time the tablet was offline ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]), core shall record it and keep it open until someone acknowledges it, but not sound the siren.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ALM-008
 
 [[/SECTION]]
 
@@ -1184,18 +1618,21 @@ Core's part of notifications and reminders ([LINK: SYS-NTF, SYS-NTF], [LINK: SYS
 
 [REQUIREMENT]
 UID: CORE-NTF-001
-STATUS: Draft
+STATUS: Approved
 TITLE: One notification service
 STATEMENT: >>>
-Every part of core shall create, update and resolve notifications only through one notification service. A notification shall store data, not text:
+Every part of core shall create, change and resolve notifications only through one notification service.
 
-- kind: alarm, warning to review, condition, request or information ([LINK: SYS-NTF-001, SYS-NTF-001]);
-- event type: what happened, from a fixed list such as motion, door opened, leak, low battery or sensor offline ([LINK: SYS-NTF-004, SYS-NTF-004]);
-- source: the device and its room;
-- values, such as a temperature;
-- time of the event.
+A notification shall store data, not text:
 
-The text shall be built on screen in each user's language.
+- **Kind:** alarm, warning to review, condition, request or information ([LINK: SYS-NTF-001, SYS-NTF-001]).
+- **Event type:** what happened, from a fixed list, such as motion, door opened, leak, low battery or sensor offline ([LINK: SYS-NTF-004, SYS-NTF-004]).
+- **Source:** the device and its room, if there is one.
+- **Values,** such as a temperature.
+- **Time** of the event.
+- **End:** when it ended, and who or what ended it.
+
+The tablet's pages and the web app shall build the text from this data in each user's language.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1211,13 +1648,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-NTF-002
-STATUS: Draft
+STATUS: Approved
 TITLE: No duplicate notifications
 STATEMENT: >>>
-Each notification shall have a key made of its event type and source, such as low battery of sensor 7. With this key:
+Core shall recognise a repeat by its event type and source, such as "low battery, sensor 7".
 
-- a condition, warning or request raised again while it is still open shall update the same entry with a fresh time, not create a new one, and clearing, answering or expiry shall resolve that entry;
-- repeats of an information or alarm notification shall be grouped into one entry with a count and the latest time, until the user has seen it or a new day starts ([LINK: SYS-NTF-008, SYS-NTF-008]); every alarm repeat shall still alert.
+**Condition, warning to review or request:** when it is raised again while still open, core shall give the same entry a new time and not create a second one.
+
+**Information or alarm** ([LINK: SYS-NTF-008, SYS-NTF-008]): core shall group repeats into one entry with a count and the latest time, and keep the time of each one.
+
+- The group shall end when a new day starts, and for each user also when that user has seen it. The next repeat then starts a new entry.
+- Repeats of information shall send no new pop-up.
+- Every new alarm shall send a pop-up and SMS again, also in a group.
 <<<
 COMMENT: Requests update one entry and are never stacked, because one answer settles them.
 RELATIONS:
@@ -1228,19 +1670,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-NTF-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Audience
 STATEMENT: >>>
-When a notification is created, core shall decide who receives it from each user's permissions:
+When core creates a notification, it shall choose the receivers by its kind ([LINK: SYS-NTF-010, SYS-NTF-010]):
 
-- alarms: every user of the home, whatever their role and permissions ([LINK: CUS-NTF-002, CUS-NTF-002]);
-- warnings to review and security events: only users with the home security permission;
-- conditions: OWNERs and MEMBERs, except reminders, and "Tablet is turning off: battery empty", which goes to every user ([LINK: SYS-PWR-006, SYS-PWR-006]);
-- reminders: their chosen audience ([LINK: SYS-RMD-001, SYS-RMD-001]);
-- requests: OWNERs;
-- information: OWNERs and MEMBERs, unless its own requirement names others.
+- **Alarm:** every user of the home.
+- **Warning to review:** users with the home security permission.
+- **Condition:** OWNERs and MEMBERs. "Tablet is turning off: battery empty" goes to every user ([LINK: SYS-PWR-006, SYS-PWR-006]).
+- **Reminder:** its chosen audience ([LINK: SYS-RMD-001, SYS-RMD-001]), except users who turned that reminder off.
+- **Request:** OWNERs.
+- **Information:** OWNERs and MEMBERs, unless its own requirement names others.
 <<<
-COMMENT: GUESTs have all permissions off by default, so they get no warnings to review and no security events. "Tablet offline" comes from the cloud (SYS-ALM-012).
+COMMENT: GUESTs have all permissions off by default, so they get no warnings to review. "Tablet offline" comes from the cloud (SYS-ALM-012).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-010
@@ -1251,10 +1693,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-NTF-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Read state
 STATEMENT: >>>
-Core shall store for each user whether a notification is new, read or deleted from their list. It shall send changes made at the tablet to the cloud and take over changes made in the web app ([LINK: PROTO-CLD-011, PROTO-CLD-011]), so that the tablet and the web app show the same state. While the tablet is offline, they may differ until the next connect.
+Core shall store for each user whether a notification is new, read or deleted from their list. Deleting shall change only that user's list. It shall not end an alarm or resolve anything.
+
+**Same state in both places:** core shall send changes made at the tablet to the cloud and take over changes made in the web app ([LINK: PROTO-CLD-011, PROTO-CLD-011]). While the tablet is offline, the two may differ until the next connect.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1262,10 +1706,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-NTF-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification actions
 STATEMENT: >>>
-A notification action shall run as a normal command through the command pipeline ([LINK: CORE-CTL-001, CORE-CTL-001]), with the user's permissions. The first action shall resolve the notification; a later action on it shall be refused with who already handled it.
+Core shall handle a notification action, such as "Approve", as a normal command ([LINK: CORE-CTL-001, CORE-CTL-001]) with the permissions of the user who takes it.
+
+- **Actions that end it:** "Approve", "Done", "Snooze" or "Acknowledge" shall resolve the notification for everyone.
+- **Actions that do not end it:** "Silence" and "Open guide" shall leave the notification open.
+- **Too late:** when someone has already ended the notification, core shall refuse a later action and say who ended it.
+- **Code:** silencing, acknowledging an alarm and disarming shall need the code ([LINK: SYS-ALM-003, SYS-ALM-003]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1275,12 +1724,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-NTF-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification storage
 STATEMENT: >>>
-Active notifications shall be kept in the config database; alarms and warnings shall be tier 1 writes ([LINK: CORE-HST-002, CORE-HST-002]). Resolved notifications shall move to the history database and expire with it.
-
-Core shall give the notification list in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]), newest first, with active and resolved notifications in one list and only those the current user may see.
+- **When saved:** core shall save every new notification and every change to it at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1).
+- **Open notifications** shall be kept in the config database, but not in the backup.
+- **Resolved notifications and information** shall be kept in the history database and deleted after 90 days.
+- **The list:** core shall give it in batches ([LINK: PROTO-LOC-014, PROTO-LOC-014]), newest first, with open and resolved ones together, and only those the current user may see.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1290,15 +1740,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-NTF-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification delivery to the cloud
 STATEMENT: >>>
-Notifications shall be sent to the cloud as messages that must not be lost ([LINK: SYS-IFC-007, SYS-IFC-007]). In addition, core shall:
+Core shall send every notification and every change to it to the cloud through the outbox ([LINK: CORE-CLD-006, CORE-CLD-006]), so that none is lost while offline or in a restart.
 
-- keep unconfirmed notification changes in an outbox stored on disk, so that they survive a restart, not only a reconnect;
-- send the changes of a notification in the order they happened, so that "resolved" never arrives before the notification itself.
-
-The outbox itself is described in [LINK: CORE-CLD-006, CORE-CLD-006].
+The changes of one notification shall be sent in the order they happened, so that "resolved" never arrives before the notification itself.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1310,19 +1757,29 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-NTF-008
-STATUS: Draft
+STATUS: Approved
 TITLE: No stale pop-ups or SMS
-STATEMENT: After an offline period, information notifications older than 1 hour (a setting) shall reach the notification list but shall not send a pop-up or SMS. Alarms shall always send them.
+STATEMENT: >>>
+When the tablet was offline, late notifications shall be handled like this:
+
+- **Information older than 1 hour:** core shall mark it as stale. It shall appear in the notification list, but send no pop-up.
+- **Alarms:** they shall always send a pop-up and SMS, however late.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-008
 
 [REQUIREMENT]
 UID: CORE-NTF-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Reminder scheduler
 STATEMENT: >>>
-Reminders shall use the same scheduler as routines ([LINK: CORE-RTN-007, CORE-RTN-007]), with one difference: a reminder missed while core was not running shall be delivered at start-up, not skipped, unless its calendar event is already over. "Done" shall restart the interval from that day; "Snooze" shall offer fixed choices, such as 1 day or 1 week.
+Reminders shall use the same scheduler as routines ([LINK: CORE-RTN-007, CORE-RTN-007]), with one difference: a reminder missed while core was not running shall be sent at start-up, however late.
+
+- If a calendar event is already over, its reminder shall not be sent.
+- If a repeating item was due several times while core was not running, core shall send one reminder for it, not one for each missed date. For example: "Water the plants" every day, tablet off for 5 days, one reminder.
+
+**"Done"** on a maintenance item shall start its interval again from that day. **"Snooze"** shall offer fixed times, such as 1 day or 1 week.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1332,10 +1789,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-NTF-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Templates and automatic reminders
 STATEMENT: >>>
-Core shall ship the maintenance templates. Adding a smoke sensor shall create its test and replacement reminders ([LINK: SYS-OSN-009, SYS-OSN-009]); removing the sensor shall delete them.
+Core shall include the ready-made maintenance items ([LINK: SYS-RMD-003, SYS-RMD-003]). Users can change them and add their own.
+
+**Smoke sensor** ([LINK: SYS-OSN-009, SYS-OSN-009]): when one is added, core shall create two reminders for it: a test every month and a replacement after 10 years. When the sensor is removed, core shall delete both.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1356,14 +1815,21 @@ Core's part of users and access at the tablet ([LINK: SYS-OWN, SYS-OWN], [LINK: 
 
 [REQUIREMENT]
 UID: CORE-OWN-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Membership copy
 STATEMENT: >>>
-Core shall keep the tablet's cloud users in the config database: account ID, account name, name in this home ([LINK: SYS-OWN-020, SYS-OWN-020]), avatar, role, permissions, expiry and a version number. Core shall:
+Core shall keep a copy of the tablet's cloud users in the config database, with a version number. **For each user:**
 
-- apply changes from the cloud in order and confirm each one;
-- receive a full copy after each reconnect and replace its own with it;
-- give the front end the name in this home, or the account name when there is none, wherever a user's name is shown.
+- account ID, account name and picture;
+- name in this home ([LINK: SYS-OWN-020, SYS-OWN-020]);
+- role, permissions and end of access.
+
+**Keeping it up to date:**
+
+- Core shall apply changes from the cloud in order and confirm each one. A new role or permission shall count at once, also for a user who is logged in at the tablet.
+- After each connect, core shall compare its version with the cloud. If they differ, it shall get the full list and replace its own copy ([LINK: PROTO-CLD-009, PROTO-CLD-009]).
+
+**Shown name:** the name in this home, or the account name when there is none.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1373,16 +1839,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-OWN-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Permission check for every command
 STATEMENT: >>>
-Every command, whether from the tablet, the web app or a routine, shall pass the same permission check in core's command pipeline ([LINK: CORE-CTL-001, CORE-CTL-001]); no feature shall have its own separate check. For remote commands:
+Core shall check the permission of the person behind every command in one place, the command pipeline ([LINK: CORE-CTL-001, CORE-CTL-001]). No feature shall have its own separate check.
 
-- the cloud may check permissions first and refuse a command early ([LINK: SYS-OWN-015, SYS-OWN-015]);
-- core shall always check again, and core's decision is final;
-- core shall use only its own membership copy, never a role or permission claimed by the cloud.
+**Commands from the web app:**
+
+- The cloud may check first and refuse a command early ([LINK: SYS-OWN-015, SYS-OWN-015]).
+- Core shall always check again. Its decision is final.
+- Core shall use only its own copy of the users ([LINK: CORE-OWN-001, CORE-OWN-001]), never a role or permission that the cloud claims.
+
+**Routines:** core shall check the permission when a person saves a routine or starts it by hand. A routine that starts by itself needs none ([LINK: CORE-RTN-005, CORE-RTN-005]).
 <<<
-COMMENT: The cloud may check first; the tablet decides.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-024
@@ -1397,9 +1866,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-OWN-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Expiry by core's clock
-STATEMENT: Core shall end a GUEST's access at the set time by its own clock, also while the tablet is offline: their personal code shall stop working and any login of theirs at the tablet shall end.
+STATEMENT: >>>
+Core shall end a GUEST's access at the set time by its own clock, also while the tablet is offline. At that time:
+
+- their personal code shall stop working;
+- their login at the tablet shall end;
+- core shall refuse their commands from the web app.
+
+**Access given again:** core shall keep the GUEST and their code, but not accept it, until the cloud removes them ([LINK: CLOUD-OWN-005, CLOUD-OWN-005]). When an OWNER sets a new end before that ([LINK: SYS-OWN-013, SYS-OWN-013]), the same code shall work again.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-013
@@ -1408,16 +1885,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-OWN-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Removal at once
 STATEMENT: >>>
 When core learns that a user was removed, it shall at once:
 
 - end their login at the tablet;
-- disable their personal code;
-- refuse their pending commands.
+- delete their personal code;
+- refuse their commands that are still waiting.
 
-A removal made at the tablet ([LINK: SYS-OWN-009, SYS-OWN-009]) shall stay in force until the cloud confirms it, also when the cloud sends an older full copy after a reconnect ([LINK: CORE-OWN-001, CORE-OWN-001]).
+**Removed at the tablet** ([LINK: SYS-OWN-009, SYS-OWN-009]): the removal shall stay in force until the cloud confirms it, even if the cloud sends an older list with that user still in it ([LINK: CORE-OWN-001, CORE-OWN-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1429,12 +1906,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-OWN-005
-STATUS: Draft
+STATUS: Approved
 TITLE: New OWNER approval
 STATEMENT: >>>
-A request to make an account OWNER shall wait on the tablet until it is approved there with the admin PIN. Core shall sign the approval with the tablet's identity key ([LINK: SYS-TAB-012, SYS-TAB-012]) and send it to the cloud, so that the cloud cannot create an OWNER by itself.
+A request to add, remove or change an OWNER ([LINK: SYS-OWN-003, SYS-OWN-003]) shall wait on the tablet until someone approves or declines it there with the admin PIN.
+
+Core shall sign the answer with the tablet's identity key ([LINK: SYS-TAB-012, SYS-TAB-012]) and send it to the cloud. This way the cloud alone can never add or remove an OWNER.
+
+An OWNER who leaves by their own choice needs no approval.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-003
 - TYPE: Parent
   VALUE: SYS-ACC-020
 - TYPE: Parent
@@ -1446,16 +1929,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-OWN-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Code and PIN storage
 STATEMENT: >>>
-Core shall store personal codes, local users' codes ([LINK: SYS-OWN-019, SYS-OWN-019]) and the admin PIN only as slow salted hashes (for example Argon2id), and they shall never leave core. In addition:
+**Storage:** core shall store personal codes, local users' codes and the admin PIN only as slow salted hashes, for example Argon2id. They shall never leave core.
 
-- obvious codes and PINs shall be refused ([LINK: SYS-OWN-017, SYS-OWN-017]);
-- changing the admin PIN shall need the old PIN;
-- only a factory reset shall clear the admin PIN.
+**Rules:**
 
-Checking a code is covered by [LINK: CORE-ALM-009, CORE-ALM-009].
+- Core shall refuse obvious codes and PINs ([LINK: SYS-OWN-017, SYS-OWN-017]).
+- Changing the admin PIN shall need the old PIN.
+- Only a factory reset shall clear the admin PIN.
+
+How core checks a code: [LINK: CORE-ALM-009, CORE-ALM-009].
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1467,10 +1952,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-OWN-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet logins enforced by core
 STATEMENT: >>>
-Core shall time the logins at the tablet ([LINK: SYS-OWN-018, SYS-OWN-018]) itself, on the PROTO.1 connection ([LINK: PROTO-LOC-002, PROTO-LOC-002]), and end them when the time is up. The front end only reports touches; a frozen or changed screen shall not keep a login open.
+Core shall measure the login times at the tablet ([LINK: SYS-OWN-018, SYS-OWN-018]) itself and end a login when its time is up.
+
+The front end only tells core that someone touched the screen ([LINK: PROTO-LOC-019, PROTO-LOC-019]). This way a frozen page cannot keep a login open.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1478,22 +1965,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-OWN-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Who did it
 STATEMENT: >>>
-Every recorded action shall name its actor, one of:
+Every recorded action shall say who did it, one of:
 
-- an account user (by name);
-- a local user (by name);
-- the local admin;
-- "at the tablet": an action allowed without a code;
-- "at the device": a change made on the sensor itself, such as a plug's button or a valve turned by hand;
-- a routine (by name);
-- the system: core's own actions, such as a leak shut-off or the valve exercise.
+- **An account user or a local user,** by name.
+- **The local admin.**
+- **"At the tablet":** someone did it there without a code.
+- **"At the device":** someone did it on the device itself, such as with a plug's button or by turning a valve by hand.
+- **A routine,** by name.
+- **The system:** core did it by itself, such as closing a valve during a leak.
 
-An action by a person shall also name where it was made: at the tablet or in the web app.
+For an action by a person, the record shall also say where: at the tablet or in the web app.
 
-Records shall refer to users by id. A small id and name record of a deleted local user or a removed account user shall be kept until the history about them expires, like removed devices ([LINK: CORE-HST-007, CORE-HST-007]).
+**After a user is removed or deleted,** core shall keep only their ID and last shown name, until the last history about them expires ([LINK: CORE-HST-007, CORE-HST-007]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1503,22 +1989,41 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-OWN-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Unlink, reset and lock
 STATEMENT: >>>
-Core shall follow the tablet's link state:
+**Unlinked or released:** core shall delete its copy of the cloud users and their personal codes. Everything else shall stay, including the local users.
 
-- unlink, release, or a factory reset with the admin PIN: delete the membership copy and the cloud users' codes, and tell the cloud;
-- factory reset without the admin PIN: the tablet becomes Locked and the memberships are kept but suspended until it is unlocked;
-- in every case the tablet shall keep working locally with the admin PIN.
+**Factory reset, with or without the admin PIN:** core shall delete everything, also the local users and the admin PIN. After a reset without the PIN the tablet is Locked, and only the cloud keeps the memberships, suspended until the tablet is unlocked ([LINK: SYS-SET-011, SYS-SET-011]).
+
+In every case the tablet shall keep working at home without the cloud.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-011
+- TYPE: Parent
+  VALUE: SYS-SET-013
 - TYPE: Parent
   VALUE: SYS-ACC-026
 - TYPE: Parent
   VALUE: SYS-ACC-034
 - TYPE: Parent
   VALUE: SYS-OWN-003
+
+[REQUIREMENT]
+UID: CORE-OWN-010
+STATUS: Approved
+TITLE: Local users
+STATEMENT: >>>
+Core shall keep up to 10 local users ([LINK: SYS-OWN-019, SYS-OWN-019]) in the config database, each with an ID, a name and the hash of their code ([LINK: CORE-OWN-006, CORE-OWN-006]).
+
+- Two local users shall not have the same name.
+- Core shall never send the list to the cloud to store it, and never put it in the backup.
+- When a new account replaces a local user, core shall delete that local user and their code.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-019
 
 [[/SECTION]]
 
@@ -1533,24 +2038,26 @@ Core's part of the connection to the cloud ([LINK: SYS-SET, SYS-SET], [LINK: SYS
 
 [REQUIREMENT]
 UID: CORE-CLD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Cloud connection
 STATEMENT: >>>
-Core shall keep one outgoing, encrypted PROTO.2 connection to the cloud:
+Core shall keep one encrypted PROTO.2 connection to the cloud.
 
-- opened by core at start-up, over whichever network is active ([LINK: SYS-SET-003, SYS-SET-003]); nothing shall connect to the tablet from outside;
-- to the cloud address of the tablet's environment ([LINK: SYS-ADM-004, SYS-ADM-004]), which the user cannot change;
-- on every connect, also a reconnect, core proves the tablet's SN with its identity key ([LINK: SYS-TAB-012, SYS-TAB-012]):
+**Opening it:**
 
-  1. in production, the private key is made in the tablet's secure hardware and never leaves it; the cloud stores the matching public key with the tablet's SN;
-  2. the cloud sends a new random challenge;
-  3. the secure hardware signs it, and core sends the signature back;
-  4. the cloud checks the signature with the stored public key;
+- Core shall open it at start-up, over the network that is active ([LINK: SYS-SET-003, SYS-SET-003]). Nothing shall connect to the tablet from outside.
+- The cloud address shall be fixed by the tablet's environment, test or production ([LINK: SYS-ADM-004, SYS-ADM-004]). The user cannot change it.
 
-- the cloud proves its own identity with its certificate;
-- when the connection is lost, core reconnects by itself, waiting longer between attempts, up to about 5 minutes, with a small random spread.
+**Both sides prove who they are, on every connect:**
 
-An unlinked or locked tablet shall connect only for linking and the lock check ([LINK: CORE-CLD-003, CORE-CLD-003]). It sends only the proof of its SN and its software version, never home data.
+1. The cloud shows its certificate, and core checks it.
+2. The cloud sends a new random number.
+3. The tablet's secure hardware signs it with the identity key ([LINK: SYS-TAB-012, SYS-TAB-012]), and core sends the signature back.
+4. The cloud checks the signature with the public key it has for this SN since production.
+
+**When the connection is lost,** core shall connect again by itself, waiting longer after each failed try, up to 5 minutes ([LINK: PROTO-COM-010, PROTO-COM-010]). When the tablet's network comes back or changes, core shall try at once.
+
+**A tablet that is not linked, or is locked,** shall use the connection only for linking, unlocking, the link state and its software versions. It shall never send home data.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1568,28 +2075,28 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Linking
 STATEMENT: >>>
-The first account shall be linked as in [LINK: SYS-OWN-005, SYS-OWN-005], in these steps:
+Core shall link the first account ([LINK: SYS-OWN-005, SYS-OWN-005]) in these steps:
 
-1. At the tablet, the local admin chooses "Link account", in the setup wizard ([LINK: SYS-SET-001, SYS-SET-001]) or in the "Cloud account" settings ([LINK: SYS-SET-012, SYS-SET-012]), and enters the admin PIN.
-2. Core asks the cloud for a link code over the cloud connection ([LINK: CORE-CLD-001, CORE-CLD-001]).
-3. The cloud makes a random one-time link code, keeps it with the tablet's SN for 10 minutes, and sends it to core.
-4. The tablet shows on its screen its SN, the link code, a QR code holding both, and the time left.
-5. In the web app, the user enters the tablet's SN and the link code, or scans the QR code.
-6. The cloud checks that the code is valid and belongs to that SN, links the tablet to the user's account as its first OWNER, and deletes the code.
-7. The cloud sends core the link state Linked and the new OWNER.
-8. Core stores both ([LINK: CORE-OWN-001, CORE-OWN-001]), and the tablet shows which account it is linked to.
+1. At the tablet, the local admin chooses "Link account", in the setup wizard ([LINK: SYS-SET-001, SYS-SET-001]) or in the settings ([LINK: SYS-SET-012, SYS-SET-012]), and enters the admin PIN.
+2. Core asks the cloud for a link code.
+3. The cloud makes a random code, keeps it with the tablet's SN and sends it to core.
+4. The tablet shows its SN, the link code, a QR code with both, and the time left.
+5. In the web app, the user enters the SN and the code, or scans the QR code.
+6. The cloud checks the code, links the tablet to the user's account as its first OWNER, and deletes the code.
+7. The cloud tells core the link state Linked and the new OWNER.
+8. Core saves both ([LINK: CORE-OWN-001, CORE-OWN-001]), and the tablet shows which account it is linked to.
 
-Rules:
+**The link code:**
 
-- a link code works once and for 10 minutes only; when it expires while the screen is open, core asks for a new one and the tablet shows it;
-- a tablet has at most one valid link code; a new one replaces the old one;
-- when the local admin leaves the screen, core tells the cloud to delete the code;
-- linking needs the tablet to be online; when it is offline, the tablet says so and shows no code.
+- It shall work once and for 10 minutes. When it runs out while the page is open, core shall ask for a new one.
+- A tablet shall have only one valid code. A new one replaces the old one.
+- When the local admin leaves the page, core shall tell the cloud to delete the code.
+- When the tablet is offline, it shall say so and show no code.
 
-Restore ([LINK: SYS-SET-009, SYS-SET-009]) and unlock ([LINK: SYS-SET-011, SYS-SET-011]) use the same steps; in step 6 the cloud restores or unlocks instead.
+**Restore ([LINK: SYS-SET-009, SYS-SET-009]) and unlock ([LINK: SYS-SET-011, SYS-SET-011])** shall use the same steps. In step 6 the cloud then restores or unlocks instead.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1605,14 +2112,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Link state on every connect
 STATEMENT: >>>
-After each connect, the cloud shall tell core the tablet's link state, which the cloud keeps on the tablet's SN (not the state of the connection). The cloud is the source of truth for the link state; core keeps only a copy. Core shall follow it:
+The cloud decides the tablet's link state and keeps it with the tablet's SN. After each connect it tells core the state. Core shall keep only a copy and follow it:
 
-- Linked: core syncs the memberships ([LINK: CORE-OWN-001, CORE-OWN-001]) and sends what is waiting in its outbox ([LINK: CORE-CLD-006, CORE-CLD-006]);
-- Locked (anti-theft lock after a reset without the PIN, [LINK: SYS-SET-011, SYS-SET-011]): core keeps working locally and blocks only the cloud features: remote access, backup, restore and linking to a new account ([LINK: SYS-SET-011, SYS-SET-011]);
-- Unlinked while core thought it was linked (the tablet was released, or the last OWNER left): core removes the memberships and their codes and the cloud link, keeps the local admin, local users and the home, and shows that the tablet is no longer linked ([LINK: SYS-ACC-034, SYS-ACC-034]).
+- **Linked:** core shall update its copy of the users ([LINK: CORE-OWN-001, CORE-OWN-001]) and send what waits in the outbox ([LINK: CORE-CLD-006, CORE-CLD-006]).
+- **Locked** (after a reset without the PIN, [LINK: SYS-SET-011, SYS-SET-011]): the tablet shall keep working at home and show "Locked". Remote access, backup and linking to a new account shall not work. Restore shall work only for a former OWNER.
+- **Unlinked, after it was linked:** an OWNER released the tablet, or the last OWNER left. The cloud sends the reason with the state ([LINK: PROTO-CLD-003, PROTO-CLD-003]). Core shall delete the cloud users and their codes ([LINK: CORE-OWN-009, CORE-OWN-009]) and show that the tablet is no longer linked, and why.
+
+**Recovery code:** on a locked tablet, the local admin can also type the recovery code and choose "Unlock" or "Release and start fresh" ([LINK: SYS-SET-011, SYS-SET-011]). Core shall send both to the cloud, which checks the code. Core shall not store it.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1622,14 +2131,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Remote messages
 STATEMENT: >>>
-A command from the web app uses the same PROTO.1 message as the tablet screen, wrapped in a PROTO.2 message that adds the sender's account ID ([LINK: SYS-CAM-001, SYS-CAM-001]). Core shall:
+A command from the web app is the same PROTO.1 message as one from the tablet's own pages. The cloud packs it into a PROTO.2 message and adds the sender's account ID ([LINK: SYS-CAM-001, SYS-CAM-001]).
 
-- pass them through the same command pipeline as local ones ([LINK: CORE-CTL-001, CORE-CTL-001]), with the permission check of [LINK: CORE-OWN-002, CORE-OWN-002];
-- refuse any message that is allowed only at the tablet ([LINK: PROTO-LOC-006, PROTO-LOC-006]), such as one that needs the admin PIN;
-- send the result back on the same connection.
+Core shall:
+
+- pass it through the same command pipeline as a local command ([LINK: CORE-CTL-001, CORE-CTL-001]), with the same permission check ([LINK: CORE-OWN-002, CORE-OWN-002]);
+- refuse it if it is allowed only at the tablet ([LINK: PROTO-LOC-006, PROTO-LOC-006]), such as one that needs the admin PIN;
+- send the result back over the same connection.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1639,10 +2150,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Heartbeat
 STATEMENT: >>>
-Core shall send a keep-alive to the cloud every 30 seconds carrying the arming mode and the flash wear level ([LINK: CORE-PLT-004, CORE-PLT-004]), so that the cloud can raise "Tablet offline" ([LINK: SYS-ALM-012, SYS-ALM-012]). Before a planned restart, such as an update, core shall announce it with the expected length, so the cloud waits that long before raising anything.
+While the tablet is linked, core shall send the cloud a heartbeat every 30 seconds, so that the cloud notices when the tablet goes silent ([LINK: SYS-ALM-012, SYS-ALM-012]). It shall contain:
+
+- the arming state and whether an alarm is active ([LINK: CORE-ALM-001, CORE-ALM-001]);
+- how worn the flash memory is ([LINK: CORE-PLT-004, CORE-PLT-004]).
+
+**Before a planned restart,** such as for an update, core shall tell the cloud how long it will take. The cloud then waits that long before it raises anything.
+
+**Before a shutdown on an empty battery:** see [LINK: CORE-PWR-004, CORE-PWR-004].
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1654,17 +2172,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Outbox
 STATEMENT: >>>
-Every message to the cloud that must not be lost ([LINK: SYS-IFC-007, SYS-IFC-007]) shall go through one outbox:
+Core shall send every message that must not be lost ([LINK: SYS-IFC-007, SYS-IFC-007]), such as alarms and notifications, through one outbox:
 
-- stored on disk, so it survives a restart, not only a reconnect;
-- sent in order, with alarms first ([LINK: CORE-ALM-010, CORE-ALM-010]);
-- each message kept until the cloud confirms it, and carrying a unique ID so the cloud acts on it only once;
-- with a size limit: when it is full, the oldest information notifications are dropped first, never alarms.
-
-Notifications ([LINK: CORE-NTF-007, CORE-NTF-007]) and alarms ([LINK: CORE-ALM-010, CORE-ALM-010]) use this outbox.
+- **On disk:** the outbox shall survive a restart.
+- **Order:** alarms first, then the others in the order they happened.
+- **Until confirmed:** core shall keep each message until the cloud confirms it. Each message has its own ID, so the cloud acts on it only once.
+- **When the outbox is full:** core shall drop the oldest information notifications first, and never an alarm.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1672,15 +2188,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Reset report
 STATEMENT: >>>
-On a factory reset, core shall report it to the cloud before erasing ([LINK: SYS-SET-010, SYS-SET-010]):
+On a factory reset, core shall report it to the cloud before it erases anything ([LINK: SYS-SET-010, SYS-SET-010]). The report says whether the reset was with or without the PIN, and is signed with the identity key ([LINK: SYS-TAB-012, SYS-TAB-012]).
 
-- the report says with or without the PIN and is signed with the identity key ([LINK: SYS-TAB-012, SYS-TAB-012]);
-- online: core waits up to 5 seconds for the cloud's confirmation, then erases; without it, core acts as offline;
-- offline: core keeps only the report and any undelivered alarms ([LINK: CORE-CLD-006, CORE-CLD-006]) through the erase and sends them at the next connect, alarms first; the cloud then unlinks the tablet after a reset with the PIN, or locks it after one without;
-- if nothing was kept (for example, power lost during the reset), the tablet connects with no link state and no report, and the cloud treats it as a reset without the PIN.
+- **Online:** core shall wait up to 5 seconds for the cloud to confirm, then erase. Without an answer, it shall act as if offline.
+- **Offline:** core shall keep only the report and the unsent alarms, and erase the rest. At the next connect it shall send the alarms first, then the report. The cloud then unlinks the tablet, or locks it if the reset was without the PIN.
+- **Nothing was kept,** for example because the power went out during the reset: the tablet connects without a report, and the cloud treats it as a reset without the PIN.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1694,16 +2209,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Backup
 STATEMENT: >>>
-Core shall build the backup from the config database: devices, rooms, routines, settings and calendar. It shall never include the admin PIN, any code, stored passwords, local users or the history ([LINK: SYS-SET-008, SYS-SET-008], [LINK: SYS-OWN-019, SYS-OWN-019]). Core shall send it:
+**In the backup:** devices, rooms, routines, settings and calendar.
 
-- at least once a day, and about 10 minutes after the last change;
-- only when its content changed since the last backup;
-- never from an empty or newly set-up tablet.
+**Never in the backup** ([LINK: SYS-SET-008, SYS-SET-008]): the admin PIN, any code, stored passwords, users, local users, notifications and the history.
+
+**When:** core shall send a backup at least once a day and about 10 minutes after the last change, but only when something in it changed since the last one. An empty or newly set-up tablet shall never send one.
 <<<
-COMMENT: Encrypted at rest by the cloud (SYS-SET-008); end to end later. Local users never go to the cloud.
+COMMENT: Later: end-to-end encryption. The cloud keeps the account users itself.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-008
@@ -1712,16 +2227,20 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Restore
 STATEMENT: >>>
-When an OWNER picks a backup during first setup ([LINK: SYS-SET-009, SYS-SET-009], [LINK: CORE-CLD-002, CORE-CLD-002]), core shall:
+When an OWNER picks a backup ([LINK: SYS-SET-009, SYS-SET-009], [LINK: CORE-CLD-002, CORE-CLD-002]), core shall:
 
-1. check the backup's database schema version and convert it if it is older;
+1. check the version of the backup and convert it if it is older;
 2. import it into the config database;
-3. mark every sensor and other paired device as "pair again" and every camera as "password needed", with its name and room kept;
-4. keep the admin PIN set in the setup wizard;
-5. keep the to-do list ([LINK: SYS-SET-009, SYS-SET-009]) until each item is done or dismissed.
+3. mark each sensor and other paired device "pair again" and each camera "password needed", with its name and room kept;
+4. keep the admin PIN that was set in the setup wizard;
+5. keep the to-do list until each item is done or dismissed.
+
+**Newer backup:** if the backup comes from newer software than the tablet has, core shall not import it, but ask the user to update the tablet first.
+
+**All or nothing:** if the import fails, core shall undo it, so that the tablet is as before, and offer to try again.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1729,10 +2248,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-CLD-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Weather
 STATEMENT: >>>
-When the weather is turned on ([LINK: SYS-HOM-007, SYS-HOM-007]), core shall ask the cloud for the forecast for the confirmed city about once an hour, keep the last answer, and hide it when it is more than 3 hours old.
+When the weather is turned on ([LINK: SYS-HOM-007, SYS-HOM-007]), core shall:
+
+- ask the cloud about once an hour for the forecast of the chosen city;
+- keep the last forecast and show it for up to 3 hours, also when the cloud cannot be reached;
+- hide the weather when the forecast is older than that.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1751,10 +2274,17 @@ Core's part of updates ([LINK: SYS-UPD, SYS-UPD]): passing bridge and sensor fir
 
 [REQUIREMENT]
 UID: CORE-UPD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Update progress
 STATEMENT: >>>
-Core shall report each update of the tablet, the bridge and each sensor to the front end and the cloud: waiting, downloading (percent), installing, done, failed (error code) or rolled back, with old and new version ([LINK: PROTO-UPD-005, PROTO-UPD-005]).
+Core shall report the progress of each update of the tablet, the bridge and each sensor to the front end and the cloud ([LINK: PROTO-UPD-005, PROTO-UPD-005]), with the old and the new version:
+
+- waiting;
+- downloading, with percent;
+- installing;
+- done;
+- failed, with the error code;
+- rolled back: the previous version runs again.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1764,10 +2294,22 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-UPD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet update
 STATEMENT: >>>
-Core shall decide when to update the tablet and pass the checked image to a separate updater. The updater writes it to the unused partition, restarts into it, and boots back into the previous one if the new version does not start or core does not confirm its self-check in time. After a rollback, the restarted previous core shall get the reason from the updater, report "rolled back" to the cloud ([LINK: CORE-UPD-001, CORE-UPD-001]) and raise "Update failed" ([LINK: SYS-UPD-009, SYS-UPD-009]).
+Core shall decide when to update the tablet. A separate program, the updater, shall install the update:
+
+1. Core checks the update ([LINK: CORE-UPD-005, CORE-UPD-005]) and gives it to the updater.
+2. The updater writes it to the unused system partition ([LINK: SYS-TAB-009, SYS-TAB-009]).
+3. Core makes a copy of the config database, and the updater restarts the tablet into the new version.
+4. The new core checks itself: it has opened its databases, the front end has connected and the bridge answers.
+5. Core tells the updater within 5 minutes that all is well.
+
+**Rollback:** if the new version does not start, or core does not confirm in time, the updater shall start the previous version again. The previous core shall then:
+
+- use the copy of the config database, because the new version may have changed the data, but keep the latest arming state and any active alarm;
+- get the reason from the updater and report "rolled back" ([LINK: CORE-UPD-001, CORE-UPD-001]);
+- send the condition notification "Update failed" ([LINK: SYS-UPD-009, SYS-UPD-009]).
 <<<
 COMMENT: Updater: a standard A/B tool such as RAUC, so a broken new core cannot block the rollback.
 RELATIONS:
@@ -1778,9 +2320,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-UPD-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Version report
-STATEMENT: On every cloud connect, core shall send the tablet's region and the version and hardware variant of the tablet, core, the bridge and each sensor, and the protocol versions each speaks.
+STATEMENT: >>>
+Core shall send the cloud a version report after each connect and after each change ([LINK: PROTO-CLD-014, PROTO-CLD-014]), with:
+
+- the tablet's sales region;
+- the software version and hardware variant of the tablet, the bridge and each sensor;
+- the version of core;
+- which major versions of the protocols between them (PROTO.1 to PROTO.5) each part supports, for example "leak sensor: PROTO.5 versions 2 and 3" ([LINK: SYS-UPD-002, SYS-UPD-002]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-002
@@ -1791,10 +2340,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-UPD-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Update check
 STATEMENT: >>>
-Once a day, linked or not, core shall download the release list from the update server, check its signature, then download the updates that fit ([LINK: CORE-UPD-005, CORE-UPD-005]).
+Once a day core shall look for updates, whether the tablet is linked, not linked or locked:
+
+1. download the release list from the update server;
+2. check its signature and that it is newer than the last one ([LINK: PROTO-UPD-007, PROTO-UPD-007]);
+3. download the updates that fit this tablet, its bridge and its sensors ([LINK: CORE-UPD-005, CORE-UPD-005]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1804,10 +2357,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-UPD-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Checks before install
 STATEMENT: >>>
-Before installing or passing on an update, core shall check its signature against its own environment's key ([LINK: SYS-ADM-004, SYS-ADM-004]), its checksum, hardware variant and region ([LINK: PROTO-UPD-003, PROTO-UPD-003]), that it skips no mandatory version, and that every connection keeps a shared protocol version. On a failed check, core shall drop the file and report the error code ([LINK: PROTO-UPD-001, PROTO-UPD-001]).
+Before core installs an update or passes it on, it shall check that:
+
+- the signature is valid for the tablet's own environment, test or production ([LINK: SYS-ADM-004, SYS-ADM-004]);
+- the checksum is right;
+- it fits the hardware variant and the sales region ([LINK: SYS-UPD-004, SYS-UPD-004]);
+- it is newer than the installed version;
+- it skips no mandatory version ([LINK: SYS-UPD-003, SYS-UPD-003]);
+- every connection between the parts still has a shared protocol version ([LINK: SYS-UPD-002, SYS-UPD-002]).
+
+If a check fails, core shall delete the file and report the error code ([LINK: PROTO-UPD-001, PROTO-UPD-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1823,10 +2385,38 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-UPD-006
-STATUS: Draft
-TITLE: Install time
+STATUS: Approved
+TITLE: Who starts an update
 STATEMENT: >>>
-Core shall install updates in the night window (02:00 to 05:00 tablet time); for the bridge and the sensors, with the limits of [LINK: SYS-UPD-007, SYS-UPD-007]. With "ask me first", it shall show "Update available" with "Install now" and "Tonight" and install nothing until one is chosen; a security update not installed within 7 days, or a version past its "install by" date ([LINK: SYS-UPD-003, SYS-UPD-003]), shall install in the next night window.
+Who starts an update depends on the kind of update and on the user's choice, "Automatic" (default) or "Ask me first":
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 30 40
+
+   * - Update
+     - Automatic
+     - Ask me first
+   * - Normal
+     - by itself, next night
+     - waits for the user, without a time limit
+   * - Security ([LINK: SYS-UPD-010, SYS-UPD-010])
+     - by itself, next night
+     - waits up to 7 days, then by itself the next night
+   * - With an "install by" date ([LINK: SYS-UPD-003, SYS-UPD-003])
+     - by itself, next night
+     - waits until that date, then by itself the next night
+   * - Any update of a smoke, gas or leak sensor
+     - never by itself; asks once a week
+     - never by itself; asks once a week
+
+A security update can also have an "install by" date. Then the earlier of the two times counts.
+
+**Changing the choice:** the local admin or an OWNER can switch between "Automatic" and "Ask me first" at any time. It is one choice for the whole home. It does not change the rules for smoke, gas and leak sensors.
+
+**Asking:** core shall send "Update available" with "Install now" and "Tonight", for smoke, gas and leak sensors only "Install now".
+
+When it is then installed: [LINK: CORE-UPD-014, CORE-UPD-014] and [LINK: CORE-UPD-015, CORE-UPD-015].
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1835,10 +2425,68 @@ RELATIONS:
   VALUE: SYS-UPD-010
 
 [REQUIREMENT]
+UID: CORE-UPD-014
+STATUS: Approved
+TITLE: Arming states that allow an update
+STATEMENT: >>>
+Core shall install an update only while the arming state allows it for that part:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Part
+     - Allowed while
+   * - Tablet
+     - disarmed or night mode; armed only after waiting 7 days ([LINK: CORE-UPD-015, CORE-UPD-015])
+   * - Sensors not named below
+     - disarmed, armed or night mode
+   * - Bridge and contact sensors
+     - disarmed
+   * - Motion sensors
+     - disarmed or night mode
+
+- This also applies to "Install now": core shall refuse it while the arming state does not allow it.
+- Nothing shall start during an alarm, entry delay or exit delay ([LINK: CORE-UPD-008, CORE-UPD-008]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-007
+
+[REQUIREMENT]
+UID: CORE-UPD-015
+STATUS: Approved
+TITLE: Night window and waiting
+STATEMENT: >>>
+"Next night" and "Tonight" mean the night window, 02:00 to 05:00 tablet time unless it was changed.
+
+**If the arming state did not allow the update during the whole window** ([LINK: CORE-UPD-014, CORE-UPD-014]):
+
+- **Bridge or sensor:** core shall install the update the next time the home is disarmed, also outside the window.
+- **Tablet:** core shall try again every night. After 7 days it shall install the update the next night, even while the home is armed, for example on a long holiday.
+
+**The 7 days of the tablet:**
+
+- They count from the day the update was found, or from the day the user chose "Tonight".
+- They do not move an "install by" date or the 7 days of a security update ([LINK: CORE-UPD-006, CORE-UPD-006]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-007
+
+[REQUIREMENT]
 UID: CORE-UPD-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Update order
-STATEMENT: When an update needs newer versions on other parts, core shall update the tablet first, then the bridge, then the sensors, one mandatory version at a time.
+STATEMENT: >>>
+When an update needs newer versions on other parts, core shall install them in this order:
+
+1. the tablet;
+2. the bridge;
+3. the sensors.
+
+If there are mandatory versions in between ([LINK: SYS-UPD-003, SYS-UPD-003]), core shall install them one after another.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-001
@@ -1847,10 +2495,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-UPD-008
-STATUS: Draft
+STATUS: Approved
 TITLE: No update during an alarm
 STATEMENT: >>>
-Core shall not start an update during an alarm, entry delay or exit delay. Before a tablet restart, it shall announce it to the cloud ([LINK: CORE-CLD-005, CORE-CLD-005]) and save the arming mode, and restore it after. While armed, the restart shall take at most 60 seconds.
+**No start:** core shall not start an update during an alarm, an entry delay or an exit delay.
+
+**Restart for an update:**
+
+- Core shall tell the cloud before the restart ([LINK: CORE-CLD-005, CORE-CLD-005]).
+- After it, the arming state shall be the same as before ([LINK: CORE-ALM-002, CORE-ALM-002]).
+- While the home is armed or in night mode, the restart shall take at most 60 seconds.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1858,17 +2512,24 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-UPD-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Sensor update
 STATEMENT: >>>
-Core shall update sensors through the bridge, one at a time, and only while:
+Core shall update sensors through the bridge, one at a time.
 
-- the sensor's battery is Good;
-- its signal is at least -80 dBm.
+**Before the start,** all of these shall be true:
 
-Which sensors may be updated in which alarm mode: [LINK: SYS-UPD-007, SYS-UPD-007]. When the mode changes to one that needs the sensor being updated, core shall finish that update and start no other.
+- the sensor's battery is Good ([LINK: CORE-SNS-006, CORE-SNS-006]), if it has one;
+- its signal is at least -80 dBm;
+- the arming state allows it ([LINK: SYS-UPD-007, SYS-UPD-007]). If the home is armed during the update, core shall finish this sensor and start no other.
 
-Core shall switch the sensor to the fast connection for the update ([LINK: PROTO-BLE-008, PROTO-BLE-008]), show it as "Updating" and not count it as missing. A broken transfer shall continue from the last good chunk ([LINK: PROTO-UPD-004, PROTO-UPD-004]) at once and after every reconnect. If the sensor does not work again 5 minutes after the start, core shall raise the condition notification of [LINK: SYS-UPD-006, SYS-UPD-006].
+**During the update:**
+
+- Core shall switch the sensor to the fast connection ([LINK: PROTO-BLE-008, PROTO-BLE-008]).
+- Core shall show the sensor as "Updating" and not as offline.
+- If the transfer breaks off, core shall continue from the last good chunk ([LINK: PROTO-UPD-004, PROTO-UPD-004]), at once and after every reconnect.
+
+**Not working again after 5 minutes:** core shall send the condition notification "Sensor is not protecting the home: update not finished" ([LINK: SYS-UPD-006, SYS-UPD-006]).
 <<<
 COMMENT: One at a time keeps Bluetooth free for detections.
 RELATIONS:
@@ -1877,30 +2538,67 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-UPD-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Out of date
-STATEMENT: If core cannot reach the update server for 30 days, or knows of a newer version it cannot get, the tablet shall show that it is out of date.
+STATEMENT: >>>
+Core shall show that the tablet is out of date ([LINK: SYS-UPD-011, SYS-UPD-011]) when:
+
+- it could not reach the update server for 30 days;
+- or it knows of a newer version that it cannot get.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-011
 
 [REQUIREMENT]
 UID: CORE-UPD-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Release notes
-STATEMENT: After an update, core shall send the release notes as an information notification and show the versions of the tablet, bridge and sensors in About this tablet.
+STATEMENT: >>>
+After an update, core shall send its release notes as an information notification.
+
+"About this tablet" shall show the versions of the tablet, the bridge and the sensors.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-012
 
 [REQUIREMENT]
 UID: CORE-UPD-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Support end date
-STATEMENT: Core shall keep the security support end date, show it in About this tablet and send an information notification 6 months before it.
+STATEMENT: >>>
+Core shall take the date when security support ends from the release list ([LINK: PROTO-UPD-007, PROTO-UPD-007]) and keep it. It shall show the date in "About this tablet" and send an information notification 6 months before it.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-013
+
+[REQUIREMENT]
+UID: CORE-UPD-013
+STATUS: Approved
+TITLE: No way back after a security update
+STATEMENT: >>>
+After the self-check of a new tablet version ([LINK: CORE-UPD-002, CORE-UPD-002]), core shall look in the release list ([LINK: PROTO-UPD-007, PROTO-UPD-007]) for a security update that is newer than the previous version and not newer than the running one.
+
+**If there is none,** the previous version shall stay on its partition.
+
+**If there is one,** core shall first run a diagnosis. All of these shall be true:
+
+- the databases can be read and written;
+- the bridge works, and sensors report again, if there are any;
+- the network works, and core can reach the update server, so that a fault found later can be fixed with another update;
+- core has run for 10 minutes without a crash.
+
+**When the diagnosis has passed,** core shall at once have the updater write the running version to the other system partition too, and check it ([LINK: SYS-UPD-016, SYS-UPD-016]).
+
+**Until it has passed,** core shall repeat it every 10 minutes and keep the previous version as the way back.
+
+Core shall never install an older version than the installed one ([LINK: CORE-UPD-005, CORE-UPD-005]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-016
 
 [[/SECTION]]
 
@@ -1915,10 +2613,15 @@ How core itself runs: process and service, local database, logging, flash wear, 
 
 [REQUIREMENT]
 UID: CORE-PLT-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Local database
 STATEMENT: >>>
-Core shall store its data in SQLite on the tablet's built-in flash: one database for the configuration (devices, rooms, users, codes, settings) with full sync, and one for history ([LINK: CORE-HST-001, CORE-HST-001]) with normal sync, both in WAL mode.
+Core shall store its data in two SQLite databases on the tablet's built-in flash:
+
+- **configuration:** devices, rooms, users, codes and settings;
+- **history** ([LINK: CORE-HST-001, CORE-HST-001]).
+
+Both shall use WAL mode with full sync, so that a power cut never loses data that must be saved at once ([LINK: CORE-HST-002, CORE-HST-002], tier 1).
 <<<
 COMMENT: MySQL, PostgreSQL and Redis are not used on the tablet. Write tiers: CORE-HST-002.
 RELATIONS:
@@ -1929,7 +2632,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PLT-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Process and service
 STATEMENT: Core shall run as one Python process (FastAPI + Uvicorn) started by systemd, with its background jobs as tasks inside it.
 COMMENT: house-control-core#5.
@@ -1941,9 +2644,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PLT-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Logs in memory
-STATEMENT: Core shall write its logs to memory (RAM) with rotation, not to flash. Only warnings and errors shall be kept on flash, in a small file with a size limit.
+STATEMENT: >>>
+Core shall write its logs to memory (RAM), not to flash, and overwrite the oldest entries when their space is full.
+
+Only warnings and errors shall also be kept on flash, in at most 10 MB, so that they are still there after a restart.
+<<<
 COMMENT: Logs are a common hidden cause of flash wear.
 RELATIONS:
 - TYPE: Parent
@@ -1951,10 +2658,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PLT-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Flash wear check
 STATEMENT: >>>
-Core shall read the eMMC's own wear indicator once a day and raise a warning to the OWNERs when the flash reaches 80% of its expected life. Core shall send the wear level with the heartbeat ([LINK: CORE-CLD-005, CORE-CLD-005]) for the service operator.
+Core shall read the flash memory's own wear indicator once a day.
+
+- **At 80% of its expected life** or more, core shall send the condition notification "The tablet's memory is wearing out" ([LINK: SYS-NTF-010, SYS-NTF-010]).
+- **For the service operator,** core shall send the wear level with every heartbeat ([LINK: CORE-CLD-005, CORE-CLD-005]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1962,9 +2672,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PLT-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Start-up and recovery
-STATEMENT: Core shall report to systemd that it is alive, so systemd restarts it if it stops or hangs. systemd shall feed the hardware watchdog. At start-up, core shall restore the arming mode and alarm state before it accepts commands.
+STATEMENT: >>>
+**When core stops or hangs:**
+
+- core shall report to systemd regularly that it is alive;
+- without this report, or when core stops, systemd shall start it again, and never give up trying;
+- if systemd or Linux itself hangs, the hardware watchdog shall restart the tablet.
+
+**At every start,** core shall restore the arming state and any alarm ([LINK: CORE-ALM-002, CORE-ALM-002]) before it accepts commands.
+<<<
+COMMENT: By default systemd stops trying after several quick failures; this must be turned off, or the home stays without a guard.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-TAB-008
@@ -1973,9 +2692,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PLT-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Time
-STATEMENT: At start-up, core shall take the time from the battery-backed clock. When online, it shall sync with internet time (NTP) and write the result back to that clock.
+STATEMENT: >>>
+- **At start-up,** the tablet shall take the time from its battery-backed clock.
+- **With internet,** it shall take the time from internet time (NTP).
+- **Without internet,** core shall set the time that the user enters by hand ([LINK: SYS-SET-004, SYS-SET-004]).
+- Every new time shall also be written to the battery-backed clock.
+
+If that clock has lost its time, for example because its battery is empty, core shall go on from the latest time it saved, so that the time never jumps back by years.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-TAB-007
@@ -1984,10 +2710,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PLT-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Stored passwords
 STATEMENT: >>>
-Core shall accept a new Wi-Fi or camera password but never return one: answers shall only say whether a password is set. Core shall leave passwords out of its logs, error messages and backups ([LINK: CORE-CLD-008, CORE-CLD-008]).
+This applies to passwords that the tablet must keep, such as for Wi-Fi and cameras:
+
+- Core shall accept a new password but never return one. Answers shall only say whether a password is set.
+- Core shall leave passwords out of its logs, error messages and backups ([LINK: CORE-CLD-008, CORE-CLD-008]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1995,9 +2724,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PLT-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Network
-STATEMENT: Core shall set up Ethernet and Wi-Fi through NetworkManager, with Ethernet first. NetworkManager shall check the internet every minute and switch to the next network when the check fails.
+STATEMENT: >>>
+Core shall set up Ethernet and Wi-Fi through NetworkManager, the network service of Linux.
+
+- Ethernet shall be used first, then Wi-Fi.
+- NetworkManager shall check every minute whether the connection reaches the internet. If not, it shall switch to the next one.
+- When Ethernet reaches the internet again, it shall switch back.
+<<<
 COMMENT: Later: the mobile modem as the third network (SYS-TAB-006).
 RELATIONS:
 - TYPE: Parent
@@ -2007,20 +2742,34 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PLT-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Display and sound
-STATEMENT: Core shall store the display and sound settings and set the screen brightness and volume through the operating system. When an alarm starts, core shall turn the screen on and set full volume.
+STATEMENT: >>>
+Core shall store the display and sound settings ([LINK: SYS-SET-005, SYS-SET-005]) and set the screen brightness and the volume through the operating system.
+
+**When an alarm starts,** core shall turn the screen on and set full volume. When the alarm sound ends, it shall go back to the user's volume.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-005
 
 [REQUIREMENT]
 UID: CORE-PLT-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Reset button
-STATEMENT: Core shall watch the reset button and start a factory reset without the PIN when it is held for 10 seconds. A shorter press shall do nothing.
+STATEMENT: >>>
+Core shall watch the hidden reset button. When it is held for 10 seconds, core shall do a factory reset without the PIN, in this order:
+
+1. raise tablet tampering ([LINK: CORE-ALM-012, CORE-ALM-012]);
+2. report the reset to the cloud ([LINK: CORE-CLD-007, CORE-CLD-007]);
+3. erase everything ([LINK: SYS-SET-010, SYS-SET-010]).
+
+When it is let go earlier, nothing shall happen.
+<<<
 COMMENT: This reset also counts as tampering (CORE-ALM-012), so that a burglar cannot use the button quietly.
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-010
 - TYPE: Parent
   VALUE: SYS-TAB-011
 
@@ -2037,10 +2786,19 @@ What core does in each power mode of the tablet ([LINK: SYS-PWR, SYS-PWR]).
 
 [REQUIREMENT]
 UID: CORE-PWR-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Power mode
 STATEMENT: >>>
-Core shall watch the wall power and the battery level, choose the power mode from them and keep it with the battery state ([LINK: CORE-HOM-002, CORE-HOM-002]). When the wall power returns, core shall go back to Normal and undo what the other modes changed.
+Core shall watch the wall power and the battery level and choose the power mode from them ([LINK: SYS-PWR-001, SYS-PWR-001]):
+
+- **Normal:** the wall power is on, whatever the battery level;
+- **On battery:** the wall power is out;
+- **Saving:** the wall power is out and the battery has dropped to 30%;
+- **Shutdown:** the wall power is out and the battery has dropped to 5%.
+
+Core shall keep the mode with the battery state ([LINK: CORE-HOM-002, CORE-HOM-002]).
+
+**When the wall power returns,** core shall go back to Normal and undo what the other modes changed.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2050,10 +2808,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PWR-002
-STATUS: Draft
+STATUS: Approved
 TITLE: On battery
 STATEMENT: >>>
-In On battery, core shall turn the screen off 60 seconds after the last touch, or earlier if the user's own setting is shorter ([LINK: CORE-PLT-009, CORE-PLT-009]).
+In On battery, core shall:
+
+- turn the screen off 60 seconds after the last touch, or earlier if the user's own setting is shorter ([LINK: CORE-PLT-009, CORE-PLT-009]);
+- turn it on again at a touch or an alarm.
+
+Everything else shall keep working.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2061,15 +2824,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PWR-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Saving
 STATEMENT: >>>
-When the battery drops to 30%, core shall:
+When Saving starts, core shall:
 
 - write the data it holds in memory ([LINK: CORE-HST-002, CORE-HST-002]);
 - stop camera video and weather requests;
 - start no new software update, but finish one that is already installing;
-- keep the screen as in On battery ([LINK: CORE-PWR-002, CORE-PWR-002]).
+- turn the screen off and on as in On battery ([LINK: CORE-PWR-002, CORE-PWR-002]).
+
+The alarm, the sensors, the siren, notifications and all pages shall keep working.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2081,17 +2846,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PWR-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Shutdown
 STATEMENT: >>>
-When the battery drops to 5%, core shall, in this order:
+When Shutdown starts, core shall, in this order:
 
-1. send the last notice to all users ([LINK: SYS-PWR-006, SYS-PWR-006]);
+1. send the last notice, "Tablet is turning off: battery empty", to all users ([LINK: SYS-PWR-006, SYS-PWR-006]);
 2. write all data it holds in memory ([LINK: CORE-HST-002, CORE-HST-002]);
-3. when the cloud has confirmed the last notice, send it the shutdown signal ([LINK: PROTO-CLD-012, PROTO-CLD-012]);
+3. wait up to 5 seconds until the cloud has confirmed the last notice, then send it the shutdown signal ([LINK: PROTO-CLD-012, PROTO-CLD-012]);
 4. turn the tablet off through the operating system.
 
-Without a connection to the cloud, core shall skip the signal and not wait.
+**If the cloud does not confirm, or there is no connection,** core shall skip the signal and turn off.
+
+**If the wall power returns during these steps,** the tablet shall not stay off: core shall stop the shutdown, or the tablet shall start again by itself ([LINK: SYS-TAB-005, SYS-TAB-005]).
 <<<
 RELATIONS:
 - TYPE: Parent

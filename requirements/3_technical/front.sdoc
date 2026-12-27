@@ -172,6 +172,29 @@ RELATIONS:
 [[/SECTION]]
 
 [[SECTION]]
+UID: FRONT-RTN
+TITLE: Routines
+
+[TEXT]
+STATEMENT: >>>
+The front end's part of routines ([LINK: SYS-RTN, SYS-RTN]).
+<<<
+
+[REQUIREMENT]
+UID: FRONT-RTN-001
+STATUS: Draft
+TITLE: Built-in safety rules
+STATEMENT: >>>
+The front end shall show the built-in safety rules ([LINK: SYS-RTN-014, SYS-RTN-014]) as fixed texts from its translation files ([LINK: FRONT-ACC-001, FRONT-ACC-001]), above the user's routines. It shall not ask core for them.
+<<<
+COMMENT: The rules are fixed in core's code, and the tablet gets core and the front end in the same update, so a message for them is not needed. A change to a rule in core needs a change to its text here.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-RTN-014
+
+[[/SECTION]]
+
+[[SECTION]]
 UID: FRONT-ACC
 TITLE: Languages, themes and login
 

@@ -461,6 +461,28 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-001
 
+[REQUIREMENT]
+UID: CUS-RTN-010
+STATUS: Draft
+TITLE: Built-in safety rules
+STATEMENT: >>>
+The Routines page shall show, apart from the user's own routines, a list of what the system always does by itself:
+
+- when a leak is detected, it closes every valve ([LINK: CUS-OSN-005, CUS-OSN-005]);
+- during a gas alarm, it switches no smart plug or relay ([LINK: CUS-OSN-009, CUS-OSN-009]);
+- once a month, it moves each valve a little, so that it does not get stuck.
+
+Nobody shall be able to change, turn off or delete these rules.
+<<<
+COMMENT: So that people know what already happens, and do not build a routine for it. The rules are not routines: they always work and do not count towards the 50.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-CTL-001
+- TYPE: Parent
+  VALUE: CUS-OSN-005
+- TYPE: Parent
+  VALUE: CUS-OSN-009
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -1843,6 +1865,8 @@ STATUS: Approved
 TITLE: GUEST
 STATEMENT: >>>
 An OWNER shall be able to give a visitor, such as a cleaner or a babysitter, limited access to the home as a GUEST, until a date and time the OWNER sets.
+
+When the access ends, OWNERs shall still see the GUEST in the list of users for 30 days, marked "Access ended". During this time an OWNER shall be able to give access again by setting a new end, without a new invite. After that the GUEST shall be removed from the list.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2477,7 +2501,9 @@ UID: CUS-UPD-003
 STATUS: Approved
 TITLE: Security during updates
 STATEMENT: >>>
-An update shall never start during an alarm, an entry delay or an exit delay. After the tablet restarts for an update, it shall return to the same state, so an armed home stays armed. While the home is armed, the restart shall be as short as possible, and the cloud shall not report "Tablet offline" ([LINK: CUS-ALM-011, CUS-ALM-011]) for a planned update restart.
+An update shall never start during an alarm, an entry delay or an exit delay. After the tablet restarts for an update, it shall return to the same state, so an armed home stays armed. The tablet shall not update itself while the home is armed, because the siren could start late during the restart. It shall wait for a night when the home is disarmed or in night mode, but at most 7 days, so that a long holiday does not hold back updates.
+
+If it updates while the home is armed after all, the restart shall be as short as possible, and the cloud shall not report "Tablet offline" ([LINK: CUS-ALM-011, CUS-ALM-011]) for a planned update restart.
 
 The tablet hears no sensors while the bridge updates. The bridge shall therefore be updated only while the home is disarmed, not while it is armed or in night mode. If it is not disarmed during the whole time window, the bridge is updated the next time the home is disarmed.
 <<<

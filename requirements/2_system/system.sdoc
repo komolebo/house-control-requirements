@@ -215,7 +215,7 @@ TITLE: Weather
 STATEMENT: >>>
 When turned on, the tablet shall get the weather forecast through the cloud: the cloud fetches it from a weather service and passes it to the tablet, so the weather service never sees the home and its key stays in the cloud.
 
-- The weather shall be off by default and hidden when the cloud is not reachable.
+- The weather shall be off by default. Without the cloud, the tablet shall show the last forecast for up to 3 hours, then hide it.
 - When the user turns the weather on, the cloud shall suggest a city estimated from the tablet's internet address, and the user shall confirm or change it.
 - On a tablet that is not linked, turning it on shall say that it needs an account and offer to link one.
 <<<
@@ -520,7 +520,7 @@ UID: SYS-STA-002
 STATUS: Approved
 TITLE: Charts
 STATEMENT: >>>
-The tablet shall build charts by room or by device, and for alarms and arming for the whole home, for the last day, week and month: from the raw records for the last day and from the hourly data for longer periods, with times shown in local time. The same charts shall appear on the Statistics page and in the device details ([LINK: SYS-DVC-010, SYS-DVC-010]). A removed device shall appear as "(removed)" until its history expires.
+The tablet shall build charts by room or by device, and for alarms and arming for the whole home, for the last day, week and month: from the raw records for the last day and from the hourly data for longer periods, with times shown in local time. The same charts shall appear on the Statistics page and in the device details ([LINK: SYS-DVC-010, SYS-DVC-010]). A removed device shall appear as "(removed)" until its history expires. If the same device is added again before that, its old and new history shall be shown together.
 <<<
 COMMENT: Local time is applied only when showing, so daylight-saving days do not break daily charts.
 RELATIONS:
@@ -712,7 +712,7 @@ UID: SYS-RTN-011
 STATUS: Approved
 TITLE: Time and restarts
 STATEMENT: >>>
-When a routine is triggered again while its timer (such as "on for 30 minutes") is running, the time shall start again from the new trigger, so that a light does not go off while someone is still in the room. This shall not count as a new run for the limit in [LINK: SYS-RTN-009, SYS-RTN-009]. Running timers shall survive a tablet restart. A scheduled trigger missed while the tablet was off shall still run if it was missed by less than 5 minutes; an older one shall be skipped, not run late. Time triggers shall use the tablet clock ([LINK: SYS-SET-004, SYS-SET-004]) and work without internet.
+When a routine is triggered again while its timer (such as "on for 30 minutes") is running, the time shall start again from the new trigger, so that a light does not go off while someone is still in the room. This shall not count as a new run for the limit in [LINK: SYS-RTN-009, SYS-RTN-009]. When a person switches the device by hand while the timer is running, the timer shall stop, so that the person's choice stays. Running timers shall survive a tablet restart. A scheduled trigger missed while the tablet was off shall still run if it was missed by less than 5 minutes; an older one shall be skipped, not run late. Time triggers shall use the tablet clock ([LINK: SYS-SET-004, SYS-SET-004]) and work without internet.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -745,6 +745,27 @@ COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-RTN-009
+
+[REQUIREMENT]
+UID: SYS-RTN-014
+STATUS: Draft
+TITLE: Built-in safety rules
+STATEMENT: >>>
+The Routines page, on the tablet and in the web app, shall show at the top a read-only list "Built-in safety rules":
+
+- "Leak: closes every valve. No routine can open a valve during the alarm." ([LINK: SYS-OSN-007, SYS-OSN-007]);
+- "Gas alarm: no smart plug or relay is switched." ([LINK: SYS-OSN-011, SYS-OSN-011]);
+- "Once a month: moves each valve a little, so that it does not get stuck." ([LINK: SYS-OSN-006, SYS-OSN-006]).
+
+**Who sees it:** everyone who can see the Routines page.
+
+**Not routines:** the rules shall work without the routine engine. They shall not count towards the limit of [LINK: SYS-RTN-006, SYS-RTN-006], and shall have no buttons to change, turn off, delete or start them.
+
+**Links to the list:** the help page of the valve and the leak alarm notification shall link to it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-RTN-010
 
 [[/SECTION]]
 
@@ -2715,6 +2736,9 @@ TITLE: GUEST access is temporary
 STATEMENT: >>>
 - A GUEST shall have the rights of a MEMBER, but with every permission denied until an OWNER allows it.
 - Their access shall end at a date and time set by the OWNER. The end shall always be set; an OWNER can change it later.
+- When it ends, the GUEST shall have no rights any more, but stay in the list of users for 30 days, marked "Access ended". Only OWNERs and the local admin shall see them there.
+- During these 30 days an OWNER shall be able to set a new end. The GUEST then has access again with the same permissions and personal code, without a new invite.
+- After 30 days the GUEST shall be removed like any other user, without a notification.
 <<<
 COMMENT: So that forgotten access closes by itself. A long-term helper can be a MEMBER with permissions turned off.
 RELATIONS:
@@ -3460,12 +3484,14 @@ STATEMENT: >>>
 
 **When each part may be updated:**
 
-- the tablet: in the window;
+- the tablet: in the window, while the home is disarmed or in night mode. While the home is armed, it shall wait for the next window, but at most 7 days;
 - the bridge: only while the home is disarmed, because no sensor can be heard meanwhile;
 - a motion sensor: only while the home is disarmed or in night mode;
 - a contact sensor: only while the home is disarmed;
 - a smoke, gas or leak sensor: never by itself, also not for a security update. The tablet shall send "Update available" with "Install now" and repeat it once a week until it is installed;
 - any other sensor: in the window.
+
+**The 7 days of the tablet** count from the day the update was found, or from the day a person chose "Tonight". After them, the tablet shall install the update in the next window, even while the home is armed. Waiting shall not move an "install by" date or the 7 days of a security update.
 
 If the alarm mode does not allow an update of the bridge or a sensor during the whole window, the tablet shall install it the next time the home is disarmed, also outside the window.
 
@@ -3499,7 +3525,7 @@ UID: SYS-UPD-009
 STATUS: Approved
 TITLE: Rollback
 STATEMENT: >>>
-- The tablet shall keep the previous software version, and go back to it by itself if the new version fails to start or fails its self-check.
+- The tablet shall keep the previous software version, except as in [LINK: SYS-UPD-016, SYS-UPD-016], and go back to it by itself if the new version fails to start or fails its self-check.
 - It shall then send a condition notification "Update failed", which clears after a later successful update.
 <<<
 COMMENT: Two system partitions: SYS-TAB-009.
@@ -3586,6 +3612,28 @@ The service operator shall:
 - release fixes as security updates ([LINK: SYS-UPD-010, SYS-UPD-010]) for all versions still in support ([LINK: SYS-UPD-013, SYS-UPD-013]).
 <<<
 COMMENT: Process requirement, mostly for later in the project.
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-UPD-006
+
+[REQUIREMENT]
+UID: SYS-UPD-016
+STATUS: Approved
+TITLE: No way back after a security update
+STATEMENT: >>>
+After a security update, the tablet shall not go back to a version with the closed security hole.
+
+- **Both partitions:** when the new version has passed its self-check and a longer diagnosis, the tablet shall write it to both system partitions. This applies when the new version, or one between it and the previous version, is marked as a security update ([LINK: SYS-UPD-010, SYS-UPD-010]).
+- **No older version:** the tablet's software shall refuse to install a version older than the installed one.
+- **Bootloader:** it checks only that the software is signed by the maker ([LINK: SYS-TAB-013, SYS-TAB-013]), not its version.
+
+After any other update, the previous version shall stay as the way back ([LINK: SYS-UPD-009, SYS-UPD-009]).
+<<<
+COMMENT: >>>
+The old version is correctly signed, so the bootloader would start it. For example, someone could cut the power during start-up several times until the tablet falls back to it.
+Until the diagnosis has passed, the way back stays open, in case the new version has a fault. No fixed waiting time, so that the hole closes as soon as possible.
+Accepted risk: someone who opens the tablet and writes an old signed version straight into its storage can still start it.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-UPD-006
@@ -3811,7 +3859,7 @@ UID: SYS-TAB-009
 STATUS: Approved
 TITLE: Two system partitions
 STATEMENT: >>>
-The tablet shall keep two copies of its system: the running one and the previous one. If an update fails, it can start the previous one again ([LINK: SYS-UPD-009, SYS-UPD-009]).
+The tablet shall keep two copies of its system: the running one and the previous one, or the running one twice after a security update ([LINK: SYS-UPD-016, SYS-UPD-016]). If an update fails, it can start the previous one again ([LINK: SYS-UPD-009, SYS-UPD-009]).
 <<<
 RELATIONS:
 - TYPE: Parent
