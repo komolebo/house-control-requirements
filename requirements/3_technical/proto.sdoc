@@ -112,13 +112,15 @@ Each message type shall follow one of three patterns, stated in its schema:
 
 **The same event arrives twice:** this happens when the event arrived but its ack was lost, so the sender sent it again. The receiver shall:
 
-- see from the id that it already has this event;
+- see from its own stored data that it already has this event;
 - send the ack again, so that the sender stops;
 - not act on it again, so that, for example, one alarm does not send two SMS.
 
-For this, the receiver shall remember the ids of acknowledged events for 90 days.
+**How the receiver sees it:** it shall not keep a separate list of message ids. Every acknowledged event shall carry what is needed to compare it with the data already in the database:
+
+- **the id of its record,** such as a notification, an alarm, a reset report or a request: a record with this id is already stored for this tablet;
+- **or the version or time of a change,** such as a changed role or a removed user: the stored data is already as new or newer.
 <<<
-COMMENT: 90 days because the tablet may be offline for weeks before it resends; the cloud keeps notifications as long (CLOUD-NTF-001).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-006
