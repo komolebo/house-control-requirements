@@ -1815,14 +1815,21 @@ Core's part of users and access at the tablet ([LINK: SYS-OWN, SYS-OWN], [LINK: 
 
 [REQUIREMENT]
 UID: CORE-OWN-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Membership copy
 STATEMENT: >>>
-Core shall keep the tablet's cloud users in the config database: account ID, account name, name in this home ([LINK: SYS-OWN-020, SYS-OWN-020]), avatar, role, permissions, expiry and a version number. Core shall:
+Core shall keep a copy of the tablet's cloud users in the config database, with a version number. **For each user:**
 
-- apply changes from the cloud in order and confirm each one;
-- receive a full copy after each reconnect and replace its own with it;
-- give the front end the name in this home, or the account name when there is none, wherever a user's name is shown.
+- account ID, account name and picture;
+- name in this home ([LINK: SYS-OWN-020, SYS-OWN-020]);
+- role, permissions and end of access.
+
+**Keeping it up to date:**
+
+- Core shall apply changes from the cloud in order and confirm each one. A new role or permission shall count at once, also for a user who is logged in at the tablet.
+- After each connect, core shall compare its version with the cloud. If they differ, it shall get the full list and replace its own copy ([LINK: PROTO-CLD-009, PROTO-CLD-009]).
+
+**Shown name:** the name in this home, or the account name when there is none.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1832,16 +1839,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-OWN-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Permission check for every command
 STATEMENT: >>>
-Every command, whether from the tablet, the web app or a routine, shall pass the same permission check in core's command pipeline ([LINK: CORE-CTL-001, CORE-CTL-001]); no feature shall have its own separate check. For remote commands:
+Core shall check the permission of the person behind every command in one place, the command pipeline ([LINK: CORE-CTL-001, CORE-CTL-001]). No feature shall have its own separate check.
 
-- the cloud may check permissions first and refuse a command early ([LINK: SYS-OWN-015, SYS-OWN-015]);
-- core shall always check again, and core's decision is final;
-- core shall use only its own membership copy, never a role or permission claimed by the cloud.
+**Commands from the web app:**
+
+- The cloud may check first and refuse a command early ([LINK: SYS-OWN-015, SYS-OWN-015]).
+- Core shall always check again. Its decision is final.
+- Core shall use only its own copy of the users ([LINK: CORE-OWN-001, CORE-OWN-001]), never a role or permission that the cloud claims.
+
+**Routines:** core shall check the permission when a person saves a routine or starts it by hand. A routine that starts by itself needs none ([LINK: CORE-RTN-005, CORE-RTN-005]).
 <<<
-COMMENT: The cloud may check first; the tablet decides.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-024
@@ -1856,9 +1866,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-OWN-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Expiry by core's clock
-STATEMENT: Core shall end a GUEST's access at the set time by its own clock, also while the tablet is offline: their personal code shall stop working and any login of theirs at the tablet shall end.
+STATEMENT: >>>
+Core shall end a GUEST's access at the set time by its own clock, also while the tablet is offline. At that time:
+
+- their personal code shall stop working;
+- their login at the tablet shall end;
+- core shall refuse their commands from the web app.
+
+**Access given again:** core shall keep the GUEST and their code, but not accept it, until the cloud removes them ([LINK: CLOUD-OWN-005, CLOUD-OWN-005]). When an OWNER sets a new end before that ([LINK: SYS-OWN-013, SYS-OWN-013]), the same code shall work again.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-013
@@ -1867,16 +1885,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-OWN-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Removal at once
 STATEMENT: >>>
 When core learns that a user was removed, it shall at once:
 
 - end their login at the tablet;
-- disable their personal code;
-- refuse their pending commands.
+- delete their personal code;
+- refuse their commands that are still waiting.
 
-A removal made at the tablet ([LINK: SYS-OWN-009, SYS-OWN-009]) shall stay in force until the cloud confirms it, also when the cloud sends an older full copy after a reconnect ([LINK: CORE-OWN-001, CORE-OWN-001]).
+**Removed at the tablet** ([LINK: SYS-OWN-009, SYS-OWN-009]): the removal shall stay in force until the cloud confirms it, even if the cloud sends an older list with that user still in it ([LINK: CORE-OWN-001, CORE-OWN-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1888,12 +1906,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-OWN-005
-STATUS: Draft
+STATUS: Approved
 TITLE: New OWNER approval
 STATEMENT: >>>
-A request to make an account OWNER shall wait on the tablet until it is approved there with the admin PIN. Core shall sign the approval with the tablet's identity key ([LINK: SYS-TAB-012, SYS-TAB-012]) and send it to the cloud, so that the cloud cannot create an OWNER by itself.
+A request to add, remove or change an OWNER ([LINK: SYS-OWN-003, SYS-OWN-003]) shall wait on the tablet until someone approves or declines it there with the admin PIN.
+
+Core shall sign the answer with the tablet's identity key ([LINK: SYS-TAB-012, SYS-TAB-012]) and send it to the cloud. This way the cloud alone can never add or remove an OWNER.
+
+An OWNER who leaves by their own choice needs no approval.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-003
 - TYPE: Parent
   VALUE: SYS-ACC-020
 - TYPE: Parent
@@ -1905,16 +1929,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-OWN-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Code and PIN storage
 STATEMENT: >>>
-Core shall store personal codes, local users' codes ([LINK: SYS-OWN-019, SYS-OWN-019]) and the admin PIN only as slow salted hashes (for example Argon2id), and they shall never leave core. In addition:
+**Storage:** core shall store personal codes, local users' codes and the admin PIN only as slow salted hashes, for example Argon2id. They shall never leave core.
 
-- obvious codes and PINs shall be refused ([LINK: SYS-OWN-017, SYS-OWN-017]);
-- changing the admin PIN shall need the old PIN;
-- only a factory reset shall clear the admin PIN.
+**Rules:**
 
-Checking a code is covered by [LINK: CORE-ALM-009, CORE-ALM-009].
+- Core shall refuse obvious codes and PINs ([LINK: SYS-OWN-017, SYS-OWN-017]).
+- Changing the admin PIN shall need the old PIN.
+- Only a factory reset shall clear the admin PIN.
+
+How core checks a code: [LINK: CORE-ALM-009, CORE-ALM-009].
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1926,10 +1952,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-OWN-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet logins enforced by core
 STATEMENT: >>>
-Core shall time the logins at the tablet ([LINK: SYS-OWN-018, SYS-OWN-018]) itself, on the PROTO.1 connection ([LINK: PROTO-LOC-002, PROTO-LOC-002]), and end them when the time is up. The front end only reports touches; a frozen or changed screen shall not keep a login open.
+Core shall measure the login times at the tablet ([LINK: SYS-OWN-018, SYS-OWN-018]) itself and end a login when its time is up.
+
+The front end only tells core that someone touched the screen ([LINK: PROTO-LOC-019, PROTO-LOC-019]). This way a frozen page cannot keep a login open.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1937,22 +1965,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-OWN-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Who did it
 STATEMENT: >>>
-Every recorded action shall name its actor, one of:
+Every recorded action shall say who did it, one of:
 
-- an account user (by name);
-- a local user (by name);
-- the local admin;
-- "at the tablet": an action allowed without a code;
-- "at the device": a change made on the sensor itself, such as a plug's button or a valve turned by hand;
-- a routine (by name);
-- the system: core's own actions, such as a leak shut-off or the valve exercise.
+- **An account user or a local user,** by name.
+- **The local admin.**
+- **"At the tablet":** someone did it there without a code.
+- **"At the device":** someone did it on the device itself, such as with a plug's button or by turning a valve by hand.
+- **A routine,** by name.
+- **The system:** core did it by itself, such as closing a valve during a leak.
 
-An action by a person shall also name where it was made: at the tablet or in the web app.
+For an action by a person, the record shall also say where: at the tablet or in the web app.
 
-Records shall refer to users by id. A small id and name record of a deleted local user or a removed account user shall be kept until the history about them expires, like removed devices ([LINK: CORE-HST-007, CORE-HST-007]).
+**After a user is removed or deleted,** core shall keep only their ID and last shown name, until the last history about them expires ([LINK: CORE-HST-007, CORE-HST-007]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1962,22 +1989,41 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-OWN-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Unlink, reset and lock
 STATEMENT: >>>
-Core shall follow the tablet's link state:
+**Unlinked or released:** core shall delete its copy of the cloud users and their personal codes. Everything else shall stay, including the local users.
 
-- unlink, release, or a factory reset with the admin PIN: delete the membership copy and the cloud users' codes, and tell the cloud;
-- factory reset without the admin PIN: the tablet becomes Locked and the memberships are kept but suspended until it is unlocked;
-- in every case the tablet shall keep working locally with the admin PIN.
+**Factory reset, with or without the admin PIN:** core shall delete everything, also the local users and the admin PIN. After a reset without the PIN the tablet is Locked, and only the cloud keeps the memberships, suspended until the tablet is unlocked ([LINK: SYS-SET-011, SYS-SET-011]).
+
+In every case the tablet shall keep working at home without the cloud.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-011
+- TYPE: Parent
+  VALUE: SYS-SET-013
 - TYPE: Parent
   VALUE: SYS-ACC-026
 - TYPE: Parent
   VALUE: SYS-ACC-034
 - TYPE: Parent
   VALUE: SYS-OWN-003
+
+[REQUIREMENT]
+UID: CORE-OWN-010
+STATUS: Approved
+TITLE: Local users
+STATEMENT: >>>
+Core shall keep up to 10 local users ([LINK: SYS-OWN-019, SYS-OWN-019]) in the config database, each with an ID, a name and the hash of their code ([LINK: CORE-OWN-006, CORE-OWN-006]).
+
+- Two local users shall not have the same name.
+- Core shall never send the list to the cloud to store it, and never put it in the backup.
+- When a new account replaces a local user, core shall delete that local user and their code.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-019
 
 [[/SECTION]]
 

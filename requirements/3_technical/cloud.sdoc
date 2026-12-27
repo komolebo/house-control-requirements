@@ -532,7 +532,9 @@ UID: CLOUD-OWN-005
 STATUS: Draft
 TITLE: GUEST expiry
 STATEMENT: >>>
-At a GUEST's end time, the cloud shall stop their access by its own clock and tell the tablet, which also ends it by its own clock ([LINK: CORE-OWN-003, CORE-OWN-003]).
+- **At a GUEST's end time,** the cloud shall stop their access by its own clock. The tablet ends it by its own clock too ([LINK: CORE-OWN-003, CORE-OWN-003]).
+- **For 30 days after that,** the cloud shall keep the membership as ended, so that an OWNER can set a new end ([LINK: SYS-OWN-013, SYS-OWN-013]).
+- **After 30 days** the cloud shall remove the membership and tell the tablet ([LINK: CLOUD-OWN-002, CLOUD-OWN-002]).
 <<<
 RELATIONS:
 - TYPE: Parent

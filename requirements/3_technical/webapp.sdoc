@@ -330,6 +330,8 @@ The members page shall show one list with:
 
 Each member shall be shown with the name in this home, or the account name when there is none. An OWNER shall see the account name below it, and an edit button that sets, changes or removes the name in this home ([LINK: SYS-OWN-020, SYS-OWN-020]). When another member already has this name, the page shall say so and suggest adding a letter, such as "Anna K.".
 
+A GUEST whose access has ended shall be shown to OWNERs only, marked "Access ended", with a button to set a new end ([LINK: SYS-OWN-013, SYS-OWN-013]).
+
 While the tablet is offline, the page shall tell OWNERs that local users cannot be shown.
 <<<
 RELATIONS:

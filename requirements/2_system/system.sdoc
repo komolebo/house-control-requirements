@@ -2736,6 +2736,9 @@ TITLE: GUEST access is temporary
 STATEMENT: >>>
 - A GUEST shall have the rights of a MEMBER, but with every permission denied until an OWNER allows it.
 - Their access shall end at a date and time set by the OWNER. The end shall always be set; an OWNER can change it later.
+- When it ends, the GUEST shall have no rights any more, but stay in the list of users for 30 days, marked "Access ended". Only OWNERs and the local admin shall see them there.
+- During these 30 days an OWNER shall be able to set a new end. The GUEST then has access again with the same permissions and personal code, without a new invite.
+- After 30 days the GUEST shall be removed like any other user, without a notification.
 <<<
 COMMENT: So that forgotten access closes by itself. A long-term helper can be a MEMBER with permissions turned off.
 RELATIONS:

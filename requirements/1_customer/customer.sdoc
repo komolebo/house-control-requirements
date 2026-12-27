@@ -1865,6 +1865,8 @@ STATUS: Approved
 TITLE: GUEST
 STATEMENT: >>>
 An OWNER shall be able to give a visitor, such as a cleaner or a babysitter, limited access to the home as a GUEST, until a date and time the OWNER sets.
+
+When the access ends, OWNERs shall still see the GUEST in the list of users for 30 days, marked "Access ended". During this time an OWNER shall be able to give access again by setting a new end, without a new invite. After that the GUEST shall be removed from the list.
 <<<
 RELATIONS:
 - TYPE: Parent
