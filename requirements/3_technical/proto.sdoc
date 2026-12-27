@@ -925,6 +925,7 @@ Each update in update.list shall have:
 update.install may be sent by an OWNER, also from the web app, or by the local admin.
 
 - Core shall refuse it during an alarm, entry delay or exit delay ([LINK: CORE-UPD-008, CORE-UPD-008]).
+- For the tablet and the bridge, core shall also refuse "now" while the arming state does not allow it ([LINK: CORE-UPD-014, CORE-UPD-014]).
 - For a sensor, core shall also refuse it while the alarm needs that sensor ([LINK: SYS-UPD-007, SYS-UPD-007]) or its battery or signal is too low ([LINK: CORE-UPD-009, CORE-UPD-009]).
 - A refusal shall carry a code of [LINK: PROTO-UPD-001, PROTO-UPD-001].
 - When other parts must be updated first, core shall install them too, in the order of [LINK: CORE-UPD-007, CORE-UPD-007], and the answer shall list them.
@@ -2152,7 +2153,7 @@ The update messages of every interface shall use one shared list of update error
 - transfer broken;
 - checksum wrong;
 - install failed and rolled back;
-- not now (alarm, entry or exit delay);
+- not now (alarm, entry or exit delay, or the arming state does not allow it);
 - cancelled;
 - timeout.
 <<<
@@ -2166,7 +2167,18 @@ RELATIONS:
 UID: PROTO-UPD-002
 STATUS: Draft
 TITLE: Update description
-STATEMENT: Every update package shall come with a description (manifest): part (tablet software, core, bridge firmware or sensor firmware and type), version, hardware variants and regions it fits, whether it is mandatory or a security update, its "install by" date if any, size, checksum (SHA-256) and the maker's signature over all of this.
+STATEMENT: >>>
+Every update package shall come with a description (manifest), signed by the maker as a whole:
+
+- **Part:** tablet software, core, bridge firmware, or sensor firmware and the sensor's type.
+- **Version,** and whether it is mandatory ([LINK: SYS-UPD-003, SYS-UPD-003]).
+- **Kind:** normal or security. It shall always be set.
+- **"Install by" date,** only if the update has one. A normal and a security update can both have it.
+- **Hardware variants and regions** it fits.
+- **Size and checksum** (SHA-256).
+
+A package without a kind shall be refused.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-003
@@ -2239,6 +2251,7 @@ The release list shall be one JSON file, signed with the update key ([LINK: PROT
 - a list number that only goes up;
 - every package: its description ([LINK: PROTO-UPD-002, PROTO-UPD-002]) and download path;
 - the mandatory versions of each part, and any "install by" date ([LINK: SYS-UPD-003, SYS-UPD-003]);
+- the version of every security release of the tablet's software, also when its package is no longer offered, so that core knows when the previous version must go ([LINK: SYS-UPD-016, SYS-UPD-016]);
 - the end of security support per tablet model ([LINK: SYS-UPD-013, SYS-UPD-013]);
 - release notes in every product language ([LINK: SYS-UPD-012, SYS-UPD-012]).
 

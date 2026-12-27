@@ -2501,7 +2501,9 @@ UID: CUS-UPD-003
 STATUS: Approved
 TITLE: Security during updates
 STATEMENT: >>>
-An update shall never start during an alarm, an entry delay or an exit delay. After the tablet restarts for an update, it shall return to the same state, so an armed home stays armed. While the home is armed, the restart shall be as short as possible, and the cloud shall not report "Tablet offline" ([LINK: CUS-ALM-011, CUS-ALM-011]) for a planned update restart.
+An update shall never start during an alarm, an entry delay or an exit delay. After the tablet restarts for an update, it shall return to the same state, so an armed home stays armed. The tablet shall not update itself while the home is armed, because the siren could start late during the restart. It shall wait for a night when the home is disarmed or in night mode, but at most 7 days, so that a long holiday does not hold back updates.
+
+If it updates while the home is armed after all, the restart shall be as short as possible, and the cloud shall not report "Tablet offline" ([LINK: CUS-ALM-011, CUS-ALM-011]) for a planned update restart.
 
 The tablet hears no sensors while the bridge updates. The bridge shall therefore be updated only while the home is disarmed, not while it is armed or in night mode. If it is not disarmed during the whole time window, the bridge is updated the next time the home is disarmed.
 <<<

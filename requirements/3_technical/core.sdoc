@@ -2274,10 +2274,17 @@ Core's part of updates ([LINK: SYS-UPD, SYS-UPD]): passing bridge and sensor fir
 
 [REQUIREMENT]
 UID: CORE-UPD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Update progress
 STATEMENT: >>>
-Core shall report each update of the tablet, the bridge and each sensor to the front end and the cloud: waiting, downloading (percent), installing, done, failed (error code) or rolled back, with old and new version ([LINK: PROTO-UPD-005, PROTO-UPD-005]).
+Core shall report the progress of each update of the tablet, the bridge and each sensor to the front end and the cloud ([LINK: PROTO-UPD-005, PROTO-UPD-005]), with the old and the new version:
+
+- waiting;
+- downloading, with percent;
+- installing;
+- done;
+- failed, with the error code;
+- rolled back: the previous version runs again.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2287,10 +2294,22 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-UPD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet update
 STATEMENT: >>>
-Core shall decide when to update the tablet and pass the checked image to a separate updater. The updater writes it to the unused partition, restarts into it, and boots back into the previous one if the new version does not start or core does not confirm its self-check in time. After a rollback, the restarted previous core shall get the reason from the updater, report "rolled back" to the cloud ([LINK: CORE-UPD-001, CORE-UPD-001]) and raise "Update failed" ([LINK: SYS-UPD-009, SYS-UPD-009]).
+Core shall decide when to update the tablet. A separate program, the updater, shall install the update:
+
+1. Core checks the update ([LINK: CORE-UPD-005, CORE-UPD-005]) and gives it to the updater.
+2. The updater writes it to the unused system partition ([LINK: SYS-TAB-009, SYS-TAB-009]).
+3. Core makes a copy of the config database, and the updater restarts the tablet into the new version.
+4. The new core checks itself: it has opened its databases, the front end has connected and the bridge answers.
+5. Core tells the updater within 5 minutes that all is well.
+
+**Rollback:** if the new version does not start, or core does not confirm in time, the updater shall start the previous version again. The previous core shall then:
+
+- use the copy of the config database, because the new version may have changed the data, but keep the latest arming state and any active alarm;
+- get the reason from the updater and report "rolled back" ([LINK: CORE-UPD-001, CORE-UPD-001]);
+- send the condition notification "Update failed" ([LINK: SYS-UPD-009, SYS-UPD-009]).
 <<<
 COMMENT: Updater: a standard A/B tool such as RAUC, so a broken new core cannot block the rollback.
 RELATIONS:
@@ -2301,9 +2320,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-UPD-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Version report
-STATEMENT: On every cloud connect, core shall send the tablet's region and the version and hardware variant of the tablet, core, the bridge and each sensor, and the protocol versions each speaks.
+STATEMENT: >>>
+Core shall send the cloud a version report after each connect and after each change ([LINK: PROTO-CLD-014, PROTO-CLD-014]), with:
+
+- the tablet's sales region;
+- the software version and hardware variant of the tablet, the bridge and each sensor;
+- the version of core;
+- which major versions of the protocols between them (PROTO.1 to PROTO.5) each part supports, for example "leak sensor: PROTO.5 versions 2 and 3" ([LINK: SYS-UPD-002, SYS-UPD-002]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-002
@@ -2314,10 +2340,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-UPD-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Update check
 STATEMENT: >>>
-Once a day, linked or not, core shall download the release list from the update server, check its signature, then download the updates that fit ([LINK: CORE-UPD-005, CORE-UPD-005]).
+Once a day core shall look for updates, whether the tablet is linked, not linked or locked:
+
+1. download the release list from the update server;
+2. check its signature and that it is newer than the last one ([LINK: PROTO-UPD-007, PROTO-UPD-007]);
+3. download the updates that fit this tablet, its bridge and its sensors ([LINK: CORE-UPD-005, CORE-UPD-005]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2327,10 +2357,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-UPD-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Checks before install
 STATEMENT: >>>
-Before installing or passing on an update, core shall check its signature against its own environment's key ([LINK: SYS-ADM-004, SYS-ADM-004]), its checksum, hardware variant and region ([LINK: PROTO-UPD-003, PROTO-UPD-003]), that it skips no mandatory version, and that every connection keeps a shared protocol version. On a failed check, core shall drop the file and report the error code ([LINK: PROTO-UPD-001, PROTO-UPD-001]).
+Before core installs an update or passes it on, it shall check that:
+
+- the signature is valid for the tablet's own environment, test or production ([LINK: SYS-ADM-004, SYS-ADM-004]);
+- the checksum is right;
+- it fits the hardware variant and the sales region ([LINK: SYS-UPD-004, SYS-UPD-004]);
+- it is newer than the installed version;
+- it skips no mandatory version ([LINK: SYS-UPD-003, SYS-UPD-003]);
+- every connection between the parts still has a shared protocol version ([LINK: SYS-UPD-002, SYS-UPD-002]).
+
+If a check fails, core shall delete the file and report the error code ([LINK: PROTO-UPD-001, PROTO-UPD-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2346,10 +2385,38 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-UPD-006
-STATUS: Draft
-TITLE: Install time
+STATUS: Approved
+TITLE: Who starts an update
 STATEMENT: >>>
-Core shall install updates in the night window (02:00 to 05:00 tablet time); for the bridge and the sensors, with the limits of [LINK: SYS-UPD-007, SYS-UPD-007]. With "ask me first", it shall show "Update available" with "Install now" and "Tonight" and install nothing until one is chosen; a security update not installed within 7 days, or a version past its "install by" date ([LINK: SYS-UPD-003, SYS-UPD-003]), shall install in the next night window.
+Who starts an update depends on the kind of update and on the user's choice, "Automatic" (default) or "Ask me first":
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 30 40
+
+   * - Update
+     - Automatic
+     - Ask me first
+   * - Normal
+     - by itself, next night
+     - waits for the user, without a time limit
+   * - Security ([LINK: SYS-UPD-010, SYS-UPD-010])
+     - by itself, next night
+     - waits up to 7 days, then by itself the next night
+   * - With an "install by" date ([LINK: SYS-UPD-003, SYS-UPD-003])
+     - by itself, next night
+     - waits until that date, then by itself the next night
+   * - Any update of a smoke, gas or leak sensor
+     - never by itself; asks once a week
+     - never by itself; asks once a week
+
+A security update can also have an "install by" date. Then the earlier of the two times counts.
+
+**Changing the choice:** the local admin or an OWNER can switch between "Automatic" and "Ask me first" at any time. It is one choice for the whole home. It does not change the rules for smoke, gas and leak sensors.
+
+**Asking:** core shall send "Update available" with "Install now" and "Tonight", for smoke, gas and leak sensors only "Install now".
+
+When it is then installed: [LINK: CORE-UPD-014, CORE-UPD-014] and [LINK: CORE-UPD-015, CORE-UPD-015].
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2358,10 +2425,68 @@ RELATIONS:
   VALUE: SYS-UPD-010
 
 [REQUIREMENT]
+UID: CORE-UPD-014
+STATUS: Approved
+TITLE: Arming states that allow an update
+STATEMENT: >>>
+Core shall install an update only while the arming state allows it for that part:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Part
+     - Allowed while
+   * - Tablet
+     - disarmed or night mode; armed only after waiting 7 days ([LINK: CORE-UPD-015, CORE-UPD-015])
+   * - Sensors not named below
+     - disarmed, armed or night mode
+   * - Bridge and contact sensors
+     - disarmed
+   * - Motion sensors
+     - disarmed or night mode
+
+- This also applies to "Install now": core shall refuse it while the arming state does not allow it.
+- Nothing shall start during an alarm, entry delay or exit delay ([LINK: CORE-UPD-008, CORE-UPD-008]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-007
+
+[REQUIREMENT]
+UID: CORE-UPD-015
+STATUS: Approved
+TITLE: Night window and waiting
+STATEMENT: >>>
+"Next night" and "Tonight" mean the night window, 02:00 to 05:00 tablet time unless it was changed.
+
+**If the arming state did not allow the update during the whole window** ([LINK: CORE-UPD-014, CORE-UPD-014]):
+
+- **Bridge or sensor:** core shall install the update the next time the home is disarmed, also outside the window.
+- **Tablet:** core shall try again every night. After 7 days it shall install the update the next night, even while the home is armed, for example on a long holiday.
+
+**The 7 days of the tablet:**
+
+- They count from the day the update was found, or from the day the user chose "Tonight".
+- They do not move an "install by" date or the 7 days of a security update ([LINK: CORE-UPD-006, CORE-UPD-006]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-007
+
+[REQUIREMENT]
 UID: CORE-UPD-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Update order
-STATEMENT: When an update needs newer versions on other parts, core shall update the tablet first, then the bridge, then the sensors, one mandatory version at a time.
+STATEMENT: >>>
+When an update needs newer versions on other parts, core shall install them in this order:
+
+1. the tablet;
+2. the bridge;
+3. the sensors.
+
+If there are mandatory versions in between ([LINK: SYS-UPD-003, SYS-UPD-003]), core shall install them one after another.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-001
@@ -2370,10 +2495,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-UPD-008
-STATUS: Draft
+STATUS: Approved
 TITLE: No update during an alarm
 STATEMENT: >>>
-Core shall not start an update during an alarm, entry delay or exit delay. Before a tablet restart, it shall announce it to the cloud ([LINK: CORE-CLD-005, CORE-CLD-005]) and save the arming mode, and restore it after. While armed, the restart shall take at most 60 seconds.
+**No start:** core shall not start an update during an alarm, an entry delay or an exit delay.
+
+**Restart for an update:**
+
+- Core shall tell the cloud before the restart ([LINK: CORE-CLD-005, CORE-CLD-005]).
+- After it, the arming state shall be the same as before ([LINK: CORE-ALM-002, CORE-ALM-002]).
+- While the home is armed or in night mode, the restart shall take at most 60 seconds.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2381,17 +2512,24 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-UPD-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Sensor update
 STATEMENT: >>>
-Core shall update sensors through the bridge, one at a time, and only while:
+Core shall update sensors through the bridge, one at a time.
 
-- the sensor's battery is Good;
-- its signal is at least -80 dBm.
+**Before the start,** all of these shall be true:
 
-Which sensors may be updated in which alarm mode: [LINK: SYS-UPD-007, SYS-UPD-007]. When the mode changes to one that needs the sensor being updated, core shall finish that update and start no other.
+- the sensor's battery is Good ([LINK: CORE-SNS-006, CORE-SNS-006]), if it has one;
+- its signal is at least -80 dBm;
+- the arming state allows it ([LINK: SYS-UPD-007, SYS-UPD-007]). If the home is armed during the update, core shall finish this sensor and start no other.
 
-Core shall switch the sensor to the fast connection for the update ([LINK: PROTO-BLE-008, PROTO-BLE-008]), show it as "Updating" and not count it as missing. A broken transfer shall continue from the last good chunk ([LINK: PROTO-UPD-004, PROTO-UPD-004]) at once and after every reconnect. If the sensor does not work again 5 minutes after the start, core shall raise the condition notification of [LINK: SYS-UPD-006, SYS-UPD-006].
+**During the update:**
+
+- Core shall switch the sensor to the fast connection ([LINK: PROTO-BLE-008, PROTO-BLE-008]).
+- Core shall show the sensor as "Updating" and not as offline.
+- If the transfer breaks off, core shall continue from the last good chunk ([LINK: PROTO-UPD-004, PROTO-UPD-004]), at once and after every reconnect.
+
+**Not working again after 5 minutes:** core shall send the condition notification "Sensor is not protecting the home: update not finished" ([LINK: SYS-UPD-006, SYS-UPD-006]).
 <<<
 COMMENT: One at a time keeps Bluetooth free for detections.
 RELATIONS:
@@ -2400,30 +2538,67 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-UPD-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Out of date
-STATEMENT: If core cannot reach the update server for 30 days, or knows of a newer version it cannot get, the tablet shall show that it is out of date.
+STATEMENT: >>>
+Core shall show that the tablet is out of date ([LINK: SYS-UPD-011, SYS-UPD-011]) when:
+
+- it could not reach the update server for 30 days;
+- or it knows of a newer version that it cannot get.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-011
 
 [REQUIREMENT]
 UID: CORE-UPD-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Release notes
-STATEMENT: After an update, core shall send the release notes as an information notification and show the versions of the tablet, bridge and sensors in About this tablet.
+STATEMENT: >>>
+After an update, core shall send its release notes as an information notification.
+
+"About this tablet" shall show the versions of the tablet, the bridge and the sensors.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-012
 
 [REQUIREMENT]
 UID: CORE-UPD-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Support end date
-STATEMENT: Core shall keep the security support end date, show it in About this tablet and send an information notification 6 months before it.
+STATEMENT: >>>
+Core shall take the date when security support ends from the release list ([LINK: PROTO-UPD-007, PROTO-UPD-007]) and keep it. It shall show the date in "About this tablet" and send an information notification 6 months before it.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-013
+
+[REQUIREMENT]
+UID: CORE-UPD-013
+STATUS: Approved
+TITLE: No way back after a security update
+STATEMENT: >>>
+After the self-check of a new tablet version ([LINK: CORE-UPD-002, CORE-UPD-002]), core shall look in the release list ([LINK: PROTO-UPD-007, PROTO-UPD-007]) for a security update that is newer than the previous version and not newer than the running one.
+
+**If there is none,** the previous version shall stay on its partition.
+
+**If there is one,** core shall first run a diagnosis. All of these shall be true:
+
+- the databases can be read and written;
+- the bridge works, and sensors report again, if there are any;
+- the network works, and core can reach the update server, so that a fault found later can be fixed with another update;
+- core has run for 10 minutes without a crash.
+
+**When the diagnosis has passed,** core shall at once have the updater write the running version to the other system partition too, and check it ([LINK: SYS-UPD-016, SYS-UPD-016]).
+
+**Until it has passed,** core shall repeat it every 10 minutes and keep the previous version as the way back.
+
+Core shall never install an older version than the installed one ([LINK: CORE-UPD-005, CORE-UPD-005]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-016
 
 [[/SECTION]]
 
