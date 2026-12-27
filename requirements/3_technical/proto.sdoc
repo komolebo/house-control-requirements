@@ -20,20 +20,22 @@ UID: PROTO-PLT
 TITLE: Platform and infrastructure
 
 [TEXT]
-STATEMENT: Servers, databases and connections the component runs on.
+STATEMENT: The protocols between the parts of the system.
 
 [REQUIREMENT]
 UID: PROTO-PLT-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Protocol list
 STATEMENT: >>>
-Each interface between the parts of the system shall use a named protocol, PROTO.1 to PROTO.5, defined in this repository:
+Each interface between the parts of the system shall use a named protocol, defined in this repository:
 
-- PROTO.1: tablet front end to core, over a local WebSocket. Remote control from the web app uses the same messages.
-- PROTO.2: core to cloud backend, over the tablet's outgoing encrypted connection. It carries PROTO.1 messages, membership updates, notifications, backups and updates.
-- PROTO.3: web app to cloud backend, over HTTPS and an encrypted WebSocket.
-- PROTO.4: core to bridge, over UART using HCI.
-- PROTO.5: bridge to sensors, over BLE (GATT): sensor values, settings and firmware updates.
+- **PROTO.1:** tablet front end to core, over a local WebSocket. Remote control from the web app uses the same messages.
+- **PROTO.2:** core to cloud, over the encrypted connection that the tablet opens. It carries remote PROTO.1 messages, membership changes, notifications, backups, and the versions and progress of updates.
+- **PROTO.3:** web app to cloud, over HTTPS and an encrypted WebSocket.
+- **PROTO.4:** core to bridge, over a cable (UART) with standard Bluetooth commands (HCI).
+- **PROTO.5:** core to sensors, through the bridge, over Bluetooth Low Energy (GATT). It carries sensor values, settings and firmware updates.
+
+Update files are not part of PROTO.2: core downloads them from the update server ([LINK: PROTO-UPD-009, PROTO-UPD-009]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -52,16 +54,16 @@ STATEMENT: Rules every interface follows: specification files, message envelope,
 
 [REQUIREMENT]
 UID: PROTO-COM-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Specification files
 STATEMENT: >>>
-Each interface shall be specified in machine-readable files in this repository:
+Each interface shall be specified in files that a program can read, in this repository:
 
-- WebSocket interfaces (PROTO.1 to PROTO.3): one JSON Schema file per message group, the only place where fields are defined, and one AsyncAPI file per interface, which lists the messages and points to those schemas;
-- HTTPS requests of PROTO.3: OpenAPI;
-- PROTO.4 and PROTO.5: a written table of services, characteristics and commands.
+- **WebSocket messages (PROTO.1 to PROTO.3):** one JSON Schema file per message group. Fields shall be defined only there. One AsyncAPI file per interface lists its messages and points to those schemas.
+- **HTTPS requests of PROTO.3:** OpenAPI.
+- **PROTO.4 and PROTO.5:** a written table of services, characteristics and commands.
 
-The human-readable description and the Python and TypeScript message types shall be generated from these files, not written by hand.
+The readable description and the message types for Python and TypeScript shall be generated from the schema files, not written by hand.
 <<<
 COMMENT: Open: confirm AsyncAPI when the first schemas are written; it can be dropped without losing any message definition.
 RELATIONS:
@@ -70,19 +72,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-COM-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Message envelope
 STATEMENT: >>>
 Every WebSocket message on PROTO.1 to PROTO.3 shall be one JSON object with these fields:
 
-- type: dotted name, for example alarm.arm;
-- id: a new UUID per message;
-- re: the id of the request being answered (responses and acknowledgements only);
-- v: protocol version;
-- ts: sending time;
-- body: the content, an object.
+- **type:** the name of the message, with a dot, for example alarm.arm;
+- **id:** a new UUID for each message;
+- **re:** the id of the message being answered, only in responses and acks;
+- **v:** the protocol version;
+- **ts:** the sending time;
+- **body:** the content, an object.
 
-Fields not listed in the schema shall be ignored.
+The receiver shall ignore fields that are not in the schema.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -92,16 +94,29 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-COM-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Message patterns
 STATEMENT: >>>
 Each message type shall follow one of three patterns, stated in its schema:
 
-- a request, answered by exactly one response (ok, refused or failed);
-- an event, which gets no answer;
-- an acknowledged event, which the receiver confirms with an ack.
+- **Request:** gets exactly one response: ok, refused or failed. For example "arm the home".
+- **Event:** gets no answer. For example a new temperature.
+- **Acknowledged event:** the receiver confirms it with an ack. For example an alarm.
 
-The sender shall resend an unacknowledged event with the same id: after 10 seconds, and at once after a reconnect. The receiver shall act on each id only once and remember the ids for 90 days.
+**No response to a request:** the sender shall wait 10 seconds, then treat it as timeout. The web app shall wait 15 seconds, because the cloud may need 10 of them for the tablet ([LINK: PROTO-WEB-008, PROTO-WEB-008]). Then:
+
+- a request that changes something, such as "open the valve", shall not be sent again by itself ([LINK: SYS-IFC-006, SYS-IFC-006]): the user sees that there was no answer and decides;
+- a request that only reads, such as "list the rooms", may be sent again once.
+
+**No ack:** the sender shall send the event again with the same id, every 10 seconds and at once after a reconnect, until it is confirmed.
+
+**The same event arrives twice:** this happens when the event arrived but its ack was lost, so the sender sent it again. The receiver shall:
+
+- see from the id that it already has this event;
+- send the ack again, so that the sender stops;
+- not act on it again, so that, for example, one alarm does not send two SMS.
+
+For this, the receiver shall remember the ids of acknowledged events for 90 days.
 <<<
 COMMENT: 90 days because the tablet may be offline for weeks before it resends; the cloud keeps notifications as long (CLOUD-NTF-001).
 RELATIONS:
@@ -112,24 +127,37 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-COM-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Handshake
-STATEMENT: The first message on a new connection shall be hello from the side that opened it, stating the protocol, the protocol versions it supports, its part type and its software version. The other side shall answer with the chosen version, or refuse with error version.unsupported and close the connection. No other message shall be accepted before the handshake.
+STATEMENT: >>>
+1. The side that opened the connection shall send hello as the first message, with the protocol, the protocol versions it supports, its part type and its software version.
+2. The other side shall answer with the highest version that both support ([LINK: SYS-IFC-002, SYS-IFC-002]).
+3. If they share none, it shall refuse with the error version.unsupported and close the connection.
+
+Before this is done, no other message shall be accepted. If hello does not come within 10 seconds, the other side shall close the connection.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-002
 
 [REQUIREMENT]
 UID: PROTO-COM-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Version numbers
 STATEMENT: >>>
 Each protocol shall have a version major.minor.
 
-- A minor version may only add optional fields or new message types; a receiver shall ignore unknown fields and answer an unknown request type with error type.unknown.
-- Any other change, such as removing or renaming a field, making a field required or changing its meaning, shall need a new major version.
-- A field shall be marked deprecated, and still be sent, for one major version before it is removed.
-- Compatibility (current and previous version, [LINK: SYS-UPD-002, SYS-UPD-002]) shall count major versions.
+**Minor version:** may only add optional fields, new message types or new error codes. An older receiver shall:
+
+- ignore fields it does not know;
+- ignore an event of an unknown type;
+- answer an unknown request or acknowledged event with the error type.unknown. The sender shall not send that event again.
+
+**Major version:** needed for any other change, such as removing or renaming a field, making it required or changing its meaning.
+
+**Removing a field:** it shall first be marked deprecated, and still be sent, for one major version.
+
+Only major versions count for compatibility, that is, the current and the previous one ([LINK: SYS-UPD-002, SYS-UPD-002]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -137,9 +165,78 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-COM-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Error codes
-STATEMENT: Refused and failed responses shall carry a stable error code from one shared list (for example auth.required, permission.denied, pin.required, code.wrong, code.wait, code.weak, arming.check, confirm.required, validation.failed, name.taken, not.found, tablet.offline, busy, timeout, version.unsupported, type.unknown, internal) and may carry details for the log. Screens shall build the text the user sees from the code, in the user's language.
+STATEMENT: >>>
+Refused and failed responses shall carry an error code from this list, the same for PROTO.1 to PROTO.3. The code shall be sent as this text; it has no number:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Code
+     - Meaning
+   * - auth.required
+     - nobody is logged in
+   * - auth.failed
+     - the login or the proof of identity is wrong
+   * - permission.denied
+     - this user may not do this, or not from the web app
+   * - pin.required
+     - a code or the admin PIN is needed
+   * - confirm.required
+     - the user must first confirm who they are ([LINK: PROTO-WEB-012, PROTO-WEB-012])
+   * - code.wrong
+     - the code or PIN is wrong
+   * - code.wait
+     - too many wrong tries; says how long to wait
+   * - code.weak
+     - the new code or PIN is too simple
+   * - password.weak
+     - the new password is too short or known to be leaked
+   * - validation.failed
+     - the message does not match its schema
+   * - not.found
+     - the device, room, user or other item does not exist
+   * - name.taken
+     - the name is already used
+   * - limit.reached
+     - no more can be added, such as devices, routines or local users
+   * - changed.elsewhere
+     - someone else changed it meanwhile; load it again
+   * - not.allowed
+     - this is never possible, such as pausing a smoke sensor
+   * - home.armed
+     - not possible while the home is armed or in night mode
+   * - alarm.active
+     - blocked by an alarm, such as switching a plug during a gas alarm
+   * - arming.check
+     - some sensors have a problem; carries their list ([LINK: PROTO-LOC-017, PROTO-LOC-017])
+   * - already.done
+     - someone else has already done or ended it; says who
+   * - device.offline
+     - the sensor or other device does not answer
+   * - tablet.offline
+     - the cloud cannot reach the tablet
+   * - cloud.offline
+     - the tablet cannot reach the cloud
+   * - timeout
+     - no answer in time; it may still have been done
+   * - busy
+     - too many requests; try again later
+   * - version.unsupported
+     - no shared protocol version
+   * - type.unknown
+     - the receiver does not know this message
+   * - internal
+     - an error in the software
+
+Update messages also use the codes of [LINK: PROTO-UPD-001, PROTO-UPD-001].
+
+- **New code:** may be added with a minor version. A code shall never change its meaning.
+- **Unknown code:** the screen shall show a general text, such as "This did not work".
+- **Text for the user:** screens shall build it from the code, in the user's language. A response may also carry details for the log, which are never shown.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-005
@@ -148,14 +245,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-COM-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Validation
 STATEMENT: >>>
-Every received message shall be checked against its schema before it is handled.
+Every received message shall be checked against its schema before it is handled. A message larger than 1 MB shall fail the check; from the web app, one larger than 64 KiB ([LINK: CLOUD-PLT-010, CLOUD-PLT-010]).
 
-- A message that fails shall be refused with error validation.failed and logged.
-- An event refused this way shall not be resent ([LINK: PROTO-COM-003, PROTO-COM-003]); the sender shall log it as an error.
-- On PROTO.3, the cloud shall close a connection that sends 10 invalid messages within a minute. PROTO.1 and PROTO.2 connections shall stay open.
+- A message that fails shall be refused with the error validation.failed and logged.
+- An event refused this way shall not be sent again ([LINK: PROTO-COM-003, PROTO-COM-003]); the sender shall log it as an error.
+- On PROTO.3, the cloud shall close a connection that sends 10 invalid messages within a minute.
+- On PROTO.1 and PROTO.2 the connection shall stay open.
 <<<
 COMMENT: On PROTO.1 and PROTO.2 both sides are our own software, so an invalid message is a bug; closing the connection would also cut off alarms.
 RELATIONS:
@@ -164,7 +262,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-COM-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Shared conventions
 STATEMENT: >>>
 All messages shall use these conventions:
@@ -183,16 +281,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-COM-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Keep-alive and reconnect
 STATEMENT: >>>
-On each WebSocket interface:
+**Checking the connection:**
 
-- the side that opened the connection (front end, core, web app) shall send a ping when it has sent nothing for the ping interval; on PROTO.2 the heartbeat is the ping ([LINK: PROTO-CLD-012, PROTO-CLD-012]);
-- the other side shall only answer with a pong;
-- each side shall treat the connection as lost when it is closed, or when it receives nothing for the lost time;
-- the opener shall then reconnect: the first try within 1 second, then with growing delays (1, 2, 4 seconds and so on, up to the longest wait, with some randomness), and resend unacknowledged events ([LINK: PROTO-COM-003, PROTO-COM-003]); the other side shall close the connection and free its resources;
-- the web app shall also try at once when its page is opened again or the device is back online.
+- The side that opened it (front end, core or web app) shall send a ping when it has sent nothing for the ping interval. The other side shall answer with a pong.
+- On PROTO.2 the heartbeat is the ping ([LINK: PROTO-CLD-012, PROTO-CLD-012]). A tablet that is not linked, or is locked, sends no heartbeat, so it shall send a plain ping.
+- Each side shall treat the connection as lost when it is closed, or when nothing arrives for the lost time.
+
+**After a loss:**
+
+- The side that opened it shall connect again within 1 second, then after 1, 2, 4 seconds and so on. The wait doubles until it reaches the longest wait in the table, and then stays the same until the connection works again. The waits shall vary a little at random, so that not all tablets come back at the same moment.
+- After the reconnect, both sides shall send their unconfirmed events again ([LINK: PROTO-COM-003, PROTO-COM-003]).
+- The web app shall also try at once when its page is opened again or the device is back online, and core when the tablet's network comes back or changes.
+- The other side shall close the old connection and free its resources.
 
 .. list-table::
    :header-rows: 1
@@ -201,7 +304,7 @@ On each WebSocket interface:
    * - Connection
      - Ping interval
      - Lost time
-     - Longest wait
+     - Longest wait between two tries to reconnect
    * - PROTO.1
      - 5 seconds
      - 10 seconds
@@ -435,7 +538,7 @@ PROTO.1 shall have these routine messages:
 - routine.run (manual start);
 - routine.changed (event, sent to every connection after any accepted change or run).
 
-routine.save, routine.delete and routine.enable shall carry the revision the change is based on; a stale revision shall be refused with an error that says the routine was changed elsewhere ([LINK: CORE-RTN-003, CORE-RTN-003]).
+routine.save, routine.delete and routine.enable shall carry the revision the change is based on; a stale revision shall be refused with changed.elsewhere ([LINK: CORE-RTN-003, CORE-RTN-003]).
 
 At the tablet, routine.run for a routine that arms the home shall carry a code, as alarm.arm does ([LINK: PROTO-LOC-017, PROTO-LOC-017]); without one, core shall refuse it with pin.required.
 <<<
@@ -693,7 +796,7 @@ PROTO.1 shall have these messages for the tablet's settings:
 - settings.clock: set the date and time by hand, only without internet;
 - settings.about: the data of [LINK: SYS-SET-006, SYS-SET-006];
 - settings.idle: the screen has not been touched for the dimming time, or is touched again ([LINK: FRONT-PLT-008, FRONT-PLT-008]);
-- settings.reset: factory reset, always with the admin PIN in the message, refused unless the home is disarmed ([LINK: SYS-SET-010, SYS-SET-010]).
+- settings.reset: factory reset, always with the admin PIN in the message, refused with home.armed unless the home is disarmed ([LINK: SYS-SET-010, SYS-SET-010]).
 
 Who may send them:
 
@@ -839,7 +942,7 @@ Who may send them:
 
 All may also come from the web app. Unless the home is disarmed, pausing or changing "Pets in this room" from there shall carry the user's personal code ([LINK: PROTO-LOC-013, PROTO-LOC-013]).
 
-Core shall answer a change that goes to the device only after the device confirms it ([LINK: CORE-DVC-011, CORE-DVC-011]). If that device is offline, core shall refuse such a change and say so.
+Core shall answer a change that goes to the device only after the device confirms it ([LINK: CORE-DVC-011, CORE-DVC-011]). If that device is offline, core shall refuse such a change with device.offline.
 <<<
 COMMENT: Paused and "In maintenance" are part of the device's live state, so they have no event of their own. A battery sensor may take up to about 5 seconds to confirm (PROTO-BLE-008).
 RELATIONS:
@@ -882,7 +985,7 @@ Local users ([LINK: SYS-OWN-019, SYS-OWN-019]), for the local admin at the table
 - member.local.rename;
 - member.local.delete.
 
-A new code for a local user is set with code.set ([LINK: PROTO-LOC-020, PROTO-LOC-020]). Core shall refuse an eleventh local user with member.limit, and a name that another local user already has with name.taken.
+A new code for a local user is set with code.set ([LINK: PROTO-LOC-020, PROTO-LOC-020]). Core shall refuse an eleventh local user with limit.reached, and a name that another local user already has with name.taken.
 
 Account users, only for the local admin at the tablet:
 
@@ -993,7 +1096,7 @@ PROTO.1 shall have these messages for linking a cloud account, also used to unlo
 
 The link state (Not linked, Linked or Locked) shall be part of the live state ([LINK: PROTO-LOC-005, PROTO-LOC-005]), so linking and unlocking end with a change there. The OWNERs' names shall be in it only while someone is logged in.
 
-All these messages shall be local only and need the local admin. Core shall refuse link.start and link.recover while the tablet has no connection to the cloud, and say so.
+All these messages shall be local only and need the local admin. Core shall refuse link.start and link.recover with cloud.offline while the tablet has no connection to the cloud.
 <<<
 COMMENT: What happens after the code is entered (link, unlock or restore) is chosen in the web app, so link.start does not carry it.
 RELATIONS:
@@ -1512,7 +1615,7 @@ STATEMENT: >>>
 - When the tablet is offline, the cloud shall answer tablet.offline at once ([LINK: CLOUD-CTL-004, CLOUD-CTL-004]).
 - When the tablet does not answer within 10 seconds, the cloud shall answer timeout.
 - alarm.panic is the exception to the two rules above: the cloud shall raise the alarm itself ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]) and answer that it was sent without the tablet.
-- Neither the web app nor the cloud shall resend a remote request by itself.
+- Neither the web app nor the cloud shall resend a remote request by itself, except one that only reads ([LINK: PROTO-COM-003, PROTO-COM-003]).
 <<<
 COMMENT: After a timeout the command may still have been done; the live state shows it.
 RELATIONS:
@@ -2156,6 +2259,8 @@ The update messages of every interface shall use one shared list of update error
 - not now (alarm, entry or exit delay, or the arming state does not allow it);
 - cancelled;
 - timeout.
+
+On PROTO.5, where every byte counts, each code shall be sent as a fixed number of one byte. The numbers shall be listed in this repository and never be used again for another meaning.
 <<<
 RELATIONS:
 - TYPE: Parent

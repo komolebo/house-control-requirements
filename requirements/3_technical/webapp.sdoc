@@ -85,7 +85,7 @@ TITLE: Results of requests
 STATEMENT: >>>
 After a request, the web app shall show that it is waiting, and change what it shows only when the answer or the change arrives. Error codes ([LINK: PROTO-COM-006, PROTO-COM-006]) shall be shown as plain text from the translation files ([LINK: WEB-UI-001, WEB-UI-001]).
 
-When a request to a tablet ends with timeout, the web app shall say that the tablet did not answer and that the command may still have been done. It shall not send the request again by itself ([LINK: PROTO-WEB-008, PROTO-WEB-008]).
+When a request to a tablet ends with timeout, the web app shall say that the tablet did not answer and that the command may still have been done. It shall not send a request that changes something again by itself ([LINK: PROTO-WEB-008, PROTO-WEB-008]).
 <<<
 COMMENT: No guessed ("optimistic") state, as on the tablet (FRONT-CTL-006).
 RELATIONS:

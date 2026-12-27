@@ -4160,7 +4160,7 @@ If no response comes within a set time, the sender shall:
 COMMENT: >>>
 Response times: SYS-CTL-007; confirmation of switching: SYS-DVC-009.
 A command is not repeated, because a late one could surprise the user, such as a valve that opens minutes later.
-Waiting times: SYS-DVC-009 (devices), PROTO-WEB-008 (web app), PROTO-BRG-003 (bridge). Open: the waiting time on PROTO.1.
+Waiting times: SYS-DVC-009 (devices), PROTO-COM-003 (messages), PROTO-WEB-008 (web app), PROTO-BRG-003 (bridge).
 <<<
 RELATIONS:
 - TYPE: Parent
