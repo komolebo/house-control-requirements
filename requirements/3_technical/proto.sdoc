@@ -526,7 +526,7 @@ PROTO.1 shall have these messages:
 - device.remove;
 - device.ignore: "Not mine" on a hint ([LINK: CORE-DVC-003, CORE-DVC-003]).
 
-**Devices:** device.list, device.rename, device.switch and device.state (event).
+**Devices:** device.list, device.rename and device.switch. Changes of a device come with state.changed ([LINK: PROTO-LOC-005, PROTO-LOC-005]).
 
 **Rooms:** room.list, room.create, room.rename, room.delete and room.assign (put a device in a room).
 
@@ -1154,6 +1154,30 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-012
 
+[REQUIREMENT]
+UID: PROTO-LOC-029
+STATUS: Draft
+TITLE: Notification messages
+STATEMENT: >>>
+Besides the list ([LINK: PROTO-LOC-014, PROTO-LOC-014]), PROTO.1 shall have these messages for notifications:
+
+- **notification.seen:** the user has opened the list;
+- **notification.delete:** remove one or all from this user's own list;
+- **notification.action:** the notification's id and the chosen action, such as "Acknowledge" on a warning to review or "Done" on a reminder. Core shall handle it like the normal command for it ([LINK: CORE-NTF-005, CORE-NTF-005]), with the same permission and, where needed, the same code.
+
+**Who may send them:**
+
+- notification.seen and notification.delete: a logged-in user, only at the tablet. The web app has its own ([LINK: PROTO-WEB-011, PROTO-WEB-011]).
+- notification.action: whoever may give the normal command, also from the web app.
+
+When someone has already ended the notification, core shall refuse the action with already.done.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-002
+- TYPE: Parent
+  VALUE: SYS-NTF-006
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -1167,13 +1191,13 @@ The tablet's only interface to the cloud. Core's side is [LINK: CORE-CLD, CORE-C
 
 [REQUIREMENT]
 UID: PROTO-CLD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Transport
 STATEMENT: >>>
-PROTO.2 shall run over one WSS connection that core opens to the cloud ([LINK: CORE-CLD-001, CORE-CLD-001]). The cloud shall never open a connection to the tablet.
+PROTO.2 shall run over one encrypted WebSocket (WSS) that core opens to the cloud ([LINK: CORE-CLD-001, CORE-CLD-001]). The cloud shall never open a connection to the tablet.
 
-- The cloud's address for tablets shall be wss://device-api.<domain>/proto2, on port 443.
-- Core shall connect only if the cloud's certificate is valid, issued for this address and by a trusted authority. It shall not be tied to one exact certificate or key (no pinning).
+- **Address:** wss://tablet-api.<domain>/proto2, on port 443.
+- **Certificate:** core shall connect only if the cloud's certificate is valid, issued for this address and by a trusted authority. It shall accept any such certificate, not only one exact certificate or key (no pinning).
 <<<
 COMMENT: >>>
 Own host name, so that the tablets' part of the cloud can move to another server without touching the web app. No pinning: if a pinned key were lost or changed, tablets already sold could not connect any more.
@@ -1189,18 +1213,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-CLD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Proof of the SN
 STATEMENT: >>>
-Right after the handshake ([LINK: PROTO-COM-004, PROTO-COM-004]), whose hello carries the tablet's SN:
+Right after the handshake ([LINK: PROTO-COM-004, PROTO-COM-004]), whose hello carries the tablet's SN, the tablet shall prove that it is the tablet with this SN:
 
-1. the cloud sends auth.challenge with a new random number of 32 bytes;
-2. core answers auth.proof: the text "PROTO.2 login", the SN and the number, signed together with the identity key ([LINK: SYS-TAB-012, SYS-TAB-012]);
-3. the cloud answers ok, or auth.failed and closes ([LINK: CLOUD-CLD-002, CLOUD-CLD-002]).
+1. The cloud sends auth.challenge with a new random number of 32 bytes.
+2. Core answers with auth.proof. It holds a signature made with the identity key ([LINK: SYS-TAB-012, SYS-TAB-012]) over one text of three lines: the fixed words "PROTO.2 login", the SN, and the number from the challenge. It also says which link state core has saved (or none), and whether a reset report is waiting ([LINK: PROTO-CLD-006, PROTO-CLD-006]).
+3. The cloud answers ok, or auth.failed and closes the connection ([LINK: CLOUD-CLD-002, CLOUD-CLD-002]).
 
-No other message shall be accepted before ok.
+Before ok, no other message shall be accepted.
 
-The identity key shall sign with ECDSA P-256 and SHA-256.
+**Every signature with the identity key** shall use ECDSA P-256 and SHA-256. The signed text shall be UTF-8, with one value per line, each written exactly as in the message, and a single line feed between the lines.
 <<<
 COMMENT: The fixed text stops a login signature from being passed off as an OWNER approval or a reset report, which the same key signs. ECDSA P-256 because most security chips support it; Ed25519 would limit the choice of board.
 RELATIONS:
@@ -1211,12 +1235,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-CLD-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Link state
 STATEMENT: >>>
-- After the proof, and whenever it changes, the cloud shall send link.state: Unlinked, Linked or Locked, with the reason of the last change (reset, release, last OWNER left, moved to another tablet) ([LINK: CORE-CLD-003, CORE-CLD-003]).
-- link.state is an acknowledged event, cloud to core.
-- While Unlinked or Locked, only the auth, link and update groups shall be accepted ([LINK: PROTO-CLD-004, PROTO-CLD-004]).
+The cloud shall send link.state (acknowledged event, cloud to core) after the proof and whenever the state changes ([LINK: CORE-CLD-003, CORE-CLD-003]). It shall hold:
+
+- the state: Unlinked, Linked or Locked;
+- the reason of the last change: reset, release, last OWNER left, or moved to another tablet.
+
+While the tablet is Unlinked or Locked, only the groups auth, link and update ([LINK: PROTO-CLD-004, PROTO-CLD-004]) and the ping shall be accepted. The alarms kept through a reset are the exception ([LINK: PROTO-CLD-006, PROTO-CLD-006]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1228,21 +1255,22 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-CLD-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Message groups
 STATEMENT: >>>
-PROTO.2 message types shall be grouped as PROTO.1's ([LINK: PROTO-LOC-004, PROTO-LOC-004]). Groups:
+PROTO.2 message types shall be named by group, as in PROTO.1 ([LINK: PROTO-LOC-004, PROTO-LOC-004]). The groups are:
 
-- auth: proof of the SN;
-- link: link state, link codes, recovery code, reset report;
-- remote: PROTO.1 requests from the web app;
-- state: live state for the web app;
-- member: memberships and OWNER approvals;
-- notification: notifications and alarms;
-- heartbeat: heartbeat, planned restart and shutdown on empty battery;
-- backup: backup and restore;
-- update: version report and update progress;
-- weather: forecast and city.
+- **auth:** proof of the SN;
+- **link:** link state, link codes, recovery code and reset report;
+- **remote:** PROTO.1 requests from the web app;
+- **state:** live state for the web app;
+- **member:** memberships and OWNER approvals;
+- **notification:** notifications and alarms;
+- **code:** check of a personal code;
+- **heartbeat:** heartbeat, planned restart, and shutdown on an empty battery;
+- **backup:** backup and restore;
+- **update:** version report and update progress;
+- **weather:** forecast and city.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1250,14 +1278,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-CLD-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Linking
 STATEMENT: >>>
-PROTO.2 shall have these messages for linking, restore and unlock ([LINK: CORE-CLD-002, CORE-CLD-002]):
+PROTO.2 shall have these messages for linking, restore and unlock ([LINK: CORE-CLD-002, CORE-CLD-002]), all from core to the cloud:
 
-- link.code (request, core to cloud): asks for a link code; the cloud answers with the code and its expiry;
-- link.code.cancel (event, core to cloud): the local admin left the link code screen; the cloud deletes the code;
-- link.recover (request, core to cloud): carries the recovery code typed on the tablet and the chosen action, Unlock or Release ([LINK: CLOUD-CLD-006, CLOUD-CLD-006]).
+- **link.code** (request): asks for a link code. The cloud answers with the code and when it expires.
+- **link.code.cancel** (event): the local admin left the page with the link code. The cloud deletes the code.
+- **link.recover** (request): the recovery code typed on the tablet and the chosen action, Unlock or Release ([LINK: CLOUD-CLD-006, CLOUD-CLD-006]).
 
 The cloud shall send the result of linking, restore or unlock as link.state ([LINK: PROTO-CLD-003, PROTO-CLD-003]).
 <<<
@@ -1271,15 +1299,27 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-CLD-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Reset report
 STATEMENT: >>>
-- link.reset (acknowledged event, core to cloud) shall carry the SN, the report id, the reset time, with or without the PIN, and sig: the identity key's signature over these four ([LINK: CORE-CLD-007, CORE-CLD-007]).
-- After a reset while offline, core keeps the report and the undelivered alarms through the erase. At the next connect, right after the proof:
+Core shall report a factory reset with link.reset (acknowledged event, core to cloud) ([LINK: CORE-CLD-007, CORE-CLD-007]). It shall hold:
 
-  1. core shall send the kept alarms first, so the users learn of them before anything else;
-  2. then link.reset;
-  3. the cloud shall send link.state only after acting on both, so the reset tablet never gets the old state Linked ([LINK: CLOUD-CLD-005, CLOUD-CLD-005]).
+- the tablet's SN;
+- the report's id;
+- the time of the reset;
+- "with PIN" or "without PIN";
+- the signature.
+
+**What is signed:** one text of five lines, with the identity key as in [LINK: PROTO-CLD-002, PROTO-CLD-002]. The first line is the fixed words "PROTO.2 reset". The other four are the values above, in the same order. The cloud shall build the same five lines and check the signature against them.
+
+**Online:** core shall send link.reset over the open connection, before it erases anything.
+
+**After a reset while offline,** core has kept the report and the alarms that were not sent yet. At the next connect:
+
+1. Core makes the handshake and proves its SN. In auth.proof it says that a reset report is waiting, so that the cloud waits for it.
+2. Core sends the kept alarms, so that the users learn of them first.
+3. Core sends link.reset.
+4. The cloud sends link.state only after it has acted on both. So the reset tablet never gets the old state Linked ([LINK: CLOUD-CLD-005, CLOUD-CLD-005]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1289,12 +1329,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-CLD-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Remote messages
 STATEMENT: >>>
-- remote.request (request, cloud to core) shall carry the sender's account ID and the PROTO.1 request, unchanged ([LINK: CORE-CLD-004, CORE-CLD-004]).
-- Core shall answer with the PROTO.1 response, unchanged, as the result.
-- Remote requests shall not be resent after a reconnect ([LINK: CLOUD-CTL-004, CLOUD-CTL-004]).
+Requests from the web app shall go to core as remote.request (request, cloud to core) ([LINK: CORE-CLD-004, CORE-CLD-004]):
+
+- It shall hold the sender's account ID and the PROTO.1 request, unchanged.
+- Core shall answer with the PROTO.1 response, unchanged.
+- The cloud shall not send a remote request again by itself, also not after a reconnect, except one that only reads ([LINK: PROTO-COM-003, PROTO-COM-003]).
 <<<
 COMMENT: Covers chart requests (CLOUD-CTL-005) and codes from the web app (PROTO-LOC-013).
 RELATIONS:
@@ -1307,16 +1349,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-CLD-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Live state
 STATEMENT: >>>
-Core shall send the cloud the PROTO.1 live state ([LINK: PROTO-LOC-005, PROTO-LOC-005]):
+Core shall send the cloud the same live state as the tablet screen ([LINK: PROTO-LOC-005, PROTO-LOC-005]), but the changes only while someone needs them:
 
-- state.full once after link.state Linked;
-- state.changed events, numbered in the same way, only while a web app of one of the tablet's users is open. The cloud shall tell core with state.watch (on when the first one opens, off when the last one closes);
-- state.full again each time state.watch turns on, and when the cloud asks for it because a number is missing.
+- **state.watch** (event, cloud to core): "on" when the first web app of one of the tablet's users opens, "off" when the last one closes. After each connect it is off.
+- **state.full** (event, core to cloud): the full state, once after link.state Linked, and each time state.watch turns on.
+- **state.changed** (event, core to cloud): each change, numbered as in PROTO.1, only while state.watch is on.
+- **state.get** (request, cloud to core): asks for the full state when a number is missing.
 
-After each connect state.watch shall be off until the cloud turns it on. Alarms, notifications and the heartbeat shall not depend on it.
+Alarms, notifications and the heartbeat shall not depend on state.watch.
 <<<
 COMMENT: Saves traffic, and the cloud learns less about the home. If the tablet goes offline while no web app is open, the last known state (SYS-CTL-004) is as old as its time shows; the arming mode stays current through the heartbeat.
 RELATIONS:
@@ -1325,14 +1368,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-CLD-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Memberships
 STATEMENT: >>>
-- After link.state Linked, core shall send the cloud member.sync with its membership version; the cloud shall answer with member.list when the version differs.
-- Each change shall come as member.changed (acknowledged event, cloud to core) with the new version ([LINK: CLOUD-OWN-002, CLOUD-OWN-002]).
-- When an accepted invite replaces a local user ([LINK: SYS-OWN-019, SYS-OWN-019]), the change shall name that local user, so that core deletes them and their code.
-- When a MEMBER or GUEST is removed at the tablet, core shall send member.remove (acknowledged event, core to cloud); the cloud shall end the membership and answer with member.changed.
-- Core shall apply changes in version order and send member.sync again when one is missing.
+Core and the cloud shall keep the list of users the same with these messages:
+
+- **member.sync** (request, core to cloud), after link.state Linked: core's version of the list. If the cloud has another version, it answers with the whole list.
+- **member.changed** (acknowledged event, cloud to core): each change, with the new version ([LINK: CLOUD-OWN-002, CLOUD-OWN-002]). When an accepted invite replaces a local user ([LINK: SYS-OWN-019, SYS-OWN-019]), it names that local user, so that core deletes them and their code.
+- **member.remove** (acknowledged event, core to cloud): a MEMBER or GUEST was removed at the tablet. The cloud ends the membership and answers with member.changed.
+
+Core shall apply the changes in the order of their versions. When one is missing, it shall send member.sync again.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1348,11 +1393,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-CLD-010
-STATUS: Draft
+STATUS: Approved
 TITLE: OWNER approval
 STATEMENT: >>>
-- member.approval.request (acknowledged event, cloud to core): an OWNER to add, remove or change.
-- member.approval (acknowledged event, core to cloud): approve or decline, signed with the identity key ([LINK: CORE-OWN-005, CORE-OWN-005], [LINK: CLOUD-OWN-004, CLOUD-OWN-004]).
+Adding, removing or changing an OWNER needs a yes at the tablet ([LINK: CORE-OWN-005, CORE-OWN-005], [LINK: CLOUD-OWN-004, CLOUD-OWN-004]):
+
+- **member.approval.request** (acknowledged event, cloud to core): the id of the request, and which OWNER is to be added, removed or changed, and how.
+- **member.approval** (acknowledged event, core to cloud): the id of the request, "approved" or "declined", and a signature made with the identity key ([LINK: PROTO-CLD-002, PROTO-CLD-002]). The signed text has four lines: the fixed words "PROTO.2 approval", the SN, the id of the request, and "approved" or "declined".
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1362,15 +1409,20 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-CLD-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Notifications and alarms
 STATEMENT: >>>
-Core shall send the cloud notifications, alarms and their changes (read, deleted, resolved, action taken) as acknowledged events from the outbox ([LINK: CORE-CLD-006, CORE-CLD-006]):
+**From core to the cloud,** as acknowledged events from the outbox ([LINK: CORE-CLD-006, CORE-CLD-006]):
 
-- each names its receivers by account ID ([LINK: CORE-NTF-003, CORE-NTF-003]);
-- the cloud shall acknowledge only after storing it ([LINK: CLOUD-NTF-001, CLOUD-NTF-001]).
+- **notification.new:** a new notification or alarm, with its receivers by account ID ([LINK: CORE-NTF-003, CORE-NTF-003]), and whether it is too old for a pop-up ([LINK: CORE-NTF-008, CORE-NTF-008]);
+- **notification.changed:** read, deleted, resolved or action taken, and by whom.
 
-When a user sees or deletes notifications in the web app, the cloud shall send core notification.user-state (acknowledged event): the account ID, the notifications and "seen" or "deleted". While the tablet is offline the cloud shall keep it and send it after the next connect.
+The cloud shall confirm each one only after storing it ([LINK: CLOUD-NTF-001, CLOUD-NTF-001]).
+
+**From the cloud to core:**
+
+- **notification.user-state** (acknowledged event): a user has seen or deleted notifications in the web app, with the account ID. While the tablet is offline, the cloud keeps it and sends it after the next connect.
+- **code.check** (request): a user's account ID and personal code, in a secret field ([LINK: PROTO-LOC-013, PROTO-LOC-013]). Core answers ok, code.wrong or code.wait. The cloud needs it when a user acknowledges an alarm that only the cloud knows ([LINK: CLOUD-ALM-001, CLOUD-ALM-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1384,12 +1436,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-CLD-012
-STATUS: Draft
+STATUS: Approved
 TITLE: Heartbeat
 STATEMENT: >>>
-- heartbeat (event, core to cloud) every 30 seconds, with the arming state, whether an alarm is active, and the flash wear level ([LINK: CORE-CLD-005, CORE-CLD-005]). It is PROTO.2's keep-alive ([LINK: PROTO-COM-010, PROTO-COM-010]).
-- heartbeat.restart (event, core to cloud): a planned restart and its expected length.
-- heartbeat.shutdown (acknowledged event, core to cloud): the tablet is turning off because its battery is empty ([LINK: CORE-PWR-004, CORE-PWR-004]).
+All three go from core to the cloud:
+
+- **heartbeat** (event), every 30 seconds: the arming state, whether an alarm is active, and how worn the flash memory is ([LINK: CORE-CLD-005, CORE-CLD-005]). It is also the ping of PROTO.2 ([LINK: PROTO-COM-010, PROTO-COM-010]).
+- **heartbeat.restart** (acknowledged event): a planned restart and how long it will take.
+- **heartbeat.shutdown** (acknowledged event): the tablet is turning off because its battery is empty ([LINK: CORE-PWR-004, CORE-PWR-004]).
+
+A factory reset has its own message, link.reset ([LINK: PROTO-CLD-006, PROTO-CLD-006]). After it the tablet is no longer linked, so it sends no heartbeat.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1403,11 +1459,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-CLD-013
-STATUS: Draft
+STATUS: Approved
 TITLE: Backup and restore
 STATEMENT: >>>
-- backup.upload (core to cloud): the backup in numbered chunks of at most 32 KiB with its size, SHA-256 and database schema version; the cloud confirms after storing the last chunk ([LINK: CLOUD-SET-001, CLOUD-SET-001]).
-- backup.restore (cloud to core): the chosen backup to the new tablet in the same form; core confirms after the import ([LINK: CORE-CLD-009, CORE-CLD-009]).
+- **backup.upload** (request, core to cloud): sends a backup. The cloud confirms the last part only after storing the backup ([LINK: CLOUD-SET-001, CLOUD-SET-001]).
+- **backup.restore** (request, cloud to core): sends the chosen backup to the new tablet. Core confirms the last part after it has all of it, and reports the import on the screen ([LINK: CORE-CLD-009, CORE-CLD-009]).
+
+Both shall send the backup in numbered parts of at most 32 KiB, one request for each. The first part shall also give the size, the SHA-256 checksum and the version of the database. If the connection breaks, the transfer shall start again from the beginning.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1417,13 +1475,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-CLD-014
-STATUS: Draft
+STATUS: Approved
 TITLE: Versions and update progress
 STATEMENT: >>>
-- update.versions (acknowledged event, core to cloud): the version report ([LINK: CORE-UPD-003, CORE-UPD-003]) after each connect and after each change.
-- update.progress (acknowledged event, core to cloud): as in [LINK: PROTO-UPD-005, PROTO-UPD-005].
+- **update.versions** (acknowledged event, core to cloud): the version report ([LINK: CORE-UPD-003, CORE-UPD-003]), after each connect and after each change.
+- **update.progress** (acknowledged event, core to cloud): the steps of an update, as in [LINK: PROTO-UPD-005, PROTO-UPD-005].
 
-Update files shall not go over PROTO.2; core downloads them from the update server ([LINK: CLOUD-UPD-001, CLOUD-UPD-001]).
+Update files shall not go over PROTO.2: core downloads them from the update server ([LINK: CLOUD-UPD-001, CLOUD-UPD-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1433,11 +1491,11 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-CLD-015
-STATUS: Draft
+STATUS: Approved
 TITLE: Weather
 STATEMENT: >>>
-- weather.get (request, core to cloud): the city; answered with the forecast ([LINK: CLOUD-SET-003, CLOUD-SET-003]).
-- weather.city (request, core to cloud): answered with the city suggested from the tablet's internet address.
+- **weather.city** (request, core to cloud): "which city am I in?" Used once, when a user turns the weather on. The cloud answers with the city it guesses from the tablet's internet address, and the user confirms or changes it ([LINK: SYS-HOM-007, SYS-HOM-007]).
+- **weather.get** (request, core to cloud): "what is the forecast for this city?" Used about once an hour ([LINK: CORE-CLD-010, CORE-CLD-010]). It holds the chosen city, and the cloud answers with the forecast ([LINK: CLOUD-SET-003, CLOUD-SET-003]).
 <<<
 RELATIONS:
 - TYPE: Parent
