@@ -2786,10 +2786,19 @@ What core does in each power mode of the tablet ([LINK: SYS-PWR, SYS-PWR]).
 
 [REQUIREMENT]
 UID: CORE-PWR-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Power mode
 STATEMENT: >>>
-Core shall watch the wall power and the battery level, choose the power mode from them and keep it with the battery state ([LINK: CORE-HOM-002, CORE-HOM-002]). When the wall power returns, core shall go back to Normal and undo what the other modes changed.
+Core shall watch the wall power and the battery level and choose the power mode from them ([LINK: SYS-PWR-001, SYS-PWR-001]):
+
+- **Normal:** the wall power is on, whatever the battery level;
+- **On battery:** the wall power is out;
+- **Saving:** the wall power is out and the battery has dropped to 30%;
+- **Shutdown:** the wall power is out and the battery has dropped to 5%.
+
+Core shall keep the mode with the battery state ([LINK: CORE-HOM-002, CORE-HOM-002]).
+
+**When the wall power returns,** core shall go back to Normal and undo what the other modes changed.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2799,10 +2808,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PWR-002
-STATUS: Draft
+STATUS: Approved
 TITLE: On battery
 STATEMENT: >>>
-In On battery, core shall turn the screen off 60 seconds after the last touch, or earlier if the user's own setting is shorter ([LINK: CORE-PLT-009, CORE-PLT-009]).
+In On battery, core shall:
+
+- turn the screen off 60 seconds after the last touch, or earlier if the user's own setting is shorter ([LINK: CORE-PLT-009, CORE-PLT-009]);
+- turn it on again at a touch or an alarm.
+
+Everything else shall keep working.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2810,15 +2824,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PWR-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Saving
 STATEMENT: >>>
-When the battery drops to 30%, core shall:
+When Saving starts, core shall:
 
 - write the data it holds in memory ([LINK: CORE-HST-002, CORE-HST-002]);
 - stop camera video and weather requests;
 - start no new software update, but finish one that is already installing;
-- keep the screen as in On battery ([LINK: CORE-PWR-002, CORE-PWR-002]).
+- turn the screen off and on as in On battery ([LINK: CORE-PWR-002, CORE-PWR-002]).
+
+The alarm, the sensors, the siren, notifications and all pages shall keep working.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2830,17 +2846,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CORE-PWR-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Shutdown
 STATEMENT: >>>
-When the battery drops to 5%, core shall, in this order:
+When Shutdown starts, core shall, in this order:
 
-1. send the last notice to all users ([LINK: SYS-PWR-006, SYS-PWR-006]);
+1. send the last notice, "Tablet is turning off: battery empty", to all users ([LINK: SYS-PWR-006, SYS-PWR-006]);
 2. write all data it holds in memory ([LINK: CORE-HST-002, CORE-HST-002]);
-3. when the cloud has confirmed the last notice, send it the shutdown signal ([LINK: PROTO-CLD-012, PROTO-CLD-012]);
+3. wait up to 5 seconds until the cloud has confirmed the last notice, then send it the shutdown signal ([LINK: PROTO-CLD-012, PROTO-CLD-012]);
 4. turn the tablet off through the operating system.
 
-Without a connection to the cloud, core shall skip the signal and not wait.
+**If the cloud does not confirm, or there is no connection,** core shall skip the signal and turn off.
+
+**If the wall power returns during these steps,** the tablet shall not stay off: core shall stop the shutdown, or the tablet shall start again by itself ([LINK: SYS-TAB-005, SYS-TAB-005]).
 <<<
 RELATIONS:
 - TYPE: Parent
