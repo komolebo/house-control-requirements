@@ -126,7 +126,7 @@ STATUS: Draft
 TITLE: Answer and watchdog
 STATEMENT: >>>
 - The bridge shall answer every HCI command within 1 second ([LINK: PROTO-BRG-003, PROTO-BRG-003]).
-- A watchdog shall restart the bridge when its firmware hangs.
+- A watchdog shall restart the bridge when its firmware hangs. After every restart, the bridge shall tell core that it has started ([LINK: PROTO-BRG-003, PROTO-BRG-003]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -153,7 +153,7 @@ The bridge shall not drop sensor data:
 
 - Core to sensor: when the bridge's buffers are full, core shall wait (HCI buffer count, RTS/CTS).
 - Sensor to core: when the UART to core is busy, the bridge shall keep received packets in its buffers; when they are full, it shall stop confirming new packets on the radio, so the sensor keeps and resends them. The connection stays up.
-- When a connection is lost, the bridge shall discard that connection's waiting data and report the loss; core resends.
+- When a connection is lost, the bridge shall discard that connection's waiting data and report the loss. What is sent again: [LINK: PROTO-BRG-007, PROTO-BRG-007].
 <<<
 RELATIONS:
 - TYPE: Parent
