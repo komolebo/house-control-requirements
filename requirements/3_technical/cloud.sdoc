@@ -205,15 +205,17 @@ The cloud's part of notifications ([LINK: SYS-NTF, SYS-NTF]): taking them from t
 
 [REQUIREMENT]
 UID: CLOUD-NTF-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Receiving from the tablet
 STATEMENT: >>>
-The cloud shall take notifications and their changes (new, read, deleted, resolved, action taken) from the tablet's outbox ([LINK: CORE-CLD-006, CORE-CLD-006]):
+**From the tablet:** the cloud shall take each notification and each change of it (read, deleted, resolved, repeated or action taken) from the tablet's outbox ([LINK: CORE-CLD-006, CORE-CLD-006]):
 
-- confirm each message only after storing it;
-- act on each notification and each change of it only once, even if it arrives twice: it compares them with the stored notifications ([LINK: PROTO-COM-003, PROTO-COM-003]);
-- keep each tablet's notification list in step with the tablet;
-- delete notifications older than 90 days.
+- It shall confirm each message only after storing it in its database ([LINK: CLOUD-PLT-001, CLOUD-PLT-001]).
+- It shall act on each one only once, even if it arrives twice. To see this, it compares the message with the stored notifications ([LINK: PROTO-COM-003, PROTO-COM-003]).
+
+**From the web app:** when a user sees or deletes notifications there, the cloud shall change that user's own list and tell the tablet ([LINK: PROTO-CLD-011, PROTO-CLD-011]). So both show the same list.
+
+**Keeping:** the cloud shall delete notifications older than 90 days.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -225,29 +227,104 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-NTF-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Receivers
 STATEMENT: >>>
-The cloud shall deliver a notification only to the users the tablet names in it ([LINK: CORE-NTF-003, CORE-NTF-003]), and only while their membership is active.
+**A notification from the tablet** shall go only to the users that the tablet names in it ([LINK: CORE-NTF-003, CORE-NTF-003]).
+
+**A notification that the cloud makes itself:**
+
+- about a home, such as "Tablet offline" ([LINK: CLOUD-ALM-001, CLOUD-ALM-001]): to the users named in its own requirement;
+- about an account, such as a login on a new device ([LINK: SYS-ACC-012, SYS-ACC-012]): only to the user of that account.
+
+**Ended access:** a notification from the tablet shall go only to users who are active members of that tablet at that moment. A notice that the cloud makes about the end itself, such as "You were removed from this home", shall still reach the former user.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-014
 - TYPE: Parent
   VALUE: SYS-NTF-001
+- TYPE: Parent
+  VALUE: SYS-NTF-010
+
+[[SECTION]]
+TITLE: Pop-ups
+
+[REQUIREMENT]
+UID: CLOUD-NTF-006
+STATUS: Approved
+TITLE: When a pop-up is sent
+STATEMENT: >>>
+The cloud shall send a pop-up as soon as it has stored a new notification that needs one, also while the web app is closed.
+
+**Which notifications need one** ([LINK: SYS-NTF-009, SYS-NTF-009]):
+
+- **From the tablet:** the tablet says yes or no ([LINK: PROTO-CLD-011, PROTO-CLD-011]). For example, it says no for the third "motion in the hall" today.
+- **Made by the cloud itself:** the cloud decides by the same rules.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-001
+- TYPE: Parent
+  VALUE: SYS-NTF-008
+- TYPE: Parent
+  VALUE: SYS-NTF-009
+
+[REQUIREMENT]
+UID: CLOUD-NTF-007
+STATUS: Approved
+TITLE: Notifications that have already ended
+STATEMENT: >>>
+When the cloud learns about a notification only after it has ended, for example because the tablet was offline:
+
+- **An alarm:** the cloud shall send only one pop-up, the one for an ended alarm ([LINK: CLOUD-NTF-009, CLOUD-NTF-009]).
+- **Any other notification:** the cloud shall send no pop-up.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-007
+- TYPE: Parent
+  VALUE: SYS-NTF-009
+
+[REQUIREMENT]
+UID: CLOUD-NTF-008
+STATUS: Approved
+TITLE: What a pop-up shows
+STATEMENT: >>>
+A pop-up shall hold only:
+
+- the title;
+- the tablet's name;
+- for an alarm, also the time when it happened.
+
+The web app loads the rest from the cloud.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-009
+
+[REQUIREMENT]
+UID: CLOUD-NTF-009
+STATUS: Approved
+TITLE: Replacing a pop-up
+STATEMENT: >>>
+When a notification that had a pop-up ends, the cloud shall send a new pop-up that replaces the old one ([LINK: WEB-NTF-005, WEB-NTF-005]). It shall show:
+
+- **for an alarm:** the title, who ended it and when;
+- **for any other notification:** "Resolved" and the title.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-007
 
 [REQUIREMENT]
 UID: CLOUD-NTF-003
-STATUS: Draft
-TITLE: Pop-ups
+STATUS: Approved
+TITLE: Sending to the browsers
 STATEMENT: >>>
-The cloud shall send pop-ups ([LINK: SYS-NTF-009, SYS-NTF-009]) with the browser technology Web Push to each address the web app registered ([LINK: PROTO-WEB-011, PROTO-WEB-011]), through one sender per pop-up service, so that a phone app can be added later:
-
-- alarms with the highest priority;
-- the pop-up holds only the title and the tablet's name (for an ended alarm, see below); the web app loads the rest over PROTO.3;
-- no pop-up for a notification the tablet marked as stale ([LINK: CORE-NTF-008, CORE-NTF-008]) or already resolved;
-- when a notification that had a pop-up is resolved, one more message with "Resolved" and the title, which replaces the old pop-up ([LINK: WEB-NTF-005, WEB-NTF-005]); for an alarm it says who ended it and when instead of "Resolved";
-- the address is deleted when its session ends or the service reports it as no longer valid.
+- The cloud shall send pop-ups with the browser technology Web Push, to each browser address that the web app has registered for the receivers ([LINK: PROTO-WEB-011, PROTO-WEB-011]).
+- Alarms shall be sent with the highest priority.
+- The cloud shall delete a browser address when its login session ends, or when the pop-up service says that it is no longer valid.
 <<<
 COMMENT: Later: a phone app with its own pop-ups (Firebase, Apple), which can get alarms past silent mode.
 RELATIONS:
@@ -257,15 +334,33 @@ RELATIONS:
   VALUE: SYS-NTF-009
 
 [REQUIREMENT]
+UID: CLOUD-NTF-010
+STATUS: Approved
+TITLE: Separate component
+STATEMENT: Pop-ups shall be sent by one separate component of the cloud.
+COMMENT: So that pop-ups for a phone app can be added later without changing the rest.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-009
+
+[[/SECTION]]
+
+[REQUIREMENT]
 UID: CLOUD-NTF-004
-STATUS: Draft
+STATUS: Approved
 TITLE: SMS
 STATEMENT: >>>
-The cloud shall send SMS through an SMS provider only for alarms ([LINK: SYS-NTF-005, SYS-NTF-005]) and for the old-number message of [LINK: SYS-ACC-012, SYS-ACC-012], once per alarm per user. The provider shall:
+**The cloud shall send SMS only for:**
 
-- deliver to the countries the product is sold in, at least Ukraine and the EU;
-- report delivery, so that a failed SMS is retried ([LINK: CLOUD-PLT-006, CLOUD-PLT-006]);
-- send from a fixed sender name, such as "HomeNET".
+- an alarm, to the users of [LINK: SYS-NTF-005, SYS-NTF-005]: one SMS per user for each new alarm, but none for an alarm that has already ended;
+- the code that verifies a phone number ([LINK: SYS-ACC-032, SYS-ACC-032]);
+- the message to the old number when a phone number changes ([LINK: SYS-ACC-012, SYS-ACC-012]).
+
+**It shall use an SMS provider that:**
+
+- delivers to the countries the product is sold in, at least Ukraine and the EU;
+- reports whether an SMS was delivered, so that the cloud can send a failed one again ([LINK: CLOUD-PLT-006, CLOUD-PLT-006]);
+- sends from a fixed sender name, such as "HomeNET".
 <<<
 COMMENT: Candidates: Twilio, Vonage, Sinch.
 RELATIONS:
@@ -273,17 +368,29 @@ RELATIONS:
   VALUE: SYS-NTF-005
 - TYPE: Parent
   VALUE: SYS-ACC-012
+- TYPE: Parent
+  VALUE: SYS-ACC-032
 
 [REQUIREMENT]
 UID: CLOUD-NTF-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification actions
 STATEMENT: >>>
-The cloud shall offer a notification's actions only to receivers whose permissions allow them, pass a taken action to the tablet as a remote command ([LINK: CLOUD-CTL-001, CLOUD-CTL-001]), and send the result, with who took it, to every receiver. The tablet decides which action wins ([LINK: CORE-NTF-005, CORE-NTF-005]).
+**Offering:** the cloud shall offer an action, such as "Silence" or "Done", only to receivers whose permissions allow it.
+
+**When a user takes an action:**
+
+1. The cloud shall pass it to the tablet as a command from the web app ([LINK: CLOUD-CTL-001, CLOUD-CTL-001]).
+2. The tablet decides. If two users act at almost the same time, the first one counts ([LINK: CORE-NTF-005, CORE-NTF-005]).
+3. The cloud shall show the result, and who took the action, to every receiver.
+
+**An alarm that only the cloud knows,** such as "Tablet stopped reporting while armed": the cloud shall end it itself, after the tablet has checked the user's personal code ([LINK: CLOUD-ALM-001, CLOUD-ALM-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-006
+- TYPE: Parent
+  VALUE: SYS-ALM-003
 
 [[/SECTION]]
 

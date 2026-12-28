@@ -668,9 +668,9 @@ UID: WEB-NTF-005
 STATUS: Draft
 TITLE: Showing pop-ups
 STATEMENT: >>>
-A service worker (a part of the web app that the browser runs while the app is closed) shall show the pop-ups that the cloud sends ([LINK: CLOUD-NTF-003, CLOUD-NTF-003]):
+A service worker (a part of the web app that the browser runs while the app is closed) shall show the pop-ups that the cloud sends ([LINK: CLOUD-NTF-008, CLOUD-NTF-008], [LINK: CLOUD-NTF-009, CLOUD-NTF-009]):
 
-- with only the title and the tablet's name, and for an ended alarm also who ended it and when;
+- with only the title and the tablet's name, for an alarm also the time when it happened, and for an ended alarm also who ended it and when;
 - a tap opens the web app at that notification, after a login if needed;
 - when a notification other than an alarm is resolved while the web app is closed, the old pop-up is replaced, without sound, by one that says "Resolved" and the title, such as "Resolved: low battery";
 - when the web app is opened, it removes the pop-ups of resolved notifications, except alarms;
