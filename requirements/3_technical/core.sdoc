@@ -1785,16 +1785,21 @@ RELATIONS:
 [REQUIREMENT]
 UID: CORE-NTF-008
 STATUS: Approved
-TITLE: No stale pop-ups or SMS
+TITLE: Which notifications send a pop-up
 STATEMENT: >>>
-When the tablet was offline, late notifications shall be handled like this:
+Core shall mark each notification with whether it sends a pop-up, by the rules of [LINK: SYS-NTF-009, SYS-NTF-009].
 
-- **Information older than 1 hour:** core shall mark it as stale. It shall appear in the notification list, but send no pop-up.
-- **Alarms:** they shall always send a pop-up and SMS, however late.
+**Late notifications,** when the tablet was offline:
+
+- **Information older than 1 hour:** it shall appear in the notification list, but send no pop-up.
+- **An alarm that is still active:** it shall send a pop-up and SMS, even if it reaches the cloud hours after it happened.
+- **An alarm that has already ended:** core shall send it to the cloud in one message, together with who ended it and when. It shall send one pop-up, which says so, and no SMS.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-008
+- TYPE: Parent
+  VALUE: SYS-NTF-009
 
 [REQUIREMENT]
 UID: CORE-NTF-009
