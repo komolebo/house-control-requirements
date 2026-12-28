@@ -483,7 +483,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-DVC-016
-STATUS: Draft
+STATUS: Approved
 TITLE: Pair a listed sensor again
 STATEMENT: >>>
 When a sensor is paired that is still in the device list, for example after a reset with its button ([LINK: SYS-SNS-012, SYS-SNS-012]) or after a restore ([LINK: SYS-SET-009, SYS-SET-009]), the tablet shall:
