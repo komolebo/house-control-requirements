@@ -769,7 +769,7 @@ UID: CLOUD-UPD-001
 STATUS: Draft
 TITLE: Update files
 STATEMENT: >>>
-The update server shall store builds of every part (tablet system, core, bridge and sensor firmware) with the signed release list, and serve them over HTTPS, with resumable downloads, only to tablets that prove their SN with the identity key (challenge as in [LINK: CLOUD-CLD-002, CLOUD-CLD-002]), linked or not. This check works without PROTO.2, so a tablet with an old PROTO.2 can still update.
+The update server shall store builds of every part (tablet software, bridge and sensor firmware) with the signed release list, and serve them over HTTPS, with resumable downloads, only to tablets that prove their SN with the identity key (challenge as in [LINK: CLOUD-CLD-002, CLOUD-CLD-002]), linked or not. This check works without PROTO.2, so a tablet with an old PROTO.2 can still update.
 <<<
 RELATIONS:
 - TYPE: Parent

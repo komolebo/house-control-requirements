@@ -2591,24 +2591,36 @@ STATEMENT: Software updates for every part of the system.
 
 [REQUIREMENT]
 UID: PROTO-UPD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Update error codes
 STATEMENT: >>>
-The update messages of every interface shall use one shared list of update error codes, at least:
+All update messages, on every interface, shall use one shared list of error codes.
+
+**The package is not right:**
 
 - bad signature;
+- wrong checksum;
+- incomplete description ([LINK: PROTO-UPD-002, PROTO-UPD-002]);
 - wrong hardware variant;
-- version not allowed (skips a mandatory version or goes back);
-- battery too low;
-- not enough space;
-- transfer broken;
-- checksum wrong;
-- install failed and rolled back;
-- not now (alarm, entry or exit delay, or the arming state does not allow it);
-- cancelled;
-- timeout.
+- not released for this region;
+- version not allowed: it is not newer, or it skips a mandatory version;
+- no shared protocol version with another part ([LINK: SYS-UPD-002, SYS-UPD-002]).
 
-On PROTO.5, where every byte counts, each code shall be sent as a fixed number of one byte. The numbers shall be listed in this repository and never be used again for another meaning.
+**Not possible now:**
+
+- not now: alarm, entry or exit delay, or the arming state does not allow it;
+- battery too low;
+- signal too weak;
+- not enough space.
+
+**It went wrong on the way:**
+
+- transfer broken;
+- timeout;
+- cancelled;
+- install failed and rolled back.
+
+On PROTO.5, where every byte counts, each code shall be a fixed number of one byte. The numbers shall be listed in this repository, and a number shall never get another meaning later.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2618,16 +2630,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-UPD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Update description
 STATEMENT: >>>
 Every update package shall come with a description (manifest), signed by the maker as a whole:
 
-- **Part:** tablet software, core, bridge firmware, or sensor firmware and the sensor's type.
+- **Part:** the tablet's software (core and the front end are inside it), the bridge's firmware, or the firmware of one sensor type.
 - **Version,** and whether it is mandatory ([LINK: SYS-UPD-003, SYS-UPD-003]).
 - **Kind:** normal or security. It shall always be set.
 - **"Install by" date,** only if the update has one. A normal and a security update can both have it.
 - **Hardware variants and regions** it fits.
+- **Protocols and their versions:** each protocol the part uses, with the major versions it supports, for example "PROTO.5: versions 2 and 3". With this, core can check before the install that all parts will still understand each other ([LINK: SYS-UPD-002, SYS-UPD-002]).
 - **Size and checksum** (SHA-256).
 
 A package without a kind shall be refused.
@@ -2642,16 +2655,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-UPD-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Checks before install
 STATEMENT: >>>
-An update shall be checked before it is installed, and refused with an error code ([LINK: PROTO-UPD-001, PROTO-UPD-001]) if any check fails:
+An update shall be checked before it is installed. If a check fails, it shall be refused with an error code ([LINK: PROTO-UPD-001, PROTO-UPD-001]).
 
-- core checks the signature, the checksum and the hardware variant of every update, including the bridge's and the sensors', before installing it or passing it on ([LINK: CORE-UPD-005, CORE-UPD-005]);
-- each sensor accepts firmware only from the tablet it is bonded with, over the encrypted link, and checks its checksum and hardware variant;
-- the bridge only passes data on and checks nothing.
+- **Core** shall do all the checks of [LINK: CORE-UPD-005, CORE-UPD-005], for its own updates and for those of the bridge and the sensors, before it installs an update or passes it on.
+- **A sensor** shall take firmware only from its own tablet, over the encrypted connection. It shall check the hardware variant before the transfer and the checksum after it.
+- **The bridge** shall check only that its own new firmware arrived undamaged. Firmware for a sensor it shall just pass on.
 <<<
-COMMENT: Sensors do not check the signature: it would need signing keys and key changes on every sensor, and whoever controls the tablet already controls the alarm.
+COMMENT: Sensors do not check the signature (SYS-TAB-013): it would need signing keys and key changes on every sensor, and whoever controls the tablet already controls the alarm.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-004
@@ -2660,21 +2673,37 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-UPD-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Transfer in chunks that can resume
 STATEMENT: >>>
-Update images shall be sent in numbered chunks. After a broken transfer, the receiver shall report the last good chunk and the transfer shall continue from there instead of starting over.
+**A broken transfer shall continue where it stopped,** and not start from the beginning:
+
+- **update server to core:** from the last byte received ([LINK: PROTO-UPD-009, PROTO-UPD-009]);
+- **core to a sensor:** in numbered chunks. After a break, the sensor says which chunk it received last, and core continues with the next one.
+
+**Core to the bridge:** in numbered chunks too. A damaged chunk shall be sent again.
 <<<
-COMMENT: For sensors this is the OAD block transfer.
+COMMENT: For sensors this is the OAD block transfer. The bridge is on a cable inside the tablet, so it does not need to continue a broken transfer.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-006
 
 [REQUIREMENT]
 UID: PROTO-UPD-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Update progress and result
-STATEMENT: Each part being updated shall report its steps up to core, and core to the cloud: waiting, downloading (with percent), installing, done, failed (with error code) or rolled back, together with the old and new version.
+STATEMENT: >>>
+Core shall report each update, of the tablet, the bridge or a sensor, to the front end and the cloud with these steps:
+
+- waiting;
+- downloading, with percent;
+- installing;
+- done;
+- failed, with the error code ([LINK: PROTO-UPD-001, PROTO-UPD-001]);
+- rolled back.
+
+Each report shall say which part is updated, and its old and new version.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-005
@@ -2683,10 +2712,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-UPD-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Version numbers
 STATEMENT: >>>
-Every part's software version shall be major.minor.patch with a build number. Versions shall be compared number by number, in that order, with the build number last. A version lower than the installed one counts as going back ([LINK: PROTO-UPD-001, PROTO-UPD-001]).
+**Format:** the software version of every part shall be major.minor.patch, for example 2.4.1.
+
+**Which one is newer:** compare major first, then minor, then patch, as numbers. So 2.10.0 is newer than 2.9.5.
+
+**Release:** every released version shall have its own Git tag, for example v2.4.1, set by the build system. So the version alone leads to the build and the code ([LINK: SYS-UPD-005, SYS-UPD-005]). A version shall be released only once; a later fix gets a new version.
+
+**Test builds:** they shall have a suffix, for example 2.4.1-rc2. They count as older than the release 2.4.1, and shall never be released to production tablets.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2696,19 +2731,24 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-UPD-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Release list
 STATEMENT: >>>
-The release list shall be one JSON file, signed with the update key ([LINK: PROTO-UPD-010, PROTO-UPD-010]), with:
+The release list shall be one JSON file, signed with the update key ([LINK: PROTO-UPD-010, PROTO-UPD-010]).
+
+**It holds:**
 
 - a list number that only goes up;
-- every package: its description ([LINK: PROTO-UPD-002, PROTO-UPD-002]) and download path;
-- the mandatory versions of each part, and any "install by" date ([LINK: SYS-UPD-003, SYS-UPD-003]);
+- every package: its description ([LINK: PROTO-UPD-002, PROTO-UPD-002]) and where to download it;
+- the mandatory versions of each part ([LINK: SYS-UPD-003, SYS-UPD-003]);
 - the version of every security release of the tablet's software, also when its package is no longer offered, so that core knows when the previous version must go ([LINK: SYS-UPD-016, SYS-UPD-016]);
-- the end of security support per tablet model ([LINK: SYS-UPD-013, SYS-UPD-013]);
-- release notes in every product language ([LINK: SYS-UPD-012, SYS-UPD-012]).
+- the end of security support for each tablet model ([LINK: SYS-UPD-013, SYS-UPD-013]);
+- the release notes in every product language ([LINK: SYS-UPD-012, SYS-UPD-012]).
 
-Core shall refuse a list with a bad signature, and ignore one whose number is not higher than the last list it accepted.
+**Core shall not use a list:**
+
+- with a bad signature;
+- or with a number that is not higher than that of the last list it accepted, so that nobody can hide a new update behind an old list.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2720,10 +2760,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-UPD-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Offline update file
 STATEMENT: >>>
-The offline update file ([LINK: SYS-UPD-014, SYS-UPD-014]) shall be one archive, signed by the maker, holding a release list ([LINK: PROTO-UPD-007, PROTO-UPD-007]) and every package it needs, including every mandatory version in between. The tablet shall check the archive's signature first, then each package as in [LINK: PROTO-UPD-003, PROTO-UPD-003].
+The offline update file ([LINK: SYS-UPD-014, SYS-UPD-014]) shall be one archive, signed by the maker. It shall hold:
+
+- a release list ([LINK: PROTO-UPD-007, PROTO-UPD-007]);
+- every package it needs, including every mandatory version in between.
+
+The tablet shall check the signature of the archive first, and then each package as in [LINK: PROTO-UPD-003, PROTO-UPD-003].
 <<<
 COMMENT: Later: not in the first release, as SYS-UPD-014.
 RELATIONS:
@@ -2732,13 +2777,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-UPD-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Download from the update server
 STATEMENT: >>>
-- Core shall get a download token from the update server by proving its SN with the identity key, by challenge as on PROTO.2 ([LINK: PROTO-CLD-002, PROTO-CLD-002]), linked or not.
-- The token shall be valid for 1 hour; when it expires, core shall get a new one and continue.
-- Core shall download the release list and packages over HTTPS with that token.
-- After a broken download, core shall continue from the last byte received (HTTP range request) ([LINK: PROTO-UPD-004, PROTO-UPD-004]).
+**Login:** core shall prove its SN to the update server, whether the tablet is linked, not linked or locked:
+
+1. Core asks to log in and sends its SN.
+2. The server sends a new random number of 32 bytes.
+3. Core answers with a signature made with the identity key, over one text of three lines: the fixed words "Update server login", the SN and the number. The rules for the text and the signature are those of [LINK: PROTO-CLD-002, PROTO-CLD-002].
+4. The server checks the signature and answers with a download token.
+
+**Token:** it shall be valid for 1 hour. When it expires, core shall log in again and continue.
+
+**Download:** core shall download the release list and the packages over HTTPS with this token. After a break it shall continue from the last byte received (HTTP range request).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2748,21 +2799,24 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-UPD-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Signing keys
 STATEMENT: >>>
-- The root key shall sign only the bootloader and the approval of an update key. It shall be used only on an offline computer and kept in two copies in two safe places.
-- The update key shall sign the release list and every package.
-- Production tablets shall accept only production keys; test keys are separate ([LINK: CLOUD-UPD-003, CLOUD-UPD-003]).
+**Two keys of the maker:**
 
-A stolen or lost update key shall be replaceable on tablets already sold:
+- **Root key:** it shall sign only the bootloader and the approval of an update key. It shall be used only on an offline computer and kept in two copies in two safe places.
+- **Update key:** it shall sign the release list and every package.
 
-- the tablet accepts a new update key only with the root key's approval, and only together with a new tablet release;
-- if that release fails, the tablet can still start the previous version ([LINK: SYS-UPD-009, SYS-UPD-009]);
-- once core has confirmed its self-check, the tablet refuses the old key for good, also after a restart or a factory reset.
+Production tablets shall accept only production keys. Test keys are separate ([LINK: CLOUD-UPD-003, CLOUD-UPD-003]).
+
+**When the update key is stolen or lost,** it shall be possible to replace it on tablets already sold:
+
+1. A new tablet release brings the new update key, together with the root key's approval. Without this approval the tablet shall refuse the key. The release shall be marked as a security update.
+2. Until the new version has passed its self-check and the diagnosis ([LINK: CORE-UPD-013, CORE-UPD-013]), both keys work. So the tablet can still go back to the previous version ([LINK: SYS-UPD-009, SYS-UPD-009]).
+3. When it has passed, the new version is written to both system partitions ([LINK: SYS-UPD-016, SYS-UPD-016]). Then the tablet shall refuse the old key for good, also after a restart or a factory reset.
 <<<
 COMMENT: >>>
-The key change must work in the first release sold; it cannot be added after a key is stolen. After it, the previous version cannot start until the next update overwrites it.
+The key change must work in the first release sold; it cannot be added after a key is stolen.
 Open, to decide with the tablet's board: the format of the approval (a standard certificate, which RAUC supports, or an own file); where the bootloader keeps its update keys (U-Boot keeps them inside itself, so a key per partition would need own code; a built-in reserve key is an alternative); how the old key is blocked; signature algorithm (for example Ed25519 or ECDSA P-256).
 <<<
 RELATIONS:
@@ -2773,11 +2827,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-UPD-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Battery before a sensor update
 STATEMENT: >>>
-- Core shall start a sensor firmware update only when the sensor's battery level is Good ([LINK: CORE-SNS-006, CORE-SNS-006]).
-- The sensor shall refuse with "battery too low" when its voltage under load is below the minimum for its type, set in the UUID table ([LINK: PROTO-BLE-001, PROTO-BLE-001]).
+For a sensor that runs on a battery:
+
+- **Core** shall start a firmware update only when the battery level is Good ([LINK: CORE-SNS-006, CORE-SNS-006]).
+- **The sensor** shall refuse with "battery too low" when its voltage under load is below the minimum for its type. The UUID table ([LINK: PROTO-BLE-001, PROTO-BLE-001]) gives this minimum.
 <<<
 RELATIONS:
 - TYPE: Parent
