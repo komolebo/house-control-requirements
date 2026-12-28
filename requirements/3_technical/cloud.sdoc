@@ -134,21 +134,35 @@ The cloud's part of the alarm ([LINK: SYS-ALM, SYS-ALM]): noticing a tablet that
 
 [REQUIREMENT]
 UID: CLOUD-ALM-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Missed heartbeats
 STATEMENT: >>>
-The cloud shall keep, for each linked tablet, the time of its last message, and the arming state and whether an alarm was active from its last heartbeat ([LINK: CORE-CLD-005, CORE-CLD-005]). After 2 minutes with no message, it shall send all users of the tablet:
+**What the cloud keeps** for each linked tablet: the time of its last message, and from its last heartbeat the arming state and whether an alarm was active ([LINK: CORE-CLD-005, CORE-CLD-005]).
 
-- when the state was armed or entry delay, or an alarm was active: an alarm notification "Tablet stopped reporting while armed";
-- otherwise (disarmed, night or exit delay, and no alarm): a condition notification "Tablet offline".
+**No message for 2 minutes:** the cloud shall send a notification to all users of the tablet. The last known state decides which one:
 
-Also:
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
 
-- a planned restart announced by the tablet extends the wait by its announced length;
-- after a shutdown signal ([LINK: PROTO-CLD-012, PROTO-CLD-012]), the cloud does not send "Tablet stopped reporting while armed" until the tablet has connected again;
-- when the tablet connects again, the cloud resolves "Tablet offline" and tells the users it is back;
-- it adds the time the tablet came back to "Tablet stopped reporting while armed" and keeps that alarm open until a user with the home security permission acknowledges it and the tablet has confirmed their personal code ([LINK: PROTO-CLD-011, PROTO-CLD-011]);
-- after the cloud's own restart, every tablet gets 2 minutes to reconnect before anything is raised.
+   * - Last known state
+     - Notification
+   * - Armed or entry delay, or an alarm was active
+     - alarm "Tablet stopped reporting while armed"
+   * - Disarmed, night mode or exit delay, and no alarm
+     - condition "Tablet offline"
+
+**When the tablet is back:**
+
+- "Tablet offline" shall clear by itself.
+- "Tablet stopped reporting while armed" shall show when the tablet came back, but stay open. A user with the home security permission ends it with their personal code, which the tablet checks ([LINK: PROTO-CLD-011, PROTO-CLD-011]).
+
+**When the cloud waits longer:**
+
+- **Planned restart of the tablet:** 2 minutes plus the time the tablet has announced ([LINK: PROTO-CLD-012, PROTO-CLD-012]).
+- **Restart of the cloud itself:** every tablet gets 2 minutes to connect again.
+
+**Empty battery:** when the tablet has told the cloud that it is turning off ([LINK: PROTO-CLD-012, PROTO-CLD-012]), the cloud shall not send "Tablet stopped reporting while armed" until the tablet has connected again.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -160,15 +174,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-ALM-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Panic button without the tablet
 STATEMENT: >>>
-When a user of the tablet sends alarm.panic and the tablet is offline, or does not answer within 10 seconds, the cloud shall:
+**When:** a user holds the panic button in the web app, and the tablet is offline or does not answer within 10 seconds.
 
-- send all users of the tablet an alarm notification "Panic button pressed", with who pressed it and when, and the note that the siren at home may not have sounded;
-- tell the web app that the alarm was sent without the tablet;
-- tell the tablet at its next connect ([LINK: PROTO-CLD-016, PROTO-CLD-016]), so that core records the panic alarm without starting the siren;
-- keep the alarm open until it is acknowledged, in the same way as "Tablet stopped reporting while armed" ([LINK: CLOUD-ALM-001, CLOUD-ALM-001]).
+**The cloud shall then:**
+
+1. send all users of the tablet an alarm notification "Panic alarm". It says who started it and when, and that the siren at home may not have sounded;
+2. tell the web app of the person who started it the same;
+3. tell the tablet at its next connect, so that core records the alarm without sounding the siren ([LINK: PROTO-CLD-016, PROTO-CLD-016]).
+
+The alarm shall stay open until someone acknowledges it, in the same way as "Tablet stopped reporting while armed" ([LINK: CLOUD-ALM-001, CLOUD-ALM-001]).
 <<<
 COMMENT: After a missing answer the tablet may have started the alarm too; two notifications are better than none.
 RELATIONS:
