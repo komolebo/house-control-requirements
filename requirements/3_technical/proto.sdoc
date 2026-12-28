@@ -1480,8 +1480,8 @@ TITLE: Notifications and alarms
 STATEMENT: >>>
 **From core to the cloud,** as acknowledged events from the outbox ([LINK: CORE-CLD-006, CORE-CLD-006]):
 
-- **notification.new:** a new notification or alarm, with its receivers by account ID ([LINK: CORE-NTF-003, CORE-NTF-003]), and whether it is too old for a pop-up ([LINK: CORE-NTF-008, CORE-NTF-008]);
-- **notification.changed:** read, deleted, resolved or action taken, and by whom.
+- **notification.new:** a new notification or alarm, with its receivers by account ID ([LINK: CORE-NTF-003, CORE-NTF-003]), and whether it sends a pop-up. If it has already ended, also who ended it and when ([LINK: CORE-NTF-008, CORE-NTF-008]);
+- **notification.changed:** read, deleted, resolved or action taken, and by whom. Or repeated: the new count and time, and which receivers get a pop-up for it ([LINK: CORE-NTF-002, CORE-NTF-002]).
 
 The cloud shall confirm each one only after storing it ([LINK: CLOUD-NTF-001, CLOUD-NTF-001]).
 
