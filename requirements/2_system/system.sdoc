@@ -1810,6 +1810,7 @@ STATEMENT: >>>
 The cloud shall send an alarm as SMS to every user of the tablet who has a verified phone number and has SMS turned on.
 
 - Each user shall be able to turn SMS on or off for themselves. It shall be on by default for OWNERs and off for MEMBERs and GUESTs.
+- An alarm that has already ended when the cloud learns about it, because the tablet was offline, shall send no SMS.
 - No other notification shall be sent by SMS, except the message to the old number when a phone number changes ([LINK: SYS-ACC-012, SYS-ACC-012]).
 <<<
 RELATIONS:
