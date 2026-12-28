@@ -4062,7 +4062,7 @@ TITLE: Graceful shutdown
 STATEMENT: >>>
 While the wall power is out and the battery drops to 5%, the tablet shall go to Shutdown ([LINK: SYS-PWR-001, SYS-PWR-001]), in this order:
 
-1. send a last notice: a condition notification "Tablet is turning off: battery empty" to all users. It clears when the tablet is back;
+1. send a last notice: a condition notification "Tablet is turning off: battery empty" to all users. While the home is armed or in night mode, it shall add "Your home is no longer guarded." It clears when the tablet is back;
 2. save its data;
 3. if it is linked, and the cloud has received the last notice, send the cloud a shutdown signal ([LINK: SYS-ALM-012, SYS-ALM-012]);
 4. turn off.
