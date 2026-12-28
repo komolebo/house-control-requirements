@@ -132,6 +132,9 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **BLE notification**: a Bluetooth message that a sensor sends by itself, without an answer. Not a message to the user; see Notification.
 - **BLE indication**: like a BLE notification, but the tablet's Bluetooth software answers that it arrived. That answer does not prove that core has handled it, so sensor events use an event confirmation instead.
 - **Event confirmation**: core's message to a sensor that it has handled a sensor event. Until then the sensor keeps the event and sends it again ([LINK: PROTO-BLE-006, PROTO-BLE-006]).
+- **Connection interval**: how often a sensor and the bridge meet on the radio, for example every 250 ms. A shorter interval gives a faster answer but uses more battery ([LINK: PROTO-BLE-008, PROTO-BLE-008]).
+- **Peripheral latency**: how many of these meetings in a row a sensor may skip when it has nothing to send. It is a number of meetings, not a time. For example, with an interval of 250 ms and a latency of 19, a sensor may sleep through 19 meetings and must come to the 20th, so it wakes up at least every 5 seconds. When it has something to send, it uses the next meeting ([LINK: PROTO-BLE-008, PROTO-BLE-008]).
+- **Supervision timeout**: how long the bridge and a sensor may hear nothing from each other before the connection counts as lost, for example 15 seconds. It must be more than twice the longest sleep, otherwise the connection could break while the sensor only sleeps ([LINK: PROTO-BLE-008, PROTO-BLE-008]).
 
 **Abbreviations**
 

@@ -481,6 +481,26 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-DVC-001
 
+[REQUIREMENT]
+UID: SYS-DVC-016
+STATUS: Draft
+TITLE: Pair a listed sensor again
+STATEMENT: >>>
+When a sensor is paired that is still in the device list, for example after a reset with its button ([LINK: SYS-SNS-012, SYS-SNS-012]) or after a restore ([LINK: SYS-SET-009, SYS-SET-009]), the tablet shall:
+
+- reconnect it to its old entry, and not add a second one;
+- keep its name, room, settings and history;
+- show the setup questions ([LINK: SYS-DVC-015, SYS-DVC-015]) with the old answers filled in, so that the user only confirms or changes them.
+
+The sensor shall never come back by itself: a person shall pair it again, with the same approval and code as a new sensor ([LINK: SYS-DVC-001, SYS-DVC-001], [LINK: SYS-DVC-004, SYS-DVC-004]).
+<<<
+COMMENT: To take a sensor out for good, the user removes it from the list (SYS-DVC-014).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DVC-001
+- TYPE: Parent
+  VALUE: CUS-SNS-008
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -839,7 +859,7 @@ UID: SYS-SNS-003
 STATUS: Approved
 TITLE: Keep events until confirmed
 STATEMENT: A sensor shall keep each event until the tablet has confirmed it, also while disconnected, and send it again until then.
-COMMENT: Buffer size, limits and repeat times: PROTO-BLE-006.
+COMMENT: Buffer size, limits and repeat times: PROTO-BLE-006, PROTO-BLE-013.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-002

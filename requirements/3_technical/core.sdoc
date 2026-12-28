@@ -474,6 +474,33 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OSN-002
 
+[REQUIREMENT]
+UID: CORE-DVC-017
+STATUS: Draft
+TITLE: Pair a listed sensor again
+STATEMENT: >>>
+**Recognise it:**
+
+- in the search, by its Bluetooth address, so that the tablet can fill in the old answers;
+- after pairing, by its serial number, which decides.
+
+**When the serial number is already in the device list,** core shall:
+
+1. keep the old entry with its ID, name, room, settings and history;
+2. replace the old keys with the new ones;
+3. store the answers that the user changed;
+4. write the stored settings to the sensor, because the reset deleted them;
+5. show the sensor as online and clear its "offline" notification.
+
+**If this pairing fails,** core shall delete only the new keys and keep the old entry as it was. This is the exception to [LINK: CORE-DVC-006, CORE-DVC-006].
+
+It shall not count as one more device for the device limit ([LINK: CORE-DVC-007, CORE-DVC-007]).
+<<<
+COMMENT: A device that was removed from the list is covered by CORE-HST-007: its history continues, but its settings start new.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-016
+
 [[/SECTION]]
 
 [[SECTION]]
