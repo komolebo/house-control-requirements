@@ -1868,9 +1868,18 @@ UID: SYS-NTF-009
 STATUS: Approved
 TITLE: Pop-up delivery
 STATEMENT: >>>
-The cloud shall send a pop-up for each new notification to every browser where the user is logged in and has allowed pop-ups, also while the web app is closed. It shall stop when the session in that browser ends.
+The cloud shall send pop-ups to every browser where the user is logged in and has allowed them, also while the web app is closed. They shall stop when the session in that browser ends.
+
+**These new notifications shall send a pop-up:**
+
+- every alarm, warning to review, condition and request;
+- information about motion ([LINK: SYS-MOT-003, SYS-MOT-003]);
+- information from a routine that has the action "Send a notification" ([LINK: SYS-RTN-004, SYS-RTN-004]);
+- information about security: the messages of [LINK: SYS-ACC-012, SYS-ACC-012] and a reset of the tablet ([LINK: SYS-SET-010, SYS-SET-010]).
+
+**All other information** shall only appear in the list.
 <<<
-COMMENT: Not every notification sends one: repeats (SYS-NTF-008) and stale ones (CORE-NTF-008) do not.
+COMMENT: Also without a pop-up: repeats (SYS-NTF-008) and late information (CORE-NTF-008).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-005
