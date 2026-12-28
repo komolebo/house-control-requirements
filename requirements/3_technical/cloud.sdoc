@@ -6,7 +6,7 @@ IMPORT_FROM_FILE: requirements.sgra
 
 [TEXT]
 STATEMENT: >>>
-This document covers the cloud's back end, in NestJS. The web app is in the webapp document. The back end keeps accounts, memberships, the link state and backups of each tablet, passes messages between the web app and the tablet, delivers notifications and stores update files. It never holds the home's state or history: the tablet does ([LINK: SYS-CTL-001, SYS-CTL-001]).
+This document covers the cloud's back end, in NestJS. The web app is in the webapp document. The back end keeps accounts, memberships, the link state and backups of each tablet, passes messages between the web app and the tablet, delivers notifications and stores update files. It keeps only the latest state of a home, never its history: the tablet does ([LINK: SYS-CTL-001, SYS-CTL-001]).
 
 The cloud talks to tablets over PROTO.2 (the tablet's outgoing connection) and to the web app over PROTO.3. How the web app is built is in the webapp document; how its screens behave is in the customer and system requirements.
 
@@ -19,24 +19,30 @@ Requirement IDs: CLOUD-<FEATURE>-<NNN>, for example CLOUD-ACC-001. The feature c
 
 [[SECTION]]
 UID: CLOUD-CTL
-TITLE: Remote control relay
+TITLE: Remote control
 
 [TEXT]
 STATEMENT: >>>
-The cloud's part of remote control ([LINK: SYS-CTL, SYS-CTL], [LINK: SYS-CAM-001, SYS-CAM-001]): passing messages between the web app and the tablet. The tablet checks every command again ([LINK: SYS-ACC-024, SYS-ACC-024]).
+The cloud's part of remote control ([LINK: SYS-CTL, SYS-CTL], [LINK: SYS-CAM-001, SYS-CAM-001]): the forwarder, which passes messages between the web app and the tablet. The tablet checks every command again ([LINK: SYS-ACC-024, SYS-ACC-024]).
 <<<
 
 [REQUIREMENT]
 UID: CLOUD-CTL-001
-STATUS: Draft
-TITLE: Message relay
+STATUS: Approved
+TITLE: Forwarder
 STATEMENT: >>>
-The cloud shall pass a command from the web app to the tablet in these steps:
+The cloud shall have one part, the forwarder, that passes each command from the web app to the tablet, in these steps:
 
-1. check the user's session ([LINK: SYS-ACC-009, SYS-ACC-009]) and the message ([LINK: SYS-IFC-005, SYS-IFC-005]);
-2. check that the user is an active member of that tablet with the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]); setting the user's own personal code and the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]) need only the membership;
-3. wrap the PROTO.1 message, unchanged, in a PROTO.2 message with the user's account ID, and send it on the tablet's connection;
-4. pass the tablet's result back to that web app ([LINK: SYS-IFC-006, SYS-IFC-006]).
+1. **Check the message** ([LINK: SYS-IFC-005, SYS-IFC-005]) and the user's session ([LINK: SYS-ACC-009, SYS-ACC-009]).
+2. **Check the user:** they are an active member of this tablet and have the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]). This permission is not needed to only look at something, to set one's own personal code, or for the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]).
+3. **Forward it:** the PROTO.1 message, unchanged, with the user's account ID ([LINK: PROTO-CLD-007, PROTO-CLD-007]).
+4. **Pass the answer back** to the web app that sent the command ([LINK: SYS-IFC-006, SYS-IFC-006]).
+
+**Refused:** when a check fails, the forwarder shall not forward the command, and shall answer with the reason.
+
+**No answer from the tablet within 10 seconds:** the forwarder shall answer "timeout" ([LINK: PROTO-WEB-008, PROTO-WEB-008]). It shall not send the command again.
+
+The forwarder's check only refuses early. The tablet checks every command again, and its decision is final ([LINK: SYS-ACC-024, SYS-ACC-024]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -50,10 +56,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-CTL-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Only the user's own tablets
-STATEMENT: The cloud shall give a user only data of tablets where they are an active member, within their permissions: live state, notifications, charts and the member list. A suspended or ended membership gets nothing.
-COMMENT: Declined as a general system rule; kept at cloud level.
+STATEMENT: >>>
+**Only their own tablets:** the cloud shall give a user data of a tablet only while they are an active member of it. This applies to the live state, notifications, charts and the list of users.
+
+**Only what they may see:** the cloud shall leave out what the user's role and permissions do not allow. For example, a GUEST gets no charts ([LINK: SYS-STA-004, SYS-STA-004]).
+
+**Suspended or ended membership:** the user shall get nothing from this tablet. The cloud shall answer as if the tablet did not exist ([LINK: PROTO-WEB-006, PROTO-WEB-006]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-012
@@ -64,10 +75,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-CTL-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Live state
 STATEMENT: >>>
-The cloud shall forward each state change from a tablet to every open web app of that tablet's users, and keep only the latest state of each device with its time, and the home's time zone. It shall ask the tablet for changes only while at least one such web app is open ([LINK: PROTO-CLD-008, PROTO-CLD-008]).
+**Passing on:** the cloud shall send each change that comes from a tablet to every open web app of its users, but only what each user may see ([LINK: CLOUD-CTL-002, CLOUD-CTL-002]).
+
+**Asking for changes:** it shall ask the tablet for changes only while at least one of these web apps is open ([LINK: PROTO-CLD-008, PROTO-CLD-008]).
+
+**What it keeps:** only the latest state of the home and its devices, with its time, and the home's time zone. A new state shall replace the old one, so the cloud has no history.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -75,20 +90,31 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-CTL-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet offline
 STATEMENT: >>>
-When a tablet's connection drops, the cloud shall tell its open web apps at once, with the time of the last state, and refuse commands for it as "Tablet offline". Commands are never kept to send later. The only exception is the panic button ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]).
+When the connection to a tablet is lost, the cloud shall:
+
+- tell the tablet's open web apps at once, with the time of the last state;
+- refuse every command for this tablet at once with "Tablet offline";
+- never keep a command to send it later. For example, nobody wants a plug to switch on by itself two hours later.
+
+The only exception is the panic button ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]).
+
+**When the tablet is back,** the cloud shall tell the web apps at once and send them the new state.
 <<<
+COMMENT: The web app shows a lost connection at once. The notification "Tablet offline" comes only after 2 minutes (CLOUD-ALM-001).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-004
 
 [REQUIREMENT]
 UID: CLOUD-CTL-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Charts on demand
-STATEMENT: The cloud shall pass chart requests from the web app to the tablet and the answers back, without storing them.
+STATEMENT: >>>
+The forwarder shall pass a request for a chart from the web app to the tablet, and the answer back, in the same way as a command ([LINK: CLOUD-CTL-001, CLOUD-CTL-001]). Every OWNER and MEMBER may ask for charts, also without the remote control permission ([LINK: SYS-STA-004, SYS-STA-004]). The cloud shall not store the chart or its data.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-003

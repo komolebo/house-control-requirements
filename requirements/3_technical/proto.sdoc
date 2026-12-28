@@ -687,7 +687,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-LOC-030
-STATUS: Approved
+STATUS: Draft
 TITLE: Device and room messages
 STATEMENT: >>>
 PROTO.1 shall have these messages:
@@ -700,7 +700,7 @@ PROTO.1 shall have these messages:
 - device.list, room.list and device.switch: anyone at the tablet, also without a login ([LINK: PROTO-LOC-002, PROTO-LOC-002]);
 - all the others: a user with the edit devices and rooms permission, or the local admin ([LINK: CORE-DVC-014, CORE-DVC-014]).
 
-From the web app, the remote control permission is needed too ([LINK: SYS-OWN-015, SYS-OWN-015]).
+From the web app, the remote control permission is needed too, except to only see the lists ([LINK: SYS-OWN-015, SYS-OWN-015]).
 
 Core shall report every change of a device with state.changed ([LINK: PROTO-LOC-005, PROTO-LOC-005]).
 <<<
