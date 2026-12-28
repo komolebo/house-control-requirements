@@ -1961,7 +1961,7 @@ STATEMENT: >>>
 **Events from the cloud:**
 
 - **notification.new:** a new notification.
-- **notification.changed:** seen, deleted, resolved or action taken, in the web app or on the tablet.
+- **notification.changed:** seen, deleted, resolved, repeated or action taken, in the web app or on the tablet.
 
 The cloud shall not send these events again. After a reconnect the web app shall load the list again.
 
