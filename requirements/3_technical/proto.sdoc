@@ -1505,7 +1505,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: PROTO-CLD-016
-STATUS: Draft
+STATUS: Approved
 TITLE: Panic alarm while the tablet was offline
 STATEMENT: >>>
 When the cloud has raised a panic alarm without the tablet ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]), it shall tell core at the next connect with notification.panic (acknowledged event, cloud to core). It shall hold:
