@@ -1425,70 +1425,106 @@ STATEMENT: Servers, databases and connections the component runs on.
 
 [REQUIREMENT]
 UID: CLOUD-PLT-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Database
-STATEMENT: The cloud shall store its data in PostgreSQL, database homenet_db, using its own database user, never a superuser.
-COMMENT: The current code uses the postgres superuser, to be fixed.
+STATEMENT: >>>
+The cloud shall store its data in a PostgreSQL database named homenet_db. The backend shall use its own database user with only the rights it needs, never the superuser.
+<<<
+COMMENT: With a superuser, someone who breaks into the backend could change the whole database server. The current code still uses the superuser.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
 
 [REQUIREMENT]
 UID: CLOUD-PLT-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Encrypted connections
-STATEMENT: All cloud web pages, APIs and WebSocket connections shall use HTTPS or WSS with TLS 1.2 or newer; plain HTTP is redirected to HTTPS, and HSTS is on.
-COMMENT: Domain not chosen yet; homenet.com belongs to someone else and may appear only as a placeholder.
+STATEMENT: >>>
+- All web pages, requests and WebSocket connections of the cloud shall be encrypted (HTTPS or WSS), with TLS 1.2 or newer.
+- When a browser opens an address without encryption (HTTP), the cloud shall send it to the HTTPS address.
+- The cloud shall tell browsers to always use HTTPS for its address (HSTS).
+<<<
+COMMENT: Open: the domain. homenet.com belongs to someone else and may appear only as a placeholder.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
+- TYPE: Parent
+  VALUE: SYS-IFC-003
 
 [REQUIREMENT]
 UID: CLOUD-PLT-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Web server
 STATEMENT: >>>
-All internet traffic shall go through Nginx, which decrypts HTTPS and WSS ([LINK: CLOUD-PLT-002, CLOUD-PLT-002]), passes API and WebSocket traffic to the backend, which is not reachable from the internet itself, and limits request rates per address.
+All traffic from the internet shall go through a web server (Nginx). It shall:
+
+- decrypt HTTPS and WSS ([LINK: CLOUD-PLT-002, CLOUD-PLT-002]);
+- serve the web app and pass requests and WebSocket messages on to the backend;
+- limit how many requests one internet address can send.
+
+The backend itself shall not be reachable from the internet.
 <<<
-COMMENT: Test: backend port closed from outside; too many requests get 429.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
 
 [REQUIREMENT]
 UID: CLOUD-PLT-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Background jobs
-STATEMENT: Pop-ups, SMS and email shall be sent through a job queue in Redis (for example BullMQ), so that a failed send is retried with growing waits and a backend restart loses nothing.
-COMMENT: Replaces RabbitMQ: one service less, Redis is already there. Test: block the SMS provider, trigger an alarm, unblock: the SMS still arrives.
+STATEMENT: >>>
+The cloud shall send pop-ups, SMS and emails through a job queue in Redis.
+
+- When sending fails, it shall try again, waiting longer after each try.
+- A restart of the backend shall not lose any job.
+<<<
+COMMENT: Example of a job queue: BullMQ. No RabbitMQ, because Redis is needed anyway.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
 
 [REQUIREMENT]
 UID: CLOUD-PLT-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Redis
-STATEMENT: The cloud shall use Redis, not reachable from the internet, password required, and with append-only persistence written every second, for attempt counters, the job queue and the weather copy. Accounts, sessions, codes and memberships stay in PostgreSQL. The first release runs one backend server.
-COMMENT: One backend server in the first release; several servers later (house-control-requirements#57).
+STATEMENT: >>>
+**Used for:** the counters of wrong tries, the job queue and the weather copy. Accounts, sessions, codes and memberships shall be only in PostgreSQL ([LINK: CLOUD-PLT-001, CLOUD-PLT-001]).
+
+**Protection:** Redis shall need a password and not be reachable from the internet.
+
+**Saving:** once a second, Redis shall add its new changes to a file on the disk, not all its data. So a crash loses at most the last second, and waiting alarm messages are still sent.
+<<<
+COMMENT: Later: several backend servers (house-control-requirements#57). The first release runs one.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
 
 [REQUIREMENT]
 UID: CLOUD-PLT-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Database backups
-STATEMENT: The cloud's database shall be backed up daily, encrypted, stored in another zone than the database, and each backup deleted after 30 days. A restore from a backup is tested once a month.
+STATEMENT: >>>
+- The database shall be backed up every day.
+- The backups shall be encrypted and kept in another data center than the database.
+- Each backup shall be deleted after 30 days.
+- Once a month, the service operator shall check that a backup can be restored.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-016
+- TYPE: Parent
+  VALUE: SYS-CTL-002
 
 [REQUIREMENT]
 UID: CLOUD-PLT-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Monitoring
-STATEMENT: The cloud shall check its own parts (servers, database, Redis, job queue, pop-up and SMS sending) and alert the service operator within 5 minutes when one fails.
+STATEMENT: >>>
+The cloud's parts shall be checked all the time: servers, database, Redis, job queue, and the sending of pop-ups, SMS and emails.
+
+- When a part fails, the service operator shall get a message within 5 minutes.
+- The check shall run outside the cloud's own servers, so that it also works when the whole cloud is down.
+<<<
 COMMENT: Alarm notifications go through the cloud, so the operator must know first when it is down.
 RELATIONS:
 - TYPE: Parent
@@ -1496,16 +1532,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-PLT-010
-STATUS: Draft
-TITLE: PROTO.3 message limits
+STATUS: Approved
+TITLE: Limits for the web app's messages
 STATEMENT: >>>
 The cloud shall limit each PROTO.3 connection:
 
-- a message larger than 64 KiB is refused with validation.failed;
-- requests above 20 per second are refused with busy;
-- a connection that stays above twice that rate for 10 seconds is closed.
+- It shall refuse a message larger than 64 KiB with validation.failed.
+- It shall refuse requests above 20 per second with busy.
+- It shall close a connection that sends more than 40 requests per second for 10 seconds.
 <<<
-COMMENT: Only PROTO.3 faces the internet; PROTO.1 and PROTO.2 connect only parts of the system to each other.
+COMMENT: Only PROTO.3 is open to every browser. On PROTO.1 and PROTO.2 both sides are our own software.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-005
