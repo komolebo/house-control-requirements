@@ -877,10 +877,23 @@ The cloud's half of [LINK: CORE-CLD, CORE-CLD]: the PROTO.2 server, linking, the
 
 [REQUIREMENT]
 UID: CLOUD-CLD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet register
 STATEMENT: >>>
-The cloud shall keep a record per tablet SN: public identity key, hardware variant and sales region (from production), link state, last version report ([LINK: CORE-UPD-003, CORE-UPD-003]), last heartbeat and flash wear level. Only the production process adds tablets: production makes a file of SN, public key, hardware variant and sales region, signed with a production key, and the service operator imports it in the admin console. The cloud checks the signature and only adds new SNs, never changes existing ones.
+**For each tablet** the cloud shall keep, under its SN:
+
+- from production: the public identity key, hardware variant and sales region;
+- the link state ([LINK: CLOUD-CLD-004, CLOUD-CLD-004]);
+- the last version report ([LINK: CORE-UPD-003, CORE-UPD-003]);
+- the time of the last heartbeat, and how worn the flash memory is ([LINK: CORE-CLD-005, CORE-CLD-005]).
+
+**Adding new tablets:**
+
+1. Production makes a file with the SN, public key, hardware variant and sales region of each new tablet, and signs it with the production key.
+2. The service operator imports the file in the admin console ([LINK: SYS-ADM-001, SYS-ADM-001]).
+3. The cloud checks the signature and adds the new SNs. It shall never change a tablet that is already there.
+
+There shall be no other way to add a tablet.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -894,15 +907,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-CLD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet connection
 STATEMENT: >>>
-The cloud shall accept tablet connections over WSS and, before anything else, check the tablet's SN: send a new random challenge and check the signature with the stored public key ([LINK: CORE-CLD-001, CORE-CLD-001]).
+The cloud shall accept tablets only over an encrypted connection (WSS). First of all, the tablet shall prove its SN ([LINK: PROTO-CLD-002, PROTO-CLD-002]).
 
-- Unknown SNs and bad signatures are closed and logged.
-- One connection per tablet: a new one replaces the old.
-- An unlinked or locked tablet gets only linking, the lock check and its version report.
-- No shared PROTO.2 version: the cloud says so and closes; the update server stays reachable ([LINK: SYS-UPD-002, SYS-UPD-002]).
+- **Unknown SN or wrong signature:** the cloud shall close the connection and log it.
+- **No common PROTO.2 version:** the cloud shall say so and close the connection. The tablet can still download updates ([LINK: SYS-UPD-002, SYS-UPD-002]).
+- **One connection per tablet:** a new connection shall replace the old one, but only after the tablet has proved its SN.
+- **Unlinked or Locked tablet:** the cloud shall accept only the messages that [LINK: PROTO-CLD-003, PROTO-CLD-003] allows.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -918,12 +931,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-CLD-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Link codes
 STATEMENT: >>>
-- A link code is 6 random Crockford Base32 characters, shown as two groups of three such as K7Q-D3M, kept with the tablet's SN for 10 minutes, valid once; a tablet has at most one.
-- The cloud checks it together with the tablet's SN entered in the web app or read from the QR code. The SN is not secret; the code is what proves someone is at the tablet.
-- After 5 wrong codes for a tablet SN, or 20 from one account, each further try waits longer, from 1 minute up to 15 minutes, as for logins ([LINK: SYS-ACC-010, SYS-ACC-010]). A new link code shown on the tablet starts the count again for that SN.
+**The code** shall have 6 random characters (Crockford Base32), shown in two groups, such as K7Q-D3M.
+
+- It shall work once and for 10 minutes.
+- A tablet shall have only one code. A new one replaces the old one.
+
+**Checking:** the cloud shall accept the code only together with the SN of the same tablet. The SN is not secret; the code proves that someone is at the tablet.
+
+**Wrong codes:** after 5 wrong codes for one tablet, or 20 from one account, the user shall wait before each next try. The wait grows from 1 minute to 15 minutes. A new code on the tablet starts the count for this tablet again.
 <<<
 COMMENT: 6 characters (about 1 billion codes) are safe with 10 minutes, one use and the growing wait.
 RELATIONS:
@@ -932,18 +950,30 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-CLD-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Link state
 STATEMENT: >>>
-The cloud shall keep the link state per tablet SN (Unlinked, Linked or Locked), send it after every connect ([LINK: CORE-CLD-003, CORE-CLD-003]), and change it only:
+The cloud shall keep the link state of each tablet and send it after every connect ([LINK: CORE-CLD-003, CORE-CLD-003]):
 
-- Unlinked to Linked: a valid link code ([LINK: CLOUD-CLD-003, CLOUD-CLD-003]);
-- Linked to Locked: a reset report without the PIN, or a connect with no link state and no report;
-- Linked to Unlinked: a reset with the PIN, the last OWNER leaves ([LINK: CLOUD-OWN-006, CLOUD-OWN-006]), or a release ([LINK: SYS-SET-013, SYS-SET-013]);
-- Locked to Linked (unlock, memberships come back): a former OWNER, logged in to the web app, enters the link code shown on the tablet; or the recovery code is typed on the tablet ([LINK: CLOUD-CLD-006, CLOUD-CLD-006]);
-- Locked to Unlinked (release, memberships and backups removed): only when a former OWNER releases it in the web app (the tablet may be offline at that moment and learns it at its next connect), the recovery code is typed on the tablet with "Release and start fresh" ([LINK: CLOUD-CLD-006, CLOUD-CLD-006]), or the service operator releases it ([LINK: SYS-ADM-001, SYS-ADM-001]); never by itself.
+- **Unlinked:** the tablet has no members and no backups in the cloud.
+- **Linked:** the tablet belongs to its OWNERs.
+- **Locked:** the members and backups are kept, but nobody has access.
 
-Locked keeps the memberships, suspended; Unlinked removes them and the backups ([LINK: CLOUD-SET-001, CLOUD-SET-001]).
+**Unlinked to Linked:** a user enters a valid link code ([LINK: CLOUD-CLD-003, CLOUD-CLD-003]).
+
+**Linked to Locked:**
+
+- the tablet reports a reset without the admin PIN ([LINK: CLOUD-CLD-005, CLOUD-CLD-005]);
+- or the tablet connects empty: it no longer knows that it was linked, and has no reset report. The cloud treats this as a reset without the admin PIN ([LINK: CORE-CLD-007, CORE-CLD-007]).
+
+**Linked to Unlinked:**
+
+- the tablet reports a reset with the admin PIN;
+- the last OWNER is gone ([LINK: CLOUD-OWN-006, CLOUD-OWN-006]);
+- the only OWNER releases the tablet ([LINK: SYS-SET-013, SYS-SET-013]);
+- or the home is moved to another tablet ([LINK: CLOUD-SET-002, CLOUD-SET-002]).
+
+**From Locked:** only as in [LINK: CLOUD-CLD-007, CLOUD-CLD-007].
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -958,11 +988,49 @@ RELATIONS:
   VALUE: SYS-ACC-034
 
 [REQUIREMENT]
+UID: CLOUD-CLD-007
+STATUS: Approved
+TITLE: Unlocking or releasing a Locked tablet
+STATEMENT: >>>
+**Unlock:** the tablet becomes Linked and its members come back, except GUESTs whose access has ended. Only these ways shall work:
+
+- a former OWNER enters the tablet's link code in the web app;
+- or someone types the recovery code on the tablet and chooses "Unlock" ([LINK: CLOUD-CLD-008, CLOUD-CLD-008]).
+
+**Release:** the tablet becomes Unlinked, and its members and backups are deleted. Only these ways shall work:
+
+- a former OWNER releases it in the web app, also while the tablet is offline;
+- someone types the recovery code on the tablet and chooses "Release and start fresh";
+- or the service operator releases it after proof of ownership ([LINK: SYS-ADM-001, SYS-ADM-001]).
+
+**Moving the home:** when a former OWNER restores the home on another tablet ([LINK: CLOUD-SET-002, CLOUD-SET-002]), the Locked tablet also becomes Unlinked. Its members and backups move to the new tablet.
+
+A Locked tablet shall never become Linked or Unlinked by itself. A further factory reset shall not change it, also not with the admin PIN.
+<<<
+COMMENT: After a reset, a thief can set a new admin PIN and reset again with it; this must not remove the lock.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-011
+- TYPE: Parent
+  VALUE: SYS-SET-013
+- TYPE: Parent
+  VALUE: SYS-ADM-001
+
+[REQUIREMENT]
 UID: CLOUD-CLD-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Reset report
 STATEMENT: >>>
-A reset report is the tablet's signed message, sent just before a factory reset or at the next connect after it, saying whether the reset was with or without the admin PIN ([LINK: CORE-CLD-007, CORE-CLD-007]). The cloud shall check a reset report's signature with the tablet's public key, confirm it, act on each report once (it keeps the id of the last report with the tablet), and then unlink the tablet (with the PIN) or lock it (without), and notify the users. Alarms kept through the reset are handled first.
+When a tablet reports a factory reset ([LINK: CORE-CLD-007, CORE-CLD-007]), the cloud shall:
+
+1. handle the alarms that the tablet kept through the reset;
+2. check the report's signature with the tablet's public key;
+3. unlink the tablet if the reset was with the admin PIN, or lock it if it was without;
+4. confirm the report to the tablet and notify the users.
+
+The cloud shall act on each report only once. For this it keeps the id of the tablet's last report.
+
+When the tablet is already Locked, it stays Locked ([LINK: CLOUD-CLD-007, CLOUD-CLD-007]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -974,12 +1042,40 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-CLD-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Recovery code
 STATEMENT: >>>
-The cloud shall make a recovery code at each linking in the format of [LINK: SYS-ACC-035, SYS-ACC-035], show it once to the OWNER, store only its Argon2id hash, replace it when an OWNER renews it, notifying all OWNERs of the tablet, also by email, with who renewed it, and check it when a locked tablet sends one with the chosen action, "Unlock" or "Release and start fresh" ([LINK: CLOUD-CLD-004, CLOUD-CLD-004]), then notify all former OWNERs.
+**Making it:** the cloud shall make a new recovery code ([LINK: SYS-ACC-035, SYS-ACC-035]):
+
+- when a user links a tablet;
+- when a former OWNER unlocks a Locked tablet in the web app ([LINK: CLOUD-CLD-007, CLOUD-CLD-007]);
+- when an OWNER asks for a new one.
+
+**Showing it:** the cloud shall send the code only once, to the user who made the request. It shall store only a slow hash of the code (Argon2id).
+
+**Replacing it:** a new code shall make the old one stop working. When an OWNER asked for it, the cloud shall notify all OWNERs, also by email, and say who did it.
 <<<
-COMMENT: OWNERs are notified on renewal, so a swap from a stolen account is noticed.
+COMMENT: OWNERs are notified, so that a new code made from a stolen account is noticed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-035
+- TYPE: Parent
+  VALUE: SYS-SET-011
+
+[REQUIREMENT]
+UID: CLOUD-CLD-008
+STATUS: Approved
+TITLE: Using the recovery code
+STATEMENT: >>>
+When a Locked tablet sends a recovery code, the cloud shall check it.
+
+**Right code:** the cloud shall unlock or release the tablet, as chosen on the tablet ([LINK: CLOUD-CLD-007, CLOUD-CLD-007]), and notify all its OWNERs or former OWNERs. The code shall not work again. After "Unlock", the notification shall ask the OWNERs to make a new code in the web app.
+
+**Wrong code:** the cloud shall tell the tablet how many tries are left. After 5 wrong codes it shall:
+
+- refuse further tries for one hour, and tell the tablet when the next try is possible;
+- notify the former OWNERs.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-035
