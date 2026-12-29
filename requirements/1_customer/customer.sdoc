@@ -1272,7 +1272,10 @@ UID: CUS-NTF-003
 STATUS: Approved
 TITLE: Notifications about tablets and account
 STATEMENT: >>>
-The user shall get an information notification ([LINK: CUS-NTF-001, CUS-NTF-001]) when they are added to or removed from a tablet.
+The user shall get a notification ([LINK: CUS-NTF-001, CUS-NTF-001]):
+
+- **request:** when an OWNER invites them to a tablet ([LINK: CUS-OWN-002, CUS-OWN-002]), with "Accept" and "Decline";
+- **information:** when they are added to or removed from a tablet; for an OWNER, also when an invite to the tablet is accepted, declined or expires.
 <<<
 RELATIONS:
 - TYPE: Parent

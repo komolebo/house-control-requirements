@@ -177,13 +177,17 @@ UID: CLOUD-ALM-002
 STATUS: Approved
 TITLE: Panic button without the tablet
 STATEMENT: >>>
-**When:** a user holds the panic button in the web app, and the tablet is offline or does not answer within 10 seconds.
+**When:** a user holds the panic button in the web app, and the tablet:
+
+- is offline;
+- or does not answer within 10 seconds;
+- or has software too old for the web app ([LINK: WEB-CTL-005, WEB-CTL-005]).
 
 **The cloud shall then:**
 
 1. send all users of the tablet an alarm notification "Panic alarm". It says who started it and when, and that the siren at home may not have sounded;
 2. tell the web app of the person who started it the same;
-3. tell the tablet at its next connect, so that core records the alarm without sounding the siren ([LINK: PROTO-CLD-016, PROTO-CLD-016]).
+3. tell the tablet, at once or at its next connect, so that core records the alarm without sounding the siren ([LINK: PROTO-CLD-016, PROTO-CLD-016]).
 
 The alarm shall stay open until someone acknowledges it, in the same way as "Tablet stopped reporting while armed" ([LINK: CLOUD-ALM-001, CLOUD-ALM-001]).
 <<<
@@ -383,6 +387,8 @@ STATEMENT: >>>
 1. The cloud shall pass it to the tablet as a command from the web app ([LINK: CLOUD-CTL-001, CLOUD-CTL-001]).
 2. The tablet decides. If two users act at almost the same time, the first one counts ([LINK: CORE-NTF-005, CORE-NTF-005]).
 3. The cloud shall show the result, and who took the action, to every receiver.
+
+**An invite** ([LINK: CLOUD-OWN-003, CLOUD-OWN-003]): the cloud shall handle "Accept" and "Decline" itself ([LINK: CLOUD-OWN-008, CLOUD-OWN-008]), because the person does not belong to the tablet yet.
 
 **An alarm that only the cloud knows,** such as "Tablet stopped reporting while armed": the cloud shall end it itself, after the tablet has checked the user's personal code ([LINK: CLOUD-ALM-001, CLOUD-ALM-001]).
 <<<
@@ -767,12 +773,18 @@ STATEMENT: >>>
 **Sending:** an invite shall be an email with a random link. The cloud shall store the link only as a hash.
 
 - The link shall work once and be valid for 7 days.
-- If the email belongs to an account, the invite shall also appear in that account's web app, with Accept and Decline. This also works for an account that is created later.
 - The OWNER shall get the same answer whether or not the email has an account.
+
+**Invite as a notification:** when an account has the invited email and has verified it, the cloud shall also send that account a request notification with "Accept" and "Decline". This also works for an account that is created later.
+
+- The notification shall be resolved when the person answers, or when the invite expires or is cancelled.
+- When the person only deletes the notification, the invite shall stay valid, and the link in the email shall still work.
 
 **What an invite holds:** the role, the permissions and, for a GUEST, the end of access. It may also name a local user whom the new member replaces ([LINK: SYS-OWN-019, SYS-OWN-019]).
 
 **Before it is accepted,** any OWNER shall be able to see it and cancel it.
+
+**Declined or expired:** the cloud shall send all OWNERs an information notification with the invited email, for example "Your invite to anna@example.com was declined". It shall be only in the list, without a pop-up ([LINK: SYS-NTF-009, SYS-NTF-009]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -781,6 +793,8 @@ RELATIONS:
   VALUE: SYS-OWN-007
 - TYPE: Parent
   VALUE: SYS-OWN-019
+- TYPE: Parent
+  VALUE: SYS-NTF-006
 
 [REQUIREMENT]
 UID: CLOUD-OWN-008

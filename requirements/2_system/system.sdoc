@@ -1635,12 +1635,12 @@ STATEMENT: >>>
 
 **In the web app** the button shall work the same way for every user of the home, without any permission or personal code. The alarm shall show who pressed it.
 
-**When the tablet is offline or does not answer**, the button in the web app shall still work:
+**When the tablet is offline, does not answer or has too old software** ([LINK: SYS-UPD-002, SYS-UPD-002]), the button in the web app shall still work:
 
 - the cloud shall send all users of the home an alarm notification that says who pressed it, and that the siren at home may not have sounded;
 - the web app shall say the same to the person who pressed it;
-- when the tablet is back, it shall record the panic alarm, but not start the siren;
-- the alarm shall stay open until someone acknowledges it, which is possible once the tablet is back, because the tablet checks the code.
+- when the tablet can be reached, it shall record the panic alarm, but not start the siren;
+- the alarm shall stay open until someone acknowledges it, which needs the tablet, because the tablet checks the code.
 <<<
 COMMENT: Held, not tapped, so that nobody starts it by accident.
 RELATIONS:
@@ -2669,16 +2669,18 @@ TITLE: Invite by email
 STATEMENT: >>>
 An invite shall be sent by email with a link. Access starts only when the invited person accepts.
 
-- A person with an account shall also see the invite in the web app, with Accept and Decline.
+- A person with an account shall also get the invite as a request notification ([LINK: CUS-NTF-001, CUS-NTF-001]), with "Accept" and "Decline".
 - A person without an account shall be able to create one through the link and then accept the invite.
 - Only an account with the invited email shall be able to accept the invite.
 - The OWNER shall see the same "Invite sent" in both cases, so an invite never shows whether an email has an account.
 
-When an invite is accepted, the tablet's OWNERs shall be notified.
+When an invite is accepted, declined or expires, the tablet's OWNERs shall get an information notification.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-OWN-002
+- TYPE: Parent
+  VALUE: CUS-NTF-003
 
 [REQUIREMENT]
 UID: SYS-OWN-007
@@ -2858,7 +2860,7 @@ The tablet shall store a personal code for each user who sets one, as a salted h
 **Code rules:**
 
 - a personal code shall have 4 to 6 digits;
-- the tablet and the web app shall refuse obvious codes (all digits the same, such as 0000, or simple runs, such as 1234 or 4321) and a code equal to the admin PIN;
+- the tablet and the web app shall refuse obvious codes (all digits the same, such as 0000, or simple runs, such as 1234 or 4321);
 - two users may have the same code.
 
 **Using the code:**

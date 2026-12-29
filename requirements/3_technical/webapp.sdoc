@@ -28,10 +28,17 @@ How the web app talks to the cloud and keeps its pages up to date.
 
 [REQUIREMENT]
 UID: WEB-CON-001
-STATUS: Draft
+STATUS: Approved
 TITLE: One connection module
 STATEMENT: >>>
-All messages to and from the cloud shall go through one module, which has the two parts of PROTO.3 ([LINK: PROTO-WEB-001, PROTO-WEB-001]): the HTTPS requests and one WSS connection. The module shall open the connection after login and keep it open on every page, for all tablets of the user ([LINK: PROTO-WEB-006, PROTO-WEB-006]). No page shall open a connection or send a request of its own.
+One part of the web app, the connection module, shall handle all messages to and from the cloud. No page shall open a connection or send a request of its own.
+
+**The module uses both parts of PROTO.3** ([LINK: PROTO-WEB-001, PROTO-WEB-001]):
+
+- HTTPS requests, such as the login;
+- one encrypted WebSocket for everything else.
+
+It shall open the WebSocket after the login and keep it open on every page. This one connection serves all tablets of the user ([LINK: PROTO-WEB-006, PROTO-WEB-006]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -41,10 +48,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-CON-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Message types from the schemas
 STATEMENT: >>>
-The TypeScript types of all PROTO.3 messages shall be generated from the PROTO.3 schema files ([LINK: PROTO-COM-001, PROTO-COM-001]), not written by hand. The build shall fail when the code does not match them.
+The TypeScript types of all PROTO.3 messages shall be generated from the schema files ([LINK: PROTO-COM-001, PROTO-COM-001]), not written by hand.
+
+When the code does not match these types, the build shall fail.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -52,10 +61,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-CON-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Handshake and version
 STATEMENT: >>>
-The web app shall open the connection with hello ([LINK: PROTO-COM-004, PROTO-COM-004]). When the cloud refuses with version.unsupported, the web app shall reload itself once and, if that does not help, ask the user to reload ([LINK: PROTO-WEB-013, PROTO-WEB-013]). It shall remember that it has reloaded, so that it never reloads in a loop.
+The web app shall start each connection with hello ([LINK: PROTO-COM-004, PROTO-COM-004]).
+
+**When the cloud answers version.unsupported,** the web app is too old ([LINK: PROTO-WEB-013, PROTO-WEB-013]):
+
+1. The web app shall reload itself once.
+2. If that does not help, it shall ask the user to reload.
+
+It shall remember that it has reloaded, so that it does not reload again and again.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -65,14 +81,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-CON-004
-STATUS: Draft
-TITLE: One state store
+STATUS: Approved
+TITLE: One place for the live state
 STATEMENT: >>>
-The web app shall keep the state of all the user's tablets ([LINK: PROTO-WEB-009, PROTO-WEB-009]) in one store, separately per tablet:
+The web app shall keep the live state of all the user's tablets ([LINK: PROTO-WEB-009, PROTO-WEB-009]) in one place, the state store, separately for each tablet.
 
-- pages shall read the state only from this store;
-- the store shall check the change numbers of each tablet and send state.get when one is missing;
-- a new full state shall replace that tablet's state as a whole.
+- Pages shall read the state only from there, so that all of them show the same.
+- When the number of a change is missing, the store shall ask for the full state of that tablet (state.get).
+- A new full state shall replace the old state of that tablet completely.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -80,47 +96,64 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-CON-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Results of requests
 STATEMENT: >>>
-After a request, the web app shall show that it is waiting, and change what it shows only when the answer or the change arrives. Error codes ([LINK: PROTO-COM-006, PROTO-COM-006]) shall be shown as plain text from the translation files ([LINK: WEB-UI-001, WEB-UI-001]).
+**While waiting:** after a request, the web app shall show that it is waiting. It shall change what it shows only when the answer or the new state arrives.
 
-When a request to a tablet ends with timeout, the web app shall say that the tablet did not answer and that the command may still have been done. It shall not send a request that changes something again by itself ([LINK: PROTO-WEB-008, PROTO-WEB-008]).
+**Error:** it shall show each error code ([LINK: PROTO-COM-006, PROTO-COM-006]) as a plain text in the user's language ([LINK: WEB-UI-001, WEB-UI-001]).
+
+**No answer from the tablet:** it shall say that the tablet did not answer and that the command may still have been done. It shall not send a command again by itself ([LINK: PROTO-WEB-008, PROTO-WEB-008]).
 <<<
-COMMENT: No guessed ("optimistic") state, as on the tablet (FRONT-CTL-006).
+COMMENT: It never guesses the result, as on the tablet (FRONT-CTL-006): a switch that failed must not look switched.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-006
 
 [REQUIREMENT]
 UID: WEB-CON-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Lost connection
 STATEMENT: >>>
-The web app shall show these two cases differently:
+**No connection to the cloud:** the web app shall
 
-- no connection to the cloud: a "Reconnecting" bar on every page, the last state greyed out and control disabled, for all tablets;
-- one tablet offline: "Tablet offline" on that tablet only, as [LINK: SYS-CTL-004, SYS-CTL-004] states; the other tablets keep working.
+- show a "Reconnecting" bar on every page;
+- show the last state of all tablets in grey;
+- disable all control, also the panic button.
 
-It shall reconnect as [LINK: PROTO-COM-010, PROTO-COM-010] states, then load the notification list again ([LINK: PROTO-WEB-011, PROTO-WEB-011]).
+It shall connect again as [LINK: PROTO-COM-010, PROTO-COM-010] says, and then load the notification list again ([LINK: PROTO-WEB-011, PROTO-WEB-011]).
+
+**One tablet is offline:** the web app shall show "Tablet offline" only on this tablet ([LINK: SYS-CTL-004, SYS-CTL-004]). Its panic button shall still work, because the cloud raises the alarm ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]). The other tablets work as usual.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-008
 - TYPE: Parent
   VALUE: SYS-CTL-004
+- TYPE: Parent
+  VALUE: SYS-ALM-008
 
 [REQUIREMENT]
 UID: WEB-CON-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Alarm over every page
 STATEMENT: >>>
-On every page, the web app shall keep its PROTO.3 connection and the live state. While any of the user's tablets has an active alarm, the web app shall show the front end's alarm page ([LINK: FRONT-HOM-002, FRONT-HOM-002]) over every page.
+While one of the user's tablets has an active alarm, the web app shall show the front end's alarm page ([LINK: FRONT-HOM-002, FRONT-HOM-002]) over every page.
 
-- Every user of that home shall see the alarm page, whatever their role and permissions.
-- The buttons "Silence" and "Acknowledge" shall be shown only to users with the home security permission ([LINK: SYS-OWN-014, SYS-OWN-014]) and the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]).
+**Who sees it:** every user of that home, whatever their role and permissions.
+
+**Closing the page:** the user may close it and use the other pages. This shall not end the alarm:
+
+- A red bar with the name of the home shall stay on top of every page until the alarm ends.
+- A click on the bar shall open the alarm page again.
+- When the alarm gets a new cause, or another alarm starts, the alarm page shall open again by itself.
+
+**Who can end the alarm:** the buttons "Silence" and "Acknowledge" shall be shown only to users who have both:
+
+- the home security permission ([LINK: SYS-OWN-014, SYS-OWN-014]);
+- the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]).
 <<<
-COMMENT: A leak or a fire concerns everyone in the home, also a child who may not control the alarm.
+COMMENT: A leak or a fire concerns everyone in the home, also a child who may not control the alarm. They can close the page, because they cannot end the alarm and would have no way to use the web app until someone else does.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-003
@@ -128,6 +161,8 @@ RELATIONS:
   VALUE: SYS-ALM-007
 - TYPE: Parent
   VALUE: SYS-OWN-014
+- TYPE: Parent
+  VALUE: SYS-OWN-015
 
 [[/SECTION]]
 
@@ -142,13 +177,19 @@ Sign-up, login, sessions and the account pages. The rules are checked by the clo
 
 [REQUIREMENT]
 UID: WEB-ACC-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Tokens in the browser
 STATEMENT: >>>
-- The web app shall keep the access token only in memory, never in browser storage. The refresh token is in a cookie that the web app's code cannot read ([LINK: CLOUD-ACC-004, CLOUD-ACC-004]).
-- After a reload, the web app shall get a new access token with the cookie, so the user stays logged in.
-- It shall renew the access token before it expires and send it on the open connection ([LINK: PROTO-WEB-004, PROTO-WEB-004]).
-- When the web app is open in several tabs, only one tab at a time shall renew.
+**Access token:** the web app shall keep it only in memory, never in the browser's storage.
+
+**Refresh token:** it is in a cookie that the web app's code cannot read ([LINK: CLOUD-ACC-004, CLOUD-ACC-004]).
+
+**Renewing the access token:** the web app shall get a new one with the cookie:
+
+- after a page reload, so that the user stays logged in;
+- before the old one expires. It shall then also send the new one on the open connection ([LINK: PROTO-WEB-004, PROTO-WEB-004]).
+
+**Several open tabs:** only one tab at a time shall renew.
 <<<
 COMMENT: Using an old refresh token ends the session after a short time (CLOUD-ACC-004), so tabs that renew on their own could log the user out.
 RELATIONS:
@@ -159,13 +200,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-002
-STATUS: Draft
+STATUS: Approved
 TITLE: End of a session
 STATEMENT: >>>
-When the user logs out, or the cloud says that the session has ended ([LINK: PROTO-WEB-004, PROTO-WEB-004]), the web app shall, in every open tab:
+**When a login session ends,** the web app shall, in every open tab, delete the state, the account data and the access token from memory. Then it shall show the login page:
 
-- clear the state, the account data and the access token from memory;
-- show the login page with the reason, for example "Your password was changed".
+- **The user logged out:** without any message.
+- **The cloud ended the session** ([LINK: PROTO-WEB-004, PROTO-WEB-004]): with the reason. For example, the user changed the password on the phone, so the computer shows "Your password was changed. Please log in again."
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -175,9 +216,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Pages that need a login
-STATEMENT: Only the login, sign-up, password reset, email link and legal pages shall open without a login. A user who opens any other page without a session shall get the login page and, after login, the page they asked for. The web app shall go only to its own pages this way, never to another website.
+STATEMENT: >>>
+**Without a login,** only these pages shall open: login, sign-up, password reset, links from emails, and the legal pages.
+
+**Any other page:** a user who is not logged in shall first get the login page. After the login, the web app shall open the page they asked for.
+
+It shall open only its own pages this way, never another website.
+<<<
 COMMENT: A login page that forwards to any address is a known way to send people to fake sites.
 RELATIONS:
 - TYPE: Parent
@@ -185,13 +232,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-004
-STATUS: Draft
-TITLE: Sign-up and terms
+STATUS: Approved
+TITLE: Sign-up page
 STATEMENT: >>>
-- The sign-up page shall say while typing whether the password is long enough ([LINK: SYS-ACC-002, SYS-ACC-002]); the cloud checks the rest and its answer is shown at the field.
-- Password fields shall allow pasting and password managers, and have a button to show the password.
-- The user shall accept the terms and privacy policy by their own action; the box is never ticked in advance.
-- When the cloud asks for consent to a new version ([LINK: CLOUD-ACC-011, CLOUD-ACC-011]), the web app shall show it before any other page, except the alarm page ([LINK: WEB-CON-007, WEB-CON-007]): an active alarm comes first and can be handled before the new terms are accepted.
+- **Password length:** the page shall say while the user types whether the password is long enough ([LINK: SYS-ACC-002, SYS-ACC-002]).
+- **Leaked password:** when the user sends the form, the cloud checks that the password is not known to be leaked ([LINK: CLOUD-ACC-003, CLOUD-ACC-003]). If it is, the page shall say so next to the password field.
+- **Password fields** shall allow pasting and password managers, and have a button to show the password.
+- **Terms and privacy policy:** the user shall tick the box themselves. It shall never be ticked in advance.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -200,13 +247,28 @@ RELATIONS:
   VALUE: SYS-ACC-018
 
 [REQUIREMENT]
+UID: WEB-ACC-012
+STATUS: Approved
+TITLE: New version of the terms
+STATEMENT: >>>
+When the cloud asks for consent to a new version of the terms or the privacy policy ([LINK: CLOUD-ACC-011, CLOUD-ACC-011]), the web app shall show it before any other page.
+
+**Only the alarm page comes first** ([LINK: WEB-CON-007, WEB-CON-007]): the user can handle an active alarm before accepting the new version.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-018
+
+[REQUIREMENT]
 UID: WEB-ACC-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Google sign-in
 STATEMENT: >>>
-The web app shall start a Google login by opening the cloud's Google sign-in in the same tab and come back to the page where it started. The cloud talks to Google ([LINK: CLOUD-ACC-012, CLOUD-ACC-012]); the web app shall never receive or store Google's tokens.
+**Login:** the web app shall open the cloud's Google sign-in in the same tab, and then come back to the page where the user started.
 
-When the cloud has deleted an old password during this login, the web app shall say so once, with a button "Set a new password".
+**Google's tokens:** only the cloud talks to Google ([LINK: CLOUD-ACC-012, CLOUD-ACC-012]). The web app shall never receive or store Google's tokens.
+
+**Old password no longer works:** when an account never verified its email, the cloud deletes its password at the first Google login, because somebody else may have made that account ([LINK: CLOUD-ACC-012, CLOUD-ACC-012]). The web app shall then say once that the old password no longer works, with a button "Set a new password".
 <<<
 COMMENT: The same tab, because phones often block a second window.
 RELATIONS:
@@ -215,16 +277,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Links from emails
 STATEMENT: >>>
-For a link from an email (verify the address, reset the password, open an invite), the web app shall:
+**When** the user opens a link from an email to verify the address, reset the password or see an invite, the web app shall:
 
 1. take the token from the link and remove it from the address bar at once;
 2. show what the link does, with a button;
-3. send the token in the request body only when the user presses the button ([LINK: PROTO-WEB-002, PROTO-WEB-002]).
+3. send the token only when the user clicks the button, in the request body ([LINK: PROTO-WEB-002, PROTO-WEB-002]).
 
-For a link that is used or expired, it shall say so and, for a verification or reset link, offer to send a new one.
+**A link that is used or expired:** the web app shall say so. For a verification or reset link, it shall offer to send a new one.
 <<<
 COMMENT: Some mail programs open every link in advance to check it; without the button they would use up a link that works once.
 RELATIONS:
@@ -237,12 +299,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Fresh confirmation
 STATEMENT: >>>
-All pages shall use the same dialog to ask the user to confirm who they are. When a request is answered with confirm.required ([LINK: PROTO-WEB-012, PROTO-WEB-012]), the web app shall show the dialog, ask for the password or a new Google login, and then send the same request again. If the user cancels, nothing is sent. The password shall be forgotten as soon as it is sent.
+Some actions are so sensitive that a logged-in user shall first confirm again who they are, for example deleting the account ([LINK: PROTO-WEB-012, PROTO-WEB-012]).
+
+**When:** the cloud answers a request with confirm.required. The web app shall then show a dialog that asks for the password or a new Google login. It shall be the same dialog on all pages.
+
+- **With the password:** the web app shall send it, forget it at once, and then send the first request again.
+- **With a new Google login:** the user leaves the page for a moment. After coming back to the same page, they repeat the action themselves; the confirmation is then still valid.
+- **Cancel:** the web app shall send nothing.
 <<<
-COMMENT: Sending again is safe here: the cloud refused the first request and did nothing.
+COMMENT: Sending again is safe here: the cloud refused the first request and did nothing. After a Google login the first request is gone, because the page was closed; storing it is not safe, as it may hold a new password.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-004
@@ -251,10 +319,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Waiting after wrong attempts
 STATEMENT: >>>
-When the cloud delays the next try after wrong passwords or codes ([LINK: CLOUD-ACC-005, CLOUD-ACC-005]), the web app shall show the time left and keep the button disabled until then. The password reset shall stay available.
+When the cloud delays the next try after wrong passwords or codes ([LINK: CLOUD-ACC-005, CLOUD-ACC-005]), the web app shall:
+
+- show the time left;
+- keep the button disabled until then;
+- still let the user reset the password.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -262,9 +334,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Second login step
-STATEMENT: To turn on the second login step, the web app shall show the secret as a QR code and as text, and turn the step on only after a correct code. The QR code shall be drawn in the browser; the secret shall never be sent to another service.
+STATEMENT: >>>
+**Turning it on:**
+
+1. The web app shows the secret as a QR code and as text.
+2. The user adds it to their authenticator app and types the code from there.
+3. Only when the code is correct is the second step on.
+
+The web app shall draw the QR code itself, in the browser. It shall never send the secret to another service.
+<<<
 COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
@@ -272,10 +352,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Picture upload
 STATEMENT: >>>
-Before uploading a picture, the web app shall check its type and size ([LINK: SYS-ACC-033, SYS-ACC-033]) and let the user choose the square part to keep, with a preview. The predefined avatars shall be files of the web app ([LINK: CLOUD-ACC-001, CLOUD-ACC-001]).
+**Before the upload,** the web app shall:
+
+- check the type and size of the picture ([LINK: SYS-ACC-033, SYS-ACC-033]);
+- let the user choose the square part to keep, with a preview.
+
+**Ready-made avatars** shall be files of the web app ([LINK: CLOUD-ACC-001, CLOUD-ACC-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -283,10 +368,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Frozen account
 STATEMENT: >>>
-While the account waits for deletion ([LINK: SYS-ACC-014, SYS-ACC-014]), the web app shall show only one page after login: the date of the deletion, a button to cancel it and a button to log out.
+After the user asks to delete the account, it is frozen for 30 days ([LINK: SYS-ACC-014, SYS-ACC-014]). The user can still log in, but the web app shall then show only one page. It shall have:
+
+- the date of the deletion;
+- a button to cancel the deletion;
+- a button to log out.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -305,11 +394,16 @@ Members, invites, rights and codes ([LINK: CLOUD-OWN, CLOUD-OWN]).
 
 [REQUIREMENT]
 UID: WEB-OWN-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Show only what is allowed
 STATEMENT: >>>
-The web app shall show only the actions that the user's role and permissions on that tablet allow ([LINK: PROTO-WEB-007, PROTO-WEB-007], [LINK: PROTO-WEB-010, PROTO-WEB-010]), and update the open page when they change. This is for the user's convenience: the cloud and the tablet check every request again.
+**Not allowed:** the web app shall not show an action that the user's role and permissions on that tablet do not allow ([LINK: PROTO-WEB-007, PROTO-WEB-007], [LINK: PROTO-WEB-010, PROTO-WEB-010]). For example, a MEMBER sees no "Invite" button. When the role or permissions change, the open page shall change at once.
+
+**Allowed, but not possible right now:** the button shall be shown disabled, with the reason. For example, a code cannot be set while the tablet is offline.
+
+The tablet's own pages have their own rule ([LINK: WEB-CTL-003, WEB-CTL-003]).
 <<<
+COMMENT: This is only for convenience: the cloud and the tablet check every request again.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-002
@@ -322,38 +416,65 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-OWN-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Members page
 STATEMENT: >>>
-The members page shall show one list with:
+**Who sees what** ([LINK: SYS-OWN-021, SYS-OWN-021]):
 
-- the members, which the web app gets from the cloud ([LINK: PROTO-WEB-010, PROTO-WEB-010]);
-- for OWNERs only, also the local users, which the web app gets from the tablet ([LINK: SYS-OWN-019, SYS-OWN-019]). Each one is marked as a local user.
+- **OWNER:** every member with role, permissions and end of access, and the local users ([LINK: WEB-OWN-009, WEB-OWN-009]).
+- **MEMBER:** only the names, pictures and roles of the members.
+- **GUEST:** does not see the page.
 
-Each member shall be shown with the name in this home, or the account name when there is none. An OWNER shall see the account name below it, and an edit button that sets, changes or removes the name in this home ([LINK: SYS-OWN-020, SYS-OWN-020]). When another member already has this name, the page shall say so and suggest adding a letter, such as "Anna K.".
-
-A GUEST whose access has ended shall be shown to OWNERs only, marked "Access ended", with a button to set a new end ([LINK: SYS-OWN-013, SYS-OWN-013]).
-
-While the tablet is offline, the page shall tell OWNERs that local users cannot be shown.
+**A GUEST whose access has ended** shall be shown only to OWNERs, marked "Access ended", with a button to set a new end ([LINK: SYS-OWN-013, SYS-OWN-013]).
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-002
 - TYPE: Parent
-  VALUE: SYS-OWN-019
+  VALUE: SYS-OWN-021
+- TYPE: Parent
+  VALUE: SYS-OWN-013
+
+[REQUIREMENT]
+UID: WEB-OWN-008
+STATUS: Approved
+TITLE: Name in this home
+STATEMENT: >>>
+**Which name is shown:** the name in this home, for example "Grandma" ([LINK: SYS-OWN-020, SYS-OWN-020]). A member without one shall be shown with the account name.
+
+**An OWNER** shall also see the account name below it, and a button to set, change or remove the name in this home.
+
+**When another member already has this name,** the page shall say so and suggest adding a letter, such as "Anna K.".
+<<<
+RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-020
+
+[REQUIREMENT]
+UID: WEB-OWN-009
+STATUS: Approved
+TITLE: Local users on the members page
+STATEMENT: >>>
+The members page shall show OWNERs also the local users, marked as local ([LINK: SYS-OWN-019, SYS-OWN-019]). The web app gets them from the tablet, not from the cloud.
+
+- An OWNER shall be able to add, rename or delete a local user, or give them a new code ([LINK: WEB-OWN-006, WEB-OWN-006]).
+- While the tablet is offline, the page shall say that the local users cannot be shown.
+<<<
+RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-OWN-021
+  VALUE: SYS-OWN-019
 
 [REQUIREMENT]
 UID: WEB-OWN-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Changes that wait for the tablet
 STATEMENT: >>>
-A change that needs approval on the tablet ([LINK: PROTO-WEB-014, PROTO-WEB-014]) shall be shown as "Waiting for approval on the tablet" next to the member or invite, also after a reload, until the result arrives. The web app shall tell the user that someone has to approve it at the tablet with the admin PIN.
+Some changes need a yes at the tablet, for example making someone an OWNER ([LINK: PROTO-WEB-014, PROTO-WEB-014]). Until the answer comes, the web app shall:
 
-This is a status in the list, not a notification or a pop-up. It shall have no Approve button, because the change can be approved only at the tablet.
+- show "Waiting for approval on the tablet" next to the member or invite, also after a page reload;
+- tell the user that someone has to approve it at the tablet with the admin PIN.
+
+This is only a status in the list, not a notification. It shall have no "Approve" button, because only the tablet can approve the change.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -363,16 +484,20 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-OWN-004
-STATUS: Draft
-TITLE: Invites
+STATUS: Approved
+TITLE: Sending an invite
 STATEMENT: >>>
-- When the home has local users, the invite page shall ask "Is this person already a local user?". The OWNER shall pick a name or "No" before the invite can be sent. The picked local user and their code are deleted when the invite is accepted ([LINK: SYS-OWN-019, SYS-OWN-019]).
-- While the tablet is offline, the invite page shall say that it cannot show the local users, and still let the OWNER send the invite.
-- After an invite is created, the web app shall always show "Invite sent", with nothing that tells whether the email has an account.
-- An invite the user received shall be shown on the first page after login, with Accept and Decline.
-- A person who opens an invite link without an account shall come back to the invite after sign-up, without opening the link again.
-- When a person opens an invite link with an account that has another email, the web app shall say: "This invite was sent to another email. Log in with that email, or ask for a new invite."
-- When an accepted invite replaces a local user, the web app shall tell the person, as soon as their access starts: "Your old tablet code stops working now, please set your personal code.", with a button to set it ([LINK: WEB-OWN-006, WEB-OWN-006]).
+**If the home has local users,** the page shall ask "Is this person already a local user?". The OWNER shall choose a name or "No" before sending. The chosen local user and their code are deleted when the invite is accepted ([LINK: SYS-OWN-019, SYS-OWN-019]).
+
+**While the tablet is offline,** the page shall say that it cannot show the local users. The OWNER can still send the invite.
+
+**After sending,** the web app shall always show the same "Invite sent". It shall not show whether the email has an account.
+
+**Invites not yet accepted:** an invited person is not a member yet, so they shall not be in the list of members. OWNERs shall see the open invites in a separate list "Pending invites" below it ([LINK: SYS-OWN-007, SYS-OWN-007]):
+
+- Each one shows the invited email, the role and the day the invite expires, with a button to cancel it.
+- When an invite is accepted, declined or expires, it disappears from this list, and the OWNERs get a notification ([LINK: CLOUD-OWN-003, CLOUD-OWN-003]).
+- The invite of a new OWNER stays there after they accept, until it is approved at the tablet ([LINK: WEB-OWN-003, WEB-OWN-003]).
 <<<
 COMMENT: Without the question, a person could keep an old local code that still works after they are removed as a member.
 RELATIONS:
@@ -384,11 +509,36 @@ RELATIONS:
   VALUE: SYS-OWN-019
 
 [REQUIREMENT]
+UID: WEB-OWN-010
+STATUS: Approved
+TITLE: Receiving an invite
+STATEMENT: >>>
+**A person with an account** gets the email and also a request notification ([LINK: CLOUD-OWN-003, CLOUD-OWN-003]), for example "Anna invites you to Home", with "Accept" and "Decline". Like every request, it is in the notification list ([LINK: WEB-NTF-001, WEB-NTF-001]) and pops up.
+
+**A person without an account** opens the link, creates an account and verifies the email. They shall then get the same notification, so that they don't need the link again.
+
+**The link is opened while logged in with another email:** for example, the invite went to the person's work email, but their account uses a private one. The web app shall then say "This invite was sent to another email. Log in with that email, or ask for a new invite."
+
+**When the invite replaces a local user,** the web app shall say, as soon as the access starts: "Your old tablet code no longer works. Please set your personal code." It shall show a button to set it ([LINK: WEB-OWN-006, WEB-OWN-006]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-006
+- TYPE: Parent
+  VALUE: SYS-OWN-019
+- TYPE: Parent
+  VALUE: SYS-NTF-006
+
+[REQUIREMENT]
 UID: WEB-OWN-005
-STATUS: Draft
+STATUS: Approved
 TITLE: End of a GUEST's access
 STATEMENT: >>>
-The end of a GUEST's access shall be chosen as a date and time in the time zone of the home, shown next to it, and sent in UTC ([LINK: PROTO-WEB-010, PROTO-WEB-010]). The web app shall take the time zone from the tablet's live state ([LINK: PROTO-LOC-005, PROTO-LOC-005], [LINK: PROTO-WEB-009, PROTO-WEB-009]); while the tablet is offline, it shall use the last known one. A time in the past shall not be selectable.
+**Choosing the end:** an OWNER shall choose a date and time in the time zone of the home. The page shall show this time zone next to it. A time in the past cannot be chosen.
+
+**Sending it:** the web app shall send it in UTC ([LINK: PROTO-WEB-010, PROTO-WEB-010]).
+
+**Where the time zone comes from:** the live state of the tablet ([LINK: PROTO-LOC-005, PROTO-LOC-005], [LINK: PROTO-WEB-009, PROTO-WEB-009]). While the tablet is offline, the web app shall use the last known one.
 <<<
 COMMENT: An OWNER who is travelling means the time at home, not the time where they are.
 RELATIONS:
@@ -397,17 +547,20 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-OWN-006
-STATUS: Draft
-TITLE: Codes set in the web app
+STATUS: Approved
+TITLE: Codes in the web app
 STATEMENT: >>>
-When a user sets their own personal code, or an OWNER sets a code for a local user, the web app shall:
+**Setting a code:** a user sets their own personal code, or an OWNER sets one for a local user. The web app shall:
 
-- ask for the code twice, in fields that hide it and that the browser does not save;
-- refuse the obvious codes of [LINK: SYS-OWN-017, SYS-OWN-017] before sending; only the tablet can check that the code is not the admin PIN;
 - offer it only while the tablet is online;
-- send it in the secret field ([LINK: PROTO-LOC-013, PROTO-LOC-013]) and then forget it; it shall never be in browser storage, a page address or an error report.
+- ask for the code twice;
+- refuse codes that are easy to guess, such as 0000 or 1234 ([LINK: SYS-OWN-017, SYS-OWN-017]).
 
-A code entered to disarm, silence, acknowledge or pause shall also be hidden, sent in the secret field and then forgotten.
+**Every code,** also one entered to disarm, silence, acknowledge or pause:
+
+- The field shall hide it, and the browser shall not save it.
+- The web app shall send it in the secret field ([LINK: PROTO-LOC-013, PROTO-LOC-013]) and then forget it.
+- It shall never be in the browser's storage, a page address or an error report.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -417,10 +570,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-OWN-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Warning before the last OWNER leaves
 STATEMENT: >>>
-Before the last OWNER leaves a tablet or deletes their account, the web app shall show the warning of [LINK: SYS-ACC-034, SYS-ACC-034], naming each tablet it concerns, with a way to the members page to make another person OWNER first.
+**When:** the last OWNER wants to leave a tablet or delete their account.
+
+**The web app shall first:**
+
+- show the warning of [LINK: SYS-ACC-034, SYS-ACC-034], with the name of each tablet it is about;
+- offer to open the members page, to make another person OWNER first.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -441,10 +599,16 @@ The list of tablets, linking, the recovery code, release and restore ([LINK: CLO
 
 [REQUIREMENT]
 UID: WEB-TAB-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet list
 STATEMENT: >>>
-The web app shall show the user's tablets ([LINK: PROTO-WEB-007, PROTO-WEB-007]) with their name, the user's role and one state: online, offline (with the last seen time) or locked. The list shall change by itself when tablet.changed arrives.
+The web app shall show a list of the user's tablets ([LINK: PROTO-WEB-007, PROTO-WEB-007]). Each one shall have:
+
+- its name;
+- the user's role;
+- its state: online, offline (with the time it was last seen) or locked.
+
+When something changes, the list shall update by itself.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -454,15 +618,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-TAB-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Entering the link code
 STATEMENT: >>>
-To add, unlock or restore a tablet, the user shall enter its SN and link code in one of two ways, on the same page:
+To add, unlock or restore a tablet, the user needs its SN and link code. The page shall offer two ways to enter them:
 
-- scan the tablet's QR code with the camera: the browser asks for the camera only when the user chooses this, the picture is read in the browser and never sent, and the camera is turned off afterwards;
-- type them; letter case, spaces and dashes in the link code shall be ignored.
+- **Scan the QR code** on the tablet's screen with the camera.
+- **Type them.** Upper or lower case, spaces and dashes in the link code shall not matter.
 
-When the cloud delays the next try after wrong codes ([LINK: CLOUD-CLD-003, CLOUD-CLD-003]), the web app shall show the time left.
+**The camera:**
+
+- The browser shall ask for the camera only when the user chooses to scan.
+- The picture shall be read in the browser and never sent.
+- The camera shall be turned off after the scan.
+
+**After too many wrong codes** ([LINK: CLOUD-CLD-003, CLOUD-CLD-003]), the page shall show the time left until the next try.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -470,14 +640,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-TAB-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Recovery code
 STATEMENT: >>>
-The web app shall show a new recovery code once, with a sheet to print and a button to copy it.
+**A new code** ([LINK: CLOUD-CLD-006, CLOUD-CLD-006]): the web app shall show it only once, with a sheet to print and a button to copy it. It shall keep the code only in memory and forget it when the page is closed.
 
-- It shall keep the code only in memory, and forget it when the page is closed.
-- It shall send tablet.recovery.saved ([LINK: PROTO-WEB-007, PROTO-WEB-007]) only when the OWNER confirms that they have saved the code.
-- While the code is not saved, it shall show a reminder to the OWNERs of that tablet, with a button to make a new code.
+**Saved:** the OWNER shall confirm that they have saved the code. Only then shall the web app tell the cloud so (tablet.recovery.saved, [LINK: PROTO-WEB-007, PROTO-WEB-007]).
+
+**Not saved yet:** the web app shall remind the OWNERs of that tablet, with a button to make a new code.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -485,24 +655,64 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-TAB-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Locked tablet
 STATEMENT: >>>
-For a locked tablet, the web app shall show a former OWNER two choices, with what each one does: "Unlock" with a link code, and "Release" ([LINK: SYS-SET-013, SYS-SET-013]). All other pages of that tablet shall be closed until it is unlocked.
+**A former OWNER** shall see three choices, each with a short text on what it does:
+
+- **Unlock,** with the link code of the tablet. The web app shall then offer to restore the backup.
+- **Restore a backup** on this tablet, which also unlocks it ([LINK: WEB-TAB-005, WEB-TAB-005]).
+- **Release** ([LINK: WEB-TAB-006, WEB-TAB-006]).
+
+**Other users** shall see only that the tablet is locked.
+
+All other pages of this tablet shall stay closed until it is unlocked.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-011
 - TYPE: Parent
   VALUE: SYS-SET-013
+- TYPE: Parent
+  VALUE: SYS-SET-009
+
+[REQUIREMENT]
+UID: WEB-TAB-006
+STATUS: Approved
+TITLE: Release a tablet
+STATEMENT: >>>
+**Who sees it:** an OWNER of a Linked tablet, or a former OWNER of a Locked one, also while the tablet is offline ([LINK: SYS-SET-013, SYS-SET-013]).
+
+**Before the release,** the page shall say what happens:
+
+- all users lose access, and the backups are deleted;
+- the tablet keeps working at home;
+- anyone with the tablet can link it to their own account.
+
+**When a Linked tablet has other OWNERs,** it cannot be released. The page shall say so and offer to open the members page, to remove them or ask them to leave.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-013
 
 [REQUIREMENT]
 UID: WEB-TAB-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Restore a backup
 STATEMENT: >>>
-The web app shall lead the OWNER through the restore one step at a time, in the order of [LINK: SYS-SET-009, SYS-SET-009]: link code, confirmation, choice of backup by home and date, what will not move, and a last "Continue". The user shall be able to go back or stop at every step before "Continue"; nothing is changed until then.
+The web app shall lead the OWNER through the restore step by step ([LINK: SYS-SET-009, SYS-SET-009]):
+
+1. Enter the link code.
+2. Confirm with the password or a new Google login ([LINK: WEB-ACC-007, WEB-ACC-007]).
+3. Choose the backup, by home and date.
+4. Read what will not move, for example the sensor pairing and personal codes.
+5. Click "Continue".
+
+**Before "Continue"** nothing changes, and the user can go back or stop at any step.
+
+**When the tablet's software is too old for the backup** ([LINK: CLOUD-SET-002, CLOUD-SET-002]), the web app shall ask to update the tablet first.
 <<<
+COMMENT: After a new Google login the page starts again, so the user enters the link code once more; it is used up only at the end.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-009
@@ -520,13 +730,15 @@ Showing the tablet's pages in the web app ([LINK: SYS-CAM-001, SYS-CAM-001]).
 
 [REQUIREMENT]
 UID: WEB-CTL-001
-STATUS: Draft
+STATUS: Approved
 TITLE: The tablet's pages
 STATEMENT: >>>
-The web app shall show the tablet's pages from the front end's package ([LINK: FRONT-CTL-002, FRONT-CTL-002]), not copies of its own. It shall give the package a connection that:
+The web app shall show the same pages as the tablet, from the front end's package ([LINK: FRONT-CTL-002, FRONT-CTL-002]). It shall have no copies of its own.
 
-- puts each PROTO.1 request into remote.request with the tablet's SN ([LINK: PROTO-WEB-008, PROTO-WEB-008]);
-- passes on the live state from the store ([LINK: WEB-CON-004, WEB-CON-004]).
+**The connection:** the pages don't talk to the cloud themselves. The web app shall:
+
+- send each of their requests to the cloud as remote.request, with the tablet's SN ([LINK: PROTO-WEB-008, PROTO-WEB-008]);
+- give them the live state from the state store ([LINK: WEB-CON-004, WEB-CON-004]).
 <<<
 COMMENT: A tablet with software too old for the package: WEB-CTL-005.
 RELATIONS:
@@ -537,9 +749,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-CTL-002
-STATUS: Draft
+STATUS: Approved
 TITLE: One tablet at a time
-STATEMENT: The tablet's pages shall show one tablet at a time, with its name always visible. The page address shall hold the tablet's SN, so that a reload or a tap on a pop-up opens the right tablet. When the user switches to another tablet, nothing of the previous one shall stay on the page.
+STATEMENT: >>>
+The tablet's pages shall show one tablet at a time, and its name shall always be visible.
+
+- **Page address:** it shall hold the tablet's SN, so that a page reload or a tap on a pop-up opens the right tablet.
+- **Switching to another tablet:** nothing of the previous one shall stay on the page.
+<<<
 COMMENT: The SN is not secret (CLOUD-CLD-003). The visible name prevents switching something in the wrong home.
 RELATIONS:
 - TYPE: Parent
@@ -547,15 +764,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-CTL-003
-STATUS: Draft
-TITLE: No remote control permission
+STATUS: Approved
+TITLE: What the user may do on the tablet's pages
 STATEMENT: >>>
-The web app shall tell the tablet's pages the user's role and permissions, and the pages shall hide or disable what the user may not do.
+The web app shall tell the tablet's pages the user's role and permissions. The pages shall not show what the user may not do. For example, a GUEST sees no charts ([LINK: SYS-STA-004, SYS-STA-004]).
 
-A user without the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]) shall:
+**Without the remote control permission** ([LINK: SYS-OWN-015, SYS-OWN-015]), the user shall:
 
-- see the tablet's pages with the live state, but with all controls disabled, except the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]);
-- see a short text that says why, such as "You can control this home only at the tablet";
+- see the live state as plain text, without switches or buttons. For example, "Plug: On";
+- see a short text why, such as "You can control this home only at the tablet";
+- still have the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]);
 - still get notifications;
 - still be able to set and change their own personal code ([LINK: WEB-OWN-006, WEB-OWN-006]).
 <<<
@@ -569,23 +787,41 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-CTL-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Loaded when needed
-STATEMENT: The package with the tablet's pages shall be loaded only when the user opens a tablet or an alarm is active, so that the login and account pages open quickly.
+STATEMENT: >>>
+The web app shall load the package with the tablet's pages only when:
+
+- the user opens a tablet;
+- or an alarm is active, for the alarm page ([LINK: WEB-CON-007, WEB-CON-007]).
+
+So the login and account pages open quickly.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
 
 [REQUIREMENT]
 UID: WEB-CTL-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet with old software
 STATEMENT: >>>
-When the web app and a tablet share no PROTO.1 version ([LINK: SYS-UPD-002, SYS-UPD-002]), the web app shall show the page "Update this tablet to control it from here" instead of the tablet's pages, with how to update it.
+**When:** the tablet's software is so old that it and the web app have no common version of PROTO.1 ([LINK: SYS-UPD-002, SYS-UPD-002]). The tablet is still connected to the cloud, but the web app cannot read its live state or control the home. It sees the tablet's versions in the tablet list ([LINK: PROTO-WEB-007, PROTO-WEB-007]).
 
-- The web app shall learn the tablet's versions from the tablet list ([LINK: PROTO-WEB-007, PROTO-WEB-007]).
-- Members and notifications of that tablet shall keep working. An alarm is then shown by its notification, because the alarm page ([LINK: WEB-CON-007, WEB-CON-007]) needs the live state.
-- The user's other tablets shall not be affected.
+**What the user sees:** the page "Update this tablet to control it from here", with how to update it. It replaces the tablet's pages.
+
+**During an alarm:** the web app shall show a simple alarm page of its own, made from the alarm notification ([LINK: PROTO-WEB-011, PROTO-WEB-011]). It shall:
+
+- say what happened, where and when, and in which home;
+- say that the alarm can be silenced and acknowledged only at the tablet;
+- open over every page, and be closed, in the same way as the usual alarm page ([LINK: WEB-CON-007, WEB-CON-007]).
+
+**What still works:**
+
+- notifications;
+- the panic button, which is on the "Update this tablet" page. The cloud raises the alarm ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]);
+- seeing and managing its members;
+- the user's other tablets.
 <<<
 COMMENT: The web app is always up to date; a tablet may be years behind. The tablet itself keeps working at home.
 RELATIONS:
@@ -593,6 +829,8 @@ RELATIONS:
   VALUE: SYS-UPD-002
 - TYPE: Parent
   VALUE: SYS-CTL-002
+- TYPE: Parent
+  VALUE: SYS-ALM-007
 
 [[/SECTION]]
 
@@ -607,15 +845,18 @@ The notification list and pop-ups in the browser ([LINK: CLOUD-NTF, CLOUD-NTF]).
 
 [REQUIREMENT]
 UID: WEB-NTF-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification list
 STATEMENT: >>>
-The web app shall have one notification list for all tablets, which can be limited to one tablet or to open ones. It shall be the only one: the tablet's pages show none in the web app ([LINK: FRONT-HOM-003, FRONT-HOM-003]).
+**One list:** the web app shall have one notification list for all of the user's tablets and their account. The user shall be able to limit it to one tablet, or to open notifications. When the web app shows the tablet's pages, the tablet's own notification list shall be hidden, so that there are never two lists ([LINK: FRONT-HOM-003, FRONT-HOM-003]).
 
-- It shall load the next page of notifications ([LINK: PROTO-WEB-011, PROTO-WEB-011]) when the user scrolls to the end.
-- A notifications button with the number of new ones shall be on every page, also while the tablet's pages are shown; there it opens the list limited to that tablet.
-- It shall send notification.seen when the list is opened.
-- When a notification is read, deleted or resolved somewhere else (in another tab, on another device or on the tablet), the list shall update by itself.
+**In the list:**
+
+- When the user scrolls to the end, the web app shall load older notifications ([LINK: PROTO-WEB-011, PROTO-WEB-011]).
+- Repeats shall be one entry with a count, such as "Motion in the hall, 12 times". Opening the entry shall show each one.
+- The user shall be able to delete one notification or clear the list.
+
+**Always up to date:** when a notification is read, deleted or resolved somewhere else, such as on the tablet or in another tab, the list shall update by itself.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -624,11 +865,27 @@ RELATIONS:
   VALUE: SYS-NTF-008
 
 [REQUIREMENT]
+UID: WEB-NTF-006
+STATUS: Approved
+TITLE: Notifications button
+STATEMENT: >>>
+Every page shall have a notifications button, which shows the number of new notifications.
+
+- A click on it shall open the list. On the tablet's pages, the list shall open limited to that tablet.
+- When the list opens, the web app shall tell the cloud that the user has seen it (notification.seen, [LINK: PROTO-WEB-011, PROTO-WEB-011]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-002
+
+[REQUIREMENT]
 UID: WEB-NTF-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification text
 STATEMENT: >>>
-The web app shall build the text of a notification from its event type, device, room and values ([LINK: SYS-NTF-004, SYS-NTF-004]) with the translation files ([LINK: WEB-UI-001, WEB-UI-001]). An event type it does not know shall be shown with a general text, the tablet's name and the time, never left out.
+The web app shall build the text of a notification in the user's language, with the translation files ([LINK: WEB-UI-001, WEB-UI-001]). It shall use the event type, the device, the room and the values, such as a temperature ([LINK: SYS-NTF-004, SYS-NTF-004]).
+
+**Unknown event type:** the web app shall still show the notification, with a general text, the tablet's name and the time.
 <<<
 COMMENT: The tablet can be newer than an open web app.
 RELATIONS:
@@ -639,10 +896,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-NTF-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Actions in the list
 STATEMENT: >>>
-The web app shall show the actions that come with a notification, ask for confirmation before one that weakens security, and ask for the personal code where it is needed ([LINK: PROTO-LOC-013, PROTO-LOC-013]). The actions shall disappear when the notification is resolved, and the entry shall show who did what.
+The web app shall show the actions that come with a notification as buttons, such as "Silence" on an alarm, or "Accept" and "Decline" on an invite ([LINK: PROTO-WEB-010, PROTO-WEB-010]).
+
+- **Before an action that weakens security,** such as approving a new device, it shall ask for confirmation.
+- **For an action that needs the personal code,** it shall ask for the code instead ([LINK: WEB-OWN-006, WEB-OWN-006]).
+- **When the tablet cannot be reached,** because it is offline or its software is too old ([LINK: WEB-CTL-005, WEB-CTL-005]), the actions that need it shall be disabled, with the reason.
+- **After the action:** the entry shall show who did what. When the notification is resolved, its buttons shall disappear.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -650,13 +912,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-NTF-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Permission for pop-ups
 STATEMENT: >>>
-- The web app shall first show its own message, such as "Get a pop-up when there is an alarm at home", with a button "Turn on". Only this button shall open the browser's "Allow or Block" question.
-- After each login, the web app shall tell the cloud where to send this browser's pop-ups ([LINK: PROTO-WEB-011, PROTO-WEB-011]), and again whenever the browser changes that address.
-- When pop-ups are blocked in the browser, it shall say so in the account settings and explain how to allow them.
-- Where the browser offers no pop-ups, it shall not show its message, and the account settings shall say that pop-ups do not work in this browser.
+**Asking:** the web app shall first show its own message, such as "Get a pop-up when there is an alarm at home", with a button "Turn on". Only this button shall open the browser's own question "Allow or Block".
+
+**After each login,** the web app shall tell the cloud where to send this browser's pop-ups ([LINK: PROTO-WEB-011, PROTO-WEB-011]). It shall do so again when the browser changes that address.
+
+**Pop-ups are blocked in the browser:** the account settings shall say so and explain how to allow them.
+
+**The browser has no pop-ups:** the web app shall not show its message. The account settings shall say that pop-ups do not work in this browser.
 <<<
 COMMENT: >>>
 A browser blocks a website for good after one "no".
@@ -667,19 +932,31 @@ RELATIONS:
   VALUE: SYS-NTF-009
 
 [REQUIREMENT]
-UID: WEB-NTF-005
-STATUS: Draft
+UID: WEB-NTF-007
+STATUS: Approved
 TITLE: Showing pop-ups
 STATEMENT: >>>
-A service worker (a part of the web app that the browser runs while the app is closed) shall show the pop-ups that the cloud sends ([LINK: CLOUD-NTF-008, CLOUD-NTF-008], [LINK: CLOUD-NTF-009, CLOUD-NTF-009]):
+The pop-ups that the cloud sends shall be shown also while the web app is closed. A service worker shall do this, a small part of the web app that the browser runs in the background.
 
-- with only the title and the tablet's name, for an alarm also the time when it happened, and for an ended alarm also who ended it and when;
-- a tap opens the web app at that notification, after a login if needed;
-- when a notification other than an alarm is resolved while the web app is closed, the old pop-up is replaced, without sound, by one that says "Resolved" and the title, such as "Resolved: low battery";
-- when the web app is opened, it removes the pop-ups of resolved notifications, except alarms;
-- when an alarm has ended, its pop-up is replaced, without sound, by one that says who ended it and when, such as "Water leak at 14:05, confirmed by Anna at 14:10". It is removed only when this user opens the notification list.
+- A pop-up shall show only what the cloud sends in it ([LINK: CLOUD-NTF-008, CLOUD-NTF-008]).
+- A tap on it shall open the web app at that notification, after a login if needed.
+- The service worker shall not store pages or home data.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-009
 
-The service worker shall not store pages or home data.
+[REQUIREMENT]
+UID: WEB-NTF-005
+STATUS: Approved
+TITLE: Pop-ups of ended notifications
+STATEMENT: >>>
+**When an alarm has ended,** a new pop-up shall replace the old one without sound ([LINK: CLOUD-NTF-009, CLOUD-NTF-009]). It shall say who ended the alarm and when, such as "Water leak at 14:05, confirmed by Anna at 14:10". It shall stay until this user opens the notification list.
+
+**When any other notification is resolved:**
+
+- while the web app is closed, a new pop-up shall replace the old one without sound, such as "Resolved: low battery";
+- when the web app is open or gets opened, it shall remove the pop-up.
 <<<
 COMMENT: >>>
 A closed web app cannot remove a pop-up quietly: every message to the browser must show something, and Safari ends the pop-ups after three silent messages.
@@ -687,8 +964,6 @@ An alarm is not shown as just "Resolved", so that an OWNER who was asleep does n
 Later: test on an iPhone that the new pop-up really replaces the old one (WEB-PLT-003).
 <<<
 RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-NTF-009
 - TYPE: Parent
   VALUE: SYS-NTF-007
 
@@ -703,12 +978,27 @@ STATEMENT: The languages and the light and dark themes of the web app.
 
 [REQUIREMENT]
 UID: WEB-UI-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Translation files
 STATEMENT: >>>
-All text of the web app shall come from translation files, by the same rules as the front end's ([LINK: FRONT-ACC-001, FRONT-ACC-001]), and dates, times and numbers shall use the front end's formatting module.
+**Text:** all text of the web app shall come from translation files, one per language ([LINK: SYS-ACC-037, SYS-ACC-037]). The same rules apply as for the tablet's pages ([LINK: FRONT-ACC-001, FRONT-ACC-001]). For example, a text missing in one language is shown in English.
 
-Before login, the language shall be the browser's, or the one the user chose on the login page; after login it shall be the account language, also for the tablet's pages.
+**Dates, times and numbers** shall be written by the same shared code as on the tablet's pages, so that they look the same everywhere.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-037
+
+[REQUIREMENT]
+UID: WEB-UI-003
+STATUS: Approved
+TITLE: Which language is shown
+STATEMENT: >>>
+- **Before login:** the browser's language, or English if it is not supported.
+- **After login:** the language set in the account, for every page, also the tablet's pages.
+- **New account:** it shall start with the language that was shown when it was created. The user can change it in the account settings.
+
+**The tablet at home has its own language setting.** Neither setting changes the other. For example, the tablet at home is in Ukrainian and the account in English: the web app shows everything in English, and the tablet stays in Ukrainian.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -716,12 +1006,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-UI-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Themes
 STATEMENT: >>>
-The web app shall use the front end's design tokens ([LINK: FRONT-ACC-002, FRONT-ACC-002]), so that its own pages and the tablet's pages look the same. The theme shall be Automatic, Light or Dark, stored in the account; Automatic follows the phone's or computer's own setting. Before login it shall be Automatic.
+**Choices:** Automatic, Light or Dark, saved in the account. Automatic shall follow the setting of the phone or computer. The tablet has its own theme setting ([LINK: SYS-ACC-038, SYS-ACC-038]).
+
+**Before login,** the theme shall be Automatic.
+
+**Same look:** the web app shall use the same named colours, fonts and sizes as the tablet's pages, the design tokens ([LINK: FRONT-ACC-002, FRONT-ACC-002]).
 <<<
-COMMENT: The variables are defined once, in the Figma file "HomeNET Tab"; the file "HomeNet Cloud" uses the same names and values.
+COMMENT: The design tokens are defined once, in the Figma file "HomeNET Tab"; the file "HomeNet Cloud" uses the same names and values.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-038
@@ -737,10 +1031,14 @@ STATEMENT: What the web app is built with, where it runs and how it is protected
 
 [REQUIREMENT]
 UID: WEB-PLT-001
-STATUS: Draft
+STATUS: Approved
 TITLE: React, TypeScript and Vite
 STATEMENT: >>>
-The web app shall be written in TypeScript with strict checks, using React and MUI, and built with Vite, the same as the front end ([LINK: FRONT-PLT-003, FRONT-PLT-003]).
+The web app shall be built with the same tools as the front end ([LINK: FRONT-PLT-003, FRONT-PLT-003]):
+
+- written in TypeScript with strict checks;
+- React for the pages, and MUI for ready-made parts such as buttons;
+- Vite to build it.
 <<<
 COMMENT: Today: a webpack configuration taken out of Create React App, which is no longer maintained.
 RELATIONS:
@@ -749,24 +1047,29 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-PLT-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Served by the cloud
 STATEMENT: >>>
-The cloud's web server ([LINK: CLOUD-PLT-005, CLOUD-PLT-005]) shall serve the built web app at the same address as PROTO.3 ([LINK: PROTO-WEB-001, PROTO-WEB-001]).
+**Where it comes from:** the user opens the web app at a web address, and the cloud's web server sends its files to the browser ([LINK: CLOUD-PLT-005, CLOUD-PLT-005]). It is the same address as for PROTO.3 ([LINK: PROTO-WEB-001, PROTO-WEB-001]).
 
-- When the user reloads a page such as "/members", the server shall return index.html, not "Not found".
-- The browser shall ask the server for index.html every time, so that the user gets the new version after an update. It may keep copies of the other files, because they get new names in each build.
+**Every page address shall work:** when the user reloads a page or opens it from a bookmark, such as "/members", they shall see that page, not "Not found". For this, the server shall answer every page address with the same start file, index.html, and the web app then shows the right page.
+
+**After an update of the web app:** the user shall get the new version the next time they open or reload it. Old copies of files that the browser has saved shall never be used instead of the new ones.
 <<<
-COMMENT: index.html is the only real page file; the web app itself opens the right page. Reload after an update: PROTO-WEB-013.
+COMMENT: For developers: the browser never keeps index.html, and every changed file gets a new name in each build. All other files may be kept, so that the web app opens faster. A page left open during an update: PROTO-WEB-013.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
 
 [REQUIREMENT]
 UID: WEB-PLT-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Supported browsers
-STATEMENT: The web app shall work in the two latest major versions of Chrome, Edge and Firefox, on computers and Android phones. In an older version of these it shall say that the browser needs an update, not show an empty page.
+STATEMENT: >>>
+The web app shall work in the two latest major versions of Chrome, Edge and Firefox, on computers and Android phones.
+
+**Older version of these browsers:** the web app shall say that the browser needs an update, not show an empty page.
+<<<
 COMMENT: Later: iPhone, iPad and Safari, not in the first release, because there is no Apple device to test on. The web app may open there, but nothing is promised. Then iOS 18 and newer, since older iPhones cannot get the two latest versions.
 RELATIONS:
 - TYPE: Parent
@@ -774,10 +1077,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-PLT-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Phone and computer screens
 STATEMENT: >>>
-The pages shall work from a phone width of 360 CSS pixels up to a computer screen. Every action shall work by touch and without hover, with controls of at least 48 by 48 CSS pixels, as on the tablet ([LINK: FRONT-PLT-005, FRONT-PLT-005]). All pages shall also work with a keyboard.
+All pages of the web app shall work:
+
+- on every width, from a phone (360 CSS pixels) up to a computer screen;
+- by touch: no action shall need a mouse pointer resting on something (hover), and every control shall be at least 48 by 48 CSS pixels, as on the tablet ([LINK: FRONT-PLT-005, FRONT-PLT-005]);
+- with only a keyboard.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -785,34 +1092,48 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-PLT-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Add to the Home Screen
-STATEMENT: The web app shall have a manifest with its name, icons and start page, so that it can be added to the Home Screen of a phone and opens there without the browser's address bar.
-COMMENT: Useful on Android now. Later: needed for pop-ups on iPhone and iPad (WEB-NTF-004).
+STATEMENT: >>>
+The user shall be able to add the web app to the Home Screen of their phone. It then has its own icon and name, and opens without the browser's address bar.
+<<<
+COMMENT: >>>
+This needs a manifest: a small file with the name, the icons and the start page. Useful on Android now.
+Later: needed for pop-ups on iPhone and iPad (WEB-NTF-004).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-009
 
 [REQUIREMENT]
 UID: WEB-PLT-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Protection in the browser
 STATEMENT: >>>
-- Any text that comes from a user or a tablet, such as a name, shall be shown as text and never run as a script.
-- The browser shall run only the web app's own script files (Content Security Policy).
-- Other websites shall not be able to show the web app in a frame (iframe) inside their own pages. Otherwise a bad website could hide the frame under its own button, and the user would press a button of the web app, such as switching a smart plug, without knowing it.
-- It shall have no advertising or tracking scripts.
+- **Text stays text:** anything that a user or a tablet has written, such as a name, shall only be shown, and never run as a script.
+- **Only own scripts:** the browser shall run only the web app's own script files (Content Security Policy).
+- **Not inside other websites:** no other website shall be able to show the web app inside its own page (iframe).
+- **No advertising or tracking scripts.**
 <<<
-COMMENT: The web app can disarm a home, so a foreign script in it is as bad as a stolen password. The second rule still protects if the first is missed somewhere in the code.
+COMMENT: >>>
+The web app can disarm a home, so a foreign script in it is as bad as a stolen password. The second rule still protects if the first is missed somewhere in the code.
+Other websites: a bad website could hide the web app under a button of its own. The user would click that button and, without knowing it, switch off a smart plug at home.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-003
 
 [REQUIREMENT]
 UID: WEB-PLT-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Nothing private stored in the browser
-STATEMENT: Browser storage shall hold only settings that say nothing about the person or the home, such as the language chosen on the login page. State, notifications, members and account data shall be kept only in memory.
+STATEMENT: >>>
+**Only in memory:** the live state, notifications, members and account data. They are gone when the user closes the web app.
+
+**In the browser's storage:** only small things that say nothing about the person or the home. For example, that the user has closed the message about pop-ups ([LINK: WEB-NTF-004, WEB-NTF-004]).
+
+The cookies for the login are set by the cloud ([LINK: WEB-ACC-001, WEB-ACC-001]).
+<<<
 COMMENT: Phones and computers are shared, lent and sold.
 RELATIONS:
 - TYPE: Parent
@@ -822,9 +1143,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-PLT-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Loading time
-STATEMENT: On a phone with a 4G connection, the login page shall be ready to use within 3 seconds, and the state of a tablet shall be visible within 5 seconds after the web app is opened by a logged-in user.
+STATEMENT: >>>
+On a phone with a 4G connection:
+
+- the login page shall be ready to use within 3 seconds;
+- a user who is already logged in shall see the state of a tablet within 5 seconds after opening the web app.
+<<<
 COMMENT: Later: measure both times on a real Android phone once the web app runs.
 RELATIONS:
 - TYPE: Parent
@@ -841,12 +1167,16 @@ STATEMENT: How the web app is developed and tested without a real cloud or table
 
 [REQUIREMENT]
 UID: WEB-BLD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: PROTO.3 mock cloud
 STATEMENT: >>>
-The repository shall have a mock cloud that speaks PROTO.3 from the same schema files ([LINK: WEB-CON-002, WEB-CON-002]), with sample users: no tablet, one tablet, several tablets, a GUEST, an offline tablet, a locked tablet and an alarm. For the tablet's pages it shall use the front end's mock core ([LINK: FRONT-BLD-001, FRONT-BLD-001]). One command shall start the web app against it. It shall also be able to run inside the browser, for the preview of [LINK: WEB-BLD-004, WEB-BLD-004].
+The repository shall have a mock cloud: a small stand-in for the real cloud, so that a developer can work on the web app without a cloud or a tablet.
 
-The mock cloud shall keep changes only in memory; each start shall begin with the same sample data.
+- **Same messages:** it shall speak PROTO.3, from the same schema files as the web app ([LINK: WEB-CON-002, WEB-CON-002]).
+- **Sample users:** no tablet, one tablet, several tablets, a GUEST, an offline tablet, a Locked tablet, a tablet with too old software ([LINK: WEB-CTL-005, WEB-CTL-005]) and an alarm.
+- **The tablet's pages:** it shall use the front end's mock core for them ([LINK: FRONT-BLD-001, FRONT-BLD-001]).
+- **Easy to start:** one command shall start the web app with it. It shall also run inside the browser, for the preview ([LINK: WEB-BLD-004, WEB-BLD-004]).
+- **Nothing is saved:** each start shall begin with the same sample data.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -854,9 +1184,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-BLD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Fixed versions of the schemas and the package
-STATEMENT: The web app shall use a fixed release tag of the PROTO.3 schemas from house-control-proto and of the front end's package from house-control-front. Moving to another tag shall be a change of its own.
+STATEMENT: >>>
+The web app shall use a fixed release version (Git tag) of:
+
+- the PROTO.3 schemas, from house-control-proto;
+- the front end's package, from house-control-front.
+
+So a new version there changes nothing in the web app by itself. Moving to another version shall be a separate change.
+<<<
 COMMENT: As FRONT-BLD-002. Today the package comes from npm as tablet-front.
 RELATIONS:
 - TYPE: Parent
@@ -864,14 +1201,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-BLD-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Checks before merging
 STATEMENT: >>>
-Changes to the web app shall reach the main branch only through pull requests, by the rules of [LINK: FRONT-BLD-004, FRONT-BLD-004]. The checks shall run by themselves on every push:
+Changes to the web app shall reach the main branch only through pull requests, by the rules of [LINK: FRONT-BLD-004, FRONT-BLD-004].
+
+**The checks** shall run by themselves on every push:
 
 - type check, lint and build;
-- unit tests of the logic: the connection module, the state store and the token renewal;
-- browser tests against the mock cloud ([LINK: WEB-BLD-001, WEB-BLD-001]), in Chromium, which tap through the main flows: sign up, log in, add a tablet, invite a person, switch a device, disarm, an alarm and a lost connection.
+- the automatic tests of the web app. The browser tests shall use the mock cloud ([LINK: WEB-BLD-001, WEB-BLD-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -879,10 +1217,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-BLD-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Preview for each pull request
 STATEMENT: >>>
-For each pull request that changes the web app, the checks shall build it with the mock cloud running inside the browser ([LINK: WEB-BLD-001, WEB-BLD-001]) and publish it to a preview site. The pull request shall show the preview link.
+For each pull request that changes the web app, the checks shall publish a preview: the web app from this pull request, with the mock cloud running inside the browser ([LINK: WEB-BLD-001, WEB-BLD-001]).
+
+The pull request shall show the link to it, so that the change can be looked at without running anything on one's own computer.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -890,9 +1230,11 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-BLD-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Version
-STATEMENT: Each build of the web app shall have a version number, shown on its About page together with the version of the front end's package.
+STATEMENT: >>>
+Each build of the web app shall have a version number. The About page shall show it, together with the version of the front end's package.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-005
