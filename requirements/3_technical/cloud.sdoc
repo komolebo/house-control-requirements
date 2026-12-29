@@ -1188,6 +1188,7 @@ STATEMENT: >>>
 When a user turns the weather on, the cloud shall suggest a city from the tablet's internet address ([LINK: PROTO-CLD-015, PROTO-CLD-015]).
 
 - The cloud shall keep its own copy of a location database: a list that says which internet addresses belong to which city. It shall find the city in this copy, so the address is not sent to any other service.
+- It shall download a new copy of the location database every month, because addresses move between cities.
 - It shall use the address only for this and not store it.
 <<<
 COMMENT: Candidates: MaxMind GeoLite2, DB-IP Lite.
