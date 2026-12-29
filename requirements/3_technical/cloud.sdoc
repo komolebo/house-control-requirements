@@ -1095,18 +1095,22 @@ The cloud's part of tablet settings ([LINK: SYS-SET, SYS-SET]) and the weather (
 
 [REQUIREMENT]
 UID: CLOUD-SET-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Backup storage
 STATEMENT: >>>
-- The cloud accepts backups only from a linked tablet and stores them encrypted at rest, with the key kept outside the database.
-- The file storage keeps every file in at least two zones (the provider's replication).
-- A backup from an empty or newly set-up tablet is not stored if earlier backups of the tablet exist.
-- A backup larger than 50 MB is refused.
-- The newest backup of each of the last 7 days is kept, plus the latest one.
-- When the tablet becomes Unlinked, its backups are deleted at once; a restore moves them to the new tablet instead ([LINK: CLOUD-SET-002, CLOUD-SET-002]).
+**Accepting:** the cloud shall take backups only from a Linked tablet. It shall refuse a backup that:
+
+- is larger than 50 MB;
+- or comes from an empty or newly set-up tablet, when the tablet already has backups.
+
+**Storing:** backups shall be encrypted, and the key shall not be kept in the database. The file storage shall keep every file in at least two data centers.
+
+**Keeping:** the cloud shall keep one backup, the newest, for each of the last 7 days that have a backup. Days without a backup do not count, so the backups of a tablet that is switched off are not deleted.
+
+**Deleting:** when the tablet becomes Unlinked, the cloud shall delete its backups at once. When the home moves to another tablet, the backups move with it ([LINK: CLOUD-SET-002, CLOUD-SET-002]).
 <<<
 COMMENT: >>>
-Two copies, since database backups (CLOUD-PLT-008) do not cover these files. Empty backups are not stored, so they cannot push out good ones. One backup per day is enough, since the tablet also backs up after each change (CORE-CLD-008); 50 MB is a guard (config only, expected under 1 MB).
+Two data centers, because the database backups (CLOUD-PLT-008) do not cover these files. An empty backup could push out the good ones. 50 MB is only a guard: a backup is expected to be under 1 MB.
 Later: end-to-end encryption.
 <<<
 RELATIONS:
@@ -1115,37 +1119,78 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-SET-002
-STATUS: Draft
-TITLE: Restore
+STATUS: Approved
+TITLE: Restore on another tablet
 STATEMENT: >>>
-When an OWNER enters a new tablet's link code, confirms with their password or a new Google login ([LINK: PROTO-WEB-012, PROTO-WEB-012]) and picks a backup ([LINK: SYS-SET-009, SYS-SET-009]), the cloud shall:
+**Before the restore** ([LINK: SYS-SET-009, SYS-SET-009]), the cloud shall check that:
 
-1. offer only backups of tablets where the user is OWNER, or former OWNER if the tablet is Locked;
-2. move that home's memberships and backups to the new tablet's SN;
-3. unlink the old tablet's SN and, if it connects again, tell it that the home was moved to another tablet;
-4. send the backup to the new tablet;
+- the user entered a valid link code of the new tablet, and that tablet is Unlinked;
+- the user confirmed with their password or a new Google login ([LINK: PROTO-WEB-012, PROTO-WEB-012]);
+- the backup is of a home where the user is an OWNER, or a former OWNER if its tablet is Locked;
+- the backup does not come from newer software than the new tablet has. Otherwise the user shall be asked to update the new tablet first.
+
+If a check fails, nothing shall change.
+
+**Then the cloud shall:**
+
+1. move the home's members and backups to the new tablet, and make it Linked;
+2. make the old tablet Unlinked. When it connects again, it learns that the home was moved;
+3. make a new recovery code ([LINK: CLOUD-CLD-006, CLOUD-CLD-006]);
+4. send the backup to the new tablet ([LINK: PROTO-CLD-013, PROTO-CLD-013]). If the connection breaks, it shall send it again after the next connect;
 5. notify all users of the home that it was moved to a new tablet.
 
-When the "new" tablet is the home's own Locked tablet, restored by a former OWNER, the cloud shall unlock it ([LINK: CLOUD-CLD-004, CLOUD-CLD-004]) and send the backup; steps 2, 3 and 5 are left out.
-
-Restored memberships, OWNERs included, need no new admin-PIN approval: the new tablet's admin PIN holder approved the restore by showing the link code.
+**Members, also OWNERs,** shall need no new approval at the new tablet.
 <<<
+COMMENT: No new approval, because the local admin of the new tablet already agreed by showing the link code.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-009
 
 [REQUIREMENT]
-UID: CLOUD-SET-003
-STATUS: Draft
-TITLE: Weather
+UID: CLOUD-SET-004
+STATUS: Approved
+TITLE: Restore on the same tablet
 STATEMENT: >>>
-- The cloud fetches the forecast from a weather service once an hour per city in use, and answers linked tablets from that copy.
-- It suggests a city from the tablet's internet address with a location database kept in the cloud; the address is used only for this lookup and not stored.
-- The weather service never gets the tablet's address, and its key stays in the cloud.
-- The weather service gives hourly forecasts by city or coordinates, is licensed for commercial use, and allows one call per city per hour.
-- The location database is a downloadable city-level IP database kept on the cloud server.
+After a reset without the admin PIN, a former OWNER can restore the home's own backup on the same Locked tablet ([LINK: SYS-SET-009, SYS-SET-009]). The checks are the same as in [LINK: CLOUD-SET-002, CLOUD-SET-002], except that the tablet is Locked.
+
+The cloud shall unlock the tablet ([LINK: CLOUD-CLD-007, CLOUD-CLD-007]) and send the backup. Nothing is moved.
 <<<
-COMMENT: Candidates: weather OpenWeatherMap, Open-Meteo commercial plan, MET Norway; location MaxMind GeoLite2, DB-IP Lite.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-009
+- TYPE: Parent
+  VALUE: SYS-SET-011
+
+[REQUIREMENT]
+UID: CLOUD-SET-003
+STATUS: Approved
+TITLE: Weather forecast
+STATEMENT: >>>
+- The cloud shall get the forecast from a weather service once an hour for each city in use. It shall answer Linked tablets from this copy.
+- The weather service shall never get a tablet's internet address. The key for the service shall stay in the cloud.
+
+**The weather service shall:**
+
+- give hourly forecasts by city or coordinates;
+- allow commercial use;
+- allow one request per city per hour.
+<<<
+COMMENT: Candidates: OpenWeatherMap, Open-Meteo commercial plan, MET Norway.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HOM-007
+
+[REQUIREMENT]
+UID: CLOUD-SET-005
+STATUS: Approved
+TITLE: City suggestion
+STATEMENT: >>>
+When a user turns the weather on, the cloud shall suggest a city from the tablet's internet address ([LINK: PROTO-CLD-015, PROTO-CLD-015]).
+
+- The cloud shall keep its own copy of a location database: a list that says which internet addresses belong to which city. It shall find the city in this copy, so the address is not sent to any other service.
+- It shall use the address only for this and not store it.
+<<<
+COMMENT: Candidates: MaxMind GeoLite2, DB-IP Lite.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-HOM-007
