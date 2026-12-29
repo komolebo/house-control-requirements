@@ -1313,7 +1313,7 @@ Later: pop-ups from a phone app, once one exists (CLOUD-NTF-003).
 
 [REQUIREMENT]
 UID: CUS-NTF-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification actions
 STATEMENT: >>>
 A notification may offer actions the user can take straight from it (kinds: [LINK: CUS-NTF-001, CUS-NTF-001]), such as:
