@@ -1509,6 +1509,7 @@ STATEMENT: >>>
 - Each backup shall be deleted after 30 days.
 - Once a month, the service operator shall check that a backup can be restored.
 <<<
+COMMENT: Later: at the very end, consider copying every change to the other data center all the time, so that at most the last 5 minutes are lost instead of up to a day.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-016
