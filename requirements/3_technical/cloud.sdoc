@@ -1318,38 +1318,82 @@ The cloud's part of service operation ([LINK: SYS-ADM, SYS-ADM]): the admin cons
 
 [REQUIREMENT]
 UID: CLOUD-ADM-001
-STATUS: Draft
-TITLE: Admin console
+STATUS: Approved
+TITLE: Access to the admin console
 STATEMENT: >>>
-- A separate web app at its own address, with operator accounts separate from customer accounts and TOTP required.
-- Reachable only from allowed addresses or through a VPN, never from the open internet.
-- Only the fixed actions of [LINK: SYS-ADM-001, SYS-ADM-001], each its own API call; no general data editor and no login as a user.
-- Shows only what those actions need, never home data.
-- Part of the cloud: its requests are described in one OpenAPI file in the cloud repository, not in the protocol files (PROTO.1 to PROTO.5).
+The admin console shall be a separate web app with its own address, only for the service operator.
+
+- **Accounts:** the operator's accounts shall be separate from the users' accounts.
+- **Login:** it shall always need a password and a code from an authenticator app (TOTP).
+- **Where from:** it shall open only from allowed internet addresses or through a VPN, never from everywhere.
+
+Its requests shall be described in one OpenAPI file in the cloud repository. They are not part of PROTO.1 to PROTO.5.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ADM-001
+- TYPE: Parent
+  VALUE: SYS-ADM-006
+
+[REQUIREMENT]
+UID: CLOUD-ADM-005
+STATUS: Approved
+TITLE: What the operator can do
+STATEMENT: >>>
+The admin console shall offer only the actions of [LINK: SYS-ADM-001, SYS-ADM-001]. It shall have no way to edit other data or to log in as a user.
+
+**What it shows:** only what an action needs, such as an account's email or a tablet's link state. It shall never show data of a home.
+
+**Releasing a Locked tablet:** the operator shall confirm how the person proved that the tablet is theirs, with the recovery code or another proof. The cloud shall check the recovery code as in [LINK: CLOUD-CLD-008, CLOUD-CLD-008].
+
+**Blocking an account:** the cloud shall end all its sessions and refuse new logins. Its access to tablets is paused until the operator unblocks it. The tablets keep working at home.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ADM-001
 - TYPE: Parent
   VALUE: SYS-ADM-005
+
+[REQUIREMENT]
+UID: CLOUD-ADM-006
+STATUS: Approved
+TITLE: Copy of personal data
+STATEMENT: >>>
+When a user asks for a copy of their data ([LINK: SYS-ACC-017, SYS-ACC-017]), the operator shall start it in the admin console.
+
+- The cloud shall make the JSON file and send it only to the verified email of the account.
+- The operator shall not see what is in the file.
+<<<
+RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-ADM-006
+  VALUE: SYS-ACC-017
+- TYPE: Parent
+  VALUE: SYS-ADM-005
 
 [REQUIREMENT]
 UID: CLOUD-ADM-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Audit log
-STATEMENT: The cloud shall log every admin action with operator, time, action and account or tablet, in a log that can only be added to and is kept for 2 years.
+STATEMENT: >>>
+The cloud shall record every action in the admin console:
+
+- who did it and when;
+- what was done;
+- on which account or tablet;
+- for a release, which proof was given.
+
+Nobody shall be able to change or delete a record in the admin console. The cloud shall keep each record for 2 years.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ADM-006
 
 [REQUIREMENT]
 UID: CLOUD-ADM-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Service statistics
 STATEMENT: >>>
-A daily job shall count the totals of [LINK: SYS-ADM-002, SYS-ADM-002]; no per-home view.
+Once a day the cloud shall count the totals of [LINK: SYS-ADM-002, SYS-ADM-002]. The admin console shall show only these totals, never the numbers of one home.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1357,10 +1401,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-ADM-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Test environment
-STATEMENT: The test environment shall be a separate deployment with its own database, keys and update server, sharing no credentials with production. The test data tool shall not be part of the production build. A tablet is registered in one environment only: production never accepts a test tablet, and the test environment never accepts a production tablet.
-COMMENT: Verified by config review; the test data API answers "not found" on production.
+STATEMENT: >>>
+The test environment ([LINK: SYS-ADM-004, SYS-ADM-004]) shall be a second, complete copy of the cloud, with its own database, keys and update server.
+
+- **No shared logins:** no password or key shall work in both environments.
+- **Tablets:** a tablet shall be registered in only one of them. The other one shall refuse it.
+- **Test data tool:** it shall not be included in the software of the real cloud (production).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ADM-004
