@@ -150,7 +150,7 @@ STATEMENT: >>>
 - It shall renew the access token before it expires and send it on the open connection ([LINK: PROTO-WEB-004, PROTO-WEB-004]).
 - When the web app is open in several tabs, only one tab at a time shall renew.
 <<<
-COMMENT: A refresh token works once and using an old one ends the session (CLOUD-ACC-004), so two tabs renewing together would log the user out.
+COMMENT: Using an old refresh token ends the session after a short time (CLOUD-ACC-004), so tabs that renew on their own could log the user out.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-009
@@ -205,6 +205,8 @@ STATUS: Draft
 TITLE: Google sign-in
 STATEMENT: >>>
 The web app shall start a Google login by opening the cloud's Google sign-in in the same tab and come back to the page where it started. The cloud talks to Google ([LINK: CLOUD-ACC-012, CLOUD-ACC-012]); the web app shall never receive or store Google's tokens.
+
+When the cloud has deleted an old password during this login, the web app shall say so once, with a button "Set a new password".
 <<<
 COMMENT: The same tab, because phones often block a second window.
 RELATIONS:

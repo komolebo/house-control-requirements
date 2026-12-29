@@ -401,57 +401,25 @@ TITLE: Account
 [TEXT]
 STATEMENT: Registration, login and the user's profile.
 
-[REQUIREMENT]
-UID: CLOUD-ACC-001
-STATUS: Draft
-TITLE: Avatar storage
-STATEMENT: >>>
-- The cloud crops an uploaded picture to a 256x256 square with the "sharp" library, removes its metadata, and stores it in the encrypted file storage ([LINK: CLOUD-SET-001, CLOUD-SET-001]).
-- It serves a picture only to the user and members of the same tablets, and deletes it with the account.
-- Predefined avatars are files of the web app.
-<<<
-COMMENT: Cloudinary is not used: personal data at a third party, deletion and export harder, not needed for small avatars.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-ACC-033
-- TYPE: Parent
-  VALUE: SYS-ACC-015
-
-[REQUIREMENT]
-UID: CLOUD-ACC-002
-STATUS: Draft
-TITLE: Sending email
-STATEMENT: >>>
-The cloud shall send email through a transactional mail service (EU region):
-
-- from its own domain, with SPF, DKIM and DMARC;
-- through the job queue, with retries ([LINK: CLOUD-PLT-006, CLOUD-PLT-006]);
-- HTML with a plain-text copy, from the language templates ([LINK: CLOUD-ACC-013, CLOUD-ACC-013]);
-- addresses that bounce or report spam are no longer sent to.
-<<<
-COMMENT: Candidates: Postmark, Mailgun EU, Amazon SES in an EU region. Gmail is not used for production.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-ACC-031
-- TYPE: Parent
-  VALUE: SYS-ACC-005
-- TYPE: Parent
-  VALUE: SYS-ACC-012
+[[SECTION]]
+TITLE: Login
 
 [REQUIREMENT]
 UID: CLOUD-ACC-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Passwords
 STATEMENT: >>>
-The cloud shall:
+**Storing:** the cloud shall store passwords only as Argon2id hashes, and never write a password to a log.
 
-- hash passwords with Argon2id;
-- refuse passwords shorter than 12 characters or found leaked:
+**Refused passwords:** the cloud shall refuse a password that:
 
-  - checked online with the Have I Been Pwned k-anonymity search: only the first 5 characters of the password's SHA-1 hash are sent;
-  - when that service is unreachable, checked against a local list of the most common leaked passwords;
+- is shorter than 12 characters;
+- or is known to be leaked.
 
-- never write passwords to logs.
+**Leak check:**
+
+- The cloud shall ask the online service "Have I Been Pwned". It shall send only the first 5 characters of the password's SHA-1 hash, so the service never learns the password.
+- When the service cannot be reached, the cloud shall use its own list of the most common leaked passwords.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -463,14 +431,26 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-ACC-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Sessions and tokens
 STATEMENT: >>>
-- Access token: a signed JWT valid for 15 minutes, not stored.
-- Refresh token: random, stored only as a hash with its session, replaced on each use; using an old one ends the session.
-- The web app keeps the refresh token only in an HttpOnly, Secure cookie, never in browser storage.
-- A session ends after 30 days without use or 90 days after login (service operator settings).
-- Logout, a password change or reset end sessions by deleting them on the server.
+**Access token:** a signed JWT, valid for 15 minutes. The cloud shall not store it.
+
+**Refresh token:** a random value that the web app uses to get a new access token.
+
+- The cloud shall store it only as a hash, together with its login session.
+- Each use shall give a new one. The old one shall still work for 30 seconds, in case the connection dropped and the new one never arrived.
+- When an old one is used after these 30 seconds, the cloud shall end the session, because somebody may have stolen it.
+- In the browser it shall be only in an HttpOnly, Secure cookie, which the web app's code cannot read.
+
+**A login session shall end:**
+
+- after 30 days without use, or 90 days after the login. The service operator can change both numbers;
+- when the user logs out;
+- when the user changes the password: all other sessions end;
+- when the user resets the password: all sessions end.
+
+The cloud shall end a session by deleting it on the server.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -484,33 +464,90 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-ACC-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Attempt limits
-STATEMENT: The cloud shall count failed logins per account, separately for known devices (by a device cookie) and others, and delay attempts after the 10th, growing to 15 minutes. The same shall apply to reset requests and verification codes.
+STATEMENT: >>>
+**Failed logins:** the cloud shall count them for each account.
+
+- The first 10 shall have no delay. After that, each further attempt shall wait longer, up to 15 minutes.
+- Known devices shall be counted separately from all others, so an attacker cannot slow down the real user. A device is known by its device cookie ([LINK: CLOUD-ACC-009, CLOUD-ACC-009]).
+
+**Password resets and verification codes:** the same limits shall apply.
+
+**Confirming with the password** ([LINK: PROTO-WEB-012, PROTO-WEB-012]): after 5 wrong passwords in a row, the cloud shall end that login session.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-010
 
 [REQUIREMENT]
+UID: CLOUD-ACC-012
+STATUS: Approved
+TITLE: Google sign-in
+STATEMENT: >>>
+**Login:** the cloud shall use the OpenID Connect authorization code flow with PKCE, and check the ID token from Google.
+
+**Linking:** when Google says that the email is verified, and an account with this email exists, the cloud shall link the Google login to that account.
+
+**If that account never verified its email,** somebody else may have made it. The cloud shall:
+
+1. delete the account's password and sessions first;
+2. link the Google login;
+3. tell the user, in the web app and by email, that the old password no longer works and that they can set a new one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-036
+
+[REQUIREMENT]
 UID: CLOUD-ACC-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Second login step
-STATEMENT: The cloud shall check TOTP codes (RFC 6238, 30 seconds, one step of clock drift allowed), accept each code once, and store the secret encrypted.
+STATEMENT: >>>
+**Optional:** the cloud shall ask for the second login step only when the user has turned it on ([LINK: CUS-ACC-017, CUS-ACC-017]).
+
+**Checking the code** from the user's authenticator app (TOTP, RFC 6238):
+
+- A code shall be valid for 30 seconds. The code just before and just after it shall also be accepted, in case the phone's clock is a little wrong.
+- Each code shall work only once.
+
+**Storing:** the cloud shall store the secret that the codes are made from only encrypted.
+<<<
 COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-011
 
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Contacts and messages
+
+[REQUIREMENT]
+UID: CLOUD-ACC-008
+STATUS: Approved
+TITLE: Contacts
+STATEMENT: >>>
+- **Same form:** the cloud shall store email addresses in lower case and phone numbers in the international E.164 form, such as +380501234567.
+- **Unique:** a verified email address or phone number shall belong to only one account.
+- **Only verified ones shall be used:** the email for login and password reset, the phone for login and SMS.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-028
+- TYPE: Parent
+  VALUE: SYS-ACC-029
+
 [REQUIREMENT]
 UID: CLOUD-ACC-007
-STATUS: Draft
+STATUS: Approved
 TITLE: One-time links and codes
 STATEMENT: >>>
-Every reset link, email verification link and SMS code shall be random, stored only as a hash and work once:
+Every reset link, email verification link and SMS code shall be random, stored only as a hash, and work only once.
 
-- reset link, sent only by email: 1 hour; the answer is the same whether or not the account exists;
-- email verification link: 24 hours; a new one cancels the older ones;
-- SMS code: 10 minutes.
+- **Password reset link:** valid for 1 hour, sent only by email. The cloud shall give the same answer whether or not the account exists.
+- **Email verification link:** valid for 24 hours. A new link shall cancel the older ones.
+- **SMS code** for a phone number: 6 digits, valid for 10 minutes. A new code shall cancel the older ones.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -525,35 +562,107 @@ RELATIONS:
   VALUE: SYS-ACC-032
 
 [REQUIREMENT]
-UID: CLOUD-ACC-008
-STATUS: Draft
-TITLE: Contacts
-STATEMENT: The cloud shall store emails in lower case and phone numbers in E.164 form, keep each verified one unique, and use only verified ones: the email for login and password reset, the phone for login and SMS.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-ACC-028
-- TYPE: Parent
-  VALUE: SYS-ACC-029
-
-[REQUIREMENT]
-UID: CLOUD-ACC-009
-STATUS: Draft
-TITLE: Security messages
+UID: CLOUD-ACC-002
+STATUS: Approved
+TITLE: Sending email
 STATEMENT: >>>
-The cloud shall send the messages of [LINK: SYS-ACC-012, SYS-ACC-012] when the event happens; a "new device" is a login without a known device cookie. A device cookie is a random ID given to the browser at login and kept for 1 year.
+The cloud shall send email through a transactional mail service with servers in the EU.
+
+- **Sender:** the emails shall come from the cloud's own domain, protected with SPF, DKIM and DMARC, so that they don't land in spam and nobody can fake them.
+- **Retries:** a failed email shall be sent again by the job queue ([LINK: CLOUD-PLT-006, CLOUD-PLT-006]).
+- **Format:** HTML with a plain-text copy, from the language templates ([LINK: CLOUD-ACC-013, CLOUD-ACC-013]).
+- **Bad addresses:** when an address does not exist or its user reports spam, the cloud shall stop sending to it.
 <<<
+COMMENT: Candidates: Postmark, Mailgun EU, Amazon SES in an EU region. Gmail is not used for production.
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-031
+- TYPE: Parent
+  VALUE: SYS-ACC-005
 - TYPE: Parent
   VALUE: SYS-ACC-012
 
 [REQUIREMENT]
+UID: CLOUD-ACC-009
+STATUS: Approved
+TITLE: Security messages
+STATEMENT: >>>
+**What is sent:** the cloud shall send the security messages of [LINK: SYS-ACC-012, SYS-ACC-012] as soon as the event happens. It shall also send an email when it ends a session after 5 wrong passwords ([LINK: SYS-ACC-010, SYS-ACC-010]).
+
+**New device:** a login is from a new device when the browser has no device cookie that the cloud knows for this account. The device cookie is a random ID that the browser gets at login and keeps for 1 year.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-012
+- TYPE: Parent
+  VALUE: SYS-ACC-010
+
+[REQUIREMENT]
+UID: CLOUD-ACC-013
+STATUS: Approved
+TITLE: Message languages
+STATEMENT: >>>
+- The cloud shall keep the text of each email, SMS and pop-up as a template in every language ([LINK: SYS-ACC-037, SYS-ACC-037]).
+- It shall use the language of the user's account. If a text is missing in that language, it shall use English.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-037
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Profile and personal data
+
+[REQUIREMENT]
+UID: CLOUD-ACC-001
+STATUS: Approved
+TITLE: Avatar storage
+STATEMENT: >>>
+**Upload:** the cloud shall accept a JPEG or PNG picture of at most 5 MB ([LINK: SYS-ACC-033, SYS-ACC-033]). It shall:
+
+- crop it to a square of 256x256 pixels with the "sharp" library;
+- remove its location and other metadata;
+- store it in the encrypted file storage ([LINK: CLOUD-SET-001, CLOUD-SET-001]).
+
+**Who can see it:** only the user, and members of the same tablets.
+
+**Deleting:** the cloud shall delete the picture together with the account.
+
+**Ready-made avatars** are files of the web app, not of the cloud's storage.
+<<<
+COMMENT: Cloudinary is not used: personal data at a third party, deletion and export harder, not needed for small avatars.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-033
+- TYPE: Parent
+  VALUE: SYS-ACC-015
+
+[REQUIREMENT]
+UID: CLOUD-ACC-011
+STATUS: Approved
+TITLE: Consent record
+STATEMENT: >>>
+- The cloud shall store which version of the terms and the privacy policy each user accepted, and when.
+- When a new version is published, the cloud shall have the web app ask the user again.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-018
+
+[REQUIREMENT]
 UID: CLOUD-ACC-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Account deletion
 STATEMENT: >>>
-- A deletion request needs the password or a new Google login, and freezes the account.
-- A daily job deletes accounts frozen for 30 days: the data of [LINK: SYS-ACC-015, SYS-ACC-015], then tablets whose last OWNER it was are unlinked and their backups deleted ([LINK: CLOUD-OWN-006, CLOUD-OWN-006], [LINK: CLOUD-SET-001, CLOUD-SET-001]).
-- Backups of the cloud database ([LINK: CLOUD-PLT-001, CLOUD-PLT-001]) are deleted after 30 days, so a deleted account is gone from them within 30 days ([LINK: CLOUD-PLT-008, CLOUD-PLT-008]).
+**Asking:** the user shall confirm the deletion with the password or a new Google login ([LINK: PROTO-WEB-012, PROTO-WEB-012]). The cloud shall then freeze the account for 30 days. This is the same for the last OWNER of a tablet; until the account is deleted, the tablet stays linked.
+
+**Deleting:** a daily job shall delete each account that has been frozen for 30 days:
+
+1. It deletes the user's data ([LINK: SYS-ACC-015, SYS-ACC-015]).
+2. If the user was the last OWNER of a tablet, it unlinks the tablet ([LINK: CLOUD-OWN-006, CLOUD-OWN-006]) and deletes the tablet's backups ([LINK: CLOUD-SET-001, CLOUD-SET-001]).
+
+**Database backups:** the deleted account shall be gone from them after 30 more days, because each one is deleted after 30 days ([LINK: CLOUD-PLT-008, CLOUD-PLT-008]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -565,32 +674,7 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-016
 
-[REQUIREMENT]
-UID: CLOUD-ACC-011
-STATUS: Draft
-TITLE: Consent record
-STATEMENT: The cloud shall store the version and time of the terms and privacy policy each user accepted, and make the web app ask again after a new version.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-ACC-018
-
-[REQUIREMENT]
-UID: CLOUD-ACC-012
-STATUS: Draft
-TITLE: Google sign-in
-STATEMENT: The cloud shall use the OpenID Connect authorization code flow with PKCE, check the ID token, and link a Google login to the account with the same email. If that account never verified the email, the cloud shall first delete its password and sessions.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-ACC-036
-
-[REQUIREMENT]
-UID: CLOUD-ACC-013
-STATUS: Draft
-TITLE: Message languages
-STATEMENT: The cloud shall keep each email, SMS and pop-up text as a template per language and use the account language, falling back to English.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-ACC-037
+[[/SECTION]]
 
 [[/SECTION]]
 
