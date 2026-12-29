@@ -142,12 +142,18 @@ While one of the user's tablets has an active alarm, the web app shall show the 
 
 **Who sees it:** every user of that home, whatever their role and permissions.
 
-**Who can end it:** the buttons "Silence" and "Acknowledge" shall be shown only to users who have both:
+**Closing the page:** the user may close it and use the other pages. This shall not end the alarm:
+
+- A red bar with the name of the home shall stay on top of every page until the alarm ends.
+- A click on the bar shall open the alarm page again.
+- When the alarm gets a new cause, or another alarm starts, the alarm page shall open again by itself.
+
+**Who can end the alarm:** the buttons "Silence" and "Acknowledge" shall be shown only to users who have both:
 
 - the home security permission ([LINK: SYS-OWN-014, SYS-OWN-014]);
 - the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]).
 <<<
-COMMENT: A leak or a fire concerns everyone in the home, also a child who may not control the alarm.
+COMMENT: A leak or a fire concerns everyone in the home, also a child who may not control the alarm. They can close the page, because they cannot end the alarm and would have no way to use the web app until someone else does.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-003

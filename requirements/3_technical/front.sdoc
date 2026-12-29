@@ -148,9 +148,12 @@ UID: FRONT-HOM-002
 STATUS: Draft
 TITLE: Alarm page
 STATEMENT: >>>
-While the state has an active alarm, the front end shall show the alarm page over every other page and dialog. It shall close only when core reports the alarm ended ([LINK: SYS-HOM-006, SYS-HOM-006]).
+**On the tablet:** while the state has an active alarm, the front end shall show the alarm page over every other page and dialog. It shall close only when core reports that the alarm has ended ([LINK: SYS-HOM-006, SYS-HOM-006]).
 
-The alarm page shall also be part of the package for the web app ([LINK: FRONT-CTL-002, FRONT-CTL-002]), so that the web app can show it over all of its own pages. In the web app it shall name the tablet that has the alarm.
+**In the web app:** the alarm page shall also be part of the package for the web app ([LINK: FRONT-CTL-002, FRONT-CTL-002]), so that the web app can show it over all of its own pages. There, the page shall:
+
+- name the tablet that has the alarm;
+- have a button to close it, because the web app then shows a red bar instead ([LINK: WEB-CON-007, WEB-CON-007]).
 <<<
 RELATIONS:
 - TYPE: Parent
