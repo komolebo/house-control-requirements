@@ -177,13 +177,19 @@ Sign-up, login, sessions and the account pages. The rules are checked by the clo
 
 [REQUIREMENT]
 UID: WEB-ACC-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Tokens in the browser
 STATEMENT: >>>
-- The web app shall keep the access token only in memory, never in browser storage. The refresh token is in a cookie that the web app's code cannot read ([LINK: CLOUD-ACC-004, CLOUD-ACC-004]).
-- After a reload, the web app shall get a new access token with the cookie, so the user stays logged in.
-- It shall renew the access token before it expires and send it on the open connection ([LINK: PROTO-WEB-004, PROTO-WEB-004]).
-- When the web app is open in several tabs, only one tab at a time shall renew.
+**Access token:** the web app shall keep it only in memory, never in the browser's storage.
+
+**Refresh token:** it is in a cookie that the web app's code cannot read ([LINK: CLOUD-ACC-004, CLOUD-ACC-004]).
+
+**Renewing the access token:** the web app shall get a new one with the cookie:
+
+- after a page reload, so that the user stays logged in;
+- before the old one expires. It shall then also send the new one on the open connection ([LINK: PROTO-WEB-004, PROTO-WEB-004]).
+
+**Several open tabs:** only one tab at a time shall renew.
 <<<
 COMMENT: Using an old refresh token ends the session after a short time (CLOUD-ACC-004), so tabs that renew on their own could log the user out.
 RELATIONS:
@@ -194,13 +200,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-002
-STATUS: Draft
+STATUS: Approved
 TITLE: End of a session
 STATEMENT: >>>
-When the user logs out, or the cloud says that the session has ended ([LINK: PROTO-WEB-004, PROTO-WEB-004]), the web app shall, in every open tab:
+**When a login session ends,** the web app shall, in every open tab, delete the state, the account data and the access token from memory. Then it shall show the login page:
 
-- clear the state, the account data and the access token from memory;
-- show the login page with the reason, for example "Your password was changed".
+- **The user logged out:** without any message.
+- **The cloud ended the session** ([LINK: PROTO-WEB-004, PROTO-WEB-004]): with the reason. For example, the user changed the password on the phone, so the computer shows "Your password was changed. Please log in again."
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -210,9 +216,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Pages that need a login
-STATEMENT: Only the login, sign-up, password reset, email link and legal pages shall open without a login. A user who opens any other page without a session shall get the login page and, after login, the page they asked for. The web app shall go only to its own pages this way, never to another website.
+STATEMENT: >>>
+**Without a login,** only these pages shall open: login, sign-up, password reset, links from emails, and the legal pages.
+
+**Any other page:** a user who is not logged in shall first get the login page. After the login, the web app shall open the page they asked for.
+
+It shall open only its own pages this way, never another website.
+<<<
 COMMENT: A login page that forwards to any address is a known way to send people to fake sites.
 RELATIONS:
 - TYPE: Parent
@@ -220,13 +232,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-004
-STATUS: Draft
-TITLE: Sign-up and terms
+STATUS: Approved
+TITLE: Sign-up page
 STATEMENT: >>>
-- The sign-up page shall say while typing whether the password is long enough ([LINK: SYS-ACC-002, SYS-ACC-002]); the cloud checks the rest and its answer is shown at the field.
-- Password fields shall allow pasting and password managers, and have a button to show the password.
-- The user shall accept the terms and privacy policy by their own action; the box is never ticked in advance.
-- When the cloud asks for consent to a new version ([LINK: CLOUD-ACC-011, CLOUD-ACC-011]), the web app shall show it before any other page, except the alarm page ([LINK: WEB-CON-007, WEB-CON-007]): an active alarm comes first and can be handled before the new terms are accepted.
+- **Password length:** the page shall say while the user types whether the password is long enough ([LINK: SYS-ACC-002, SYS-ACC-002]).
+- **Leaked password:** when the user sends the form, the cloud checks that the password is not known to be leaked ([LINK: CLOUD-ACC-003, CLOUD-ACC-003]). If it is, the page shall say so next to the password field.
+- **Password fields** shall allow pasting and password managers, and have a button to show the password.
+- **Terms and privacy policy:** the user shall tick the box themselves. It shall never be ticked in advance.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -235,13 +247,28 @@ RELATIONS:
   VALUE: SYS-ACC-018
 
 [REQUIREMENT]
+UID: WEB-ACC-012
+STATUS: Approved
+TITLE: New version of the terms
+STATEMENT: >>>
+When the cloud asks for consent to a new version of the terms or the privacy policy ([LINK: CLOUD-ACC-011, CLOUD-ACC-011]), the web app shall show it before any other page.
+
+**Only the alarm page comes first** ([LINK: WEB-CON-007, WEB-CON-007]): the user can handle an active alarm before accepting the new version.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-018
+
+[REQUIREMENT]
 UID: WEB-ACC-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Google sign-in
 STATEMENT: >>>
-The web app shall start a Google login by opening the cloud's Google sign-in in the same tab and come back to the page where it started. The cloud talks to Google ([LINK: CLOUD-ACC-012, CLOUD-ACC-012]); the web app shall never receive or store Google's tokens.
+**Login:** the web app shall open the cloud's Google sign-in in the same tab, and then come back to the page where the user started.
 
-When the cloud has deleted an old password during this login, the web app shall say so once, with a button "Set a new password".
+**Google's tokens:** only the cloud talks to Google ([LINK: CLOUD-ACC-012, CLOUD-ACC-012]). The web app shall never receive or store Google's tokens.
+
+**Old password no longer works:** when an account never verified its email, the cloud deletes its password at the first Google login, because somebody else may have made that account ([LINK: CLOUD-ACC-012, CLOUD-ACC-012]). The web app shall then say once that the old password no longer works, with a button "Set a new password".
 <<<
 COMMENT: The same tab, because phones often block a second window.
 RELATIONS:
@@ -250,16 +277,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Links from emails
 STATEMENT: >>>
-For a link from an email (verify the address, reset the password, open an invite), the web app shall:
+**When** the user opens a link from an email to verify the address, reset the password or see an invite, the web app shall:
 
 1. take the token from the link and remove it from the address bar at once;
 2. show what the link does, with a button;
-3. send the token in the request body only when the user presses the button ([LINK: PROTO-WEB-002, PROTO-WEB-002]).
+3. send the token only when the user clicks the button, in the request body ([LINK: PROTO-WEB-002, PROTO-WEB-002]).
 
-For a link that is used or expired, it shall say so and, for a verification or reset link, offer to send a new one.
+**A link that is used or expired:** the web app shall say so. For a verification or reset link, it shall offer to send a new one.
 <<<
 COMMENT: Some mail programs open every link in advance to check it; without the button they would use up a link that works once.
 RELATIONS:
@@ -272,12 +299,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Fresh confirmation
 STATEMENT: >>>
-All pages shall use the same dialog to ask the user to confirm who they are. When a request is answered with confirm.required ([LINK: PROTO-WEB-012, PROTO-WEB-012]), the web app shall show the dialog, ask for the password or a new Google login, and then send the same request again. If the user cancels, nothing is sent. The password shall be forgotten as soon as it is sent.
+Some actions are so sensitive that a logged-in user shall first confirm again who they are, for example deleting the account ([LINK: PROTO-WEB-012, PROTO-WEB-012]).
+
+**When:** the cloud answers a request with confirm.required. The web app shall then show a dialog that asks for the password or a new Google login. It shall be the same dialog on all pages.
+
+- **With the password:** the web app shall send it, forget it at once, and then send the first request again.
+- **With a new Google login:** the user leaves the page for a moment. After coming back to the same page, they repeat the action themselves; the confirmation is then still valid.
+- **Cancel:** the web app shall send nothing.
 <<<
-COMMENT: Sending again is safe here: the cloud refused the first request and did nothing.
+COMMENT: Sending again is safe here: the cloud refused the first request and did nothing. After a Google login the first request is gone, because the page was closed; storing it is not safe, as it may hold a new password.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-004
@@ -286,10 +319,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Waiting after wrong attempts
 STATEMENT: >>>
-When the cloud delays the next try after wrong passwords or codes ([LINK: CLOUD-ACC-005, CLOUD-ACC-005]), the web app shall show the time left and keep the button disabled until then. The password reset shall stay available.
+When the cloud delays the next try after wrong passwords or codes ([LINK: CLOUD-ACC-005, CLOUD-ACC-005]), the web app shall:
+
+- show the time left;
+- keep the button disabled until then;
+- still let the user reset the password.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -297,9 +334,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Second login step
-STATEMENT: To turn on the second login step, the web app shall show the secret as a QR code and as text, and turn the step on only after a correct code. The QR code shall be drawn in the browser; the secret shall never be sent to another service.
+STATEMENT: >>>
+**Turning it on:**
+
+1. The web app shows the secret as a QR code and as text.
+2. The user adds it to their authenticator app and types the code from there.
+3. Only when the code is correct is the second step on.
+
+The web app shall draw the QR code itself, in the browser. It shall never send the secret to another service.
+<<<
 COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
@@ -307,10 +352,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Picture upload
 STATEMENT: >>>
-Before uploading a picture, the web app shall check its type and size ([LINK: SYS-ACC-033, SYS-ACC-033]) and let the user choose the square part to keep, with a preview. The predefined avatars shall be files of the web app ([LINK: CLOUD-ACC-001, CLOUD-ACC-001]).
+**Before the upload,** the web app shall:
+
+- check the type and size of the picture ([LINK: SYS-ACC-033, SYS-ACC-033]);
+- let the user choose the square part to keep, with a preview.
+
+**Ready-made avatars** shall be files of the web app ([LINK: CLOUD-ACC-001, CLOUD-ACC-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -318,10 +368,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-ACC-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Frozen account
 STATEMENT: >>>
-While the account waits for deletion ([LINK: SYS-ACC-014, SYS-ACC-014]), the web app shall show only one page after login: the date of the deletion, a button to cancel it and a button to log out.
+After the user asks to delete the account, it is frozen for 30 days ([LINK: SYS-ACC-014, SYS-ACC-014]). The user can still log in, but the web app shall then show only one page. It shall have:
+
+- the date of the deletion;
+- a button to cancel the deletion;
+- a button to log out.
 <<<
 RELATIONS:
 - TYPE: Parent
