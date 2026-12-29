@@ -689,10 +689,25 @@ The cloud's part of sharing and ownership ([LINK: SYS-OWN, SYS-OWN], [LINK: SYS-
 
 [REQUIREMENT]
 UID: CLOUD-OWN-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Membership store
 STATEMENT: >>>
-The cloud shall keep, per tablet, each member's account ID, name in this home if any ([LINK: SYS-OWN-020, SYS-OWN-020]), role, permissions, expiry (GUESTs) and state (active or suspended), with a version number raised on every change.
+The cloud shall keep the list of members of each tablet. **For each member:**
+
+- account ID;
+- name in this home, if there is one ([LINK: SYS-OWN-020, SYS-OWN-020]);
+- role and permissions;
+- for a GUEST, the end of access;
+- state: active, suspended (the tablet is locked), or ended (a GUEST whose access is over).
+
+The list shall have a version number, which the cloud raises with every change.
+
+**People without an account** are not in this list:
+
+- A local user is kept only on the tablet ([LINK: SYS-OWN-019, SYS-OWN-019]).
+- An invited person is added only after they create an account and accept the invite ([LINK: CLOUD-OWN-008, CLOUD-OWN-008]).
+
+**When a person stops being a member** of the tablet, the cloud shall delete them from this list, with their name in this home. Their account stays.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -706,9 +721,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-OWN-002
-STATUS: Draft
-TITLE: Sync to the tablet
-STATEMENT: The cloud shall send every membership change to the tablet as a message that must not be lost, with the new version number, and send the full list after a connect when the tablet's version differs.
+STATUS: Approved
+TITLE: Keeping the tablet's copy up to date
+STATEMENT: >>>
+The tablet keeps its own copy of the list of members, so that it knows its users also without internet ([LINK: SYS-ACC-023, SYS-ACC-023]). The cloud shall keep this copy up to date:
+
+- **After every change,** the cloud shall send the change to the tablet, with the new version number of the list.
+- **If the tablet is offline,** the cloud shall keep the change and send it when the tablet connects again.
+- **If the tablet's version number is still different after it connects,** the cloud shall send the whole list ([LINK: PROTO-CLD-009, PROTO-CLD-009]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-023
@@ -718,22 +739,40 @@ RELATIONS:
   VALUE: SYS-IFC-007
 
 [REQUIREMENT]
-UID: CLOUD-OWN-003
-STATUS: Draft
-TITLE: Invites
+UID: CLOUD-OWN-007
+STATUS: Approved
+TITLE: Who may see and change members
 STATEMENT: >>>
-- An invite is a random link sent by email, stored only as a hash, valid for 7 days and once.
-- If the email belongs to an account, the invite also appears in that account's web app (Accept, Decline); an account created later with that email sees it too.
-- The OWNER gets the same answer whether or not the email has an account.
-- Any OWNER can see and cancel pending invites.
-- An invite may name a local user it replaces ([LINK: SYS-OWN-019, SYS-OWN-019]).
-- When the invited person accepts, in the web app or through the link:
+The cloud shall check every request about members ([LINK: PROTO-WEB-010, PROTO-WEB-010]):
 
-  1. the cloud notifies the tablet's OWNERs;
-  2. a MEMBER or GUEST: the cloud adds them at once, sends the change to the tablet ([LINK: CLOUD-OWN-002, CLOUD-OWN-002]) and notifies them;
-  3. an OWNER: the tablet shows an approval request, the local admin approves it with the admin PIN, the tablet sends the signed approval ([LINK: CLOUD-OWN-004, CLOUD-OWN-004]), and only then the cloud adds the OWNER and notifies them.
+- **Seeing the list:** an OWNER sees everything. A MEMBER sees only names, pictures and roles. A GUEST does not see the list.
+- **Changing:** only an OWNER may invite and remove people, and change roles, permissions, names in this home and the end of a GUEST's access.
+- **Name in this home:** the cloud shall refuse a name that is already shown for another member.
 
-  The approval request waits in the cloud until the tablet is online, then on the tablet until the local admin approves or declines it. A decline cancels the invite, and the OWNERs and the invited person are told.
+Some changes also need a yes at the tablet ([LINK: CLOUD-OWN-004, CLOUD-OWN-004]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-010
+- TYPE: Parent
+  VALUE: SYS-OWN-020
+- TYPE: Parent
+  VALUE: SYS-OWN-021
+
+[REQUIREMENT]
+UID: CLOUD-OWN-003
+STATUS: Approved
+TITLE: Inviting a person
+STATEMENT: >>>
+**Sending:** an invite shall be an email with a random link. The cloud shall store the link only as a hash.
+
+- The link shall work once and be valid for 7 days.
+- If the email belongs to an account, the invite shall also appear in that account's web app, with Accept and Decline. This also works for an account that is created later.
+- The OWNER shall get the same answer whether or not the email has an account.
+
+**What an invite holds:** the role, the permissions and, for a GUEST, the end of access. It may also name a local user whom the new member replaces ([LINK: SYS-OWN-019, SYS-OWN-019]).
+
+**Before it is accepted,** any OWNER shall be able to see it and cancel it.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -741,16 +780,42 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-007
 - TYPE: Parent
-  VALUE: SYS-OWN-008
-- TYPE: Parent
   VALUE: SYS-OWN-019
 
 [REQUIREMENT]
+UID: CLOUD-OWN-008
+STATUS: Approved
+TITLE: Accepting an invite
+STATEMENT: >>>
+**Who may accept:** only a user whose account has the invited email, and who has verified it. For any other account the cloud shall refuse, and the invite shall stay valid.
+
+**A MEMBER or GUEST:** when they accept, the cloud shall at once:
+
+1. add them to the tablet's members;
+2. send the change to the tablet ([LINK: CLOUD-OWN-002, CLOUD-OWN-002]);
+3. notify them and the OWNERs.
+
+**A new OWNER:** when they accept, the cloud shall notify the OWNERs and ask the tablet for approval. It shall add the new OWNER only after a yes there ([LINK: CLOUD-OWN-004, CLOUD-OWN-004]), and then notify them.
+
+- If the tablet is offline, the request shall wait in the cloud until the tablet connects.
+- If the local admin declines, the cloud shall cancel the invite and tell the OWNERs and the invited person.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-006
+- TYPE: Parent
+  VALUE: SYS-OWN-008
+- TYPE: Parent
+  VALUE: SYS-ACC-021
+
+[REQUIREMENT]
 UID: CLOUD-OWN-004
-STATUS: Draft
+STATUS: Approved
 TITLE: OWNER changes need the tablet
 STATEMENT: >>>
-The cloud shall add an OWNER, or remove or change one, only after the tablet sends an approval signed with its identity key ([LINK: CORE-OWN-005, CORE-OWN-005]) and the signature checks out against the stored public key. Leaving by one's own choice is the exception.
+**Adding, removing or changing an OWNER:** the cloud shall do this only after an approval from the tablet ([LINK: PROTO-CLD-010, PROTO-CLD-010]). The approval shall be signed with the tablet's identity key ([LINK: CORE-OWN-005, CORE-OWN-005]). The cloud shall check the signature with the tablet's public key.
+
+**Without approval:** an OWNER may leave the tablet by their own choice.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -762,12 +827,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-OWN-005
-STATUS: Draft
-TITLE: GUEST expiry
+STATUS: Approved
+TITLE: End of a GUEST's access
 STATEMENT: >>>
-- **At a GUEST's end time,** the cloud shall stop their access by its own clock. The tablet ends it by its own clock too ([LINK: CORE-OWN-003, CORE-OWN-003]).
-- **For 30 days after that,** the cloud shall keep the membership as ended, so that an OWNER can set a new end ([LINK: SYS-OWN-013, SYS-OWN-013]).
-- **After 30 days** the cloud shall remove the membership and tell the tablet ([LINK: CLOUD-OWN-002, CLOUD-OWN-002]).
+- **At the end time,** the cloud shall stop the GUEST's access by its own clock. The tablet does the same by its own clock ([LINK: CORE-OWN-003, CORE-OWN-003]).
+- **For 30 days after that,** the cloud shall keep the membership as "ended", so that an OWNER can set a new end ([LINK: SYS-OWN-013, SYS-OWN-013]).
+- **After 30 days,** the cloud shall remove the membership and tell the tablet ([LINK: CLOUD-OWN-002, CLOUD-OWN-002]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -777,15 +842,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-OWN-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Removal and leaving
 STATEMENT: >>>
-- A removed user loses access at once, including their open web apps, and is notified.
-- A MEMBER or GUEST removed at the tablet ([LINK: SYS-OWN-009, SYS-OWN-009]) is removed in the cloud as soon as the tablet reports it.
-- The cloud unlinks the tablet, removes all memberships and notifies the former users:
+**A removed user** shall lose access at once, also in web apps that are open, and get a notification.
 
-  - right away, when the last OWNER leaves the tablet ("Leave" in the web app, after the warning and the password of [LINK: SYS-ACC-034, SYS-ACC-034]);
-  - when the last OWNER's account deletion becomes final, after the 30 frozen days ([LINK: CLOUD-ACC-010, CLOUD-ACC-010]); until then the tablet stays linked.
+**Removed at the tablet** ([LINK: SYS-OWN-009, SYS-OWN-009]): the cloud shall remove the MEMBER or GUEST as soon as the tablet reports it.
+
+**When the last OWNER is gone,** the cloud shall unlink the tablet, remove all memberships and notify the former users ([LINK: SYS-ACC-034, SYS-ACC-034]):
+
+- at once, when the last OWNER leaves the tablet;
+- after 30 days, when the last OWNER deletes their account ([LINK: CLOUD-ACC-010, CLOUD-ACC-010]).
 <<<
 RELATIONS:
 - TYPE: Parent

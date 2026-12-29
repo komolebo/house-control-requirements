@@ -2664,13 +2664,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-006
-STATUS: Approved
+STATUS: Draft
 TITLE: Invite by email
 STATEMENT: >>>
 An invite shall be sent by email with a link. Access starts only when the invited person accepts.
 
 - A person with an account shall also see the invite in the web app, with Accept and Decline.
 - A person without an account shall be able to create one through the link and then accept the invite.
+- Only an account with the invited email shall be able to accept the invite.
 - The OWNER shall see the same "Invite sent" in both cases, so an invite never shows whether an email has an account.
 
 When an invite is accepted, the tablet's OWNERs shall be notified.
