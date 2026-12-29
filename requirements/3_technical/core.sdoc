@@ -474,6 +474,33 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OSN-002
 
+[REQUIREMENT]
+UID: CORE-DVC-017
+STATUS: Approved
+TITLE: Pair a listed sensor again
+STATEMENT: >>>
+**Recognise it:**
+
+- in the search, by its Bluetooth address, so that the tablet can fill in the old answers;
+- after pairing, by its serial number, which decides.
+
+**When the serial number is already in the device list,** core shall:
+
+1. keep the old entry with its ID, name, room, settings and history;
+2. replace the old keys with the new ones;
+3. store the answers that the user changed;
+4. write the stored settings to the sensor, because the reset deleted them;
+5. show the sensor as online and clear its "offline" notification.
+
+**If this pairing fails,** core shall delete only the new keys and keep the old entry as it was. This is the exception to [LINK: CORE-DVC-006, CORE-DVC-006].
+
+It shall not count as one more device for the device limit ([LINK: CORE-DVC-007, CORE-DVC-007]).
+<<<
+COMMENT: A device that was removed from the list is covered by CORE-HST-007: its history continues, but its settings start new.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-DVC-016
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -1758,16 +1785,21 @@ RELATIONS:
 [REQUIREMENT]
 UID: CORE-NTF-008
 STATUS: Approved
-TITLE: No stale pop-ups or SMS
+TITLE: Which notifications send a pop-up
 STATEMENT: >>>
-When the tablet was offline, late notifications shall be handled like this:
+Core shall mark each notification with whether it sends a pop-up, by the rules of [LINK: SYS-NTF-009, SYS-NTF-009].
 
-- **Information older than 1 hour:** core shall mark it as stale. It shall appear in the notification list, but send no pop-up.
-- **Alarms:** they shall always send a pop-up and SMS, however late.
+**Late notifications,** when the tablet was offline:
+
+- **Information older than 1 hour:** it shall appear in the notification list, but send no pop-up.
+- **An alarm that is still active:** it shall send a pop-up and SMS, even if it reaches the cloud hours after it happened.
+- **An alarm that has already ended:** core shall send it to the cloud in one message, together with who ended it and when. It shall send one pop-up, which says so, and no SMS.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-008
+- TYPE: Parent
+  VALUE: SYS-NTF-009
 
 [REQUIREMENT]
 UID: CORE-NTF-009
@@ -2195,6 +2227,7 @@ On a factory reset, core shall report it to the cloud before it erases anything 
 
 - **Online:** core shall wait up to 5 seconds for the cloud to confirm, then erase. Without an answer, it shall act as if offline.
 - **Offline:** core shall keep only the report and the unsent alarms, and erase the rest. At the next connect it shall send the alarms first, then the report. The cloud then unlinks the tablet, or locks it if the reset was without the PIN.
+- **Reset again before the report was sent:** core shall keep the first report and make no new one, also when the second reset is with the PIN.
 - **Nothing was kept,** for example because the power went out during the reset: the tablet connects without a report, and the cloud treats it as a reset without the PIN.
 <<<
 RELATIONS:
@@ -2851,7 +2884,7 @@ TITLE: Shutdown
 STATEMENT: >>>
 When Shutdown starts, core shall, in this order:
 
-1. send the last notice, "Tablet is turning off: battery empty", to all users ([LINK: SYS-PWR-006, SYS-PWR-006]);
+1. send the last notice, "Tablet is turning off: battery empty", to all users, while the home is armed or in night mode with the added sentence "Your home is no longer guarded." ([LINK: SYS-PWR-006, SYS-PWR-006]);
 2. write all data it holds in memory ([LINK: CORE-HST-002, CORE-HST-002]);
 3. wait up to 5 seconds until the cloud has confirmed the last notice, then send it the shutdown signal ([LINK: PROTO-CLD-012, PROTO-CLD-012]);
 4. turn the tablet off through the operating system.

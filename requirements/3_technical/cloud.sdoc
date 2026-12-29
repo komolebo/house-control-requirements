@@ -6,7 +6,7 @@ IMPORT_FROM_FILE: requirements.sgra
 
 [TEXT]
 STATEMENT: >>>
-This document covers the cloud's back end, in NestJS. The web app is in the webapp document. The back end keeps accounts, memberships, the link state and backups of each tablet, passes messages between the web app and the tablet, delivers notifications and stores update files. It never holds the home's state or history: the tablet does ([LINK: SYS-CTL-001, SYS-CTL-001]).
+This document covers the cloud's back end, in NestJS. The web app is in the webapp document. The back end keeps accounts, memberships, the link state and backups of each tablet, passes messages between the web app and the tablet, delivers notifications and stores update files. It keeps only the latest state of a home, never its history: the tablet does ([LINK: SYS-CTL-001, SYS-CTL-001]).
 
 The cloud talks to tablets over PROTO.2 (the tablet's outgoing connection) and to the web app over PROTO.3. How the web app is built is in the webapp document; how its screens behave is in the customer and system requirements.
 
@@ -19,24 +19,30 @@ Requirement IDs: CLOUD-<FEATURE>-<NNN>, for example CLOUD-ACC-001. The feature c
 
 [[SECTION]]
 UID: CLOUD-CTL
-TITLE: Remote control relay
+TITLE: Remote control
 
 [TEXT]
 STATEMENT: >>>
-The cloud's part of remote control ([LINK: SYS-CTL, SYS-CTL], [LINK: SYS-CAM-001, SYS-CAM-001]): passing messages between the web app and the tablet. The tablet checks every command again ([LINK: SYS-ACC-024, SYS-ACC-024]).
+The cloud's part of remote control ([LINK: SYS-CTL, SYS-CTL], [LINK: SYS-CAM-001, SYS-CAM-001]): the forwarder, which passes messages between the web app and the tablet. The tablet checks every command again ([LINK: SYS-ACC-024, SYS-ACC-024]).
 <<<
 
 [REQUIREMENT]
 UID: CLOUD-CTL-001
-STATUS: Draft
-TITLE: Message relay
+STATUS: Approved
+TITLE: Forwarder
 STATEMENT: >>>
-The cloud shall pass a command from the web app to the tablet in these steps:
+The cloud shall have one part, the forwarder, that passes each command from the web app to the tablet, in these steps:
 
-1. check the user's session ([LINK: SYS-ACC-009, SYS-ACC-009]) and the message ([LINK: SYS-IFC-005, SYS-IFC-005]);
-2. check that the user is an active member of that tablet with the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]); setting the user's own personal code and the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]) need only the membership;
-3. wrap the PROTO.1 message, unchanged, in a PROTO.2 message with the user's account ID, and send it on the tablet's connection;
-4. pass the tablet's result back to that web app ([LINK: SYS-IFC-006, SYS-IFC-006]).
+1. **Check the message** ([LINK: SYS-IFC-005, SYS-IFC-005]) and the user's session ([LINK: SYS-ACC-009, SYS-ACC-009]).
+2. **Check the user:** they are an active member of this tablet and have the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]). This permission is not needed to only look at something, to set one's own personal code, or for the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]).
+3. **Forward it:** the PROTO.1 message, unchanged, with the user's account ID ([LINK: PROTO-CLD-007, PROTO-CLD-007]).
+4. **Pass the answer back** to the web app that sent the command ([LINK: SYS-IFC-006, SYS-IFC-006]).
+
+**Refused:** when a check fails, the forwarder shall not forward the command, and shall answer with the reason.
+
+**No answer from the tablet within 10 seconds:** the forwarder shall answer "timeout" ([LINK: PROTO-WEB-008, PROTO-WEB-008]). It shall not send the command again.
+
+The forwarder's check only refuses early. The tablet checks every command again, and its decision is final ([LINK: SYS-ACC-024, SYS-ACC-024]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -50,10 +56,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-CTL-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Only the user's own tablets
-STATEMENT: The cloud shall give a user only data of tablets where they are an active member, within their permissions: live state, notifications, charts and the member list. A suspended or ended membership gets nothing.
-COMMENT: Declined as a general system rule; kept at cloud level.
+STATEMENT: >>>
+**Only their own tablets:** the cloud shall give a user data of a tablet only while they are an active member of it. This applies to the live state, notifications, charts and the list of users.
+
+**Only what they may see:** the cloud shall leave out what the user's role and permissions do not allow. For example, a GUEST gets no charts ([LINK: SYS-STA-004, SYS-STA-004]).
+
+**Suspended or ended membership:** the user shall get nothing from this tablet. The cloud shall answer as if the tablet did not exist ([LINK: PROTO-WEB-006, PROTO-WEB-006]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-012
@@ -64,10 +75,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-CTL-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Live state
 STATEMENT: >>>
-The cloud shall forward each state change from a tablet to every open web app of that tablet's users, and keep only the latest state of each device with its time, and the home's time zone. It shall ask the tablet for changes only while at least one such web app is open ([LINK: PROTO-CLD-008, PROTO-CLD-008]).
+**Passing on:** the cloud shall send each change that comes from a tablet to every open web app of its users, but only what each user may see ([LINK: CLOUD-CTL-002, CLOUD-CTL-002]).
+
+**Asking for changes:** it shall ask the tablet for changes only while at least one of these web apps is open ([LINK: PROTO-CLD-008, PROTO-CLD-008]).
+
+**What it keeps:** only the latest state of the home and its devices, with its time, and the home's time zone. A new state shall replace the old one, so the cloud has no history.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -75,20 +90,31 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-CTL-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet offline
 STATEMENT: >>>
-When a tablet's connection drops, the cloud shall tell its open web apps at once, with the time of the last state, and refuse commands for it as "Tablet offline". Commands are never kept to send later. The only exception is the panic button ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]).
+When the connection to a tablet is lost, the cloud shall:
+
+- tell the tablet's open web apps at once, with the time of the last state;
+- refuse every command for this tablet at once with "Tablet offline";
+- never keep a command to send it later. For example, nobody wants a plug to switch on by itself two hours later.
+
+The only exception is the panic button ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]).
+
+**When the tablet is back,** the cloud shall tell the web apps at once and send them the new state.
 <<<
+COMMENT: The web app shows a lost connection at once. The notification "Tablet offline" comes only after 2 minutes (CLOUD-ALM-001).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-004
 
 [REQUIREMENT]
 UID: CLOUD-CTL-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Charts on demand
-STATEMENT: The cloud shall pass chart requests from the web app to the tablet and the answers back, without storing them.
+STATEMENT: >>>
+The forwarder shall pass a request for a chart from the web app to the tablet, and the answer back, in the same way as a command ([LINK: CLOUD-CTL-001, CLOUD-CTL-001]). Every OWNER and MEMBER may ask for charts, also without the remote control permission ([LINK: SYS-STA-004, SYS-STA-004]). The cloud shall not store the chart or its data.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-STA-003
@@ -108,23 +134,36 @@ The cloud's part of the alarm ([LINK: SYS-ALM, SYS-ALM]): noticing a tablet that
 
 [REQUIREMENT]
 UID: CLOUD-ALM-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Missed heartbeats
 STATEMENT: >>>
-The cloud shall keep, for each linked tablet, the time of its last message, and the arming state and whether an alarm was active from its last heartbeat ([LINK: CORE-CLD-005, CORE-CLD-005]). After 2 minutes with no message, it shall send all users of the tablet:
+**What the cloud keeps** for each linked tablet: the time of its last message, and from its last heartbeat the arming state and whether an alarm was active ([LINK: CORE-CLD-005, CORE-CLD-005]).
 
-- when the state was armed or entry delay, or an alarm was active: an alarm notification "Tablet stopped reporting while armed";
-- otherwise (disarmed, night or exit delay, and no alarm): a condition notification "Tablet offline".
+**No message for 2 minutes:** the cloud shall send a notification to all users of the tablet. The last known state decides which one:
 
-Also:
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
 
-- a planned restart announced by the tablet extends the wait by its announced length;
-- after a shutdown signal ([LINK: PROTO-CLD-012, PROTO-CLD-012]), the cloud does not send "Tablet stopped reporting while armed" until the tablet has connected again;
-- when the tablet connects again, the cloud resolves "Tablet offline" and tells the users it is back;
-- it adds the time the tablet came back to "Tablet stopped reporting while armed" and keeps that alarm open until a user with the home security permission acknowledges it and the tablet has confirmed their personal code;
-- after the cloud's own restart, every tablet gets 2 minutes to reconnect before anything is raised.
+   * - Last known state
+     - Notification
+   * - Armed or entry delay, or an alarm was active
+     - alarm "Tablet stopped reporting while armed"
+   * - Disarmed, night mode or exit delay, and no alarm
+     - condition "Tablet offline"
+
+**When the tablet is back:**
+
+- "Tablet offline" shall clear by itself.
+- "Tablet stopped reporting while armed" shall show when the tablet came back, but stay open. A user with the home security permission ends it with their personal code, which the tablet checks ([LINK: PROTO-CLD-011, PROTO-CLD-011]).
+
+**When the cloud waits longer:**
+
+- **Planned restart of the tablet:** 2 minutes plus the time the tablet has announced ([LINK: PROTO-CLD-012, PROTO-CLD-012]).
+- **Restart of the cloud itself:** every tablet gets 2 minutes to connect again.
+
+**Empty battery:** when the tablet has told the cloud that it is turning off ([LINK: PROTO-CLD-012, PROTO-CLD-012]), the cloud shall not send "Tablet stopped reporting while armed" until the tablet has connected again.
 <<<
-COMMENT: Open: the PROTO.2 message with which the tablet confirms the code for an alarm it does not know itself.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-012
@@ -135,17 +174,20 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-ALM-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Panic button without the tablet
 STATEMENT: >>>
-When a user of the tablet sends alarm.panic and the tablet is offline, or does not answer within 10 seconds, the cloud shall:
+**When:** a user holds the panic button in the web app, and the tablet is offline or does not answer within 10 seconds.
 
-- send all users of the tablet an alarm notification "Panic button pressed", with who pressed it and when, and the note that the siren at home may not have sounded;
-- tell the web app that the alarm was sent without the tablet;
-- tell the tablet at its next connect, so that core records the panic alarm without starting the siren;
-- keep the alarm open until it is acknowledged, in the same way as "Tablet stopped reporting while armed" ([LINK: CLOUD-ALM-001, CLOUD-ALM-001]).
+**The cloud shall then:**
+
+1. send all users of the tablet an alarm notification "Panic alarm". It says who started it and when, and that the siren at home may not have sounded;
+2. tell the web app of the person who started it the same;
+3. tell the tablet at its next connect, so that core records the alarm without sounding the siren ([LINK: PROTO-CLD-016, PROTO-CLD-016]).
+
+The alarm shall stay open until someone acknowledges it, in the same way as "Tablet stopped reporting while armed" ([LINK: CLOUD-ALM-001, CLOUD-ALM-001]).
 <<<
-COMMENT: Open: the PROTO.2 message that tells the tablet about it. After a missing answer the tablet may have started the alarm too; two notifications are better than none.
+COMMENT: After a missing answer the tablet may have started the alarm too; two notifications are better than none.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ALM-008
@@ -163,15 +205,17 @@ The cloud's part of notifications ([LINK: SYS-NTF, SYS-NTF]): taking them from t
 
 [REQUIREMENT]
 UID: CLOUD-NTF-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Receiving from the tablet
 STATEMENT: >>>
-The cloud shall take notifications and their changes (new, read, deleted, resolved, action taken) from the tablet's outbox ([LINK: CORE-CLD-006, CORE-CLD-006]):
+**From the tablet:** the cloud shall take each notification and each change of it (read, deleted, resolved, repeated or action taken) from the tablet's outbox ([LINK: CORE-CLD-006, CORE-CLD-006]):
 
-- confirm each message only after storing it;
-- act on each message ID once;
-- keep each tablet's notification list in step with the tablet;
-- delete notifications older than 90 days.
+- It shall confirm each message only after storing it in its database ([LINK: CLOUD-PLT-001, CLOUD-PLT-001]).
+- It shall act on each one only once, even if it arrives twice. To see this, it compares the message with the stored notifications ([LINK: PROTO-COM-003, PROTO-COM-003]).
+
+**From the web app:** when a user sees or deletes notifications there, the cloud shall change that user's own list and tell the tablet ([LINK: PROTO-CLD-011, PROTO-CLD-011]). So both show the same list.
+
+**Keeping:** the cloud shall delete notifications older than 90 days.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -183,29 +227,104 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-NTF-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Receivers
 STATEMENT: >>>
-The cloud shall deliver a notification only to the users the tablet names in it ([LINK: CORE-NTF-003, CORE-NTF-003]), and only while their membership is active.
+**A notification from the tablet** shall go only to the users that the tablet names in it ([LINK: CORE-NTF-003, CORE-NTF-003]).
+
+**A notification that the cloud makes itself:**
+
+- about a home, such as "Tablet offline" ([LINK: CLOUD-ALM-001, CLOUD-ALM-001]): to the users named in its own requirement;
+- about an account, such as a login on a new device ([LINK: SYS-ACC-012, SYS-ACC-012]): only to the user of that account.
+
+**Ended access:** a notification from the tablet shall go only to users who are active members of that tablet at that moment. A notice that the cloud makes about the end itself, such as "You were removed from this home", shall still reach the former user.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-014
 - TYPE: Parent
   VALUE: SYS-NTF-001
+- TYPE: Parent
+  VALUE: SYS-NTF-010
+
+[[SECTION]]
+TITLE: Pop-ups
+
+[REQUIREMENT]
+UID: CLOUD-NTF-006
+STATUS: Approved
+TITLE: When a pop-up is sent
+STATEMENT: >>>
+The cloud shall send a pop-up as soon as it has stored a new notification that needs one, also while the web app is closed.
+
+**Which notifications need one** ([LINK: SYS-NTF-009, SYS-NTF-009]):
+
+- **From the tablet:** the tablet says yes or no ([LINK: PROTO-CLD-011, PROTO-CLD-011]). For example, it says no for the third "motion in the hall" today.
+- **Made by the cloud itself:** the cloud decides by the same rules.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-001
+- TYPE: Parent
+  VALUE: SYS-NTF-008
+- TYPE: Parent
+  VALUE: SYS-NTF-009
+
+[REQUIREMENT]
+UID: CLOUD-NTF-007
+STATUS: Approved
+TITLE: Notifications that have already ended
+STATEMENT: >>>
+When the cloud learns about a notification only after it has ended, for example because the tablet was offline:
+
+- **An alarm:** the cloud shall send only one pop-up, the one for an ended alarm ([LINK: CLOUD-NTF-009, CLOUD-NTF-009]).
+- **Any other notification:** the cloud shall send no pop-up.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-007
+- TYPE: Parent
+  VALUE: SYS-NTF-009
+
+[REQUIREMENT]
+UID: CLOUD-NTF-008
+STATUS: Approved
+TITLE: What a pop-up shows
+STATEMENT: >>>
+A pop-up shall hold only:
+
+- the title;
+- the tablet's name;
+- for an alarm, also the time when it happened.
+
+The web app loads the rest from the cloud.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-009
+
+[REQUIREMENT]
+UID: CLOUD-NTF-009
+STATUS: Approved
+TITLE: Replacing a pop-up
+STATEMENT: >>>
+When a notification that had a pop-up ends, the cloud shall send a new pop-up that replaces the old one ([LINK: WEB-NTF-005, WEB-NTF-005]). It shall show:
+
+- **for an alarm:** the title, who ended it and when;
+- **for any other notification:** "Resolved" and the title.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-007
 
 [REQUIREMENT]
 UID: CLOUD-NTF-003
-STATUS: Draft
-TITLE: Pop-ups
+STATUS: Approved
+TITLE: Sending to the browsers
 STATEMENT: >>>
-The cloud shall send pop-ups ([LINK: SYS-NTF-009, SYS-NTF-009]) with the browser technology Web Push to each address the web app registered ([LINK: PROTO-WEB-011, PROTO-WEB-011]), through one sender per pop-up service, so that a phone app can be added later:
-
-- alarms with the highest priority;
-- the pop-up holds only the title and the tablet's name (for an ended alarm, see below); the web app loads the rest over PROTO.3;
-- no pop-up for a notification the tablet marked as stale ([LINK: CORE-NTF-008, CORE-NTF-008]) or already resolved;
-- when a notification that had a pop-up is resolved, one more message with "Resolved" and the title, which replaces the old pop-up ([LINK: WEB-NTF-005, WEB-NTF-005]); for an alarm it says who ended it and when instead of "Resolved";
-- the address is deleted when its session ends or the service reports it as no longer valid.
+- The cloud shall send pop-ups with the browser technology Web Push, to each browser address that the web app has registered for the receivers ([LINK: PROTO-WEB-011, PROTO-WEB-011]).
+- Alarms shall be sent with the highest priority.
+- The cloud shall delete a browser address when its login session ends, or when the pop-up service says that it is no longer valid.
 <<<
 COMMENT: Later: a phone app with its own pop-ups (Firebase, Apple), which can get alarms past silent mode.
 RELATIONS:
@@ -215,15 +334,33 @@ RELATIONS:
   VALUE: SYS-NTF-009
 
 [REQUIREMENT]
+UID: CLOUD-NTF-010
+STATUS: Approved
+TITLE: Separate component
+STATEMENT: Pop-ups shall be sent by one separate component of the cloud.
+COMMENT: So that pop-ups for a phone app can be added later without changing the rest.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-009
+
+[[/SECTION]]
+
+[REQUIREMENT]
 UID: CLOUD-NTF-004
-STATUS: Draft
+STATUS: Approved
 TITLE: SMS
 STATEMENT: >>>
-The cloud shall send SMS through an SMS provider only for alarms ([LINK: SYS-NTF-005, SYS-NTF-005]) and for the old-number message of [LINK: SYS-ACC-012, SYS-ACC-012], once per alarm per user. The provider shall:
+**The cloud shall send SMS only for:**
 
-- deliver to the countries the product is sold in, at least Ukraine and the EU;
-- report delivery, so that a failed SMS is retried ([LINK: CLOUD-PLT-006, CLOUD-PLT-006]);
-- send from a fixed sender name, such as "HomeNET".
+- an alarm, to the users of [LINK: SYS-NTF-005, SYS-NTF-005]: one SMS per user for each new alarm, but none for an alarm that has already ended;
+- the code that verifies a phone number ([LINK: SYS-ACC-032, SYS-ACC-032]);
+- the message to the old number when a phone number changes ([LINK: SYS-ACC-012, SYS-ACC-012]).
+
+**It shall use an SMS provider that:**
+
+- delivers to the countries the product is sold in, at least Ukraine and the EU;
+- reports whether an SMS was delivered, so that the cloud can send a failed one again ([LINK: CLOUD-PLT-006, CLOUD-PLT-006]);
+- sends from a fixed sender name, such as "HomeNET".
 <<<
 COMMENT: Candidates: Twilio, Vonage, Sinch.
 RELATIONS:
@@ -231,17 +368,29 @@ RELATIONS:
   VALUE: SYS-NTF-005
 - TYPE: Parent
   VALUE: SYS-ACC-012
+- TYPE: Parent
+  VALUE: SYS-ACC-032
 
 [REQUIREMENT]
 UID: CLOUD-NTF-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification actions
 STATEMENT: >>>
-The cloud shall offer a notification's actions only to receivers whose permissions allow them, pass a taken action to the tablet as a remote command ([LINK: CLOUD-CTL-001, CLOUD-CTL-001]), and send the result, with who took it, to every receiver. The tablet decides which action wins ([LINK: CORE-NTF-005, CORE-NTF-005]).
+**Offering:** the cloud shall offer an action, such as "Silence" or "Done", only to receivers whose permissions allow it.
+
+**When a user takes an action:**
+
+1. The cloud shall pass it to the tablet as a command from the web app ([LINK: CLOUD-CTL-001, CLOUD-CTL-001]).
+2. The tablet decides. If two users act at almost the same time, the first one counts ([LINK: CORE-NTF-005, CORE-NTF-005]).
+3. The cloud shall show the result, and who took the action, to every receiver.
+
+**An alarm that only the cloud knows,** such as "Tablet stopped reporting while armed": the cloud shall end it itself, after the tablet has checked the user's personal code ([LINK: CLOUD-ALM-001, CLOUD-ALM-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-006
+- TYPE: Parent
+  VALUE: SYS-ALM-003
 
 [[/SECTION]]
 
@@ -252,57 +401,25 @@ TITLE: Account
 [TEXT]
 STATEMENT: Registration, login and the user's profile.
 
-[REQUIREMENT]
-UID: CLOUD-ACC-001
-STATUS: Draft
-TITLE: Avatar storage
-STATEMENT: >>>
-- The cloud crops an uploaded picture to a 256x256 square with the "sharp" library, removes its metadata, and stores it in the encrypted file storage ([LINK: CLOUD-SET-001, CLOUD-SET-001]).
-- It serves a picture only to the user and members of the same tablets, and deletes it with the account.
-- Predefined avatars are files of the web app.
-<<<
-COMMENT: Cloudinary is not used: personal data at a third party, deletion and export harder, not needed for small avatars.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-ACC-033
-- TYPE: Parent
-  VALUE: SYS-ACC-015
-
-[REQUIREMENT]
-UID: CLOUD-ACC-002
-STATUS: Draft
-TITLE: Sending email
-STATEMENT: >>>
-The cloud shall send email through a transactional mail service (EU region):
-
-- from its own domain, with SPF, DKIM and DMARC;
-- through the job queue, with retries ([LINK: CLOUD-PLT-006, CLOUD-PLT-006]);
-- HTML with a plain-text copy, from the language templates ([LINK: CLOUD-ACC-013, CLOUD-ACC-013]);
-- addresses that bounce or report spam are no longer sent to.
-<<<
-COMMENT: Candidates: Postmark, Mailgun EU, Amazon SES in an EU region. Gmail is not used for production.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-ACC-031
-- TYPE: Parent
-  VALUE: SYS-ACC-005
-- TYPE: Parent
-  VALUE: SYS-ACC-012
+[[SECTION]]
+TITLE: Login
 
 [REQUIREMENT]
 UID: CLOUD-ACC-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Passwords
 STATEMENT: >>>
-The cloud shall:
+**Storing:** the cloud shall store passwords only as Argon2id hashes, and never write a password to a log.
 
-- hash passwords with Argon2id;
-- refuse passwords shorter than 12 characters or found leaked:
+**Refused passwords:** the cloud shall refuse a password that:
 
-  - checked online with the Have I Been Pwned k-anonymity search: only the first 5 characters of the password's SHA-1 hash are sent;
-  - when that service is unreachable, checked against a local list of the most common leaked passwords;
+- is shorter than 12 characters;
+- or is known to be leaked.
 
-- never write passwords to logs.
+**Leak check:**
+
+- The cloud shall ask the online service "Have I Been Pwned". It shall send only the first 5 characters of the password's SHA-1 hash, so the service never learns the password.
+- When the service cannot be reached, the cloud shall use its own list of the most common leaked passwords.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -314,14 +431,26 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-ACC-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Sessions and tokens
 STATEMENT: >>>
-- Access token: a signed JWT valid for 15 minutes, not stored.
-- Refresh token: random, stored only as a hash with its session, replaced on each use; using an old one ends the session.
-- The web app keeps the refresh token only in an HttpOnly, Secure cookie, never in browser storage.
-- A session ends after 30 days without use or 90 days after login (service operator settings).
-- Logout, a password change or reset end sessions by deleting them on the server.
+**Access token:** a signed JWT, valid for 15 minutes. The cloud shall not store it.
+
+**Refresh token:** a random value that the web app uses to get a new access token.
+
+- The cloud shall store it only as a hash, together with its login session.
+- Each use shall give a new one. The old one shall still work for 30 seconds, in case the connection dropped and the new one never arrived.
+- When an old one is used after these 30 seconds, the cloud shall end the session, because somebody may have stolen it.
+- In the browser it shall be only in an HttpOnly, Secure cookie, which the web app's code cannot read.
+
+**A login session shall end:**
+
+- after 30 days without use, or 90 days after the login. The service operator can change both numbers;
+- when the user logs out;
+- when the user changes the password: all other sessions end;
+- when the user resets the password: all sessions end.
+
+The cloud shall end a session by deleting it on the server.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -335,33 +464,90 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-ACC-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Attempt limits
-STATEMENT: The cloud shall count failed logins per account, separately for known devices (by a device cookie) and others, and delay attempts after the 10th, growing to 15 minutes. The same shall apply to reset requests and verification codes.
+STATEMENT: >>>
+**Failed logins:** the cloud shall count them for each account.
+
+- The first 10 shall have no delay. After that, each further attempt shall wait longer, up to 15 minutes.
+- Known devices shall be counted separately from all others, so an attacker cannot slow down the real user. A device is known by its device cookie ([LINK: CLOUD-ACC-009, CLOUD-ACC-009]).
+
+**Password resets and verification codes:** the same limits shall apply.
+
+**Confirming with the password** ([LINK: PROTO-WEB-012, PROTO-WEB-012]): after 5 wrong passwords in a row, the cloud shall end that login session.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-010
 
 [REQUIREMENT]
+UID: CLOUD-ACC-012
+STATUS: Approved
+TITLE: Google sign-in
+STATEMENT: >>>
+**Login:** the cloud shall use the OpenID Connect authorization code flow with PKCE, and check the ID token from Google.
+
+**Linking:** when Google says that the email is verified, and an account with this email exists, the cloud shall link the Google login to that account.
+
+**If that account never verified its email,** somebody else may have made it. The cloud shall:
+
+1. delete the account's password and sessions first;
+2. link the Google login;
+3. tell the user, in the web app and by email, that the old password no longer works and that they can set a new one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-036
+
+[REQUIREMENT]
 UID: CLOUD-ACC-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Second login step
-STATEMENT: The cloud shall check TOTP codes (RFC 6238, 30 seconds, one step of clock drift allowed), accept each code once, and store the secret encrypted.
+STATEMENT: >>>
+**Optional:** the cloud shall ask for the second login step only when the user has turned it on ([LINK: CUS-ACC-017, CUS-ACC-017]).
+
+**Checking the code** from the user's authenticator app (TOTP, RFC 6238):
+
+- A code shall be valid for 30 seconds. The code just before and just after it shall also be accepted, in case the phone's clock is a little wrong.
+- Each code shall work only once.
+
+**Storing:** the cloud shall store the secret that the codes are made from only encrypted.
+<<<
 COMMENT: Later: not in the first release.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-011
 
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Contacts and messages
+
+[REQUIREMENT]
+UID: CLOUD-ACC-008
+STATUS: Approved
+TITLE: Contacts
+STATEMENT: >>>
+- **Same form:** the cloud shall store email addresses in lower case and phone numbers in the international E.164 form, such as +380501234567.
+- **Unique:** a verified email address or phone number shall belong to only one account.
+- **Only verified ones shall be used:** the email for login and password reset, the phone for login and SMS.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-028
+- TYPE: Parent
+  VALUE: SYS-ACC-029
+
 [REQUIREMENT]
 UID: CLOUD-ACC-007
-STATUS: Draft
+STATUS: Approved
 TITLE: One-time links and codes
 STATEMENT: >>>
-Every reset link, email verification link and SMS code shall be random, stored only as a hash and work once:
+Every reset link, email verification link and SMS code shall be random, stored only as a hash, and work only once.
 
-- reset link, sent only by email: 1 hour; the answer is the same whether or not the account exists;
-- email verification link: 24 hours; a new one cancels the older ones;
-- SMS code: 10 minutes.
+- **Password reset link:** valid for 1 hour, sent only by email. The cloud shall give the same answer whether or not the account exists.
+- **Email verification link:** valid for 24 hours. A new link shall cancel the older ones.
+- **SMS code** for a phone number: 6 digits, valid for 10 minutes. A new code shall cancel the older ones.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -376,35 +562,107 @@ RELATIONS:
   VALUE: SYS-ACC-032
 
 [REQUIREMENT]
-UID: CLOUD-ACC-008
-STATUS: Draft
-TITLE: Contacts
-STATEMENT: The cloud shall store emails in lower case and phone numbers in E.164 form, keep each verified one unique, and use only verified ones: the email for login and password reset, the phone for login and SMS.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-ACC-028
-- TYPE: Parent
-  VALUE: SYS-ACC-029
-
-[REQUIREMENT]
-UID: CLOUD-ACC-009
-STATUS: Draft
-TITLE: Security messages
+UID: CLOUD-ACC-002
+STATUS: Approved
+TITLE: Sending email
 STATEMENT: >>>
-The cloud shall send the messages of [LINK: SYS-ACC-012, SYS-ACC-012] when the event happens; a "new device" is a login without a known device cookie. A device cookie is a random ID given to the browser at login and kept for 1 year.
+The cloud shall send email through a transactional mail service with servers in the EU.
+
+- **Sender:** the emails shall come from the cloud's own domain, protected with SPF, DKIM and DMARC, so that they don't land in spam and nobody can fake them.
+- **Retries:** a failed email shall be sent again by the job queue ([LINK: CLOUD-PLT-006, CLOUD-PLT-006]).
+- **Format:** HTML with a plain-text copy, from the language templates ([LINK: CLOUD-ACC-013, CLOUD-ACC-013]).
+- **Bad addresses:** when an address does not exist or its user reports spam, the cloud shall stop sending to it.
 <<<
+COMMENT: Candidates: Postmark, Mailgun EU, Amazon SES in an EU region. Gmail is not used for production.
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-031
+- TYPE: Parent
+  VALUE: SYS-ACC-005
 - TYPE: Parent
   VALUE: SYS-ACC-012
 
 [REQUIREMENT]
+UID: CLOUD-ACC-009
+STATUS: Approved
+TITLE: Security messages
+STATEMENT: >>>
+**What is sent:** the cloud shall send the security messages of [LINK: SYS-ACC-012, SYS-ACC-012] as soon as the event happens. It shall also send an email when it ends a session after 5 wrong passwords ([LINK: SYS-ACC-010, SYS-ACC-010]).
+
+**New device:** a login is from a new device when the browser has no device cookie that the cloud knows for this account. The device cookie is a random ID that the browser gets at login and keeps for 1 year.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-012
+- TYPE: Parent
+  VALUE: SYS-ACC-010
+
+[REQUIREMENT]
+UID: CLOUD-ACC-013
+STATUS: Approved
+TITLE: Message languages
+STATEMENT: >>>
+- The cloud shall keep the text of each email, SMS and pop-up as a template in every language ([LINK: SYS-ACC-037, SYS-ACC-037]).
+- It shall use the language of the user's account. If a text is missing in that language, it shall use English.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-037
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Profile and personal data
+
+[REQUIREMENT]
+UID: CLOUD-ACC-001
+STATUS: Approved
+TITLE: Avatar storage
+STATEMENT: >>>
+**Upload:** the cloud shall accept a JPEG or PNG picture of at most 5 MB ([LINK: SYS-ACC-033, SYS-ACC-033]). It shall:
+
+- crop it to a square of 256x256 pixels with the "sharp" library;
+- remove its location and other metadata;
+- store it in the encrypted file storage ([LINK: CLOUD-SET-001, CLOUD-SET-001]).
+
+**Who can see it:** only the user, and members of the same tablets.
+
+**Deleting:** the cloud shall delete the picture together with the account.
+
+**Ready-made avatars** are files of the web app, not of the cloud's storage.
+<<<
+COMMENT: Cloudinary is not used: personal data at a third party, deletion and export harder, not needed for small avatars.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-033
+- TYPE: Parent
+  VALUE: SYS-ACC-015
+
+[REQUIREMENT]
+UID: CLOUD-ACC-011
+STATUS: Approved
+TITLE: Consent record
+STATEMENT: >>>
+- The cloud shall store which version of the terms and the privacy policy each user accepted, and when.
+- When a new version is published, the cloud shall have the web app ask the user again.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-018
+
+[REQUIREMENT]
 UID: CLOUD-ACC-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Account deletion
 STATEMENT: >>>
-- A deletion request needs the password or a new Google login, and freezes the account.
-- A daily job deletes accounts frozen for 30 days: the data of [LINK: SYS-ACC-015, SYS-ACC-015], then tablets whose last OWNER it was are unlinked and their backups deleted ([LINK: CLOUD-OWN-006, CLOUD-OWN-006], [LINK: CLOUD-SET-001, CLOUD-SET-001]).
-- Backups of the cloud database ([LINK: CLOUD-PLT-001, CLOUD-PLT-001]) are deleted after 30 days, so a deleted account is gone from them within 30 days ([LINK: CLOUD-PLT-008, CLOUD-PLT-008]).
+**Asking:** the user shall confirm the deletion with the password or a new Google login ([LINK: PROTO-WEB-012, PROTO-WEB-012]). The cloud shall then freeze the account for 30 days. This is the same for the last OWNER of a tablet; until the account is deleted, the tablet stays linked.
+
+**Deleting:** a daily job shall delete each account that has been frozen for 30 days:
+
+1. It deletes the user's data ([LINK: SYS-ACC-015, SYS-ACC-015]).
+2. If the user was the last OWNER of a tablet, it unlinks the tablet ([LINK: CLOUD-OWN-006, CLOUD-OWN-006]) and deletes the tablet's backups ([LINK: CLOUD-SET-001, CLOUD-SET-001]).
+
+**Database backups:** the deleted account shall be gone from them after 30 more days, because each one is deleted after 30 days ([LINK: CLOUD-PLT-008, CLOUD-PLT-008]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -416,32 +674,7 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-016
 
-[REQUIREMENT]
-UID: CLOUD-ACC-011
-STATUS: Draft
-TITLE: Consent record
-STATEMENT: The cloud shall store the version and time of the terms and privacy policy each user accepted, and make the web app ask again after a new version.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-ACC-018
-
-[REQUIREMENT]
-UID: CLOUD-ACC-012
-STATUS: Draft
-TITLE: Google sign-in
-STATEMENT: The cloud shall use the OpenID Connect authorization code flow with PKCE, check the ID token, and link a Google login to the account with the same email. If that account never verified the email, the cloud shall first delete its password and sessions.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-ACC-036
-
-[REQUIREMENT]
-UID: CLOUD-ACC-013
-STATUS: Draft
-TITLE: Message languages
-STATEMENT: The cloud shall keep each email, SMS and pop-up text as a template per language and use the account language, falling back to English.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-ACC-037
+[[/SECTION]]
 
 [[/SECTION]]
 
@@ -456,10 +689,25 @@ The cloud's part of sharing and ownership ([LINK: SYS-OWN, SYS-OWN], [LINK: SYS-
 
 [REQUIREMENT]
 UID: CLOUD-OWN-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Membership store
 STATEMENT: >>>
-The cloud shall keep, per tablet, each member's account ID, name in this home if any ([LINK: SYS-OWN-020, SYS-OWN-020]), role, permissions, expiry (GUESTs) and state (active or suspended), with a version number raised on every change.
+The cloud shall keep the list of members of each tablet. **For each member:**
+
+- account ID;
+- name in this home, if there is one ([LINK: SYS-OWN-020, SYS-OWN-020]);
+- role and permissions;
+- for a GUEST, the end of access;
+- state: active, suspended (the tablet is locked), or ended (a GUEST whose access is over).
+
+The list shall have a version number, which the cloud raises with every change.
+
+**People without an account** are not in this list:
+
+- A local user is kept only on the tablet ([LINK: SYS-OWN-019, SYS-OWN-019]).
+- An invited person is added only after they create an account and accept the invite ([LINK: CLOUD-OWN-008, CLOUD-OWN-008]).
+
+**When a person stops being a member** of the tablet, the cloud shall delete them from this list, with their name in this home. Their account stays.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -473,9 +721,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-OWN-002
-STATUS: Draft
-TITLE: Sync to the tablet
-STATEMENT: The cloud shall send every membership change to the tablet as a message that must not be lost, with the new version number, and send the full list after a connect when the tablet's version differs.
+STATUS: Approved
+TITLE: Keeping the tablet's copy up to date
+STATEMENT: >>>
+The tablet keeps its own copy of the list of members, so that it knows its users also without internet ([LINK: SYS-ACC-023, SYS-ACC-023]). The cloud shall keep this copy up to date:
+
+- **After every change,** the cloud shall send the change to the tablet, with the new version number of the list.
+- **If the tablet is offline,** the cloud shall keep the change and send it when the tablet connects again.
+- **If the tablet's version number is still different after it connects,** the cloud shall send the whole list ([LINK: PROTO-CLD-009, PROTO-CLD-009]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-023
@@ -485,22 +739,40 @@ RELATIONS:
   VALUE: SYS-IFC-007
 
 [REQUIREMENT]
-UID: CLOUD-OWN-003
-STATUS: Draft
-TITLE: Invites
+UID: CLOUD-OWN-007
+STATUS: Approved
+TITLE: Who may see and change members
 STATEMENT: >>>
-- An invite is a random link sent by email, stored only as a hash, valid for 7 days and once.
-- If the email belongs to an account, the invite also appears in that account's web app (Accept, Decline); an account created later with that email sees it too.
-- The OWNER gets the same answer whether or not the email has an account.
-- Any OWNER can see and cancel pending invites.
-- An invite may name a local user it replaces ([LINK: SYS-OWN-019, SYS-OWN-019]).
-- When the invited person accepts, in the web app or through the link:
+The cloud shall check every request about members ([LINK: PROTO-WEB-010, PROTO-WEB-010]):
 
-  1. the cloud notifies the tablet's OWNERs;
-  2. a MEMBER or GUEST: the cloud adds them at once, sends the change to the tablet ([LINK: CLOUD-OWN-002, CLOUD-OWN-002]) and notifies them;
-  3. an OWNER: the tablet shows an approval request, the local admin approves it with the admin PIN, the tablet sends the signed approval ([LINK: CLOUD-OWN-004, CLOUD-OWN-004]), and only then the cloud adds the OWNER and notifies them.
+- **Seeing the list:** an OWNER sees everything. A MEMBER sees only names, pictures and roles. A GUEST does not see the list.
+- **Changing:** only an OWNER may invite and remove people, and change roles, permissions, names in this home and the end of a GUEST's access.
+- **Name in this home:** the cloud shall refuse a name that is already shown for another member.
 
-  The approval request waits in the cloud until the tablet is online, then on the tablet until the local admin approves or declines it. A decline cancels the invite, and the OWNERs and the invited person are told.
+Some changes also need a yes at the tablet ([LINK: CLOUD-OWN-004, CLOUD-OWN-004]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-010
+- TYPE: Parent
+  VALUE: SYS-OWN-020
+- TYPE: Parent
+  VALUE: SYS-OWN-021
+
+[REQUIREMENT]
+UID: CLOUD-OWN-003
+STATUS: Approved
+TITLE: Inviting a person
+STATEMENT: >>>
+**Sending:** an invite shall be an email with a random link. The cloud shall store the link only as a hash.
+
+- The link shall work once and be valid for 7 days.
+- If the email belongs to an account, the invite shall also appear in that account's web app, with Accept and Decline. This also works for an account that is created later.
+- The OWNER shall get the same answer whether or not the email has an account.
+
+**What an invite holds:** the role, the permissions and, for a GUEST, the end of access. It may also name a local user whom the new member replaces ([LINK: SYS-OWN-019, SYS-OWN-019]).
+
+**Before it is accepted,** any OWNER shall be able to see it and cancel it.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -508,16 +780,42 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-007
 - TYPE: Parent
-  VALUE: SYS-OWN-008
-- TYPE: Parent
   VALUE: SYS-OWN-019
 
 [REQUIREMENT]
+UID: CLOUD-OWN-008
+STATUS: Approved
+TITLE: Accepting an invite
+STATEMENT: >>>
+**Who may accept:** only a user whose account has the invited email, and who has verified it. For any other account the cloud shall refuse, and the invite shall stay valid.
+
+**A MEMBER or GUEST:** when they accept, the cloud shall at once:
+
+1. add them to the tablet's members;
+2. send the change to the tablet ([LINK: CLOUD-OWN-002, CLOUD-OWN-002]);
+3. notify them and the OWNERs.
+
+**A new OWNER:** when they accept, the cloud shall notify the OWNERs and ask the tablet for approval. It shall add the new OWNER only after a yes there ([LINK: CLOUD-OWN-004, CLOUD-OWN-004]), and then notify them.
+
+- If the tablet is offline, the request shall wait in the cloud until the tablet connects.
+- If the local admin declines, the cloud shall cancel the invite and tell the OWNERs and the invited person.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-006
+- TYPE: Parent
+  VALUE: SYS-OWN-008
+- TYPE: Parent
+  VALUE: SYS-ACC-021
+
+[REQUIREMENT]
 UID: CLOUD-OWN-004
-STATUS: Draft
+STATUS: Approved
 TITLE: OWNER changes need the tablet
 STATEMENT: >>>
-The cloud shall add an OWNER, or remove or change one, only after the tablet sends an approval signed with its identity key ([LINK: CORE-OWN-005, CORE-OWN-005]) and the signature checks out against the stored public key. Leaving by one's own choice is the exception.
+**Adding, removing or changing an OWNER:** the cloud shall do this only after an approval from the tablet ([LINK: PROTO-CLD-010, PROTO-CLD-010]). The approval shall be signed with the tablet's identity key ([LINK: CORE-OWN-005, CORE-OWN-005]). The cloud shall check the signature with the tablet's public key.
+
+**Without approval:** an OWNER may leave the tablet by their own choice.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -529,12 +827,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-OWN-005
-STATUS: Draft
-TITLE: GUEST expiry
+STATUS: Approved
+TITLE: End of a GUEST's access
 STATEMENT: >>>
-- **At a GUEST's end time,** the cloud shall stop their access by its own clock. The tablet ends it by its own clock too ([LINK: CORE-OWN-003, CORE-OWN-003]).
-- **For 30 days after that,** the cloud shall keep the membership as ended, so that an OWNER can set a new end ([LINK: SYS-OWN-013, SYS-OWN-013]).
-- **After 30 days** the cloud shall remove the membership and tell the tablet ([LINK: CLOUD-OWN-002, CLOUD-OWN-002]).
+- **At the end time,** the cloud shall stop the GUEST's access by its own clock. The tablet does the same by its own clock ([LINK: CORE-OWN-003, CORE-OWN-003]).
+- **For 30 days after that,** the cloud shall keep the membership as "ended", so that an OWNER can set a new end ([LINK: SYS-OWN-013, SYS-OWN-013]).
+- **After 30 days,** the cloud shall remove the membership and tell the tablet ([LINK: CLOUD-OWN-002, CLOUD-OWN-002]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -544,15 +842,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-OWN-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Removal and leaving
 STATEMENT: >>>
-- A removed user loses access at once, including their open web apps, and is notified.
-- A MEMBER or GUEST removed at the tablet ([LINK: SYS-OWN-009, SYS-OWN-009]) is removed in the cloud as soon as the tablet reports it.
-- The cloud unlinks the tablet, removes all memberships and notifies the former users:
+**A removed user** shall lose access at once, also in web apps that are open, and get a notification.
 
-  - right away, when the last OWNER leaves the tablet ("Leave" in the web app, after the warning and the password of [LINK: SYS-ACC-034, SYS-ACC-034]);
-  - when the last OWNER's account deletion becomes final, after the 30 frozen days ([LINK: CLOUD-ACC-010, CLOUD-ACC-010]); until then the tablet stays linked.
+**Removed at the tablet** ([LINK: SYS-OWN-009, SYS-OWN-009]): the cloud shall remove the MEMBER or GUEST as soon as the tablet reports it.
+
+**When the last OWNER is gone,** the cloud shall unlink the tablet, remove all memberships and notify the former users ([LINK: SYS-ACC-034, SYS-ACC-034]):
+
+- at once, when the last OWNER leaves the tablet;
+- after 30 days, when the last OWNER deletes their account ([LINK: CLOUD-ACC-010, CLOUD-ACC-010]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -577,10 +877,23 @@ The cloud's half of [LINK: CORE-CLD, CORE-CLD]: the PROTO.2 server, linking, the
 
 [REQUIREMENT]
 UID: CLOUD-CLD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet register
 STATEMENT: >>>
-The cloud shall keep a record per tablet SN: public identity key, hardware variant and sales region (from production), link state, last version report ([LINK: CORE-UPD-003, CORE-UPD-003]), last heartbeat and flash wear level. Only the production process adds tablets: production makes a file of SN, public key, hardware variant and sales region, signed with a production key, and the service operator imports it in the admin console. The cloud checks the signature and only adds new SNs, never changes existing ones.
+**For each tablet** the cloud shall keep, under its SN:
+
+- from production: the public identity key, hardware variant and sales region;
+- the link state ([LINK: CLOUD-CLD-004, CLOUD-CLD-004]);
+- the last version report ([LINK: CORE-UPD-003, CORE-UPD-003]);
+- the time of the last heartbeat, and how worn the flash memory is ([LINK: CORE-CLD-005, CORE-CLD-005]).
+
+**Adding new tablets:**
+
+1. Production makes a file with the SN, public key, hardware variant and sales region of each new tablet, and signs it with the production key.
+2. The service operator imports the file in the admin console ([LINK: SYS-ADM-001, SYS-ADM-001]).
+3. The cloud checks the signature and adds the new SNs. It shall never change a tablet that is already there.
+
+There shall be no other way to add a tablet.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -594,15 +907,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-CLD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet connection
 STATEMENT: >>>
-The cloud shall accept tablet connections over WSS and, before anything else, check the tablet's SN: send a new random challenge and check the signature with the stored public key ([LINK: CORE-CLD-001, CORE-CLD-001]).
+The cloud shall accept tablets only over an encrypted connection (WSS). First of all, the tablet shall prove its SN ([LINK: PROTO-CLD-002, PROTO-CLD-002]).
 
-- Unknown SNs and bad signatures are closed and logged.
-- One connection per tablet: a new one replaces the old.
-- An unlinked or locked tablet gets only linking, the lock check and its version report.
-- No shared PROTO.2 version: the cloud says so and closes; the update server stays reachable ([LINK: SYS-UPD-002, SYS-UPD-002]).
+- **Unknown SN or wrong signature:** the cloud shall close the connection and log it.
+- **No common PROTO.2 version:** the cloud shall say so and close the connection. The tablet can still download updates ([LINK: SYS-UPD-002, SYS-UPD-002]).
+- **One connection per tablet:** a new connection shall replace the old one, but only after the tablet has proved its SN.
+- **Unlinked or Locked tablet:** the cloud shall accept only the messages that [LINK: PROTO-CLD-003, PROTO-CLD-003] allows.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -618,12 +931,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-CLD-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Link codes
 STATEMENT: >>>
-- A link code is 6 random Crockford Base32 characters, shown as two groups of three such as K7Q-D3M, kept with the tablet's SN for 10 minutes, valid once; a tablet has at most one.
-- The cloud checks it together with the tablet's SN entered in the web app or read from the QR code. The SN is not secret; the code is what proves someone is at the tablet.
-- After 5 wrong codes for a tablet SN, or 20 from one account, each further try waits longer, from 1 minute up to 15 minutes, as for logins ([LINK: SYS-ACC-010, SYS-ACC-010]). A new link code shown on the tablet starts the count again for that SN.
+**The code** shall have 6 random characters (Crockford Base32), shown in two groups, such as K7Q-D3M.
+
+- It shall work once and for 10 minutes.
+- A tablet shall have only one code. A new one replaces the old one.
+
+**Checking:** the cloud shall accept the code only together with the SN of the same tablet. The SN is not secret; the code proves that someone is at the tablet.
+
+**Wrong codes:** after 5 wrong codes for one tablet, or 20 from one account, the user shall wait before each next try. The wait grows from 1 minute to 15 minutes. A new code on the tablet starts the count for this tablet again.
 <<<
 COMMENT: 6 characters (about 1 billion codes) are safe with 10 minutes, one use and the growing wait.
 RELATIONS:
@@ -632,18 +950,30 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-CLD-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Link state
 STATEMENT: >>>
-The cloud shall keep the link state per tablet SN (Unlinked, Linked or Locked), send it after every connect ([LINK: CORE-CLD-003, CORE-CLD-003]), and change it only:
+The cloud shall keep the link state of each tablet and send it after every connect ([LINK: CORE-CLD-003, CORE-CLD-003]):
 
-- Unlinked to Linked: a valid link code ([LINK: CLOUD-CLD-003, CLOUD-CLD-003]);
-- Linked to Locked: a reset report without the PIN, or a connect with no link state and no report;
-- Linked to Unlinked: a reset with the PIN, the last OWNER leaves ([LINK: CLOUD-OWN-006, CLOUD-OWN-006]), or a release ([LINK: SYS-SET-013, SYS-SET-013]);
-- Locked to Linked (unlock, memberships come back): a former OWNER, logged in to the web app, enters the link code shown on the tablet; or the recovery code is typed on the tablet ([LINK: CLOUD-CLD-006, CLOUD-CLD-006]);
-- Locked to Unlinked (release, memberships and backups removed): only when a former OWNER releases it in the web app (the tablet may be offline at that moment and learns it at its next connect), the recovery code is typed on the tablet with "Release and start fresh" ([LINK: CLOUD-CLD-006, CLOUD-CLD-006]), or the service operator releases it ([LINK: SYS-ADM-001, SYS-ADM-001]); never by itself.
+- **Unlinked:** the tablet has no members and no backups in the cloud.
+- **Linked:** the tablet belongs to its OWNERs.
+- **Locked:** the members and backups are kept, but nobody has access.
 
-Locked keeps the memberships, suspended; Unlinked removes them and the backups ([LINK: CLOUD-SET-001, CLOUD-SET-001]).
+**Unlinked to Linked:** a user enters a valid link code ([LINK: CLOUD-CLD-003, CLOUD-CLD-003]).
+
+**Linked to Locked:**
+
+- the tablet reports a reset without the admin PIN ([LINK: CLOUD-CLD-005, CLOUD-CLD-005]);
+- or the tablet connects empty: it no longer knows that it was linked, and has no reset report. The cloud treats this as a reset without the admin PIN ([LINK: CORE-CLD-007, CORE-CLD-007]).
+
+**Linked to Unlinked:**
+
+- the tablet reports a reset with the admin PIN;
+- the last OWNER is gone ([LINK: CLOUD-OWN-006, CLOUD-OWN-006]);
+- the only OWNER releases the tablet ([LINK: SYS-SET-013, SYS-SET-013]);
+- or the home is moved to another tablet ([LINK: CLOUD-SET-002, CLOUD-SET-002]).
+
+**From Locked:** only as in [LINK: CLOUD-CLD-007, CLOUD-CLD-007].
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -658,11 +988,49 @@ RELATIONS:
   VALUE: SYS-ACC-034
 
 [REQUIREMENT]
+UID: CLOUD-CLD-007
+STATUS: Approved
+TITLE: Unlocking or releasing a Locked tablet
+STATEMENT: >>>
+**Unlock:** the tablet becomes Linked and its members come back, except GUESTs whose access has ended. Only these ways shall work:
+
+- a former OWNER enters the tablet's link code in the web app;
+- or someone types the recovery code on the tablet and chooses "Unlock" ([LINK: CLOUD-CLD-008, CLOUD-CLD-008]).
+
+**Release:** the tablet becomes Unlinked, and its members and backups are deleted. Only these ways shall work:
+
+- a former OWNER releases it in the web app, also while the tablet is offline;
+- someone types the recovery code on the tablet and chooses "Release and start fresh";
+- or the service operator releases it after proof of ownership ([LINK: SYS-ADM-001, SYS-ADM-001]).
+
+**Moving the home:** when a former OWNER restores the home on another tablet ([LINK: CLOUD-SET-002, CLOUD-SET-002]), the Locked tablet also becomes Unlinked. Its members and backups move to the new tablet.
+
+A Locked tablet shall never become Linked or Unlinked by itself. A further factory reset shall not change it, also not with the admin PIN.
+<<<
+COMMENT: After a reset, a thief can set a new admin PIN and reset again with it; this must not remove the lock.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-011
+- TYPE: Parent
+  VALUE: SYS-SET-013
+- TYPE: Parent
+  VALUE: SYS-ADM-001
+
+[REQUIREMENT]
 UID: CLOUD-CLD-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Reset report
 STATEMENT: >>>
-A reset report is the tablet's signed message, sent just before a factory reset or at the next connect after it, saying whether the reset was with or without the admin PIN ([LINK: CORE-CLD-007, CORE-CLD-007]). The cloud shall check a reset report's signature with the tablet's public key, confirm it, act on each report once, and then unlink the tablet (with the PIN) or lock it (without), and notify the users. Alarms kept through the reset are handled first.
+When a tablet reports a factory reset ([LINK: CORE-CLD-007, CORE-CLD-007]), the cloud shall:
+
+1. handle the alarms that the tablet kept through the reset;
+2. check the report's signature with the tablet's public key;
+3. unlink the tablet if the reset was with the admin PIN, or lock it if it was without;
+4. confirm the report to the tablet and notify the users.
+
+The cloud shall act on each report only once. For this it keeps the id of the tablet's last report.
+
+When the tablet is already Locked, it stays Locked ([LINK: CLOUD-CLD-007, CLOUD-CLD-007]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -674,12 +1042,40 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-CLD-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Recovery code
 STATEMENT: >>>
-The cloud shall make a recovery code at each linking in the format of [LINK: SYS-ACC-035, SYS-ACC-035], show it once to the OWNER, store only its Argon2id hash, replace it when an OWNER renews it, notifying all OWNERs of the tablet, also by email, with who renewed it, and check it when a locked tablet sends one with the chosen action, "Unlock" or "Release and start fresh" ([LINK: CLOUD-CLD-004, CLOUD-CLD-004]), then notify all former OWNERs.
+**Making it:** the cloud shall make a new recovery code ([LINK: SYS-ACC-035, SYS-ACC-035]):
+
+- when a user links a tablet;
+- when a former OWNER unlocks a Locked tablet in the web app ([LINK: CLOUD-CLD-007, CLOUD-CLD-007]);
+- when an OWNER asks for a new one.
+
+**Showing it:** the cloud shall send the code only once, to the user who made the request. It shall store only a slow hash of the code (Argon2id).
+
+**Replacing it:** a new code shall make the old one stop working. When an OWNER asked for it, the cloud shall notify all OWNERs, also by email, and say who did it.
 <<<
-COMMENT: OWNERs are notified on renewal, so a swap from a stolen account is noticed.
+COMMENT: OWNERs are notified, so that a new code made from a stolen account is noticed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-035
+- TYPE: Parent
+  VALUE: SYS-SET-011
+
+[REQUIREMENT]
+UID: CLOUD-CLD-008
+STATUS: Approved
+TITLE: Using the recovery code
+STATEMENT: >>>
+When a Locked tablet sends a recovery code, the cloud shall check it.
+
+**Right code:** the cloud shall unlock or release the tablet, as chosen on the tablet ([LINK: CLOUD-CLD-007, CLOUD-CLD-007]), and notify all its OWNERs or former OWNERs. The code shall not work again. After "Unlock", the notification shall ask the OWNERs to make a new code in the web app.
+
+**Wrong code:** the cloud shall tell the tablet how many tries are left. After 5 wrong codes it shall:
+
+- refuse further tries for one hour, and tell the tablet when the next try is possible;
+- notify the former OWNERs.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-035
@@ -699,18 +1095,22 @@ The cloud's part of tablet settings ([LINK: SYS-SET, SYS-SET]) and the weather (
 
 [REQUIREMENT]
 UID: CLOUD-SET-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Backup storage
 STATEMENT: >>>
-- The cloud accepts backups only from a linked tablet and stores them encrypted at rest, with the key kept outside the database.
-- The file storage keeps every file in at least two zones (the provider's replication).
-- A backup from an empty or newly set-up tablet is not stored if earlier backups of the tablet exist.
-- A backup larger than 50 MB is refused.
-- The newest backup of each of the last 7 days is kept, plus the latest one.
-- When the tablet becomes Unlinked, its backups are deleted at once; a restore moves them to the new tablet instead ([LINK: CLOUD-SET-002, CLOUD-SET-002]).
+**Accepting:** the cloud shall take backups only from a Linked tablet. It shall refuse a backup that:
+
+- is larger than 50 MB;
+- or comes from an empty or newly set-up tablet, when the tablet already has backups.
+
+**Storing:** backups shall be encrypted, and the key shall not be kept in the database. The file storage shall keep every file in at least two data centers.
+
+**Keeping:** the cloud shall keep one backup, the newest, for each of the last 7 days that have a backup. Days without a backup do not count, so the backups of a tablet that is switched off are not deleted.
+
+**Deleting:** when the tablet becomes Unlinked, the cloud shall delete its backups at once. When the home moves to another tablet, the backups move with it ([LINK: CLOUD-SET-002, CLOUD-SET-002]).
 <<<
 COMMENT: >>>
-Two copies, since database backups (CLOUD-PLT-008) do not cover these files. Empty backups are not stored, so they cannot push out good ones. One backup per day is enough, since the tablet also backs up after each change (CORE-CLD-008); 50 MB is a guard (config only, expected under 1 MB).
+Two data centers, because the database backups (CLOUD-PLT-008) do not cover these files. An empty backup could push out the good ones. 50 MB is only a guard: a backup is expected to be under 1 MB.
 Later: end-to-end encryption.
 <<<
 RELATIONS:
@@ -719,37 +1119,79 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-SET-002
-STATUS: Draft
-TITLE: Restore
+STATUS: Approved
+TITLE: Restore on another tablet
 STATEMENT: >>>
-When an OWNER enters a new tablet's link code, confirms with their password or a new Google login ([LINK: PROTO-WEB-012, PROTO-WEB-012]) and picks a backup ([LINK: SYS-SET-009, SYS-SET-009]), the cloud shall:
+**Before the restore** ([LINK: SYS-SET-009, SYS-SET-009]), the cloud shall check that:
 
-1. offer only backups of tablets where the user is OWNER, or former OWNER if the tablet is Locked;
-2. move that home's memberships and backups to the new tablet's SN;
-3. unlink the old tablet's SN and, if it connects again, tell it that the home was moved to another tablet;
-4. send the backup to the new tablet;
+- the user entered a valid link code of the new tablet, and that tablet is Unlinked;
+- the user confirmed with their password or a new Google login ([LINK: PROTO-WEB-012, PROTO-WEB-012]);
+- the backup is of a home where the user is an OWNER, or a former OWNER if its tablet is Locked;
+- the backup does not come from newer software than the new tablet has. Otherwise the user shall be asked to update the new tablet first.
+
+If a check fails, nothing shall change.
+
+**Then the cloud shall:**
+
+1. move the home's members and backups to the new tablet, and make it Linked;
+2. make the old tablet Unlinked. When it connects again, it learns that the home was moved;
+3. make a new recovery code ([LINK: CLOUD-CLD-006, CLOUD-CLD-006]);
+4. send the backup to the new tablet ([LINK: PROTO-CLD-013, PROTO-CLD-013]). If the connection breaks, it shall send it again after the next connect;
 5. notify all users of the home that it was moved to a new tablet.
 
-When the "new" tablet is the home's own Locked tablet, restored by a former OWNER, the cloud shall unlock it ([LINK: CLOUD-CLD-004, CLOUD-CLD-004]) and send the backup; steps 2, 3 and 5 are left out.
-
-Restored memberships, OWNERs included, need no new admin-PIN approval: the new tablet's admin PIN holder approved the restore by showing the link code.
+**Members, also OWNERs,** shall need no new approval at the new tablet.
 <<<
+COMMENT: No new approval, because the local admin of the new tablet already agreed by showing the link code.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-009
 
 [REQUIREMENT]
-UID: CLOUD-SET-003
-STATUS: Draft
-TITLE: Weather
+UID: CLOUD-SET-004
+STATUS: Approved
+TITLE: Restore on the same tablet
 STATEMENT: >>>
-- The cloud fetches the forecast from a weather service once an hour per city in use, and answers linked tablets from that copy.
-- It suggests a city from the tablet's internet address with a location database kept in the cloud; the address is used only for this lookup and not stored.
-- The weather service never gets the tablet's address, and its key stays in the cloud.
-- The weather service gives hourly forecasts by city or coordinates, is licensed for commercial use, and allows one call per city per hour.
-- The location database is a downloadable city-level IP database kept on the cloud server.
+After a reset without the admin PIN, a former OWNER can restore the home's own backup on the same Locked tablet ([LINK: SYS-SET-009, SYS-SET-009]). The checks are the same as in [LINK: CLOUD-SET-002, CLOUD-SET-002], except that the tablet is Locked.
+
+The cloud shall unlock the tablet ([LINK: CLOUD-CLD-007, CLOUD-CLD-007]) and send the backup. Nothing is moved.
 <<<
-COMMENT: Candidates: weather OpenWeatherMap, Open-Meteo commercial plan, MET Norway; location MaxMind GeoLite2, DB-IP Lite.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-009
+- TYPE: Parent
+  VALUE: SYS-SET-011
+
+[REQUIREMENT]
+UID: CLOUD-SET-003
+STATUS: Approved
+TITLE: Weather forecast
+STATEMENT: >>>
+- The cloud shall get the forecast from a weather service once an hour for each city in use. It shall answer Linked tablets from this copy.
+- The weather service shall never get a tablet's internet address. The key for the service shall stay in the cloud.
+
+**The weather service shall:**
+
+- give hourly forecasts by city or coordinates;
+- allow commercial use;
+- allow one request per city per hour.
+<<<
+COMMENT: Candidates: OpenWeatherMap, Open-Meteo commercial plan, MET Norway.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-HOM-007
+
+[REQUIREMENT]
+UID: CLOUD-SET-005
+STATUS: Approved
+TITLE: City suggestion
+STATEMENT: >>>
+When a user turns the weather on, the cloud shall suggest a city from the tablet's internet address ([LINK: PROTO-CLD-015, PROTO-CLD-015]).
+
+- The cloud shall keep its own copy of a location database: a list that says which internet addresses belong to which city. It shall find the city in this copy, so the address is not sent to any other service.
+- It shall download a new copy of the location database every month, because addresses move between cities.
+- It shall use the address only for this and not store it.
+<<<
+COMMENT: Candidates: MaxMind GeoLite2, DB-IP Lite.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-HOM-007
@@ -767,10 +1209,19 @@ The cloud only stores update files; each tablet reads the signed release list an
 
 [REQUIREMENT]
 UID: CLOUD-UPD-001
-STATUS: Draft
-TITLE: Update files
+STATUS: Approved
+TITLE: Update server
 STATEMENT: >>>
-The update server shall store builds of every part (tablet system, core, bridge and sensor firmware) with the signed release list, and serve them over HTTPS, with resumable downloads, only to tablets that prove their SN with the identity key (challenge as in [LINK: CLOUD-CLD-002, CLOUD-CLD-002]), linked or not. This check works without PROTO.2, so a tablet with an old PROTO.2 can still update.
+**What it stores:**
+
+- the update packages of the tablet's software, the bridge and every sensor type;
+- the signed release list ([LINK: PROTO-UPD-007, PROTO-UPD-007]).
+
+**Who may download:** only a tablet that has proved its SN ([LINK: PROTO-UPD-009, PROTO-UPD-009]). It may be Linked, Unlinked or Locked.
+
+**Separate from PROTO.2:** downloads shall work without a PROTO.2 connection. So a tablet whose PROTO.2 version is too old can still update.
+
+**Broken downloads:** a tablet shall be able to continue where the download stopped.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -780,19 +1231,50 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-UPD-002
-STATUS: Draft
-TITLE: Upload from the build system
-STATEMENT: The build system shall upload builds and the release list over SFTP, with its own key-only account that can add files but not change or delete them. Builds that no current release list names and whose support period has ended are deleted automatically.
-COMMENT: Planned: Jenkins; until then, uploads by hand with the same account.
+STATUS: Approved
+TITLE: Uploading releases
+STATEMENT: >>>
+The build system shall upload the packages and the release list over SFTP.
+
+- It shall log in with its own upload account and an SSH key, not with a password. This key is only for the login; it is not the signing key ([LINK: CLOUD-UPD-003, CLOUD-UPD-003]).
+- This account can add files, but not change or delete them.
+
+**Old packages:** the cloud shall delete a package by itself when the release list no longer names it and the support period of its version has ended.
+<<<
+COMMENT: Planned build system: Jenkins. Until then, uploads by hand with the same account.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-005
 
 [REQUIREMENT]
+UID: CLOUD-UPD-005
+STATUS: Approved
+TITLE: A new release list
+STATEMENT: >>>
+The cloud shall offer a new release list to the tablets only after it has checked that:
+
+- the signature is right;
+- the number is higher than the number of the current list;
+- every package that the list offers is uploaded, and its checksum is right.
+
+If a check fails, the current list shall stay, and the service operator shall be told.
+<<<
+COMMENT: Otherwise a mistake in one upload would stop the updates of all tablets.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-UPD-003
+- TYPE: Parent
+  VALUE: SYS-UPD-005
+
+[REQUIREMENT]
 UID: CLOUD-UPD-003
-STATUS: Draft
+STATUS: Approved
 TITLE: No signing in the cloud
-STATEMENT: Builds and the release list shall be signed before upload; the cloud shall never hold the signing key or change the files. A release list replaces the current one only if its number is higher. Test and production builds are signed with separate keys.
+STATEMENT: >>>
+- Packages and the release list shall be signed before they are uploaded ([LINK: PROTO-UPD-010, PROTO-UPD-010]).
+- The cloud shall never have the signing key and never change a file. So someone who breaks into the cloud cannot send false updates to the tablets.
+- Test and production shall have separate signing keys ([LINK: SYS-ADM-004, SYS-ADM-004]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-003
@@ -807,9 +1289,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-UPD-004
-STATUS: Draft
-TITLE: Supported tablet versions
-STATEMENT: The cloud shall support the current and previous version of PROTO.2 and PROTO.3, and also any older PROTO.2 version used by a tablet version still within its support period.
+STATUS: Approved
+TITLE: Supported protocol versions
+STATEMENT: >>>
+The cloud shall support:
+
+- the current and the previous version of PROTO.2 and PROTO.3;
+- every older PROTO.2 version that a tablet version still in its support period uses ([LINK: SYS-UPD-013, SYS-UPD-013]).
+
+So a tablet that was not updated for a long time can still connect.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-002
@@ -829,37 +1318,82 @@ The cloud's part of service operation ([LINK: SYS-ADM, SYS-ADM]): the admin cons
 
 [REQUIREMENT]
 UID: CLOUD-ADM-001
-STATUS: Draft
-TITLE: Admin console
+STATUS: Approved
+TITLE: Access to the admin console
 STATEMENT: >>>
-- A separate web app at its own address, with operator accounts separate from customer accounts and TOTP required.
-- Reachable only from allowed addresses or through a VPN, never from the open internet.
-- Only the fixed actions of [LINK: SYS-ADM-001, SYS-ADM-001], each its own API call; no general data editor and no login as a user.
-- Shows only what those actions need, never home data.
+The admin console shall be a separate web app with its own address, only for the service operator.
+
+- **Accounts:** the operator's accounts shall be separate from the users' accounts.
+- **Login:** it shall always need a password and a code from an authenticator app (TOTP).
+- **Where from:** it shall open only from allowed internet addresses or through a VPN, never from everywhere.
+
+Its requests shall be described in one OpenAPI file in the cloud repository. They are not part of PROTO.1 to PROTO.5.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ADM-001
+- TYPE: Parent
+  VALUE: SYS-ADM-006
+
+[REQUIREMENT]
+UID: CLOUD-ADM-005
+STATUS: Approved
+TITLE: What the operator can do
+STATEMENT: >>>
+The admin console shall offer only the actions of [LINK: SYS-ADM-001, SYS-ADM-001]. It shall have no way to edit other data or to log in as a user.
+
+**What it shows:** only what an action needs, such as an account's email or a tablet's link state. It shall never show data of a home.
+
+**Releasing a Locked tablet:** the operator shall confirm how the person proved that the tablet is theirs, with the recovery code or another proof. The cloud shall check the recovery code as in [LINK: CLOUD-CLD-008, CLOUD-CLD-008].
+
+**Blocking an account:** the cloud shall end all its sessions and refuse new logins. Its access to tablets is paused until the operator unblocks it. The tablets keep working at home.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ADM-001
 - TYPE: Parent
   VALUE: SYS-ADM-005
+
+[REQUIREMENT]
+UID: CLOUD-ADM-006
+STATUS: Approved
+TITLE: Copy of personal data
+STATEMENT: >>>
+When a user asks for a copy of their data ([LINK: SYS-ACC-017, SYS-ACC-017]), the operator shall start it in the admin console.
+
+- The cloud shall make the JSON file and send it only to the verified email of the account.
+- The operator shall not see what is in the file.
+<<<
+RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-ADM-006
+  VALUE: SYS-ACC-017
+- TYPE: Parent
+  VALUE: SYS-ADM-005
 
 [REQUIREMENT]
 UID: CLOUD-ADM-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Audit log
-STATEMENT: The cloud shall log every admin action with operator, time, action and account or tablet, in a log that can only be added to and is kept for 2 years.
+STATEMENT: >>>
+The cloud shall record every action in the admin console:
+
+- who did it and when;
+- what was done;
+- on which account or tablet;
+- for a release, which proof was given.
+
+Nobody shall be able to change or delete a record in the admin console. The cloud shall keep each record for 2 years.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ADM-006
 
 [REQUIREMENT]
 UID: CLOUD-ADM-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Service statistics
 STATEMENT: >>>
-A daily job shall count the totals of [LINK: SYS-ADM-002, SYS-ADM-002]; no per-home view.
+Once a day the cloud shall count the totals of [LINK: SYS-ADM-002, SYS-ADM-002]. The admin console shall show only these totals, never the numbers of one home.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -867,10 +1401,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-ADM-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Test environment
-STATEMENT: The test environment shall be a separate deployment with its own database, keys and update server, sharing no credentials with production. The test data tool shall not be part of the production build. A tablet is registered in one environment only: production never accepts a test tablet, and the test environment never accepts a production tablet.
-COMMENT: Verified by config review; the test data API answers "not found" on production.
+STATEMENT: >>>
+The test environment ([LINK: SYS-ADM-004, SYS-ADM-004]) shall be a second, complete copy of the cloud, with its own database, keys and update server.
+
+- **No shared logins:** no password or key shall work in both environments.
+- **Tablets:** a tablet shall be registered in only one of them. The other one shall refuse it.
+- **Test data tool:** it shall not be included in the software of the real cloud (production).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ADM-004
@@ -886,70 +1425,107 @@ STATEMENT: Servers, databases and connections the component runs on.
 
 [REQUIREMENT]
 UID: CLOUD-PLT-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Database
-STATEMENT: The cloud shall store its data in PostgreSQL, database homenet_db, using its own database user, never a superuser.
-COMMENT: The current code uses the postgres superuser, to be fixed.
+STATEMENT: >>>
+The cloud shall store its data in a PostgreSQL database named homenet_db. The backend shall use its own database user with only the rights it needs, never the superuser.
+<<<
+COMMENT: With a superuser, someone who breaks into the backend could change the whole database server. The current code still uses the superuser.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
 
 [REQUIREMENT]
 UID: CLOUD-PLT-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Encrypted connections
-STATEMENT: All cloud web pages, APIs and WebSocket connections shall use HTTPS or WSS with TLS 1.2 or newer; plain HTTP is redirected to HTTPS, and HSTS is on.
-COMMENT: Domain not chosen yet; homenet.com belongs to someone else and may appear only as a placeholder.
+STATEMENT: >>>
+- All web pages, requests and WebSocket connections of the cloud shall be encrypted (HTTPS or WSS), with TLS 1.2 or newer.
+- When a browser opens an address without encryption (HTTP), the cloud shall send it to the HTTPS address.
+- The cloud shall tell browsers to always use HTTPS for its address (HSTS).
+<<<
+COMMENT: Open: the domain. homenet.com belongs to someone else and may appear only as a placeholder.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
+- TYPE: Parent
+  VALUE: SYS-IFC-003
 
 [REQUIREMENT]
 UID: CLOUD-PLT-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Web server
 STATEMENT: >>>
-All internet traffic shall go through Nginx, which decrypts HTTPS and WSS ([LINK: CLOUD-PLT-002, CLOUD-PLT-002]), passes API and WebSocket traffic to the backend, which is not reachable from the internet itself, and limits request rates per address.
+All traffic from the internet shall go through a web server (Nginx). It shall:
+
+- decrypt HTTPS and WSS ([LINK: CLOUD-PLT-002, CLOUD-PLT-002]);
+- serve the web app and pass requests and WebSocket messages on to the backend;
+- limit how many requests one internet address can send.
+
+The backend itself shall not be reachable from the internet.
 <<<
-COMMENT: Test: backend port closed from outside; too many requests get 429.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
 
 [REQUIREMENT]
 UID: CLOUD-PLT-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Background jobs
-STATEMENT: Pop-ups, SMS and email shall be sent through a job queue in Redis (for example BullMQ), so that a failed send is retried with growing waits and a backend restart loses nothing.
-COMMENT: Replaces RabbitMQ: one service less, Redis is already there. Test: block the SMS provider, trigger an alarm, unblock: the SMS still arrives.
+STATEMENT: >>>
+The cloud shall send pop-ups, SMS and emails through a job queue in Redis.
+
+- When sending fails, it shall try again, waiting longer after each try.
+- A restart of the backend shall not lose any job.
+<<<
+COMMENT: Example of a job queue: BullMQ. No RabbitMQ, because Redis is needed anyway.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
 
 [REQUIREMENT]
 UID: CLOUD-PLT-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Redis
-STATEMENT: The cloud shall use Redis, not reachable from the internet, password required, and with append-only persistence written every second, for attempt counters, the job queue and the weather copy. Accounts, sessions, codes and memberships stay in PostgreSQL. The first release runs one backend server.
-COMMENT: One backend server in the first release; several servers later (house-control-requirements#57).
+STATEMENT: >>>
+**Used for:** the counters of wrong tries, the job queue and the weather copy. Accounts, sessions, codes and memberships shall be only in PostgreSQL ([LINK: CLOUD-PLT-001, CLOUD-PLT-001]).
+
+**Protection:** Redis shall need a password and not be reachable from the internet.
+
+**Saving:** once a second, Redis shall add its new changes to a file on the disk, not all its data. So a crash loses at most the last second, and waiting alarm messages are still sent.
+<<<
+COMMENT: Later: several backend servers (house-control-requirements#57). The first release runs one.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
 
 [REQUIREMENT]
 UID: CLOUD-PLT-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Database backups
-STATEMENT: The cloud's database shall be backed up daily, encrypted, stored in another zone than the database, and each backup deleted after 30 days. A restore from a backup is tested once a month.
+STATEMENT: >>>
+- The database shall be backed up every day.
+- The backups shall be encrypted and kept in another data center than the database.
+- Each backup shall be deleted after 30 days.
+- Once a month, the service operator shall check that a backup can be restored.
+<<<
+COMMENT: Later: at the very end, consider copying every change to the other data center all the time, so that at most the last 5 minutes are lost instead of up to a day.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-016
+- TYPE: Parent
+  VALUE: SYS-CTL-002
 
 [REQUIREMENT]
 UID: CLOUD-PLT-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Monitoring
-STATEMENT: The cloud shall check its own parts (servers, database, Redis, job queue, pop-up and SMS sending) and alert the service operator within 5 minutes when one fails.
+STATEMENT: >>>
+The cloud's parts shall be checked all the time: servers, database, Redis, job queue, and the sending of pop-ups, SMS and emails.
+
+- When a part fails, the service operator shall get a message within 5 minutes.
+- The check shall run outside the cloud's own servers, so that it also works when the whole cloud is down.
+<<<
 COMMENT: Alarm notifications go through the cloud, so the operator must know first when it is down.
 RELATIONS:
 - TYPE: Parent
@@ -957,16 +1533,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CLOUD-PLT-010
-STATUS: Draft
-TITLE: PROTO.3 message limits
+STATUS: Approved
+TITLE: Limits for the web app's messages
 STATEMENT: >>>
 The cloud shall limit each PROTO.3 connection:
 
-- a message larger than 64 KiB is refused with validation.failed;
-- requests above 20 per second are refused with busy;
-- a connection that stays above twice that rate for 10 seconds is closed.
+- It shall refuse a message larger than 64 KiB with validation.failed.
+- It shall refuse requests above 20 per second with busy.
+- It shall close a connection that sends more than 40 requests per second for 10 seconds.
 <<<
-COMMENT: Only PROTO.3 faces the internet; PROTO.1 and PROTO.2 connect only parts of the system to each other.
+COMMENT: Only PROTO.3 is open to every browser. On PROTO.1 and PROTO.2 both sides are our own software.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-005

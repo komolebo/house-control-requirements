@@ -481,6 +481,26 @@ RELATIONS:
 - TYPE: Parent
   VALUE: CUS-DVC-001
 
+[REQUIREMENT]
+UID: SYS-DVC-016
+STATUS: Approved
+TITLE: Pair a listed sensor again
+STATEMENT: >>>
+When a sensor is paired that is still in the device list, for example after a reset with its button ([LINK: SYS-SNS-012, SYS-SNS-012]) or after a restore ([LINK: SYS-SET-009, SYS-SET-009]), the tablet shall:
+
+- reconnect it to its old entry, and not add a second one;
+- keep its name, room, settings and history;
+- show the setup questions ([LINK: SYS-DVC-015, SYS-DVC-015]) with the old answers filled in, so that the user only confirms or changes them.
+
+The sensor shall never come back by itself: a person shall pair it again, with the same approval and code as a new sensor ([LINK: SYS-DVC-001, SYS-DVC-001], [LINK: SYS-DVC-004, SYS-DVC-004]).
+<<<
+COMMENT: To take a sensor out for good, the user removes it from the list (SYS-DVC-014).
+RELATIONS:
+- TYPE: Parent
+  VALUE: CUS-DVC-001
+- TYPE: Parent
+  VALUE: CUS-SNS-008
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -748,7 +768,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RTN-014
-STATUS: Draft
+STATUS: Approved
 TITLE: Built-in safety rules
 STATEMENT: >>>
 The Routines page, on the tablet and in the web app, shall show at the top a read-only list "Built-in safety rules":
@@ -839,7 +859,7 @@ UID: SYS-SNS-003
 STATUS: Approved
 TITLE: Keep events until confirmed
 STATEMENT: A sensor shall keep each event until the tablet has confirmed it, also while disconnected, and send it again until then.
-COMMENT: Buffer size, limits and repeat times: PROTO-BLE-006.
+COMMENT: Buffer size, limits and repeat times: PROTO-BLE-006, PROTO-BLE-013.
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-002
@@ -1790,6 +1810,7 @@ STATEMENT: >>>
 The cloud shall send an alarm as SMS to every user of the tablet who has a verified phone number and has SMS turned on.
 
 - Each user shall be able to turn SMS on or off for themselves. It shall be on by default for OWNERs and off for MEMBERs and GUESTs.
+- An alarm that has already ended when the cloud learns about it, because the tablet was offline, shall send no SMS.
 - No other notification shall be sent by SMS, except the message to the old number when a phone number changes ([LINK: SYS-ACC-012, SYS-ACC-012]).
 <<<
 RELATIONS:
@@ -1848,9 +1869,18 @@ UID: SYS-NTF-009
 STATUS: Approved
 TITLE: Pop-up delivery
 STATEMENT: >>>
-The cloud shall send a pop-up for each new notification to every browser where the user is logged in and has allowed pop-ups, also while the web app is closed. It shall stop when the session in that browser ends.
+The cloud shall send pop-ups to every browser where the user is logged in and has allowed them, also while the web app is closed. They shall stop when the session in that browser ends.
+
+**These new notifications shall send a pop-up:**
+
+- every alarm, warning to review, condition and request;
+- information about motion ([LINK: SYS-MOT-003, SYS-MOT-003]);
+- information from a routine that has the action "Send a notification" ([LINK: SYS-RTN-004, SYS-RTN-004]);
+- information about security: the messages of [LINK: SYS-ACC-012, SYS-ACC-012] and a reset of the tablet ([LINK: SYS-SET-010, SYS-SET-010]).
+
+**All other information** shall only appear in the list.
 <<<
-COMMENT: Not every notification sends one: repeats (SYS-NTF-008) and stale ones (CORE-NTF-008) do not.
+COMMENT: Also without a pop-up: repeats (SYS-NTF-008) and late information (CORE-NTF-008).
 RELATIONS:
 - TYPE: Parent
   VALUE: CUS-NTF-005
@@ -2522,7 +2552,12 @@ UID: SYS-ACC-034
 STATUS: Approved
 TITLE: Last OWNER leaves
 STATEMENT: >>>
-When the only OWNER of a tablet deletes their account or leaves the tablet, the cloud shall unlink the tablet, remove all its memberships and notify the former users. The tablet shall keep working locally, and the local admin can link it again with the admin PIN.
+The cloud shall unlink a tablet, remove all its memberships and notify the former users:
+
+- **at once,** when its only OWNER leaves the tablet;
+- **after 30 days** ([LINK: SYS-ACC-014, SYS-ACC-014]), when its only OWNER deletes their account.
+
+The tablet shall keep working locally, and the local admin can link it again with the admin PIN.
 
 Before the last OWNER leaves a tablet or asks to delete their account, the web app shall warn them and list the consequences:
 
@@ -2636,6 +2671,7 @@ An invite shall be sent by email with a link. Access starts only when the invite
 
 - A person with an account shall also see the invite in the web app, with Accept and Decline.
 - A person without an account shall be able to create one through the link and then accept the invite.
+- Only an account with the invited email shall be able to accept the invite.
 - The OWNER shall see the same "Invite sent" in both cases, so an invite never shows whether an email has an account.
 
 When an invite is accepted, the tablet's OWNERs shall be notified.
@@ -4042,7 +4078,7 @@ TITLE: Graceful shutdown
 STATEMENT: >>>
 While the wall power is out and the battery drops to 5%, the tablet shall go to Shutdown ([LINK: SYS-PWR-001, SYS-PWR-001]), in this order:
 
-1. send a last notice: a condition notification "Tablet is turning off: battery empty" to all users. It clears when the tablet is back;
+1. send a last notice: a condition notification "Tablet is turning off: battery empty" to all users. While the home is armed or in night mode, it shall add "Your home is no longer guarded." It clears when the tablet is back;
 2. save its data;
 3. if it is linked, and the cloud has received the last notice, send the cloud a shutdown signal ([LINK: SYS-ALM-012, SYS-ALM-012]);
 4. turn off.
@@ -4160,7 +4196,7 @@ If no response comes within a set time, the sender shall:
 COMMENT: >>>
 Response times: SYS-CTL-007; confirmation of switching: SYS-DVC-009.
 A command is not repeated, because a late one could surprise the user, such as a valve that opens minutes later.
-Waiting times: SYS-DVC-009 (devices), PROTO-WEB-008 (web app), PROTO-BRG-003 (bridge). Open: the waiting time on PROTO.1.
+Waiting times: SYS-DVC-009 (devices), PROTO-COM-003 (messages), PROTO-WEB-008 (web app), PROTO-BRG-003 (bridge).
 <<<
 RELATIONS:
 - TYPE: Parent

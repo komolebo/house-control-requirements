@@ -85,7 +85,7 @@ TITLE: Results of requests
 STATEMENT: >>>
 After a request, the web app shall show that it is waiting, and change what it shows only when the answer or the change arrives. Error codes ([LINK: PROTO-COM-006, PROTO-COM-006]) shall be shown as plain text from the translation files ([LINK: WEB-UI-001, WEB-UI-001]).
 
-When a request to a tablet ends with timeout, the web app shall say that the tablet did not answer and that the command may still have been done. It shall not send the request again by itself ([LINK: PROTO-WEB-008, PROTO-WEB-008]).
+When a request to a tablet ends with timeout, the web app shall say that the tablet did not answer and that the command may still have been done. It shall not send a request that changes something again by itself ([LINK: PROTO-WEB-008, PROTO-WEB-008]).
 <<<
 COMMENT: No guessed ("optimistic") state, as on the tablet (FRONT-CTL-006).
 RELATIONS:
@@ -150,7 +150,7 @@ STATEMENT: >>>
 - It shall renew the access token before it expires and send it on the open connection ([LINK: PROTO-WEB-004, PROTO-WEB-004]).
 - When the web app is open in several tabs, only one tab at a time shall renew.
 <<<
-COMMENT: A refresh token works once and using an old one ends the session (CLOUD-ACC-004), so two tabs renewing together would log the user out.
+COMMENT: Using an old refresh token ends the session after a short time (CLOUD-ACC-004), so tabs that renew on their own could log the user out.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-009
@@ -205,6 +205,8 @@ STATUS: Draft
 TITLE: Google sign-in
 STATEMENT: >>>
 The web app shall start a Google login by opening the cloud's Google sign-in in the same tab and come back to the page where it started. The cloud talks to Google ([LINK: CLOUD-ACC-012, CLOUD-ACC-012]); the web app shall never receive or store Google's tokens.
+
+When the cloud has deleted an old password during this login, the web app shall say so once, with a button "Set a new password".
 <<<
 COMMENT: The same tab, because phones often block a second window.
 RELATIONS:
@@ -349,7 +351,7 @@ UID: WEB-OWN-003
 STATUS: Draft
 TITLE: Changes that wait for the tablet
 STATEMENT: >>>
-A change that needs approval on the tablet ([LINK: PROTO-WEB-010, PROTO-WEB-010]) shall be shown as "Waiting for approval on the tablet" next to the member or invite, also after a reload, until the result arrives. The web app shall tell the user that someone has to approve it at the tablet with the admin PIN.
+A change that needs approval on the tablet ([LINK: PROTO-WEB-014, PROTO-WEB-014]) shall be shown as "Waiting for approval on the tablet" next to the member or invite, also after a reload, until the result arrives. The web app shall tell the user that someone has to approve it at the tablet with the admin PIN.
 
 This is a status in the list, not a notification or a pop-up. It shall have no Approve button, because the change can be approved only at the tablet.
 <<<
@@ -369,6 +371,7 @@ STATEMENT: >>>
 - After an invite is created, the web app shall always show "Invite sent", with nothing that tells whether the email has an account.
 - An invite the user received shall be shown on the first page after login, with Accept and Decline.
 - A person who opens an invite link without an account shall come back to the invite after sign-up, without opening the link again.
+- When a person opens an invite link with an account that has another email, the web app shall say: "This invite was sent to another email. Log in with that email, or ask for a new invite."
 - When an accepted invite replaces a local user, the web app shall tell the person, as soon as their access starts: "Your old tablet code stops working now, please set your personal code.", with a button to set it ([LINK: WEB-OWN-006, WEB-OWN-006]).
 <<<
 COMMENT: Without the question, a person could keep an old local code that still works after they are removed as a member.
@@ -668,9 +671,9 @@ UID: WEB-NTF-005
 STATUS: Draft
 TITLE: Showing pop-ups
 STATEMENT: >>>
-A service worker (a part of the web app that the browser runs while the app is closed) shall show the pop-ups that the cloud sends ([LINK: CLOUD-NTF-003, CLOUD-NTF-003]):
+A service worker (a part of the web app that the browser runs while the app is closed) shall show the pop-ups that the cloud sends ([LINK: CLOUD-NTF-008, CLOUD-NTF-008], [LINK: CLOUD-NTF-009, CLOUD-NTF-009]):
 
-- with only the title and the tablet's name, and for an ended alarm also who ended it and when;
+- with only the title and the tablet's name, for an alarm also the time when it happened, and for an ended alarm also who ended it and when;
 - a tap opens the web app at that notification, after a login if needed;
 - when a notification other than an alarm is resolved while the web app is closed, the old pop-up is replaced, without sound, by one that says "Resolved" and the title, such as "Resolved: low battery";
 - when the web app is opened, it removes the pop-ups of resolved notifications, except alarms;

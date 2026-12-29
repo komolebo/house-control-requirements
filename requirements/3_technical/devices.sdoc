@@ -219,7 +219,7 @@ UID: DEV-SNS-005
 STATUS: Draft
 TITLE: Events until confirmed
 STATEMENT: >>>
-The sensor shall keep each sensor event in RAM until core confirms it, and send it again as in [LINK: PROTO-BLE-006, PROTO-BLE-006]. When the memory is full, it shall drop reports in the order given there. While it waits, or has no connection, it shall keep detecting and shall still sleep between its tasks.
+The sensor shall keep each sensor event in RAM until core confirms it, and send it again as in [LINK: PROTO-BLE-006, PROTO-BLE-006]. When the memory is full, it shall drop reports in the order of [LINK: PROTO-BLE-013, PROTO-BLE-013]. While it waits, or has no connection, it shall keep detecting and shall still sleep between its tasks.
 <<<
 RELATIONS:
 - TYPE: Parent
