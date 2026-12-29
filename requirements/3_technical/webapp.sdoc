@@ -1031,10 +1031,14 @@ STATEMENT: What the web app is built with, where it runs and how it is protected
 
 [REQUIREMENT]
 UID: WEB-PLT-001
-STATUS: Draft
+STATUS: Approved
 TITLE: React, TypeScript and Vite
 STATEMENT: >>>
-The web app shall be written in TypeScript with strict checks, using React and MUI, and built with Vite, the same as the front end ([LINK: FRONT-PLT-003, FRONT-PLT-003]).
+The web app shall be built with the same tools as the front end ([LINK: FRONT-PLT-003, FRONT-PLT-003]):
+
+- written in TypeScript with strict checks;
+- React for the pages, and MUI for ready-made parts such as buttons;
+- Vite to build it.
 <<<
 COMMENT: Today: a webpack configuration taken out of Create React App, which is no longer maintained.
 RELATIONS:
@@ -1043,24 +1047,29 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-PLT-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Served by the cloud
 STATEMENT: >>>
-The cloud's web server ([LINK: CLOUD-PLT-005, CLOUD-PLT-005]) shall serve the built web app at the same address as PROTO.3 ([LINK: PROTO-WEB-001, PROTO-WEB-001]).
+**Where it comes from:** the user opens the web app at a web address, and the cloud's web server sends its files to the browser ([LINK: CLOUD-PLT-005, CLOUD-PLT-005]). It is the same address as for PROTO.3 ([LINK: PROTO-WEB-001, PROTO-WEB-001]).
 
-- When the user reloads a page such as "/members", the server shall return index.html, not "Not found".
-- The browser shall ask the server for index.html every time, so that the user gets the new version after an update. It may keep copies of the other files, because they get new names in each build.
+**Every page address shall work:** when the user reloads a page or opens it from a bookmark, such as "/members", they shall see that page, not "Not found". For this, the server shall answer every page address with the same start file, index.html, and the web app then shows the right page.
+
+**After an update of the web app:** the user shall get the new version the next time they open or reload it. Old copies of files that the browser has saved shall never be used instead of the new ones.
 <<<
-COMMENT: index.html is the only real page file; the web app itself opens the right page. Reload after an update: PROTO-WEB-013.
+COMMENT: For developers: the browser never keeps index.html, and every changed file gets a new name in each build. All other files may be kept, so that the web app opens faster. A page left open during an update: PROTO-WEB-013.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
 
 [REQUIREMENT]
 UID: WEB-PLT-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Supported browsers
-STATEMENT: The web app shall work in the two latest major versions of Chrome, Edge and Firefox, on computers and Android phones. In an older version of these it shall say that the browser needs an update, not show an empty page.
+STATEMENT: >>>
+The web app shall work in the two latest major versions of Chrome, Edge and Firefox, on computers and Android phones.
+
+**Older version of these browsers:** the web app shall say that the browser needs an update, not show an empty page.
+<<<
 COMMENT: Later: iPhone, iPad and Safari, not in the first release, because there is no Apple device to test on. The web app may open there, but nothing is promised. Then iOS 18 and newer, since older iPhones cannot get the two latest versions.
 RELATIONS:
 - TYPE: Parent
@@ -1068,10 +1077,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-PLT-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Phone and computer screens
 STATEMENT: >>>
-The pages shall work from a phone width of 360 CSS pixels up to a computer screen. Every action shall work by touch and without hover, with controls of at least 48 by 48 CSS pixels, as on the tablet ([LINK: FRONT-PLT-005, FRONT-PLT-005]). All pages shall also work with a keyboard.
+All pages of the web app shall work:
+
+- on every width, from a phone (360 CSS pixels) up to a computer screen;
+- by touch: no action shall need a mouse pointer resting on something (hover), and every control shall be at least 48 by 48 CSS pixels, as on the tablet ([LINK: FRONT-PLT-005, FRONT-PLT-005]);
+- with only a keyboard.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1079,34 +1092,48 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-PLT-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Add to the Home Screen
-STATEMENT: The web app shall have a manifest with its name, icons and start page, so that it can be added to the Home Screen of a phone and opens there without the browser's address bar.
-COMMENT: Useful on Android now. Later: needed for pop-ups on iPhone and iPad (WEB-NTF-004).
+STATEMENT: >>>
+The user shall be able to add the web app to the Home Screen of their phone. It then has its own icon and name, and opens without the browser's address bar.
+<<<
+COMMENT: >>>
+This needs a manifest: a small file with the name, the icons and the start page. Useful on Android now.
+Later: needed for pop-ups on iPhone and iPad (WEB-NTF-004).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-NTF-009
 
 [REQUIREMENT]
 UID: WEB-PLT-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Protection in the browser
 STATEMENT: >>>
-- Any text that comes from a user or a tablet, such as a name, shall be shown as text and never run as a script.
-- The browser shall run only the web app's own script files (Content Security Policy).
-- Other websites shall not be able to show the web app in a frame (iframe) inside their own pages. Otherwise a bad website could hide the frame under its own button, and the user would press a button of the web app, such as switching a smart plug, without knowing it.
-- It shall have no advertising or tracking scripts.
+- **Text stays text:** anything that a user or a tablet has written, such as a name, shall only be shown, and never run as a script.
+- **Only own scripts:** the browser shall run only the web app's own script files (Content Security Policy).
+- **Not inside other websites:** no other website shall be able to show the web app inside its own page (iframe).
+- **No advertising or tracking scripts.**
 <<<
-COMMENT: The web app can disarm a home, so a foreign script in it is as bad as a stolen password. The second rule still protects if the first is missed somewhere in the code.
+COMMENT: >>>
+The web app can disarm a home, so a foreign script in it is as bad as a stolen password. The second rule still protects if the first is missed somewhere in the code.
+Other websites: a bad website could hide the web app under a button of its own. The user would click that button and, without knowing it, switch off a smart plug at home.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-003
 
 [REQUIREMENT]
 UID: WEB-PLT-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Nothing private stored in the browser
-STATEMENT: Browser storage shall hold only settings that say nothing about the person or the home, such as the language chosen on the login page. State, notifications, members and account data shall be kept only in memory.
+STATEMENT: >>>
+**Only in memory:** the live state, notifications, members and account data. They are gone when the user closes the web app.
+
+**In the browser's storage:** only small things that say nothing about the person or the home. For example, that the user has closed the message about pop-ups ([LINK: WEB-NTF-004, WEB-NTF-004]).
+
+The cookies for the login are set by the cloud ([LINK: WEB-ACC-001, WEB-ACC-001]).
+<<<
 COMMENT: Phones and computers are shared, lent and sold.
 RELATIONS:
 - TYPE: Parent
@@ -1116,9 +1143,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-PLT-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Loading time
-STATEMENT: On a phone with a 4G connection, the login page shall be ready to use within 3 seconds, and the state of a tablet shall be visible within 5 seconds after the web app is opened by a logged-in user.
+STATEMENT: >>>
+On a phone with a 4G connection:
+
+- the login page shall be ready to use within 3 seconds;
+- a user who is already logged in shall see the state of a tablet within 5 seconds after opening the web app.
+<<<
 COMMENT: Later: measure both times on a real Android phone once the web app runs.
 RELATIONS:
 - TYPE: Parent
