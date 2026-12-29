@@ -978,12 +978,27 @@ STATEMENT: The languages and the light and dark themes of the web app.
 
 [REQUIREMENT]
 UID: WEB-UI-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Translation files
 STATEMENT: >>>
-All text of the web app shall come from translation files, by the same rules as the front end's ([LINK: FRONT-ACC-001, FRONT-ACC-001]), and dates, times and numbers shall use the front end's formatting module.
+**Text:** all text of the web app shall come from translation files, one per language ([LINK: SYS-ACC-037, SYS-ACC-037]). The same rules apply as for the tablet's pages ([LINK: FRONT-ACC-001, FRONT-ACC-001]). For example, a text missing in one language is shown in English.
 
-Before login, the language shall be the browser's, or the one the user chose on the login page; after login it shall be the account language, also for the tablet's pages.
+**Dates, times and numbers** shall be written by the same shared code as on the tablet's pages, so that they look the same everywhere.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-ACC-037
+
+[REQUIREMENT]
+UID: WEB-UI-003
+STATUS: Approved
+TITLE: Which language is shown
+STATEMENT: >>>
+- **Before login:** the browser's language, or English if it is not supported.
+- **After login:** the language set in the account, for every page, also the tablet's pages.
+- **New account:** it shall start with the language that was shown when it was created. The user can change it in the account settings.
+
+**The tablet at home has its own language setting.** Neither setting changes the other. For example, the tablet at home is in Ukrainian and the account in English: the web app shows everything in English, and the tablet stays in Ukrainian.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -991,12 +1006,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-UI-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Themes
 STATEMENT: >>>
-The web app shall use the front end's design tokens ([LINK: FRONT-ACC-002, FRONT-ACC-002]), so that its own pages and the tablet's pages look the same. The theme shall be Automatic, Light or Dark, stored in the account; Automatic follows the phone's or computer's own setting. Before login it shall be Automatic.
+**Choices:** Automatic, Light or Dark, saved in the account. Automatic shall follow the setting of the phone or computer. The tablet has its own theme setting ([LINK: SYS-ACC-038, SYS-ACC-038]).
+
+**Before login,** the theme shall be Automatic.
+
+**Same look:** the web app shall use the same named colours, fonts and sizes as the tablet's pages, the design tokens ([LINK: FRONT-ACC-002, FRONT-ACC-002]).
 <<<
-COMMENT: The variables are defined once, in the Figma file "HomeNET Tab"; the file "HomeNet Cloud" uses the same names and values.
+COMMENT: The design tokens are defined once, in the Figma file "HomeNET Tab"; the file "HomeNet Cloud" uses the same names and values.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-ACC-038
