@@ -2860,7 +2860,7 @@ The tablet shall store a personal code for each user who sets one, as a salted h
 **Code rules:**
 
 - a personal code shall have 4 to 6 digits;
-- the tablet and the web app shall refuse obvious codes (all digits the same, such as 0000, or simple runs, such as 1234 or 4321) and a code equal to the admin PIN;
+- the tablet and the web app shall refuse obvious codes (all digits the same, such as 0000, or simple runs, such as 1234 or 4321);
 - two users may have the same code.
 
 **Using the code:**
