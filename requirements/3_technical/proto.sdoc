@@ -1902,6 +1902,7 @@ Requests from the web app, who may send them, and whether they need the admin PI
 
 - The answer to invite.create shall never show whether the email has an account ([LINK: SYS-OWN-006, SYS-OWN-006]).
 - When the name in this home is already shown for another member, the cloud shall refuse member.change with name.taken ([LINK: SYS-OWN-020, SYS-OWN-020]).
+- An invite is also a request notification ([LINK: CLOUD-OWN-003, CLOUD-OWN-003]), which carries the invite's id. Its buttons shall send invite.accept or invite.decline, not notification.action ([LINK: PROTO-WEB-011, PROTO-WEB-011]).
 - The last OWNER shall not be able to give themselves another role. They can only leave the tablet.
 - Local users are not in these messages: the web app reads and changes them on the tablet with remote messages ([LINK: SYS-OWN-019, SYS-OWN-019]).
 
