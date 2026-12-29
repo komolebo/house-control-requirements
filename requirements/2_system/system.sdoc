@@ -768,7 +768,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-RTN-014
-STATUS: Draft
+STATUS: Approved
 TITLE: Built-in safety rules
 STATEMENT: >>>
 The Routines page, on the tablet and in the web app, shall show at the top a read-only list "Built-in safety rules":

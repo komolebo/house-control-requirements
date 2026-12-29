@@ -463,7 +463,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: CUS-RTN-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Built-in safety rules
 STATEMENT: >>>
 The Routines page shall show, apart from the user's own routines, a list of what the system always does by itself:
