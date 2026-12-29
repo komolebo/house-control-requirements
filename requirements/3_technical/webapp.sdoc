@@ -1167,12 +1167,16 @@ STATEMENT: How the web app is developed and tested without a real cloud or table
 
 [REQUIREMENT]
 UID: WEB-BLD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: PROTO.3 mock cloud
 STATEMENT: >>>
-The repository shall have a mock cloud that speaks PROTO.3 from the same schema files ([LINK: WEB-CON-002, WEB-CON-002]), with sample users: no tablet, one tablet, several tablets, a GUEST, an offline tablet, a locked tablet and an alarm. For the tablet's pages it shall use the front end's mock core ([LINK: FRONT-BLD-001, FRONT-BLD-001]). One command shall start the web app against it. It shall also be able to run inside the browser, for the preview of [LINK: WEB-BLD-004, WEB-BLD-004].
+The repository shall have a mock cloud: a small stand-in for the real cloud, so that a developer can work on the web app without a cloud or a tablet.
 
-The mock cloud shall keep changes only in memory; each start shall begin with the same sample data.
+- **Same messages:** it shall speak PROTO.3, from the same schema files as the web app ([LINK: WEB-CON-002, WEB-CON-002]).
+- **Sample users:** no tablet, one tablet, several tablets, a GUEST, an offline tablet, a Locked tablet, a tablet with too old software ([LINK: WEB-CTL-005, WEB-CTL-005]) and an alarm.
+- **The tablet's pages:** it shall use the front end's mock core for them ([LINK: FRONT-BLD-001, FRONT-BLD-001]).
+- **Easy to start:** one command shall start the web app with it. It shall also run inside the browser, for the preview ([LINK: WEB-BLD-004, WEB-BLD-004]).
+- **Nothing is saved:** each start shall begin with the same sample data.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1180,9 +1184,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-BLD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Fixed versions of the schemas and the package
-STATEMENT: The web app shall use a fixed release tag of the PROTO.3 schemas from house-control-proto and of the front end's package from house-control-front. Moving to another tag shall be a change of its own.
+STATEMENT: >>>
+The web app shall use a fixed release version (Git tag) of:
+
+- the PROTO.3 schemas, from house-control-proto;
+- the front end's package, from house-control-front.
+
+So a new version there changes nothing in the web app by itself. Moving to another version shall be a separate change.
+<<<
 COMMENT: As FRONT-BLD-002. Today the package comes from npm as tablet-front.
 RELATIONS:
 - TYPE: Parent
@@ -1190,14 +1201,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-BLD-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Checks before merging
 STATEMENT: >>>
-Changes to the web app shall reach the main branch only through pull requests, by the rules of [LINK: FRONT-BLD-004, FRONT-BLD-004]. The checks shall run by themselves on every push:
+Changes to the web app shall reach the main branch only through pull requests, by the rules of [LINK: FRONT-BLD-004, FRONT-BLD-004].
+
+**The checks** shall run by themselves on every push:
 
 - type check, lint and build;
-- unit tests of the logic: the connection module, the state store and the token renewal;
-- browser tests against the mock cloud ([LINK: WEB-BLD-001, WEB-BLD-001]), in Chromium, which tap through the main flows: sign up, log in, add a tablet, invite a person, switch a device, disarm, an alarm and a lost connection.
+- the automatic tests of the web app. The browser tests shall use the mock cloud ([LINK: WEB-BLD-001, WEB-BLD-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1205,10 +1217,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-BLD-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Preview for each pull request
 STATEMENT: >>>
-For each pull request that changes the web app, the checks shall build it with the mock cloud running inside the browser ([LINK: WEB-BLD-001, WEB-BLD-001]) and publish it to a preview site. The pull request shall show the preview link.
+For each pull request that changes the web app, the checks shall publish a preview: the web app from this pull request, with the mock cloud running inside the browser ([LINK: WEB-BLD-001, WEB-BLD-001]).
+
+The pull request shall show the link to it, so that the change can be looked at without running anything on one's own computer.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1216,9 +1230,11 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-BLD-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Version
-STATEMENT: Each build of the web app shall have a version number, shown on its About page together with the version of the front end's package.
+STATEMENT: >>>
+Each build of the web app shall have a version number. The About page shall show it, together with the version of the front end's package.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-005
