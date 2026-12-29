@@ -599,10 +599,16 @@ The list of tablets, linking, the recovery code, release and restore ([LINK: CLO
 
 [REQUIREMENT]
 UID: WEB-TAB-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet list
 STATEMENT: >>>
-The web app shall show the user's tablets ([LINK: PROTO-WEB-007, PROTO-WEB-007]) with their name, the user's role and one state: online, offline (with the last seen time) or locked. The list shall change by itself when tablet.changed arrives.
+The web app shall show a list of the user's tablets ([LINK: PROTO-WEB-007, PROTO-WEB-007]). Each one shall have:
+
+- its name;
+- the user's role;
+- its state: online, offline (with the time it was last seen) or locked.
+
+When something changes, the list shall update by itself.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -612,15 +618,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-TAB-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Entering the link code
 STATEMENT: >>>
-To add, unlock or restore a tablet, the user shall enter its SN and link code in one of two ways, on the same page:
+To add, unlock or restore a tablet, the user needs its SN and link code. The page shall offer two ways to enter them:
 
-- scan the tablet's QR code with the camera: the browser asks for the camera only when the user chooses this, the picture is read in the browser and never sent, and the camera is turned off afterwards;
-- type them; letter case, spaces and dashes in the link code shall be ignored.
+- **Scan the QR code** on the tablet's screen with the camera.
+- **Type them.** Upper or lower case, spaces and dashes in the link code shall not matter.
 
-When the cloud delays the next try after wrong codes ([LINK: CLOUD-CLD-003, CLOUD-CLD-003]), the web app shall show the time left.
+**The camera:**
+
+- The browser shall ask for the camera only when the user chooses to scan.
+- The picture shall be read in the browser and never sent.
+- The camera shall be turned off after the scan.
+
+**After too many wrong codes** ([LINK: CLOUD-CLD-003, CLOUD-CLD-003]), the page shall show the time left until the next try.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -628,14 +640,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-TAB-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Recovery code
 STATEMENT: >>>
-The web app shall show a new recovery code once, with a sheet to print and a button to copy it.
+**A new code** ([LINK: CLOUD-CLD-006, CLOUD-CLD-006]): the web app shall show it only once, with a sheet to print and a button to copy it. It shall keep the code only in memory and forget it when the page is closed.
 
-- It shall keep the code only in memory, and forget it when the page is closed.
-- It shall send tablet.recovery.saved ([LINK: PROTO-WEB-007, PROTO-WEB-007]) only when the OWNER confirms that they have saved the code.
-- While the code is not saved, it shall show a reminder to the OWNERs of that tablet, with a button to make a new code.
+**Saved:** the OWNER shall confirm that they have saved the code. Only then shall the web app tell the cloud so (tablet.recovery.saved, [LINK: PROTO-WEB-007, PROTO-WEB-007]).
+
+**Not saved yet:** the web app shall remind the OWNERs of that tablet, with a button to make a new code.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -643,24 +655,64 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-TAB-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Locked tablet
 STATEMENT: >>>
-For a locked tablet, the web app shall show a former OWNER two choices, with what each one does: "Unlock" with a link code, and "Release" ([LINK: SYS-SET-013, SYS-SET-013]). All other pages of that tablet shall be closed until it is unlocked.
+**A former OWNER** shall see three choices, each with a short text on what it does:
+
+- **Unlock,** with the link code of the tablet. The web app shall then offer to restore the backup.
+- **Restore a backup** on this tablet, which also unlocks it ([LINK: WEB-TAB-005, WEB-TAB-005]).
+- **Release** ([LINK: WEB-TAB-006, WEB-TAB-006]).
+
+**Other users** shall see only that the tablet is locked.
+
+All other pages of this tablet shall stay closed until it is unlocked.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-011
 - TYPE: Parent
   VALUE: SYS-SET-013
+- TYPE: Parent
+  VALUE: SYS-SET-009
+
+[REQUIREMENT]
+UID: WEB-TAB-006
+STATUS: Approved
+TITLE: Release a tablet
+STATEMENT: >>>
+**Who sees it:** an OWNER of a Linked tablet, or a former OWNER of a Locked one, also while the tablet is offline ([LINK: SYS-SET-013, SYS-SET-013]).
+
+**Before the release,** the page shall say what happens:
+
+- all users lose access, and the backups are deleted;
+- the tablet keeps working at home;
+- anyone with the tablet can link it to their own account.
+
+**When a Linked tablet has other OWNERs,** it cannot be released. The page shall say so and offer to open the members page, to remove them or ask them to leave.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SET-013
 
 [REQUIREMENT]
 UID: WEB-TAB-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Restore a backup
 STATEMENT: >>>
-The web app shall lead the OWNER through the restore one step at a time, in the order of [LINK: SYS-SET-009, SYS-SET-009]: link code, confirmation, choice of backup by home and date, what will not move, and a last "Continue". The user shall be able to go back or stop at every step before "Continue"; nothing is changed until then.
+The web app shall lead the OWNER through the restore step by step ([LINK: SYS-SET-009, SYS-SET-009]):
+
+1. Enter the link code.
+2. Confirm with the password or a new Google login ([LINK: WEB-ACC-007, WEB-ACC-007]).
+3. Choose the backup, by home and date.
+4. Read what will not move, for example the sensor pairing and personal codes.
+5. Click "Continue".
+
+**Before "Continue"** nothing changes, and the user can go back or stop at any step.
+
+**When the tablet's software is too old for the backup** ([LINK: CLOUD-SET-002, CLOUD-SET-002]), the web app shall ask to update the tablet first.
 <<<
+COMMENT: After a new Google login the page starts again, so the user enters the link code once more; it is used up only at the end.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SET-009
