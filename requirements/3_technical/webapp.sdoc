@@ -28,10 +28,17 @@ How the web app talks to the cloud and keeps its pages up to date.
 
 [REQUIREMENT]
 UID: WEB-CON-001
-STATUS: Draft
+STATUS: Approved
 TITLE: One connection module
 STATEMENT: >>>
-All messages to and from the cloud shall go through one module, which has the two parts of PROTO.3 ([LINK: PROTO-WEB-001, PROTO-WEB-001]): the HTTPS requests and one WSS connection. The module shall open the connection after login and keep it open on every page, for all tablets of the user ([LINK: PROTO-WEB-006, PROTO-WEB-006]). No page shall open a connection or send a request of its own.
+One part of the web app, the connection module, shall handle all messages to and from the cloud. No page shall open a connection or send a request of its own.
+
+**The module uses both parts of PROTO.3** ([LINK: PROTO-WEB-001, PROTO-WEB-001]):
+
+- HTTPS requests, such as the login;
+- one encrypted WebSocket for everything else.
+
+It shall open the WebSocket after the login and keep it open on every page. This one connection serves all tablets of the user ([LINK: PROTO-WEB-006, PROTO-WEB-006]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -41,10 +48,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-CON-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Message types from the schemas
 STATEMENT: >>>
-The TypeScript types of all PROTO.3 messages shall be generated from the PROTO.3 schema files ([LINK: PROTO-COM-001, PROTO-COM-001]), not written by hand. The build shall fail when the code does not match them.
+The TypeScript types of all PROTO.3 messages shall be generated from the schema files ([LINK: PROTO-COM-001, PROTO-COM-001]), not written by hand.
+
+When the code does not match these types, the build shall fail.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -52,10 +61,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-CON-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Handshake and version
 STATEMENT: >>>
-The web app shall open the connection with hello ([LINK: PROTO-COM-004, PROTO-COM-004]). When the cloud refuses with version.unsupported, the web app shall reload itself once and, if that does not help, ask the user to reload ([LINK: PROTO-WEB-013, PROTO-WEB-013]). It shall remember that it has reloaded, so that it never reloads in a loop.
+The web app shall start each connection with hello ([LINK: PROTO-COM-004, PROTO-COM-004]).
+
+**When the cloud answers version.unsupported,** the web app is too old ([LINK: PROTO-WEB-013, PROTO-WEB-013]):
+
+1. The web app shall reload itself once.
+2. If that does not help, it shall ask the user to reload.
+
+It shall remember that it has reloaded, so that it does not reload again and again.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -65,14 +81,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-CON-004
-STATUS: Draft
-TITLE: One state store
+STATUS: Approved
+TITLE: One place for the live state
 STATEMENT: >>>
-The web app shall keep the state of all the user's tablets ([LINK: PROTO-WEB-009, PROTO-WEB-009]) in one store, separately per tablet:
+The web app shall keep the live state of all the user's tablets ([LINK: PROTO-WEB-009, PROTO-WEB-009]) in one place, the state store, separately for each tablet.
 
-- pages shall read the state only from this store;
-- the store shall check the change numbers of each tablet and send state.get when one is missing;
-- a new full state shall replace that tablet's state as a whole.
+- Pages shall read the state only from there, so that all of them show the same.
+- When the number of a change is missing, the store shall ask for the full state of that tablet (state.get).
+- A new full state shall replace the old state of that tablet completely.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -80,45 +96,56 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-CON-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Results of requests
 STATEMENT: >>>
-After a request, the web app shall show that it is waiting, and change what it shows only when the answer or the change arrives. Error codes ([LINK: PROTO-COM-006, PROTO-COM-006]) shall be shown as plain text from the translation files ([LINK: WEB-UI-001, WEB-UI-001]).
+**While waiting:** after a request, the web app shall show that it is waiting. It shall change what it shows only when the answer or the new state arrives.
 
-When a request to a tablet ends with timeout, the web app shall say that the tablet did not answer and that the command may still have been done. It shall not send a request that changes something again by itself ([LINK: PROTO-WEB-008, PROTO-WEB-008]).
+**Error:** it shall show each error code ([LINK: PROTO-COM-006, PROTO-COM-006]) as a plain text in the user's language ([LINK: WEB-UI-001, WEB-UI-001]).
+
+**No answer from the tablet:** it shall say that the tablet did not answer and that the command may still have been done. It shall not send a command again by itself ([LINK: PROTO-WEB-008, PROTO-WEB-008]).
 <<<
-COMMENT: No guessed ("optimistic") state, as on the tablet (FRONT-CTL-006).
+COMMENT: It never guesses the result, as on the tablet (FRONT-CTL-006): a switch that failed must not look switched.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-006
 
 [REQUIREMENT]
 UID: WEB-CON-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Lost connection
 STATEMENT: >>>
-The web app shall show these two cases differently:
+**No connection to the cloud:** the web app shall
 
-- no connection to the cloud: a "Reconnecting" bar on every page, the last state greyed out and control disabled, for all tablets;
-- one tablet offline: "Tablet offline" on that tablet only, as [LINK: SYS-CTL-004, SYS-CTL-004] states; the other tablets keep working.
+- show a "Reconnecting" bar on every page;
+- show the last state of all tablets in grey;
+- disable all control, also the panic button.
 
-It shall reconnect as [LINK: PROTO-COM-010, PROTO-COM-010] states, then load the notification list again ([LINK: PROTO-WEB-011, PROTO-WEB-011]).
+It shall connect again as [LINK: PROTO-COM-010, PROTO-COM-010] says, and then load the notification list again ([LINK: PROTO-WEB-011, PROTO-WEB-011]).
+
+**One tablet is offline:** the web app shall show "Tablet offline" only on this tablet ([LINK: SYS-CTL-004, SYS-CTL-004]). Its panic button shall still work, because the cloud raises the alarm ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]). The other tablets work as usual.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-008
 - TYPE: Parent
   VALUE: SYS-CTL-004
+- TYPE: Parent
+  VALUE: SYS-ALM-008
 
 [REQUIREMENT]
 UID: WEB-CON-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Alarm over every page
 STATEMENT: >>>
-On every page, the web app shall keep its PROTO.3 connection and the live state. While any of the user's tablets has an active alarm, the web app shall show the front end's alarm page ([LINK: FRONT-HOM-002, FRONT-HOM-002]) over every page.
+While one of the user's tablets has an active alarm, the web app shall show the front end's alarm page ([LINK: FRONT-HOM-002, FRONT-HOM-002]) over every page.
 
-- Every user of that home shall see the alarm page, whatever their role and permissions.
-- The buttons "Silence" and "Acknowledge" shall be shown only to users with the home security permission ([LINK: SYS-OWN-014, SYS-OWN-014]) and the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]).
+**Who sees it:** every user of that home, whatever their role and permissions.
+
+**Who can end it:** the buttons "Silence" and "Acknowledge" shall be shown only to users who have both:
+
+- the home security permission ([LINK: SYS-OWN-014, SYS-OWN-014]);
+- the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]).
 <<<
 COMMENT: A leak or a fire concerns everyone in the home, also a child who may not control the alarm.
 RELATIONS:
@@ -128,6 +155,8 @@ RELATIONS:
   VALUE: SYS-ALM-007
 - TYPE: Parent
   VALUE: SYS-OWN-014
+- TYPE: Parent
+  VALUE: SYS-OWN-015
 
 [[/SECTION]]
 
