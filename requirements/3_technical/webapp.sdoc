@@ -845,15 +845,18 @@ The notification list and pop-ups in the browser ([LINK: CLOUD-NTF, CLOUD-NTF]).
 
 [REQUIREMENT]
 UID: WEB-NTF-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification list
 STATEMENT: >>>
-The web app shall have one notification list for all tablets, which can be limited to one tablet or to open ones. It shall be the only one: the tablet's pages show none in the web app ([LINK: FRONT-HOM-003, FRONT-HOM-003]).
+**One list:** the web app shall have one notification list for all of the user's tablets and their account. The user shall be able to limit it to one tablet, or to open notifications. When the web app shows the tablet's pages, the tablet's own notification list shall be hidden, so that there are never two lists ([LINK: FRONT-HOM-003, FRONT-HOM-003]).
 
-- It shall load the next page of notifications ([LINK: PROTO-WEB-011, PROTO-WEB-011]) when the user scrolls to the end.
-- A notifications button with the number of new ones shall be on every page, also while the tablet's pages are shown; there it opens the list limited to that tablet.
-- It shall send notification.seen when the list is opened.
-- When a notification is read, deleted or resolved somewhere else (in another tab, on another device or on the tablet), the list shall update by itself.
+**In the list:**
+
+- When the user scrolls to the end, the web app shall load older notifications ([LINK: PROTO-WEB-011, PROTO-WEB-011]).
+- Repeats shall be one entry with a count, such as "Motion in the hall, 12 times". Opening the entry shall show each one.
+- The user shall be able to delete one notification or clear the list.
+
+**Always up to date:** when a notification is read, deleted or resolved somewhere else, such as on the tablet or in another tab, the list shall update by itself.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -862,11 +865,27 @@ RELATIONS:
   VALUE: SYS-NTF-008
 
 [REQUIREMENT]
+UID: WEB-NTF-006
+STATUS: Approved
+TITLE: Notifications button
+STATEMENT: >>>
+Every page shall have a notifications button, which shows the number of new notifications.
+
+- A click on it shall open the list. On the tablet's pages, the list shall open limited to that tablet.
+- When the list opens, the web app shall tell the cloud that the user has seen it (notification.seen, [LINK: PROTO-WEB-011, PROTO-WEB-011]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-002
+
+[REQUIREMENT]
 UID: WEB-NTF-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Notification text
 STATEMENT: >>>
-The web app shall build the text of a notification from its event type, device, room and values ([LINK: SYS-NTF-004, SYS-NTF-004]) with the translation files ([LINK: WEB-UI-001, WEB-UI-001]). An event type it does not know shall be shown with a general text, the tablet's name and the time, never left out.
+The web app shall build the text of a notification in the user's language, with the translation files ([LINK: WEB-UI-001, WEB-UI-001]). It shall use the event type, the device, the room and the values, such as a temperature ([LINK: SYS-NTF-004, SYS-NTF-004]).
+
+**Unknown event type:** the web app shall still show the notification, with a general text, the tablet's name and the time.
 <<<
 COMMENT: The tablet can be newer than an open web app.
 RELATIONS:
@@ -877,10 +896,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-NTF-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Actions in the list
 STATEMENT: >>>
-The web app shall show the actions that come with a notification, ask for confirmation before one that weakens security, and ask for the personal code where it is needed ([LINK: PROTO-LOC-013, PROTO-LOC-013]). The actions shall disappear when the notification is resolved, and the entry shall show who did what.
+The web app shall show the actions that come with a notification as buttons, such as "Silence" on an alarm, or "Accept" and "Decline" on an invite ([LINK: PROTO-WEB-010, PROTO-WEB-010]).
+
+- **Before an action that weakens security,** such as approving a new device, it shall ask for confirmation.
+- **For an action that needs the personal code,** it shall ask for the code instead ([LINK: WEB-OWN-006, WEB-OWN-006]).
+- **When the tablet cannot be reached,** because it is offline or its software is too old ([LINK: WEB-CTL-005, WEB-CTL-005]), the actions that need it shall be disabled, with the reason.
+- **After the action:** the entry shall show who did what. When the notification is resolved, its buttons shall disappear.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -888,13 +912,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-NTF-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Permission for pop-ups
 STATEMENT: >>>
-- The web app shall first show its own message, such as "Get a pop-up when there is an alarm at home", with a button "Turn on". Only this button shall open the browser's "Allow or Block" question.
-- After each login, the web app shall tell the cloud where to send this browser's pop-ups ([LINK: PROTO-WEB-011, PROTO-WEB-011]), and again whenever the browser changes that address.
-- When pop-ups are blocked in the browser, it shall say so in the account settings and explain how to allow them.
-- Where the browser offers no pop-ups, it shall not show its message, and the account settings shall say that pop-ups do not work in this browser.
+**Asking:** the web app shall first show its own message, such as "Get a pop-up when there is an alarm at home", with a button "Turn on". Only this button shall open the browser's own question "Allow or Block".
+
+**After each login,** the web app shall tell the cloud where to send this browser's pop-ups ([LINK: PROTO-WEB-011, PROTO-WEB-011]). It shall do so again when the browser changes that address.
+
+**Pop-ups are blocked in the browser:** the account settings shall say so and explain how to allow them.
+
+**The browser has no pop-ups:** the web app shall not show its message. The account settings shall say that pop-ups do not work in this browser.
 <<<
 COMMENT: >>>
 A browser blocks a website for good after one "no".
@@ -905,19 +932,31 @@ RELATIONS:
   VALUE: SYS-NTF-009
 
 [REQUIREMENT]
-UID: WEB-NTF-005
-STATUS: Draft
+UID: WEB-NTF-007
+STATUS: Approved
 TITLE: Showing pop-ups
 STATEMENT: >>>
-A service worker (a part of the web app that the browser runs while the app is closed) shall show the pop-ups that the cloud sends ([LINK: CLOUD-NTF-008, CLOUD-NTF-008], [LINK: CLOUD-NTF-009, CLOUD-NTF-009]):
+The pop-ups that the cloud sends shall be shown also while the web app is closed. A service worker shall do this, a small part of the web app that the browser runs in the background.
 
-- with only the title and the tablet's name, for an alarm also the time when it happened, and for an ended alarm also who ended it and when;
-- a tap opens the web app at that notification, after a login if needed;
-- when a notification other than an alarm is resolved while the web app is closed, the old pop-up is replaced, without sound, by one that says "Resolved" and the title, such as "Resolved: low battery";
-- when the web app is opened, it removes the pop-ups of resolved notifications, except alarms;
-- when an alarm has ended, its pop-up is replaced, without sound, by one that says who ended it and when, such as "Water leak at 14:05, confirmed by Anna at 14:10". It is removed only when this user opens the notification list.
+- A pop-up shall show only what the cloud sends in it ([LINK: CLOUD-NTF-008, CLOUD-NTF-008]).
+- A tap on it shall open the web app at that notification, after a login if needed.
+- The service worker shall not store pages or home data.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-NTF-009
 
-The service worker shall not store pages or home data.
+[REQUIREMENT]
+UID: WEB-NTF-005
+STATUS: Approved
+TITLE: Pop-ups of ended notifications
+STATEMENT: >>>
+**When an alarm has ended,** a new pop-up shall replace the old one without sound ([LINK: CLOUD-NTF-009, CLOUD-NTF-009]). It shall say who ended the alarm and when, such as "Water leak at 14:05, confirmed by Anna at 14:10". It shall stay until this user opens the notification list.
+
+**When any other notification is resolved:**
+
+- while the web app is closed, a new pop-up shall replace the old one without sound, such as "Resolved: low battery";
+- when the web app is open or gets opened, it shall remove the pop-up.
 <<<
 COMMENT: >>>
 A closed web app cannot remove a pop-up quietly: every message to the browser must show something, and Safari ends the pop-ups after three silent messages.
@@ -925,8 +964,6 @@ An alarm is not shown as just "Resolved", so that an OWNER who was asleep does n
 Later: test on an iPhone that the new pop-up really replaces the old one (WEB-PLT-003).
 <<<
 RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-NTF-009
 - TYPE: Parent
   VALUE: SYS-NTF-007
 
