@@ -2552,7 +2552,12 @@ UID: SYS-ACC-034
 STATUS: Approved
 TITLE: Last OWNER leaves
 STATEMENT: >>>
-When the only OWNER of a tablet deletes their account or leaves the tablet, the cloud shall unlink the tablet, remove all its memberships and notify the former users. The tablet shall keep working locally, and the local admin can link it again with the admin PIN.
+The cloud shall unlink a tablet, remove all its memberships and notify the former users:
+
+- **at once,** when its only OWNER leaves the tablet;
+- **after 30 days** ([LINK: SYS-ACC-014, SYS-ACC-014]), when its only OWNER deletes their account.
+
+The tablet shall keep working locally, and the local admin can link it again with the admin PIN.
 
 Before the last OWNER leaves a tablet or asks to delete their account, the web app shall warn them and list the consequences:
 
