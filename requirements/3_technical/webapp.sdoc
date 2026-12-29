@@ -730,13 +730,15 @@ Showing the tablet's pages in the web app ([LINK: SYS-CAM-001, SYS-CAM-001]).
 
 [REQUIREMENT]
 UID: WEB-CTL-001
-STATUS: Draft
+STATUS: Approved
 TITLE: The tablet's pages
 STATEMENT: >>>
-The web app shall show the tablet's pages from the front end's package ([LINK: FRONT-CTL-002, FRONT-CTL-002]), not copies of its own. It shall give the package a connection that:
+The web app shall show the same pages as the tablet, from the front end's package ([LINK: FRONT-CTL-002, FRONT-CTL-002]). It shall have no copies of its own.
 
-- puts each PROTO.1 request into remote.request with the tablet's SN ([LINK: PROTO-WEB-008, PROTO-WEB-008]);
-- passes on the live state from the store ([LINK: WEB-CON-004, WEB-CON-004]).
+**The connection:** the pages don't talk to the cloud themselves. The web app shall:
+
+- send each of their requests to the cloud as remote.request, with the tablet's SN ([LINK: PROTO-WEB-008, PROTO-WEB-008]);
+- give them the live state from the state store ([LINK: WEB-CON-004, WEB-CON-004]).
 <<<
 COMMENT: A tablet with software too old for the package: WEB-CTL-005.
 RELATIONS:
@@ -747,9 +749,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-CTL-002
-STATUS: Draft
+STATUS: Approved
 TITLE: One tablet at a time
-STATEMENT: The tablet's pages shall show one tablet at a time, with its name always visible. The page address shall hold the tablet's SN, so that a reload or a tap on a pop-up opens the right tablet. When the user switches to another tablet, nothing of the previous one shall stay on the page.
+STATEMENT: >>>
+The tablet's pages shall show one tablet at a time, and its name shall always be visible.
+
+- **Page address:** it shall hold the tablet's SN, so that a page reload or a tap on a pop-up opens the right tablet.
+- **Switching to another tablet:** nothing of the previous one shall stay on the page.
+<<<
 COMMENT: The SN is not secret (CLOUD-CLD-003). The visible name prevents switching something in the wrong home.
 RELATIONS:
 - TYPE: Parent
@@ -757,15 +764,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-CTL-003
-STATUS: Draft
-TITLE: No remote control permission
+STATUS: Approved
+TITLE: What the user may do on the tablet's pages
 STATEMENT: >>>
-The web app shall tell the tablet's pages the user's role and permissions, and the pages shall hide or disable what the user may not do.
+The web app shall tell the tablet's pages the user's role and permissions. The pages shall not show what the user may not do. For example, a GUEST sees no charts ([LINK: SYS-STA-004, SYS-STA-004]).
 
-A user without the remote control permission ([LINK: SYS-OWN-015, SYS-OWN-015]) shall:
+**Without the remote control permission** ([LINK: SYS-OWN-015, SYS-OWN-015]), the user shall:
 
-- see the tablet's pages with the live state, but with all controls disabled, except the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]);
-- see a short text that says why, such as "You can control this home only at the tablet";
+- see the live state as plain text, without switches or buttons. For example, "Plug: On";
+- see a short text why, such as "You can control this home only at the tablet";
+- still have the panic button ([LINK: SYS-ALM-008, SYS-ALM-008]);
 - still get notifications;
 - still be able to set and change their own personal code ([LINK: WEB-OWN-006, WEB-OWN-006]).
 <<<
@@ -779,23 +787,41 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-CTL-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Loaded when needed
-STATEMENT: The package with the tablet's pages shall be loaded only when the user opens a tablet or an alarm is active, so that the login and account pages open quickly.
+STATEMENT: >>>
+The web app shall load the package with the tablet's pages only when:
+
+- the user opens a tablet;
+- or an alarm is active, for the alarm page ([LINK: WEB-CON-007, WEB-CON-007]).
+
+So the login and account pages open quickly.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-CTL-002
 
 [REQUIREMENT]
 UID: WEB-CTL-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Tablet with old software
 STATEMENT: >>>
-When the web app and a tablet share no PROTO.1 version ([LINK: SYS-UPD-002, SYS-UPD-002]), the web app shall show the page "Update this tablet to control it from here" instead of the tablet's pages, with how to update it.
+**When:** the tablet's software is so old that it and the web app have no common version of PROTO.1 ([LINK: SYS-UPD-002, SYS-UPD-002]). The tablet is still connected to the cloud, but the web app cannot read its live state or control the home. It sees the tablet's versions in the tablet list ([LINK: PROTO-WEB-007, PROTO-WEB-007]).
 
-- The web app shall learn the tablet's versions from the tablet list ([LINK: PROTO-WEB-007, PROTO-WEB-007]).
-- Members and notifications of that tablet shall keep working. An alarm is then shown by its notification, because the alarm page ([LINK: WEB-CON-007, WEB-CON-007]) needs the live state.
-- The user's other tablets shall not be affected.
+**What the user sees:** the page "Update this tablet to control it from here", with how to update it. It replaces the tablet's pages.
+
+**During an alarm:** the web app shall show a simple alarm page of its own, made from the alarm notification ([LINK: PROTO-WEB-011, PROTO-WEB-011]). It shall:
+
+- say what happened, where and when, and in which home;
+- say that the alarm can be silenced and acknowledged only at the tablet;
+- open over every page, and be closed, in the same way as the usual alarm page ([LINK: WEB-CON-007, WEB-CON-007]).
+
+**What still works:**
+
+- notifications;
+- the panic button, which is on the "Update this tablet" page. The cloud raises the alarm ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]);
+- seeing and managing its members;
+- the user's other tablets.
 <<<
 COMMENT: The web app is always up to date; a tablet may be years behind. The tablet itself keeps working at home.
 RELATIONS:
@@ -803,6 +829,8 @@ RELATIONS:
   VALUE: SYS-UPD-002
 - TYPE: Parent
   VALUE: SYS-CTL-002
+- TYPE: Parent
+  VALUE: SYS-ALM-007
 
 [[/SECTION]]
 
