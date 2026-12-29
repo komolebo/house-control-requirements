@@ -177,13 +177,17 @@ UID: CLOUD-ALM-002
 STATUS: Approved
 TITLE: Panic button without the tablet
 STATEMENT: >>>
-**When:** a user holds the panic button in the web app, and the tablet is offline or does not answer within 10 seconds.
+**When:** a user holds the panic button in the web app, and the tablet:
+
+- is offline;
+- or does not answer within 10 seconds;
+- or has software too old for the web app ([LINK: WEB-CTL-005, WEB-CTL-005]).
 
 **The cloud shall then:**
 
 1. send all users of the tablet an alarm notification "Panic alarm". It says who started it and when, and that the siren at home may not have sounded;
 2. tell the web app of the person who started it the same;
-3. tell the tablet at its next connect, so that core records the alarm without sounding the siren ([LINK: PROTO-CLD-016, PROTO-CLD-016]).
+3. tell the tablet, at once or at its next connect, so that core records the alarm without sounding the siren ([LINK: PROTO-CLD-016, PROTO-CLD-016]).
 
 The alarm shall stay open until someone acknowledges it, in the same way as "Tablet stopped reporting while armed" ([LINK: CLOUD-ALM-001, CLOUD-ALM-001]).
 <<<

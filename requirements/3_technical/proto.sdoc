@@ -1570,9 +1570,9 @@ RELATIONS:
 [REQUIREMENT]
 UID: PROTO-CLD-016
 STATUS: Approved
-TITLE: Panic alarm while the tablet was offline
+TITLE: Panic alarm raised by the cloud
 STATEMENT: >>>
-When the cloud has raised a panic alarm without the tablet ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]), it shall tell core at the next connect with notification.panic (acknowledged event, cloud to core). It shall hold:
+When the cloud has raised a panic alarm without the tablet ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]), it shall tell core, at once or at the next connect, with notification.panic (acknowledged event, cloud to core). It shall hold:
 
 - the id of the cloud's notification, so that both use the same one and acknowledging it ends it in both places;
 - the id of the web app's alarm.panic request. Core keeps this id with each panic alarm it records, so it does not record the same one twice if it did get the request;
@@ -1805,7 +1805,7 @@ Requests to a tablet shall go through the cloud as remote.request (request, web 
 - **Normal case:** the cloud passes the PROTO.1 request on unchanged ([LINK: CLOUD-CTL-001, CLOUD-CTL-001], [LINK: PROTO-CLD-007, PROTO-CLD-007]) and answers with core's PROTO.1 response, unchanged.
 - **Tablet offline:** the cloud shall answer tablet.offline at once ([LINK: CLOUD-CTL-004, CLOUD-CTL-004]).
 - **No answer from the tablet within 10 seconds:** the cloud shall answer timeout.
-- **Panic button (alarm.panic):** in both of these cases the cloud shall raise the alarm itself ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]) and answer that it was sent without the tablet.
+- **Panic button (alarm.panic):** in both of these cases, and when the tablet's software is too old for the web app ([LINK: WEB-CTL-005, WEB-CTL-005]), the cloud shall raise the alarm itself ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]) and answer that it was sent without the tablet.
 
 Neither the web app nor the cloud shall send a remote request again by itself, except one that only reads ([LINK: PROTO-COM-003, PROTO-COM-003]).
 <<<

@@ -1626,7 +1626,7 @@ TITLE: Panic alarm
 STATEMENT: >>>
 - When the panic button is used at the tablet or in the web app, core shall start an alarm at once, in every arming state, without a code or permission.
 - Core shall record it as a panic alarm, with who started it, or "at the tablet" when nobody is logged in.
-- When the cloud reports a panic alarm from the time the tablet was offline ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]), core shall record it and keep it open until someone acknowledges it, but not sound the siren.
+- When the cloud reports a panic alarm that it raised without the tablet ([LINK: CLOUD-ALM-002, CLOUD-ALM-002]), core shall record it and keep it open until someone acknowledges it, but not sound the siren.
 <<<
 RELATIONS:
 - TYPE: Parent
