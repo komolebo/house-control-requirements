@@ -394,11 +394,16 @@ Members, invites, rights and codes ([LINK: CLOUD-OWN, CLOUD-OWN]).
 
 [REQUIREMENT]
 UID: WEB-OWN-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Show only what is allowed
 STATEMENT: >>>
-The web app shall show only the actions that the user's role and permissions on that tablet allow ([LINK: PROTO-WEB-007, PROTO-WEB-007], [LINK: PROTO-WEB-010, PROTO-WEB-010]), and update the open page when they change. This is for the user's convenience: the cloud and the tablet check every request again.
+**Not allowed:** the web app shall not show an action that the user's role and permissions on that tablet do not allow ([LINK: PROTO-WEB-007, PROTO-WEB-007], [LINK: PROTO-WEB-010, PROTO-WEB-010]). For example, a MEMBER sees no "Invite" button. When the role or permissions change, the open page shall change at once.
+
+**Allowed, but not possible right now:** the button shall be shown disabled, with the reason. For example, a code cannot be set while the tablet is offline.
+
+The tablet's own pages have their own rule ([LINK: WEB-CTL-003, WEB-CTL-003]).
 <<<
+COMMENT: This is only for convenience: the cloud and the tablet check every request again.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-002
@@ -411,38 +416,65 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-OWN-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Members page
 STATEMENT: >>>
-The members page shall show one list with:
+**Who sees what** ([LINK: SYS-OWN-021, SYS-OWN-021]):
 
-- the members, which the web app gets from the cloud ([LINK: PROTO-WEB-010, PROTO-WEB-010]);
-- for OWNERs only, also the local users, which the web app gets from the tablet ([LINK: SYS-OWN-019, SYS-OWN-019]). Each one is marked as a local user.
+- **OWNER:** every member with role, permissions and end of access, and the local users ([LINK: WEB-OWN-009, WEB-OWN-009]).
+- **MEMBER:** only the names, pictures and roles of the members.
+- **GUEST:** does not see the page.
 
-Each member shall be shown with the name in this home, or the account name when there is none. An OWNER shall see the account name below it, and an edit button that sets, changes or removes the name in this home ([LINK: SYS-OWN-020, SYS-OWN-020]). When another member already has this name, the page shall say so and suggest adding a letter, such as "Anna K.".
-
-A GUEST whose access has ended shall be shown to OWNERs only, marked "Access ended", with a button to set a new end ([LINK: SYS-OWN-013, SYS-OWN-013]).
-
-While the tablet is offline, the page shall tell OWNERs that local users cannot be shown.
+**A GUEST whose access has ended** shall be shown only to OWNERs, marked "Access ended", with a button to set a new end ([LINK: SYS-OWN-013, SYS-OWN-013]).
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-002
 - TYPE: Parent
-  VALUE: SYS-OWN-019
+  VALUE: SYS-OWN-021
+- TYPE: Parent
+  VALUE: SYS-OWN-013
+
+[REQUIREMENT]
+UID: WEB-OWN-008
+STATUS: Approved
+TITLE: Name in this home
+STATEMENT: >>>
+**Which name is shown:** the name in this home, for example "Grandma" ([LINK: SYS-OWN-020, SYS-OWN-020]). A member without one shall be shown with the account name.
+
+**An OWNER** shall also see the account name below it, and a button to set, change or remove the name in this home.
+
+**When another member already has this name,** the page shall say so and suggest adding a letter, such as "Anna K.".
+<<<
+RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-020
+
+[REQUIREMENT]
+UID: WEB-OWN-009
+STATUS: Approved
+TITLE: Local users on the members page
+STATEMENT: >>>
+The members page shall show OWNERs also the local users, marked as local ([LINK: SYS-OWN-019, SYS-OWN-019]). The web app gets them from the tablet, not from the cloud.
+
+- An OWNER shall be able to add, rename or delete a local user, or give them a new code ([LINK: WEB-OWN-006, WEB-OWN-006]).
+- While the tablet is offline, the page shall say that the local users cannot be shown.
+<<<
+RELATIONS:
 - TYPE: Parent
-  VALUE: SYS-OWN-021
+  VALUE: SYS-OWN-019
 
 [REQUIREMENT]
 UID: WEB-OWN-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Changes that wait for the tablet
 STATEMENT: >>>
-A change that needs approval on the tablet ([LINK: PROTO-WEB-014, PROTO-WEB-014]) shall be shown as "Waiting for approval on the tablet" next to the member or invite, also after a reload, until the result arrives. The web app shall tell the user that someone has to approve it at the tablet with the admin PIN.
+Some changes need a yes at the tablet, for example making someone an OWNER ([LINK: PROTO-WEB-014, PROTO-WEB-014]). Until the answer comes, the web app shall:
 
-This is a status in the list, not a notification or a pop-up. It shall have no Approve button, because the change can be approved only at the tablet.
+- show "Waiting for approval on the tablet" next to the member or invite, also after a page reload;
+- tell the user that someone has to approve it at the tablet with the admin PIN.
+
+This is only a status in the list, not a notification. It shall have no "Approve" button, because only the tablet can approve the change.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -452,16 +484,20 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-OWN-004
-STATUS: Draft
-TITLE: Invites
+STATUS: Approved
+TITLE: Sending an invite
 STATEMENT: >>>
-- When the home has local users, the invite page shall ask "Is this person already a local user?". The OWNER shall pick a name or "No" before the invite can be sent. The picked local user and their code are deleted when the invite is accepted ([LINK: SYS-OWN-019, SYS-OWN-019]).
-- While the tablet is offline, the invite page shall say that it cannot show the local users, and still let the OWNER send the invite.
-- After an invite is created, the web app shall always show "Invite sent", with nothing that tells whether the email has an account.
-- An invite the user received shall be shown on the first page after login, with Accept and Decline.
-- A person who opens an invite link without an account shall come back to the invite after sign-up, without opening the link again.
-- When a person opens an invite link with an account that has another email, the web app shall say: "This invite was sent to another email. Log in with that email, or ask for a new invite."
-- When an accepted invite replaces a local user, the web app shall tell the person, as soon as their access starts: "Your old tablet code stops working now, please set your personal code.", with a button to set it ([LINK: WEB-OWN-006, WEB-OWN-006]).
+**If the home has local users,** the page shall ask "Is this person already a local user?". The OWNER shall choose a name or "No" before sending. The chosen local user and their code are deleted when the invite is accepted ([LINK: SYS-OWN-019, SYS-OWN-019]).
+
+**While the tablet is offline,** the page shall say that it cannot show the local users. The OWNER can still send the invite.
+
+**After sending,** the web app shall always show the same "Invite sent". It shall not show whether the email has an account.
+
+**Invites not yet accepted:** an invited person is not a member yet, so they shall not be in the list of members. OWNERs shall see the open invites in a separate list "Pending invites" below it ([LINK: SYS-OWN-007, SYS-OWN-007]):
+
+- Each one shows the invited email, the role and the day the invite expires, with a button to cancel it.
+- When an invite is accepted, declined or expires, it disappears from this list, and the OWNERs get a notification ([LINK: CLOUD-OWN-003, CLOUD-OWN-003]).
+- The invite of a new OWNER stays there after they accept, until it is approved at the tablet ([LINK: WEB-OWN-003, WEB-OWN-003]).
 <<<
 COMMENT: Without the question, a person could keep an old local code that still works after they are removed as a member.
 RELATIONS:
@@ -473,11 +509,36 @@ RELATIONS:
   VALUE: SYS-OWN-019
 
 [REQUIREMENT]
+UID: WEB-OWN-010
+STATUS: Approved
+TITLE: Receiving an invite
+STATEMENT: >>>
+**A person with an account** gets the email and also a request notification ([LINK: CLOUD-OWN-003, CLOUD-OWN-003]), for example "Anna invites you to Home", with "Accept" and "Decline". Like every request, it is in the notification list ([LINK: WEB-NTF-001, WEB-NTF-001]) and pops up.
+
+**A person without an account** opens the link, creates an account and verifies the email. They shall then get the same notification, so that they don't need the link again.
+
+**The link is opened while logged in with another email:** for example, the invite went to the person's work email, but their account uses a private one. The web app shall then say "This invite was sent to another email. Log in with that email, or ask for a new invite."
+
+**When the invite replaces a local user,** the web app shall say, as soon as the access starts: "Your old tablet code no longer works. Please set your personal code." It shall show a button to set it ([LINK: WEB-OWN-006, WEB-OWN-006]).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OWN-006
+- TYPE: Parent
+  VALUE: SYS-OWN-019
+- TYPE: Parent
+  VALUE: SYS-NTF-006
+
+[REQUIREMENT]
 UID: WEB-OWN-005
-STATUS: Draft
+STATUS: Approved
 TITLE: End of a GUEST's access
 STATEMENT: >>>
-The end of a GUEST's access shall be chosen as a date and time in the time zone of the home, shown next to it, and sent in UTC ([LINK: PROTO-WEB-010, PROTO-WEB-010]). The web app shall take the time zone from the tablet's live state ([LINK: PROTO-LOC-005, PROTO-LOC-005], [LINK: PROTO-WEB-009, PROTO-WEB-009]); while the tablet is offline, it shall use the last known one. A time in the past shall not be selectable.
+**Choosing the end:** an OWNER shall choose a date and time in the time zone of the home. The page shall show this time zone next to it. A time in the past cannot be chosen.
+
+**Sending it:** the web app shall send it in UTC ([LINK: PROTO-WEB-010, PROTO-WEB-010]).
+
+**Where the time zone comes from:** the live state of the tablet ([LINK: PROTO-LOC-005, PROTO-LOC-005], [LINK: PROTO-WEB-009, PROTO-WEB-009]). While the tablet is offline, the web app shall use the last known one.
 <<<
 COMMENT: An OWNER who is travelling means the time at home, not the time where they are.
 RELATIONS:
@@ -486,17 +547,20 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-OWN-006
-STATUS: Draft
-TITLE: Codes set in the web app
+STATUS: Approved
+TITLE: Codes in the web app
 STATEMENT: >>>
-When a user sets their own personal code, or an OWNER sets a code for a local user, the web app shall:
+**Setting a code:** a user sets their own personal code, or an OWNER sets one for a local user. The web app shall:
 
-- ask for the code twice, in fields that hide it and that the browser does not save;
-- refuse the obvious codes of [LINK: SYS-OWN-017, SYS-OWN-017] before sending; only the tablet can check that the code is not the admin PIN;
 - offer it only while the tablet is online;
-- send it in the secret field ([LINK: PROTO-LOC-013, PROTO-LOC-013]) and then forget it; it shall never be in browser storage, a page address or an error report.
+- ask for the code twice;
+- refuse codes that are easy to guess, such as 0000 or 1234 ([LINK: SYS-OWN-017, SYS-OWN-017]).
 
-A code entered to disarm, silence, acknowledge or pause shall also be hidden, sent in the secret field and then forgotten.
+**Every code,** also one entered to disarm, silence, acknowledge or pause:
+
+- The field shall hide it, and the browser shall not save it.
+- The web app shall send it in the secret field ([LINK: PROTO-LOC-013, PROTO-LOC-013]) and then forget it.
+- It shall never be in the browser's storage, a page address or an error report.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -506,10 +570,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: WEB-OWN-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Warning before the last OWNER leaves
 STATEMENT: >>>
-Before the last OWNER leaves a tablet or deletes their account, the web app shall show the warning of [LINK: SYS-ACC-034, SYS-ACC-034], naming each tablet it concerns, with a way to the members page to make another person OWNER first.
+**When:** the last OWNER wants to leave a tablet or delete their account.
+
+**The web app shall first:**
+
+- show the warning of [LINK: SYS-ACC-034, SYS-ACC-034], with the name of each tablet it is about;
+- offer to open the members page, to make another person OWNER first.
 <<<
 RELATIONS:
 - TYPE: Parent
