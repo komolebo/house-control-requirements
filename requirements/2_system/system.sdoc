@@ -2664,7 +2664,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: SYS-OWN-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Invite by email
 STATEMENT: >>>
 An invite shall be sent by email with a link. Access starts only when the invited person accepts.
