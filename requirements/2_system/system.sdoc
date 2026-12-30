@@ -1002,7 +1002,7 @@ A battery-powered sensor shall measure its battery voltage and report it to the 
 - Low: about one month left;
 - Replace now: critically low. The tablet shall show it as soon as one reading is below the limit for the battery type.
 
-When the level leaves Good, the tablet shall send a condition notification, repeat it once a week, and clear it when the sensor reports a new battery.
+When the level leaves Good, the tablet shall send a condition notification, repeat it once a week, send it again at once when the level becomes Replace now, and clear it when the sensor reports a new battery.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1696,7 +1696,7 @@ A linked tablet shall send a heartbeat to the cloud every 30 seconds, including 
 
 When the tablet reports again, "Tablet offline" shall clear by itself. "Tablet stopped reporting while armed" shall show the time the tablet came back and stay open until someone acknowledges it ([LINK: SYS-ALM-007, SYS-ALM-007]). This is possible only once the tablet is back, because the tablet checks the code.
 
-A planned update restart shall be announced first and shall not trigger this. After a shutdown signal ([LINK: SYS-PWR-006, SYS-PWR-006]) the cloud shall not send "Tablet stopped reporting while armed"; if the signal never arrived, it shall.
+A planned update restart shall be announced first and shall not trigger this. After a shutdown signal ([LINK: SYS-PWR-006, SYS-PWR-006]) the cloud shall send neither "Tablet stopped reporting while armed" nor "Tablet offline"; if the signal never arrived, it shall send them by the rules above.
 <<<
 RELATIONS:
 - TYPE: Parent

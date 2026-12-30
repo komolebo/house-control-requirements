@@ -162,7 +162,7 @@ STATEMENT: >>>
 - **Planned restart of the tablet:** 2 minutes plus the time the tablet has announced ([LINK: PROTO-CLD-012, PROTO-CLD-012]).
 - **Restart of the cloud itself:** every tablet gets 2 minutes to connect again.
 
-**Empty battery:** when the tablet has told the cloud that it is turning off ([LINK: PROTO-CLD-012, PROTO-CLD-012]), the cloud shall not send "Tablet stopped reporting while armed" until the tablet has connected again.
+**Empty battery:** when the tablet has told the cloud that it is turning off ([LINK: PROTO-CLD-012, PROTO-CLD-012]), the cloud shall send neither "Tablet stopped reporting while armed" nor "Tablet offline" until the tablet has connected again.
 <<<
 RELATIONS:
 - TYPE: Parent
