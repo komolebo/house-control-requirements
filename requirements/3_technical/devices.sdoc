@@ -545,14 +545,18 @@ The sensors other than motion: the sensor's part of [LINK: SYS-OSN, SYS-OSN].
 
 [REQUIREMENT]
 UID: DEV-OSN-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Smoke and gas: alarm first
 STATEMENT: >>>
-On smoke or gas, the sensor shall sound its own siren first and then report to core. The siren shall never wait for a connection or a confirmation.
+**On smoke or gas,** the sensor shall:
 
+1. sound its own siren;
+2. then report to core.
+
+- The siren shall never wait for a connection or a confirmation.
 - Detection and siren shall also work when the sensor is not paired or not connected.
 - Bluetooth work shall never delay detection or the siren.
-- The firmware shall have no setting that turns detection off ([LINK: SYS-SNS-009, SYS-SNS-009]).
+- No setting shall turn detection off ([LINK: SYS-SNS-009, SYS-SNS-009]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -566,15 +570,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-OSN-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Smoke and gas: hush and test button
 STATEMENT: >>>
-The outside button of a smoke or gas sensor shall be debounced for 50 ms. A press shall:
+Besides the button inside the case ([LINK: DEV-SNS-007, DEV-SNS-007]), which does pairing and factory reset, the sensor has a second button on the outside. A press of this outside button counts after 50 ms.
 
-- during an alarm, mute the siren for 10 minutes (hush time), while the sensor goes on measuring and reporting; the siren shall sound again after that time if the danger is still there;
-- at any other time, run the self-check ([LINK: DEV-SNS-013, DEV-SNS-013]) with a short siren sound and send the test result to core.
-
-It shall never start pairing or a factory reset.
+- **During an alarm:** it shall mute the siren for 10 minutes. The sensor goes on measuring and reporting. If the danger is still there after that time, the siren sounds again.
+- **At any other time:** it shall run the self-check ([LINK: DEV-SNS-013, DEV-SNS-013]), sound the siren shortly and send the result to core.
+- **Never:** the outside button shall not start pairing or a factory reset.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -586,10 +589,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-OSN-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Smoke and gas: no update during an alarm
 STATEMENT: >>>
-A smoke or gas sensor shall refuse to start a firmware update while it detects smoke or gas or its siren sounds.
+The sensor shall refuse to start a firmware update while it detects smoke or gas, or while its siren sounds.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -597,14 +600,20 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-OSN-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Leak: detection and buzzer
 STATEMENT: >>>
-The leak sensor shall report "wet" at once when it gets wet, and "dry" when it has been dry for 10 seconds. While it is wet, its buzzer shall:
+**Reporting:**
 
-- sound continuously for the first 3 minutes;
-- then beep once every 30 seconds;
-- stop when the sensor reports dry, or when core silences it ([LINK: PROTO-BLE-002, PROTO-BLE-002]). Once silenced, it shall stay silent until the sensor has been dry and gets wet again.
+- "wet" at once when the sensor gets wet;
+- "dry" when it has been dry for 10 seconds.
+
+**Buzzer while wet:**
+
+- continuous for the first 3 minutes;
+- then one beep every 30 seconds.
+
+**The buzzer stops** when the sensor reports dry, or when core silences it ([LINK: PROTO-BLE-002, PROTO-BLE-002]). Once silenced, it stays silent until the sensor has been dry and gets wet again.
 
 The buzzer shall also work without a connection to the tablet.
 <<<
@@ -617,13 +626,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-OSN-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Climate: measuring and reporting
 STATEMENT: >>>
-The climate sensor shall measure temperature and humidity every 10 seconds and sleep in between. It shall report both values:
+The climate sensor shall measure temperature and humidity every 10 seconds, and sleep in between.
 
-- when the temperature differs from the last reported value by 0.3 °C or more, or the humidity by 2 % or more, but at most once a minute;
-- otherwise every 10 minutes.
+**It shall report both values:**
+
+- every 10 minutes;
+- sooner, when the temperature has changed by 0.3 °C or more, or the humidity by 2 % or more, since the last report;
+- but at most once a minute.
 <<<
 COMMENT: Open: the values, to be checked with a battery measurement.
 RELATIONS:
@@ -632,15 +644,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-OSN-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Climate: heat alarm
 STATEMENT: >>>
-The climate sensor shall report a heat alarm at once, as an event ([LINK: DEV-SNS-005, DEV-SNS-005]), when two measurements in a row show one of these:
+**The sensor shall report a heat alarm** when two measurements in a row show one of these:
 
 - 57 °C or more;
 - a rise of 8 °C or more within the last minute.
 
-The heat alarm shall be sent at once, also within a minute of the last reading ([LINK: DEV-OSN-005, DEV-OSN-005]). The sensor shall report "heat over" when the temperature has stayed below 50 °C, without such a rise, for 5 minutes.
+It shall send the alarm at once, as an event ([LINK: DEV-SNS-005, DEV-SNS-005]), without waiting for the next climate report ([LINK: DEV-OSN-005, DEV-OSN-005]).
+
+**"Heat over":** the sensor shall report it when the temperature has stayed below 50 °C, without such a rise, for 5 minutes.
+
+While detection is paused, there is no heat alarm ([LINK: DEV-SNS-009, DEV-SNS-009]).
 <<<
 COMMENT: Two measurements, so that one wrong reading causes no alarm. "Heat over" does not end the alarm; a person acknowledges it.
 RELATIONS:
@@ -649,12 +665,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-OSN-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Contact: open and closed
 STATEMENT: >>>
-The contact sensor shall detect open and closed with a magnetic switch. The chip shall sleep until the switch changes, wait 100 ms for it to settle, and then report the new state at once, with no hold-off.
-
-It shall also report its current state after every start and every reconnect.
+- The contact sensor shall detect open and closed with a magnetic switch.
+- The chip shall sleep until the switch changes.
+- It shall wait 100 ms for the switch to settle, and then report the new state at once, with no hold-off.
+- It shall also report its current state after every start and every reconnect.
 <<<
 COMMENT: Later: detecting a second magnet held against the sensor to keep it "closed"; this needs extra hardware.
 RELATIONS:
@@ -663,14 +680,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-OSN-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Smart plug and relay: after a power cut
 STATEMENT: >>>
-When the power comes back, a smart plug or relay shall go to the state of its setting at once, without waiting for core: off, on or its last state. It shall then report its real state as soon as it is connected.
+**When the power comes back,** a smart plug or relay shall:
 
-- The default shall be last state for a smart plug and off for a relay.
-- Until it has read its setting, the output shall stay off.
-- The last state shall be stored so that it survives a power cut.
+- go at once to the state of its setting, without waiting for core: off, on or its last state;
+- keep its output off until it has read the setting;
+- report its real state as soon as it is connected.
+
+**Default:** last state for a smart plug, off for a relay.
+
+The last state shall be stored so that a power cut does not delete it.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -680,15 +701,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-OSN-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Smart plug and relay: switching by hand
 STATEMENT: >>>
-A press of the smart plug's outside button, or a change of the relay's wall switch input, shall switch the output to the other state at once, also without a connection.
+**By hand:** the smart plug's outside button, or a change of the relay's wall switch input, shall switch the output at once, also without a connection. Both count after 50 ms.
 
-- Both inputs shall be debounced for 50 ms.
-- After every switching, by hand or by command, the device shall report its real state to core as an event ([LINK: DEV-SNS-005, DEV-SNS-005]).
-- On the smart plug, a press of 10 seconds shall start a factory reset ([LINK: DEV-SNS-008, DEV-SNS-008]); a short press shall never start pairing.
-- The relay's wall switch input shall never start pairing or a factory reset.
+**Report:** after every switching, by hand or by command, the device shall report its real state to core as an event ([LINK: DEV-SNS-005, DEV-SNS-005]).
+
+**Pairing and reset:**
+
+- smart plug button: a 10-second press starts a factory reset ([LINK: DEV-SNS-008, DEV-SNS-008]); a short press never starts pairing;
+- relay wall switch: never starts pairing or a factory reset.
 <<<
 COMMENT: A gas alarm blocks only commands from the tablet (CORE-SNS-016), not switching by hand. The gas alarm tells people not to switch anything.
 RELATIONS:
@@ -701,16 +724,23 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-OSN-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Valve: moving and position
 STATEMENT: >>>
-The valve shall read its position from a switch at each end, not from the motor's running time, and report every change of position.
+**Position:** the valve shall read it from a switch at each end, not from the motor's running time, and report every change.
 
-- If it has not reached the commanded position after 30 seconds, it shall try once more. If that fails too, it shall stop the motor and report "Stuck".
-- When it is moved by hand, it shall report the new position and not move back by itself.
-- When mains power goes or comes back, it shall report this, stay in its position and go on working on its battery.
+**Stuck:** if it has not reached the commanded position after 30 seconds, it shall try once more. If that fails too, it shall stop the motor and report "Stuck".
+
+**By hand:** it shall open and close by hand, also without power. It shall report the new position and not move back by itself.
+
+**Exercise:** when core asks, it shall move a short way and back, so that it does not get stuck.
+
+**Power cut:**
+
+- when mains power goes or comes back, it shall report this, stay in its position and go on working on its battery;
+- the battery shall last to report the power cut, and to close the valve at least once 24 hours after the power went out.
 <<<
-COMMENT: Opening by hand is allowed during a leak, because the person there sees the water. Open: the 30 seconds, depending on the motor.
+COMMENT: Opening by hand is allowed during a leak, because the person there sees the water. Open: the 30 seconds and the 24 hours, which depend on the motor and battery.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OSN-006
