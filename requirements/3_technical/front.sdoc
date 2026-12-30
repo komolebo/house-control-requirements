@@ -260,14 +260,23 @@ STATEMENT: Translations, colours and the login at the tablet.
 
 [REQUIREMENT]
 UID: FRONT-ACC-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Translation files
 STATEMENT: >>>
-All text on the pages shall come from translation files, one per language of [LINK: SYS-ACC-037, SYS-ACC-037]. No text shall be written in the code. A text missing in a language shall be shown in English.
+**Translation files:** all text on the pages shall come from translation files, one per language ([LINK: SYS-ACC-037, SYS-ACC-037]).
 
-The tablet shall use one language for everyone, set in its settings; a login shall not change it. The web app shall use the account language.
+- No text shall be written in the code.
+- A text missing in a language shall be shown in English.
 
-Dates, times, numbers and temperatures shall be written as the language does, by one shared formatting module using the browser's own formatting. English shall use British style: 24-hour clock, day before month, °C.
+**Which language:**
+
+- On the tablet, one language for everyone, set in the tablet's settings. A login shall not change it.
+- In the web app, the account's language; before login, the browser's language ({WEB-UI-003}).
+
+**Dates, times, numbers and temperatures:**
+
+- They shall be written as the language writes them, by one shared formatting module that uses the browser's own formatting.
+- English shall use British style: 24-hour clock, day before month, °C.
 <<<
 COMMENT: Later: a setting for the clock or °F, as a change to the formatting module only.
 RELATIONS:
@@ -276,22 +285,22 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: FRONT-ACC-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Themes
 STATEMENT: >>>
-Colours, fonts, sizes and spacing shall come from named design tokens:
+**Design tokens:** colours, fonts, sizes and spacing shall come from named design tokens:
 
-- the designer shall define them as variables in Figma, with a light and a dark mode for the themes of [LINK: SYS-ACC-038, SYS-ACC-038];
+- the designer shall define them as variables in Figma, with a light and a dark mode ([LINK: SYS-ACC-038, SYS-ACC-038]);
 - the repository shall keep a tokens file exported from these variables;
 - the code shall use only the token names, never a colour or size of its own.
 
-On the tablet the theme choices shall be:
+**Theme choices on the tablet:**
 
 - Automatic: dark during the night dimming hours ([LINK: SYS-SET-005, SYS-SET-005]), light otherwise;
 - Light;
 - Dark.
 
-In the web app, Automatic shall follow the phone's or computer's own setting.
+**In the web app,** Automatic shall follow the setting of the phone or computer.
 <<<
 COMMENT: Figma is the source, so a design change is a token change and the code and the design do not drift apart.
 RELATIONS:
@@ -302,12 +311,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: FRONT-ACC-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Session token in memory only
 STATEMENT: >>>
-The front end shall keep the session token of a login ([LINK: PROTO-LOC-002, PROTO-LOC-002]) only in memory, never in browser storage. Codes and PINs shall be sent to core and then forgotten.
+**The session token** of a login at the tablet ([LINK: PROTO-LOC-002, PROTO-LOC-002]):
+
+- shall be kept only in memory, never in browser storage;
+- shall work only while the login lasts: core ends it after the times of [LINK: SYS-OWN-018, SYS-OWN-018] ([LINK: CORE-OWN-007, CORE-OWN-007]);
+- shall still work after a lost connection ([LINK: PROTO-LOC-008, PROTO-LOC-008]);
+- shall be lost when the page loads again, so the user logs in again. On the tablet the user cannot reload it ([LINK: FRONT-PLT-001, FRONT-PLT-001]); it loads again only after a restart of the tablet or the browser, or by itself after an update.
+
+**Codes and PINs** shall be sent to core and then forgotten.
 <<<
-COMMENT: After a browser restart or reload the user logs in again; a reconnect without reload keeps the login (PROTO-LOC-008). A token on disk could be read from a stolen tablet, and tablet logins are short anyway (SYS-OWN-018).
+COMMENT: A token on disk could be read from a stolen tablet, and tablet logins are short anyway (SYS-OWN-018).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-OWN-018
@@ -327,7 +343,7 @@ STATEMENT: What the front end is built with and how it runs on the tablet.
 UID: FRONT-PLT-001
 STATUS: Draft
 TITLE: Kiosk browser
-STATEMENT: The tablet shall show the front end full screen in Chromium in kiosk mode, with no address bar and no way to open other web pages. Chromium shall be started at boot as a system service and restarted if it stops.
+STATEMENT: The tablet shall show the front end full screen in Chromium in kiosk mode, with no address bar, no way to open other web pages and no touch gesture that reloads the page or goes back. Chromium shall be started at boot as a system service and restarted if it stops.
 COMMENT: Same engine as Chrome, where the front end is developed and tested, so layout bugs do not show up only on the tablet.
 RELATIONS:
 - TYPE: Parent
