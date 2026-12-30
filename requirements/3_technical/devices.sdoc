@@ -756,15 +756,15 @@ STATEMENT: Software updates for every part of the system.
 
 [REQUIREMENT]
 UID: DEV-UPD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Update steps
 STATEMENT: >>>
 The sensor shall update its firmware over Bluetooth with TI's on-chip update (OAD), in these steps:
 
-1. Check the request while the old firmware still runs: battery ([LINK: PROTO-UPD-011, PROTO-UPD-011]), hardware variant and size. If a check fails, refuse and keep the old firmware.
-2. Restart into the small update program and receive the new firmware over the fast connection ([LINK: PROTO-BLE-008, PROTO-BLE-008]), with the largest data blocks the connection allows.
-3. Check the checksum of the whole firmware: the CRC32 in the firmware's image header. Start it only if the checksum is right; otherwise ask for it again.
-4. After the start, report the new version and the current state ([LINK: DEV-SNS-004, DEV-SNS-004]).
+1. **Check,** while the old firmware still runs: battery ([LINK: PROTO-UPD-011, PROTO-UPD-011]), hardware variant and size. A smoke or gas sensor also checks that it has no alarm ([LINK: DEV-OSN-003, DEV-OSN-003]). If a check fails, refuse and keep the old firmware.
+2. **Receive:** restart into the small update program and receive the new firmware over the fast connection ([LINK: PROTO-BLE-008, PROTO-BLE-008]), in data blocks as large as the connection allows.
+3. **Verify:** compare the checksum of the whole firmware (CRC32 in its image header). Start the firmware only if it is right, otherwise ask for it again.
+4. **Report:** after the start, report the new version and the current state ([LINK: DEV-SNS-004, DEV-SNS-004]).
 <<<
 COMMENT: The current code skips the check when an update is requested (verifyStatus is always success); step 1 replaces this.
 RELATIONS:
@@ -775,12 +775,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-UPD-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Broken-off update
 STATEMENT: >>>
-An update shall never overwrite the update program. While there is no complete firmware, for example after a broken connection, a restart or a battery change, the update program shall run, reconnect to its tablet and report the last good block, so that the transfer continues there ([LINK: PROTO-UPD-004, PROTO-UPD-004]).
-
-It shall accept firmware only from the tablet the sensor is paired with, over the encrypted connection. The pairing keys and settings shall survive the update.
+- **Update program:** an update shall never overwrite it.
+- **No complete firmware,** for example after a broken connection, a restart or a new battery: the update program shall run, reconnect to its tablet and report the last good chunk, so that the transfer goes on from there ([LINK: PROTO-UPD-004, PROTO-UPD-004]).
+- **Security:** it shall accept firmware only from the tablet the sensor is paired with, over the encrypted connection.
+- **Keys and settings** shall survive the update.
 <<<
 COMMENT: Open: TI's on-chip update starts a transfer from the beginning by default; continuing it needs own code in the update program.
 RELATIONS:
@@ -789,10 +790,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-UPD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Update error codes
 STATEMENT: >>>
-The firmware update shall return negative response codes defined in [LINK: PROTO-UPD-001, PROTO-UPD-001].
+When an update is refused or fails, the sensor shall answer with an error code from the shared list ([LINK: PROTO-UPD-001, PROTO-UPD-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
