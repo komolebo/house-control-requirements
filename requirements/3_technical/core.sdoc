@@ -1079,7 +1079,7 @@ Core shall turn the battery voltage that a sensor reports (in mV, [LINK: PROTO-B
 
 - **Good;**
 - **Low:** about one month left, where the voltage starts to fall fast;
-- **Replace now:** the sensor reports a critically low battery.
+- **Replace now:** the voltage is below the critical limit of the battery type ([LINK: CORE-SNS-012, CORE-SNS-012]). Core shall set it as soon as one reading is below this limit.
 
 **How core finds the level:**
 
@@ -1092,8 +1092,6 @@ Core shall turn the battery voltage that a sensor reports (in mV, [LINK: PROTO-B
 <<<
 COMMENT: Low starts at the knee of the discharge curve, the point where the voltage begins to fall fast, not at a fixed percentage.
 RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-SNS-011
 - TYPE: Parent
   VALUE: SYS-SNS-014
 
@@ -1206,11 +1204,12 @@ TITLE: Model table
 STATEMENT: >>>
 Core shall have a table of the supported sensor models, by sensor type and hardware variant:
 
-- for every model with a battery: its battery type and discharge curve;
+- for every model with a battery: its battery type, discharge curve and critical voltage limit;
 - for motion sensors: their range and angle, and whether the sensitivity can be set.
 
 Core shall offer the sensitivity setting (Low, Normal or High; Normal by default) only where the model supports it, and write it as a device setting ([LINK: CORE-DVC-011, CORE-DVC-011]).
 <<<
+COMMENT: Open: the critical limit per battery type.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-MOT-004

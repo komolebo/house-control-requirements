@@ -130,6 +130,8 @@ Words used across the requirements, with their meaning in this project. **TBD** 
 - **Forwarder**: the part of the cloud that passes commands from the web app to the tablet, unchanged, and brings the answer back ([LINK: CLOUD-CTL-001, CLOUD-CTL-001]). Not to be confused with the relay, which is a device that switches lights and other equipment.
 - **Ping**: an empty message that only asks "is this connection still alive?". The side that opened the connection sends it (the tablet's screen on PROTO.1, the web app on PROTO.3); the other side only answers with a pong ([LINK: PROTO-COM-010, PROTO-COM-010]).
 - **Heartbeat**: the message a linked tablet sends to the cloud every 30 seconds on PROTO.2, with its arming mode. It also does the ping's job. When heartbeats stop, the cloud tells the users ([LINK: SYS-ALM-012, SYS-ALM-012], [LINK: PROTO-CLD-012, PROTO-CLD-012]).
+- **Check-in**: the short message a sensor sends after 60 minutes of silence, to show that it is still connected and running ([LINK: PROTO-BLE-005, PROTO-BLE-005]).
+- **Self-check**: a sensor's test of its own detecting part, after each start and once a day ([LINK: SYS-SNS-019, SYS-SNS-019]).
 - **BLE notification**: a Bluetooth message that a sensor sends by itself, without an answer. Not a message to the user; see Notification.
 - **BLE indication**: like a BLE notification, but the tablet's Bluetooth software answers that it arrived. That answer does not prove that core has handled it, so sensor events use an event confirmation instead.
 - **Event confirmation**: core's message to a sensor that it has handled a sensor event. Until then the sensor keeps the event and sends it again ([LINK: PROTO-BLE-006, PROTO-BLE-006]).

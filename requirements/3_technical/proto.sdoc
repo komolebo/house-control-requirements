@@ -2314,7 +2314,7 @@ STATEMENT: >>>
    * - Sensor
      - What it offers
    * - Battery sensors
-     - battery voltage; critically low battery
+     - battery voltage
    * - All except the relay
      - tamper
    * - Motion
@@ -2324,7 +2324,7 @@ STATEMENT: >>>
    * - Leak
      - detection on and off; wet or dry; silence the buzzer
    * - Climate
-     - temperature; humidity; heat alarm and heat over
+     - detection on and off (heat alarm only); temperature; humidity; heat alarm and heat over
    * - Smoke
      - smoke or no smoke; result of the button test
    * - Gas
@@ -2349,7 +2349,7 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-009
 - TYPE: Parent
-  VALUE: SYS-SNS-011
+  VALUE: SYS-SNS-014
 - TYPE: Parent
   VALUE: SYS-SNS-019
 - TYPE: Parent
@@ -2391,7 +2391,7 @@ UID: PROTO-BLE-005
 STATUS: Approved
 TITLE: Check-in
 STATEMENT: >>>
-**Check-in:** every sensor shall send something to core at least once every 60 minutes, even when nothing happens. A check-in may carry the battery voltage.
+**Check-in:** every sensor shall send something to core at least once every 60 minutes, even when nothing happens. The check-in of a sensor with a battery shall carry the battery voltage.
 
 **Missing sensor:** core shall mark a sensor as offline ([LINK: SYS-SNS-016, SYS-SNS-016]) when:
 
@@ -2444,7 +2444,7 @@ While a sensor is not connected, it shall keep its reports in RAM, at least 16 o
 
 1. sensor readings: temperature, humidity, battery voltage;
 2. everyday events: motion, door or window opened or closed, plug, relay or valve switched;
-3. security and danger events: tamper, fault, restart, critical battery, leak, smoke, gas, heat alarm.
+3. security and danger events: tamper, fault, restart, leak, smoke, gas, heat alarm.
 <<<
 COMMENT: The order keeps what core cannot find out later. After a reconnect core reads the current state, but a case that was opened and closed again leaves no other trace.
 RELATIONS:
