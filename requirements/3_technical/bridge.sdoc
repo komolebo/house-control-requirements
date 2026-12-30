@@ -26,10 +26,15 @@ The bridge's part of finding and pairing sensors ([LINK: SYS-DVC, SYS-DVC]). As 
 
 [REQUIREMENT]
 UID: BRIDGE-DVC-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Listening next to connections
-STATEMENT: The bridge shall scan while it keeps its connections to all paired sensors, with the duty cycle core sets. Connections shall have priority over scanning.
-COMMENT: Power is no concern on the bridge (mains-powered tablet); the limit is radio time. Core sets the duty cycle (CORE-DVC-003).
+STATEMENT: >>>
+The bridge shall listen for sensors while it keeps the connections to all paired sensors:
+
+- core sets how much of the time it listens ([LINK: CORE-DVC-003, CORE-DVC-003]);
+- the connections shall come first, before listening.
+<<<
+COMMENT: Power is no concern on the bridge (mains-powered tablet); the limit is radio time.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-003
@@ -38,10 +43,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: BRIDGE-DVC-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Connections at once
 STATEMENT: >>>
-The bridge shall hold connections to at least 20 sensors at once ([LINK: PROTO-BLE-009, PROTO-BLE-009]), including one being paired.
+The bridge shall hold connections to at least 20 sensors at once, including one that is being paired ([LINK: PROTO-BLE-009, PROTO-BLE-009]).
 <<<
 COMMENT: Core pairs only while fewer than 20 sensors are paired (CORE-DVC-007), so 20 connections are always enough.
 RELATIONS:
@@ -50,20 +55,22 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: BRIDGE-DVC-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Sensor security features
-STATEMENT: The bridge shall support the controller features the sensors need: link encryption and P-256 key generation for LE Secure Connections.
-COMMENT: The sensors are BLE 4.2 (CC2640R2F). Zephyr's controller has these features only when they are enabled in its build.
+STATEMENT: >>>
+The bridge shall be able to encrypt the radio link of each connection, with the key that core gives it ([LINK: PROTO-BRG-005, PROTO-BRG-005]).
+<<<
+COMMENT: The pairing keys are created by core's side (the Linux Bluetooth stack), not by the bridge. Zephyr's controller encrypts only when this is enabled in its build.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-004
 
 [REQUIREMENT]
 UID: BRIDGE-DVC-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Keys only in RAM
 STATEMENT: >>>
-The bridge shall keep link keys only in RAM and lose them at a reset ([LINK: PROTO-BRG-005, PROTO-BRG-005]).
+The bridge shall keep these keys only in RAM, so they are gone after a restart ([LINK: PROTO-BRG-005, PROTO-BRG-005]).
 <<<
 COMMENT: So a removed or replaced bridge chip holds no keys.
 RELATIONS:
