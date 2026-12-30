@@ -207,9 +207,14 @@ The bridge's part of firmware updates ([LINK: PROTO-BRG-008, PROTO-BRG-008]).
 
 [REQUIREMENT]
 UID: BRIDGE-UPD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Bootloader
-STATEMENT: The bridge shall use MCUboot with serial recovery: when the boot pin is held during a reset, it shall take new firmware from core over the UART. An update shall never overwrite the bootloader.
+STATEMENT: >>>
+The bridge shall have a small start-up program, the bootloader (MCUboot with serial recovery):
+
+- when the tablet holds the boot pin during a reset, the bootloader shall take new firmware from core over the UART;
+- an update shall never overwrite the bootloader.
+<<<
 COMMENT: A pin works even when the firmware is broken, so core can always write firmware again.
 RELATIONS:
 - TYPE: Parent
@@ -217,10 +222,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: BRIDGE-UPD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Failed start
-STATEMENT: When new firmware does not start, the bridge shall stay in the bootloader and wait for core.
-COMMENT: Core then writes the last working firmware back (PROTO-BRG-008). Also covers a power cut during an update.
+STATEMENT: >>>
+- **Damaged or unfinished firmware,** for example after a power cut: the bridge shall stay in the bootloader and wait for core.
+- **Firmware that starts but does not answer:** core puts the bridge back into the bootloader with the boot pin ([LINK: BRIDGE-UPD-001, BRIDGE-UPD-001]).
+
+In both cases core writes firmware again ([LINK: PROTO-BRG-008, PROTO-BRG-008]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-009
