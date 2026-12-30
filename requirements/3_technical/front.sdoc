@@ -164,24 +164,37 @@ STATEMENT: Parts of the home page behaviour that only the front end can do.
 
 [REQUIREMENT]
 UID: FRONT-HOM-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Idle timer
 STATEMENT: >>>
-On the tablet, the front end shall run the idle timer of [LINK: SYS-HOM-006, SYS-HOM-006]. Every touch shall restart it. When it ends, the front end shall close open dialogs, drop unsaved changes and show the home page. The web app shall have no idle timer.
+**On the tablet,** the front end shall run the idle timer of [LINK: SYS-HOM-006, SYS-HOM-006]:
+
+- every touch restarts it;
+- it is 2 minutes, but 10 minutes during the first setup and while a link code is shown;
+- it does not run during a walk test, and starts again when the test ends.
+
+**When it ends,** the front end shall close open dialogs, drop unsaved changes and show the home page. An alarm page stays.
+
+**The web app** shall have no idle timer.
 <<<
 COMMENT: A phone user who looks away must not lose a half-done change; the tablet is on the wall for everyone.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-HOM-006
+- TYPE: Parent
+  VALUE: SYS-OWN-018
 
 [REQUIREMENT]
 UID: FRONT-HOM-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Alarm page
 STATEMENT: >>>
-**On the tablet:** while the state has an active alarm, the front end shall show the alarm page over every other page and dialog. It shall close only when core reports that the alarm has ended ([LINK: SYS-HOM-006, SYS-HOM-006]).
+**On the tablet:**
 
-**In the web app:** the alarm page shall also be part of the package for the web app ([LINK: FRONT-CTL-002, FRONT-CTL-002]), so that the web app can show it over all of its own pages. There, the page shall:
+- while there is an active alarm, the alarm page shall be shown over every other page and dialog;
+- it shall close only when core reports that the alarm has ended ([LINK: SYS-HOM-006, SYS-HOM-006]).
+
+**In the web app:** the alarm page shall be part of the package for the web app ([LINK: FRONT-CTL-002, FRONT-CTL-002]), so that it can open over all of the web app's own pages. There it shall:
 
 - name the tablet that has the alarm;
 - have a button to close it, because the web app then shows a red bar instead ([LINK: WEB-CON-007, WEB-CON-007]).
@@ -192,12 +205,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: FRONT-HOM-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Loading more notifications
 STATEMENT: >>>
-The home page shall load the first batch of notifications when it opens. When the user scrolls to the end of the list, the front end shall ask core for the next batch ([LINK: PROTO-LOC-014, PROTO-LOC-014]) and add it below, until core says that none are left. The batch size is set in [LINK: SYS-HOM-004, SYS-HOM-004].
+**On the tablet,** the home page shall:
 
-In the package for the web app ([LINK: FRONT-CTL-002, FRONT-CTL-002]), the pages shall show no notification list and no button for it, because the web app has its own ([LINK: WEB-NTF-001, WEB-NTF-001]). The home status and the alarm page ([LINK: FRONT-HOM-002, FRONT-HOM-002]) shall stay.
+- load the first batch of notifications when it opens;
+- when the user scrolls to the end of the list, ask core for the next batch ([LINK: PROTO-LOC-014, PROTO-LOC-014]) and add it below;
+- stop when core says that none are left.
+
+The batch size is set in [LINK: SYS-HOM-004, SYS-HOM-004].
+
+**In the web app,** the pages shall show no notification list and no button for it, because the web app has its own ([LINK: WEB-NTF-001, WEB-NTF-001]). The home status and the alarm page ([LINK: FRONT-HOM-002, FRONT-HOM-002]) shall stay.
 <<<
 RELATIONS:
 - TYPE: Parent
