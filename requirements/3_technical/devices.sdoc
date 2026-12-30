@@ -425,12 +425,12 @@ STATEMENT: The motion sensor.
 
 [REQUIREMENT]
 UID: DEV-MOT-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Motion element
 STATEMENT: >>>
-The motion sensor shall use the digital pyroelectric infrared element Excelitas PYD 1598 with a separate Fresnel lens ([LINK: DEV-MOT-007, DEV-MOT-007]).
-
-The firmware shall read the motion element in one separate module, so that development boards can use an HC-SR501 module instead. The HC-SR501 shall not be used in the product.
+- **Element:** the motion sensor shall use the digital infrared element Excelitas PYD 1598, with a separate Fresnel lens ([LINK: DEV-MOT-007, DEV-MOT-007]).
+- **Firmware:** it shall read the element in one separate module. So development boards can use an HC-SR501 module instead.
+- **Product:** the HC-SR501 shall not be used in the product.
 <<<
 COMMENT: Chosen for its low current and because it wakes the chip on movement. Alternative and reasons: bom/parts.csv.
 RELATIONS:
@@ -439,10 +439,16 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-MOT-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Calibration time
 STATEMENT: >>>
-The motion sensor shall calibrate for 60 seconds after every start, including a restart by the watchdog ([LINK: DEV-SNS-012, DEV-SNS-012]). During this time it shall not report motion; its other reports, such as tamper and battery, shall work as after any start ([LINK: DEV-SNS-004, DEV-SNS-004]).
+The motion sensor shall calibrate for 60 seconds after every start, also after a restart by the watchdog ([LINK: DEV-SNS-012, DEV-SNS-012]).
+
+**During calibration:**
+
+- it shall tell core when calibration starts and when it ends ([LINK: PROTO-BLE-002, PROTO-BLE-002]);
+- it shall not report motion;
+- it shall report everything else, such as tamper and battery, as after any start ([LINK: DEV-SNS-004, DEV-SNS-004]).
 <<<
 COMMENT: The motion element gives false detections until it has settled. Open: check the 60 seconds in the PYD 1598 datasheet.
 RELATIONS:
@@ -451,10 +457,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-MOT-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Wake on motion
 STATEMENT: >>>
-The chip shall sleep until the motion element signals movement, and shall then report a detection at once, subject to the hold-off ([LINK: DEV-MOT-006, DEV-MOT-006]). It shall not read the motion element periodically to look for motion.
+- The chip shall sleep until the motion element signals movement.
+- It shall then report the detection at once, except during the hold-off ([LINK: DEV-MOT-006, DEV-MOT-006]).
+- It shall not wake up again and again to look for motion.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -464,10 +472,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-MOT-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Sensitivity
 STATEMENT: >>>
-For each sensitivity level (Low, Normal, High), the firmware shall set a fixed threshold in the motion element. It shall set it again after every restart and whenever the level changes.
+The motion sensor shall have three sensitivity levels: Low, Normal and High. It uses Normal until core sets another one.
+
+- Core sends only the level. The sensor firmware holds a fixed threshold for each level and sets it in the motion element.
+- The sensor shall set the threshold again after every restart and when the level changes.
 <<<
 COMMENT: Open: the threshold per level, to be tested with the chosen lens. The HC-SR501 used in development ignores this setting.
 RELATIONS:
@@ -476,10 +487,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-MOT-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Hold-off
 STATEMENT: >>>
-After reporting a detection, the motion sensor shall ignore the motion element for 1 minute ([LINK: SYS-MOT-002, SYS-MOT-002]), so that the chip can sleep. If there is movement after that, it shall report again. During a walk test there is no hold-off.
+- After reporting motion, the sensor shall ignore the motion element for 1 minute, so that the chip can sleep ([LINK: SYS-MOT-002, SYS-MOT-002]).
+- Movement after that shall be reported again.
+- During a walk test there is no hold-off ([LINK: DEV-MOT-010, DEV-MOT-010]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -487,12 +500,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-MOT-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Walk test
 STATEMENT: >>>
-During a walk test the motion sensor shall report every detection at once, without the hold-off ([LINK: DEV-MOT-006, DEV-MOT-006]), and blink on each ([LINK: DEV-SNS-006, DEV-SNS-006]).
+**During a walk test,** the sensor shall report every detection at once and blink on each ([LINK: DEV-SNS-006, DEV-SNS-006]).
 
-The test shall end when core ends it, after 3 minutes, or at a restart, whichever comes first. The sensor shall end it by itself also without a connection.
+**The test ends** at whichever comes first:
+
+- core ends it;
+- 3 minutes have passed;
+- the sensor restarts.
+
+The sensor shall end the test by itself, also without a connection.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -500,9 +519,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-MOT-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Fresnel lens
-STATEMENT: The motion sensor shall have a standard Fresnel lens that also covers the area near the floor. It shall detect a walking person up to about 10 m away and over about 100 degrees.
+STATEMENT: >>>
+- The motion sensor shall have a standard Fresnel lens that also covers the area near the floor.
+- It shall detect a walking person up to about 10 m away, over an angle of about 100 degrees.
+<<<
 COMMENT: No pet-immune lens, because it would weaken detection in every home; pets are handled by the tablet (CUS-MOT-005). Open: the lens part; check the range and angle with a walking person.
 RELATIONS:
 - TYPE: Parent
