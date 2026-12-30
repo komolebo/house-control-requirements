@@ -810,12 +810,13 @@ STATEMENT: The sensor's printed circuit board.
 
 [REQUIREMENT]
 UID: DEV-PCB-012
-STATUS: Draft
+STATUS: Approved
 TITLE: One shared design, one board per type
 STATEMENT: >>>
-Each sensor type shall have its own PCB. All of them shall use the same shared design for the MCU, crystals, antenna, power supply, LED, inner button and debug access. Each type shall add only its own part, such as the motion element or the magnetic switch.
-
-The smart plug, relay and valve shall add a mains power supply to the shared design.
+- Each sensor type shall have its own PCB.
+- **Shared design** for all of them: MCU, crystals, antenna, power supply, LED, button and debug access.
+- **Own part:** each type shall add only its own, such as the motion element or the magnetic switch.
+- The smart plug, relay and valve shall add a mains power supply.
 <<<
 COMMENT: The shared part is designed and tested once. Mains voltage is dangerous: a specialist shall check the design of these boards.
 RELATIONS:
@@ -840,9 +841,11 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Crystals
-STATEMENT: Every sensor PCB shall have a fast and a slow crystal oscillator.
+STATEMENT: >>>
+Every sensor PCB shall have a fast and a slow crystal oscillator.
+<<<
 COMMENT: The slow one keeps the Bluetooth timing while the chip sleeps.
 RELATIONS:
 - TYPE: Parent
@@ -850,9 +853,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Power supply
-STATEMENT: On every battery sensor, the chip shall run directly from the battery and use its own DC-DC converter. The PCB shall supply VDDS, VDDS2 and VDDR as TI requires for this.
+STATEMENT: >>>
+On every battery sensor:
+
+- the chip shall run directly from the battery and use its own DC-DC converter;
+- the PCB shall supply VDDS, VDDS2 and VDDR as TI requires for this.
+<<<
 COMMENT: The DC-DC converter saves battery.
 RELATIONS:
 - TYPE: Parent
@@ -860,13 +868,21 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Battery holder
 STATEMENT: >>>
-Every battery sensor PCB shall have a battery holder, in which the user can change the batteries without tools:
+Every battery sensor PCB shall have a battery holder, where the user can change the batteries without tools.
 
-- motion, contact, leak and climate: two AAA alkaline batteries;
-- smoke and gas: two AA lithium batteries.
+.. list-table::
+   :header-rows: 1
+   :widths: 60 40
+
+   * - Sensor
+     - Batteries
+   * - Motion, contact, leak, climate
+     - two AAA alkaline
+   * - Smoke, gas
+     - two AA lithium
 <<<
 COMMENT: >>>
 Smoke and gas need more energy for the siren and the gas element. One fixed kind per sensor, because the remaining life is estimated from the voltage, which falls differently for alkaline and lithium. Not on the smart plug and relay, which run on mains power; the valve has a backup battery (SYS-OSN-006).
@@ -878,9 +894,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Debug access
-STATEMENT: Every sensor PCB shall have small JTAG test pads for programming and testing in production. Only development boards shall have a JTAG connector.
+STATEMENT: >>>
+- Every sensor PCB shall have small JTAG test pads, for programming and testing in production.
+- Only development boards shall have a JTAG connector.
+<<<
 COMMENT: Locked in production sensors: DEV-PCB-010.
 RELATIONS:
 - TYPE: Parent
@@ -888,17 +907,17 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Buttons
 STATEMENT: >>>
-The sensor PCB shall have one push-button, read by the MCU:
+**One push-button** on every sensor PCB, read by the MCU:
 
-- on battery-powered sensors, reachable only with the case open, behind the tamper switch;
-- on the smart plug, relay and valve, reachable from the outside and insulated from mains voltage.
+- battery sensors: reachable only with the case open, behind the tamper switch;
+- smart plug, relay and valve: reachable from the outside, and insulated from mains voltage.
 
-The smoke and gas sensor PCBs shall have a second push-button, reachable from the outside, for test and hush.
+**Smoke and gas** shall have a second button, reachable from the outside, for test and hush.
 
-There shall be no hardware power switch; battery-powered sensors use a battery pull-tab for storage and shipping.
+**No power switch:** there shall be no hardware power switch. Battery sensors have a pull-tab for storage and shipping.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -908,9 +927,11 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-008
-STATUS: Draft
+STATUS: Approved
 TITLE: LED
-STATEMENT: Every sensor PCB shall have one LED.
+STATEMENT: >>>
+Every sensor PCB shall have one LED.
+<<<
 COMMENT: One is enough: the signals differ only in how it blinks (DEV-SNS-006).
 RELATIONS:
 - TYPE: Parent
@@ -918,9 +939,11 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Antenna
-STATEMENT: The signal between every sensor and the tablet shall be at least -80 dBm at 10 m through two inner walls.
+STATEMENT: >>>
+The signal between every sensor and the tablet shall be at least -80 dBm at 10 m through two inner walls.
+<<<
 COMMENT: Core needs -80 dBm for updates (CORE-UPD-009). Open: measure it with two development boards and the bridge.
 RELATIONS:
 - TYPE: Parent
@@ -930,9 +953,18 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-011
-STATUS: Draft
+STATUS: Approved
 TITLE: Tamper switch
-STATEMENT: The sensor PCB shall have a tamper switch. On motion, contact, smoke and gas sensors, the closed case and the mount together shall press it; it shall be released when the case is opened or the sensor is taken out of its mount. The mount shall be fixable to a wall or ceiling with screws, and on motion sensors also able to stand on a shelf.
+STATEMENT: >>>
+Every sensor PCB except the relay's shall have a tamper switch ([LINK: PROTO-BLE-002, PROTO-BLE-002]).
+
+**Motion, contact, smoke and gas:**
+
+- the closed case and the mount together press the switch;
+- it is released when the case is opened or the sensor is taken out of its mount.
+
+**Mount:** it can be fixed to a wall or ceiling with screws. A motion sensor's mount can also stand on a shelf.
+<<<
 COMMENT: Open: the design of the case and the mount, and whether pulling the mount itself off the wall is detected (for example with a screw through a break-off part).
 RELATIONS:
 - TYPE: Parent
@@ -940,9 +972,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-PCB-010
-STATUS: Draft
+STATUS: Approved
 TITLE: Locked debug access
-STATEMENT: In production sensors, JTAG and the chip's ROM bootloader shall be locked, so that the memory cannot be read. The only way to unlock them shall be to erase the whole chip, including its keys.
+STATEMENT: >>>
+In production sensors, JTAG and the chip's ROM bootloader shall be locked, so that the memory cannot be read.
+
+The only way to unlock them shall be to erase the whole chip, including its keys.
+<<<
 COMMENT: >>>
 Otherwise a thief could copy the pairing keys and pretend to be the sensor. On TI CC26xx chips this is set in the firmware image (CCFG).
 Open: confirm the settings in the chip's reference manual and test them on a spare board; wrong settings can lock the chip for good.
