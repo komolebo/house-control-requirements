@@ -26,9 +26,13 @@ STATEMENT: How the front end talks to core and keeps the pages up to date.
 
 [REQUIREMENT]
 UID: FRONT-CTL-001
-STATUS: Draft
+STATUS: Approved
 TITLE: One connection module
-STATEMENT: The front end shall open one connection to core when it starts and keep it open. All pages shall send and receive messages through this connection; no page shall open a connection of its own.
+STATEMENT: >>>
+- The front end shall open one connection to core when it starts, and keep it open.
+- All pages shall send and receive messages through this connection.
+- No page shall open a connection of its own.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-001
@@ -37,15 +41,23 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: FRONT-CTL-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Same pages in the web app
 STATEMENT: >>>
-The front end shall be built both as the tablet app and as a package that the web app shows. The connection module shall reach core in one of two ways, behind the same interface:
+The front end shall be built twice from the same code:
+
+- as the tablet app;
+- as a package that the web app shows.
+
+**Connection:** the pages shall not know which way they reach core:
 
 - on the tablet: PROTO.1 directly ([LINK: PROTO-LOC-001, PROTO-LOC-001]);
-- in the web app: PROTO.1 requests carried in remote.request over PROTO.3 ([LINK: PROTO-WEB-008, PROTO-WEB-008]), and the live state from [LINK: PROTO-WEB-009, PROTO-WEB-009].
+- in the web app: the same requests sent through the cloud ([LINK: PROTO-WEB-008, PROTO-WEB-008]), and the live state from the cloud ([LINK: PROTO-WEB-009, PROTO-WEB-009]).
 
-Pages shall not know which one is used. Requests that are local only ([LINK: PROTO-LOC-006, PROTO-LOC-006]) shall be hidden in the web app.
+**In the web app,** the pages shall not show:
+
+- what works only at the tablet ([LINK: PROTO-LOC-006, PROTO-LOC-006]);
+- what this user may not do. Without the remote control permission, the state is plain text, such as "Plug: On" ([LINK: WEB-CTL-003, WEB-CTL-003]).
 <<<
 COMMENT: One set of pages and one place for the designer to work. The web app already shows the tablet-front npm package (TunnelMirror in house-control-cloud).
 RELATIONS:
@@ -53,13 +65,16 @@ RELATIONS:
   VALUE: SYS-CTL-002
 - TYPE: Parent
   VALUE: SYS-CAM-001
+- TYPE: Parent
+  VALUE: SYS-OWN-015
 
 [REQUIREMENT]
 UID: FRONT-CTL-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Message types from the schemas
 STATEMENT: >>>
-The TypeScript types of all PROTO.1 messages shall be generated from the PROTO.1 schema files ([LINK: PROTO-COM-001, PROTO-COM-001]), not written by hand. The build shall fail when the code does not match them.
+- The TypeScript types of all PROTO.1 messages shall be generated from the PROTO.1 schema files ([LINK: PROTO-COM-001, PROTO-COM-001]), not written by hand.
+- The build shall fail when the code does not match them.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -67,25 +82,33 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: FRONT-CTL-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Handshake and version
 STATEMENT: >>>
-The front end shall open each connection with hello ([LINK: PROTO-COM-004, PROTO-COM-004]), giving the PROTO.1 versions it supports and its own version. When core refuses with version.unsupported, the front end shall show a full-screen "Update needed" message instead of the pages.
+The front end shall start each connection with hello ([LINK: PROTO-COM-004, PROTO-COM-004]). It gives the PROTO.1 versions it supports and its own software version.
+
+**When core refuses** with version.unsupported, on the tablet:
+
+- the front end shall reload itself once, and remember that it has done so;
+- if the versions still don't match, it shall show a full-screen "Restart the tablet" message instead of the pages, with no update button.
+
+In the web app, an old tablet is handled by [LINK: WEB-CTL-005, WEB-CTL-005].
 <<<
+COMMENT: Front end and core are installed together (PROTO-UPD-002), so a mismatch is usually an old page still loaded after an update. Core takes no message before a matching hello, so a button could not start an update.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-002
 
 [REQUIREMENT]
 UID: FRONT-CTL-005
-STATUS: Draft
+STATUS: Approved
 TITLE: One state store
 STATEMENT: >>>
-The front end shall keep the state from core ([LINK: PROTO-LOC-005, PROTO-LOC-005]) in one store:
+The front end shall keep the state from core ([LINK: PROTO-LOC-005, PROTO-LOC-005]) in one place, the state store.
 
-- pages shall read the state only from this store;
-- the store shall check the change numbers and ask for the full state when one is missing;
-- the store shall be replaced as a whole after each full state.
+- Pages shall read the state only from there.
+- When the number of a change is missing, the store shall ask for the full state.
+- Each full state shall replace the old state completely.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -93,10 +116,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: FRONT-CTL-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Core decides
 STATEMENT: >>>
-After a command, the front end shall show that it is waiting and change the shown state only when core answers or sends the change. Error codes ([LINK: PROTO-COM-006, PROTO-COM-006]) shall be shown as plain text from the translation files ([LINK: FRONT-ACC-001, FRONT-ACC-001]).
+**After a command,** the front end shall:
+
+- show that it is waiting;
+- change what it shows only when core answers or sends the change.
+
+**Errors:** it shall show each error code ([LINK: PROTO-COM-006, PROTO-COM-006]) as a plain text in the user's language ([LINK: FRONT-ACC-001, FRONT-ACC-001]). For an unknown code, it shows a general text, such as "This did not work".
 <<<
 COMMENT: No guessed ("optimistic") state: a switch that failed must not look switched.
 RELATIONS:
@@ -105,16 +133,19 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: FRONT-CTL-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Lost connection
 STATEMENT: >>>
-When the connection is lost ([LINK: PROTO-COM-010, PROTO-COM-010]), the front end shall:
+**On the tablet,** when the connection to core is lost ([LINK: PROTO-COM-010, PROTO-COM-010]), the front end shall:
 
 - show a "Reconnecting" bar;
-- keep showing the last state, greyed out, and disable control;
-- reconnect and resume the session as [LINK: PROTO-LOC-008, PROTO-LOC-008] states.
+- show the last state in grey and disable control;
+- connect again and continue the session ([LINK: PROTO-LOC-008, PROTO-LOC-008]).
 
-In the web app, a tablet that is offline shall be shown as [LINK: SYS-CTL-004, SYS-CTL-004] states.
+**In the web app:**
+
+- the web app's own lost connection is handled by [LINK: WEB-CON-006, WEB-CON-006];
+- an offline tablet is shown with its last state, and only the panic button keeps working ([LINK: SYS-CTL-004, SYS-CTL-004]).
 <<<
 RELATIONS:
 - TYPE: Parent
