@@ -2805,6 +2805,30 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SYS-TAB-011
 
+[REQUIREMENT]
+UID: CORE-PLT-011
+STATUS: Approved
+TITLE: Copy of the configuration database
+STATEMENT: >>>
+**The copy:** core shall keep a copy of the configuration database ([LINK: CORE-PLT-001, CORE-PLT-001]) on the tablet:
+
+- at most once a day, and only when something changed since the last copy;
+- only of a database that passes a check, so that a damaged one never replaces a good copy.
+
+**When the database is damaged,** core shall find this at start and:
+
+- use the copy;
+- send an information notification with the date of the copy, because changes made after it are lost.
+<<<
+COMMENT: >>>
+So that users and codes survive without a factory reset, also without internet. The cloud backup holds neither (CORE-CLD-008).
+
+Open: what happens when the copy is damaged too.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-008
+
 [[/SECTION]]
 
 [[SECTION]]
