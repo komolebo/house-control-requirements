@@ -341,9 +341,17 @@ STATEMENT: What the front end is built with and how it runs on the tablet.
 
 [REQUIREMENT]
 UID: FRONT-PLT-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Kiosk browser
-STATEMENT: The tablet shall show the front end full screen in Chromium in kiosk mode, with no address bar, no way to open other web pages and no touch gesture that reloads the page or goes back. Chromium shall be started at boot as a system service and restarted if it stops.
+STATEMENT: >>>
+The tablet shall show the front end full screen in Chromium in kiosk mode:
+
+- no address bar;
+- no way to open other web pages;
+- no touch gesture that reloads the page or goes back.
+
+Chromium shall be started at boot as a system service, and restarted if it stops.
+<<<
 COMMENT: Same engine as Chrome, where the front end is developed and tested, so layout bugs do not show up only on the tablet.
 RELATIONS:
 - TYPE: Parent
@@ -353,10 +361,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: FRONT-PLT-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Served by core
 STATEMENT: >>>
-Core shall serve the built front end at http://127.0.0.1:8000/, from the same address as PROTO.1 ([LINK: PROTO-LOC-001, PROTO-LOC-001]). For any path that is not a file, core shall return index.html, so that the front end's own page addresses work after a reload.
+**Core shall serve the built front end** at http://127.0.0.1:8000/, from the same address as PROTO.1 ([LINK: PROTO-LOC-001, PROTO-LOC-001]).
+
+For any path that is not a file, core shall return index.html, so that the front end's own page addresses work after a reload.
 <<<
 COMMENT: Same address keeps the Origin check simple and needs no second server.
 RELATIONS:
@@ -367,10 +377,15 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: FRONT-PLT-003
-STATUS: Draft
+STATUS: Approved
 TITLE: React, TypeScript and Vite
 STATEMENT: >>>
-The front end shall be written in TypeScript with strict checks, using React, and built with Vite. One Vite configuration shall build both the tablet app and the package for the web app. Components shall come from MUI, styled only through the design tokens ([LINK: FRONT-ACC-002, FRONT-ACC-002]).
+The front end shall be built with:
+
+- TypeScript with strict checks;
+- React;
+- Vite, with one configuration that builds both the tablet app and the package for the web app;
+- components from MUI, styled only through the design tokens ([LINK: FRONT-ACC-002, FRONT-ACC-002]).
 <<<
 COMMENT: Today: Create React App (no longer maintained) and a webpack configuration for the package; the move to Vite is house-control-front#3.
 RELATIONS:
@@ -379,7 +394,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: FRONT-PLT-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Works without internet
 STATEMENT: >>>
 All fonts, icons, images and help pages ([LINK: SYS-SET-007, SYS-SET-007]) shall be part of the build. On the tablet the front end shall make no request to the internet.
@@ -394,7 +409,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: FRONT-PLT-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Touch screen
 STATEMENT: >>>
 The pages shall be made for touch:
@@ -416,7 +431,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: FRONT-PLT-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Start time
 STATEMENT: The home page shall be ready to tap within 3 seconds after Chromium starts. It shall appear before the first data from core arrives and fill in when the data comes.
 COMMENT: The time does not include the Linux boot.
@@ -426,10 +441,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: FRONT-PLT-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Version and update
 STATEMENT: >>>
-Each build shall have a version number. The front end shall be updated as part of the tablet software, and its version shall be shown in About this tablet ([LINK: SYS-SET-006, SYS-SET-006]).
+- Each build of the front end shall have a version number.
+- The front end shall be updated only as part of the tablet software ([LINK: PROTO-UPD-002, PROTO-UPD-002]).
+- Its version shall be shown in About this tablet ([LINK: SYS-SET-006, SYS-SET-006]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -439,10 +456,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: FRONT-PLT-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Display and sound
 STATEMENT: >>>
-The front end shall show the display and sound settings and send each change to core ([LINK: PROTO-LOC-004, PROTO-LOC-004]). It shall tell core when the tablet has not been touched for the dimming time, and when it is touched again.
+**Settings:** the front end shall show the display and sound settings to those who may change them ([LINK: SYS-SET-005, SYS-SET-005]), and send each change to core ([LINK: PROTO-LOC-021, PROTO-LOC-021]).
+
+**Dimming:** it shall tell core when the tablet has not been touched for the dimming time, and when it is touched again.
 <<<
 COMMENT: Only the front end sees touches; core sets the screen and the volume (CORE-PLT-009).
 RELATIONS:
