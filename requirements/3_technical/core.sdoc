@@ -1088,7 +1088,7 @@ Core shall turn the battery voltage that a sensor reports (in mV, [LINK: PROTO-B
 - The level shall go up only after a new battery ([LINK: CORE-SNS-008, CORE-SNS-008]), so that a cold night does not make it jump.
 - It shall record the level once a day ([LINK: CORE-HST-003, CORE-HST-003]).
 
-**Notification:** when the level leaves Good, core shall send a condition notification "Low battery", repeat it once a week, and clear it after a new battery.
+**Notification:** when the level leaves Good, core shall send a condition notification "Low battery", repeat it once a week, and clear it after a new battery. When the level becomes Replace now, core shall send the notification again at once.
 <<<
 COMMENT: Low starts at the knee of the discharge curve, the point where the voltage begins to fall fast, not at a fixed percentage.
 RELATIONS:
