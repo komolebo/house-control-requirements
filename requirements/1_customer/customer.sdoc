@@ -1189,7 +1189,7 @@ If a tablet linked to the cloud stops reporting, the cloud shall tell all its us
 - an alarm notification ([LINK: CUS-NTF-001, CUS-NTF-001]), if the home was armed (not in night mode), if somebody had just come in and not disarmed yet ([LINK: CUS-ALM-002, CUS-ALM-002]), or if an alarm was active. When the tablet reports again, the notification shall say so and since when, but it stays open until someone acknowledges it, like any other alarm ([LINK: CUS-ALM-005, CUS-ALM-005]);
 - a condition notification "Tablet offline", if the home was in night mode, in the time to leave, or disarmed. It clears when the tablet reports again.
 
-The cloud shall not send this alarm notification when the tablet has told it that it is turning off because its battery is empty: the users already have the tablet's last notice.
+The cloud shall send neither this alarm notification nor "Tablet offline" when the tablet has told it that it is turning off because its battery is empty: the users already have the tablet's last notice.
 <<<
 COMMENT: Covers a tablet that is smashed, unplugged or reset during a break-in, or taken while nobody is watching. 2 minutes avoids false alarms from short internet or router outages. Night mode gives no alarm, because people are at home and an internet outage at night would wake them with an SMS. The alarm does not clear by itself, because a tablet that is back does not prove that nothing happened while it was silent.
 RELATIONS:

@@ -1696,7 +1696,7 @@ A linked tablet shall send a heartbeat to the cloud every 30 seconds, including 
 
 When the tablet reports again, "Tablet offline" shall clear by itself. "Tablet stopped reporting while armed" shall show the time the tablet came back and stay open until someone acknowledges it ([LINK: SYS-ALM-007, SYS-ALM-007]). This is possible only once the tablet is back, because the tablet checks the code.
 
-A planned update restart shall be announced first and shall not trigger this. After a shutdown signal ([LINK: SYS-PWR-006, SYS-PWR-006]) the cloud shall not send "Tablet stopped reporting while armed"; if the signal never arrived, it shall.
+A planned update restart shall be announced first and shall not trigger this. After a shutdown signal ([LINK: SYS-PWR-006, SYS-PWR-006]) the cloud shall send neither "Tablet stopped reporting while armed" nor "Tablet offline"; if the signal never arrived, it shall send them by the rules above.
 <<<
 RELATIONS:
 - TYPE: Parent
