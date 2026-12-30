@@ -26,10 +26,15 @@ The bridge's part of finding and pairing sensors ([LINK: SYS-DVC, SYS-DVC]). As 
 
 [REQUIREMENT]
 UID: BRIDGE-DVC-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Listening next to connections
-STATEMENT: The bridge shall scan while it keeps its connections to all paired sensors, with the duty cycle core sets. Connections shall have priority over scanning.
-COMMENT: Power is no concern on the bridge (mains-powered tablet); the limit is radio time. Core sets the duty cycle (CORE-DVC-003).
+STATEMENT: >>>
+The bridge shall listen for sensors while it keeps the connections to all paired sensors:
+
+- core sets how much of the time it listens ([LINK: CORE-DVC-003, CORE-DVC-003]);
+- the connections shall come first, before listening.
+<<<
+COMMENT: Power is no concern on the bridge (mains-powered tablet); the limit is radio time.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-003
@@ -38,10 +43,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: BRIDGE-DVC-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Connections at once
 STATEMENT: >>>
-The bridge shall hold connections to at least 20 sensors at once ([LINK: PROTO-BLE-009, PROTO-BLE-009]), including one being paired.
+The bridge shall hold connections to at least 20 sensors at once, including one that is being paired ([LINK: PROTO-BLE-009, PROTO-BLE-009]).
 <<<
 COMMENT: Core pairs only while fewer than 20 sensors are paired (CORE-DVC-007), so 20 connections are always enough.
 RELATIONS:
@@ -50,20 +55,22 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: BRIDGE-DVC-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Sensor security features
-STATEMENT: The bridge shall support the controller features the sensors need: link encryption and P-256 key generation for LE Secure Connections.
-COMMENT: The sensors are BLE 4.2 (CC2640R2F). Zephyr's controller has these features only when they are enabled in its build.
+STATEMENT: >>>
+The bridge shall be able to encrypt the radio link of each connection, with the key that core gives it ([LINK: PROTO-BRG-005, PROTO-BRG-005]).
+<<<
+COMMENT: The pairing keys are created by core's side (the Linux Bluetooth stack), not by the bridge. Zephyr's controller encrypts only when this is enabled in its build.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-004
 
 [REQUIREMENT]
 UID: BRIDGE-DVC-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Keys only in RAM
 STATEMENT: >>>
-The bridge shall keep link keys only in RAM and lose them at a reset ([LINK: PROTO-BRG-005, PROTO-BRG-005]).
+The bridge shall keep these keys only in RAM, so they are gone after a restart ([LINK: PROTO-BRG-005, PROTO-BRG-005]).
 <<<
 COMMENT: So a removed or replaced bridge chip holds no keys.
 RELATIONS:
@@ -81,9 +88,11 @@ STATEMENT: Chip, firmware and the connection to core.
 
 [REQUIREMENT]
 UID: BRIDGE-PLT-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Bluetooth chip
-STATEMENT: The bridge shall use a Nordic nRF52840 Bluetooth Low Energy chip with Zephyr's controller-only firmware (hci_uart; hci_usb on a development dongle).
+STATEMENT: >>>
+The bridge shall use a Nordic nRF52840 Bluetooth Low Energy chip with Zephyr's firmware as a controller only: hci_uart, or hci_usb on a development dongle.
+<<<
 COMMENT: Documented with BlueZ on Linux. Parts and the TI alternative: bom/parts.csv.
 RELATIONS:
 - TYPE: Parent
@@ -91,25 +100,29 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: BRIDGE-PLT-002
-STATUS: Draft
+STATUS: Approved
 TITLE: UART link
-STATEMENT: The bridge shall connect to the tablet over UART.
+STATEMENT: >>>
+The bridge shall connect to the tablet over UART ([LINK: PROTO-BRG-001, PROTO-BRG-001]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-TAB-001
 
 [REQUIREMENT]
 UID: BRIDGE-PLT-003
-STATUS: Draft
+STATUS: Approved
 TITLE: HCI
-STATEMENT: The bridge shall expose the Bluetooth controller to the tablet through HCI.
+STATEMENT: >>>
+The bridge shall be only the Bluetooth radio part: the tablet controls it with standard HCI commands ([LINK: PROTO-BRG-001, PROTO-BRG-001]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-TAB-001
 
 [REQUIREMENT]
 UID: BRIDGE-PLT-004
-STATUS: Draft
+STATUS: Approved
 TITLE: Version
 STATEMENT: >>>
 The bridge shall report its firmware version, hardware variant and PROTO.4 version through an own HCI command ([LINK: PROTO-BRG-002, PROTO-BRG-002]).
@@ -122,11 +135,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: BRIDGE-PLT-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Answer and watchdog
 STATEMENT: >>>
-- The bridge shall answer every HCI command within 1 second ([LINK: PROTO-BRG-003, PROTO-BRG-003]).
-- A watchdog shall restart the bridge when its firmware hangs. After every restart, the bridge shall tell core that it has started ([LINK: PROTO-BRG-003, PROTO-BRG-003]).
+- **Answer:** the bridge shall answer every HCI command within 1 second ([LINK: PROTO-BRG-003, PROTO-BRG-003]).
+- **Watchdog:** when its firmware hangs, a watchdog shall restart the bridge.
+- **After every restart,** the bridge shall tell core that it has started ([LINK: PROTO-BRG-003, PROTO-BRG-003]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -136,7 +150,7 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: BRIDGE-PLT-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Reset and boot pins
 STATEMENT: The bridge's reset pin and boot pin shall be wired to the tablet, so core can reset the bridge and start its bootloader.
 COMMENT: Core resets the bridge when it stops answering (PROTO-BRG-003) and holds the boot pin during a reset to update it (BRIDGE-UPD-001).
@@ -146,14 +160,23 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: BRIDGE-PLT-007
-STATUS: Draft
+STATUS: Approved
 TITLE: No lost data
 STATEMENT: >>>
-The bridge shall not drop sensor data:
+While a connection is up, the bridge shall not drop any data:
 
-- Core to sensor: when the bridge's buffers are full, core shall wait (HCI buffer count, RTS/CTS).
-- Sensor to core: when the UART to core is busy, the bridge shall keep received packets in its buffers; when they are full, it shall stop confirming new packets on the radio, so the sensor keeps and resends them. The connection stays up.
-- When a connection is lost, the bridge shall discard that connection's waiting data and report the loss. What is sent again: [LINK: PROTO-BRG-007, PROTO-BRG-007].
+- **From core to a sensor:** when the bridge's buffers are full, it shall make core wait.
+- **From a sensor to core:** when the cable to core is busy, the bridge shall keep received packets in its buffers. When the buffers are full, it shall stop confirming new packets, so the sensor keeps them and sends them again. The connection stays up.
+
+**When the connection to a sensor is lost,** the bridge shall:
+
+- delete the data it still holds for that sensor or from it;
+- tell core that the connection is lost.
+
+**The deleted data** ([LINK: PROTO-BRG-007, PROTO-BRG-007]):
+
+- **From the sensor,** such as a leak event: the sensor still has it, and sends it again when it is connected again.
+- **To the sensor,** such as "open the valve": the bridge does not send it again. Core decides what to do with it.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -163,10 +186,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: BRIDGE-PLT-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Debug port locked
 STATEMENT: The bridge chip's debug port (SWD) shall be locked in production units.
-COMMENT: Stops reading or replacing the firmware with a probe (nRF52840 APPROTECT). Updates go over the UART.
+COMMENT: Stops reading or changing the firmware with a probe (nRF52840 APPROTECT). A probe can still erase the whole chip and write other firmware, but only after someone opens the tablet, which the tamper alarm covers (PROTO-BRG-009). Updates go over the UART.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-IFC-003
@@ -184,9 +207,14 @@ The bridge's part of firmware updates ([LINK: PROTO-BRG-008, PROTO-BRG-008]).
 
 [REQUIREMENT]
 UID: BRIDGE-UPD-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Bootloader
-STATEMENT: The bridge shall use MCUboot with serial recovery: when the boot pin is held during a reset, it shall take new firmware from core over the UART. An update shall never overwrite the bootloader.
+STATEMENT: >>>
+The bridge shall have a small start-up program, the bootloader (MCUboot with serial recovery):
+
+- when the tablet holds the boot pin during a reset, the bootloader shall take new firmware from core over the UART;
+- an update shall never overwrite the bootloader.
+<<<
 COMMENT: A pin works even when the firmware is broken, so core can always write firmware again.
 RELATIONS:
 - TYPE: Parent
@@ -194,10 +222,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: BRIDGE-UPD-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Failed start
-STATEMENT: When new firmware does not start, the bridge shall stay in the bootloader and wait for core.
-COMMENT: Core then writes the last working firmware back (PROTO-BRG-008). Also covers a power cut during an update.
+STATEMENT: >>>
+- **Damaged or unfinished firmware,** for example after a power cut: the bridge shall stay in the bootloader and wait for core.
+- **Firmware that starts but does not answer:** core puts the bridge back into the bootloader with the boot pin ([LINK: BRIDGE-UPD-001, BRIDGE-UPD-001]).
+
+In both cases core writes firmware again ([LINK: PROTO-BRG-008, PROTO-BRG-008]).
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-UPD-009
