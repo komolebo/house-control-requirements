@@ -26,18 +26,24 @@ The sensor's part of pairing, connecting and removal ([LINK: SYS-DVC, SYS-DVC]).
 
 [REQUIREMENT]
 UID: DEV-DVC-001
-STATUS: Draft
+STATUS: Approved
 TITLE: Pairing window
 STATEMENT: >>>
-A sensor that is not paired shall open its pairing window for 10 minutes after:
+The pairing window is the time in which a tablet can find and add the sensor.
 
-- a short button press, except on the smart plug, where it switches the plug ([LINK: DEV-OSN-009, DEV-OSN-009]);
-- every power-on (pull-tab removed, or battery taken out and in);
+**What opens it,** for 10 minutes, on a sensor that is not paired:
+
+- a short press of its button. The smart plug is the exception: there it switches the plug ([LINK: DEV-OSN-009, DEV-OSN-009]);
+- power-on: the pull-tab is removed, the battery is taken out and in, or the mains power is switched on;
 - a factory reset ([LINK: DEV-SNS-008, DEV-SNS-008]).
 
-Each of these shall start the 10 minutes again. The window shall close early when the sensor is paired. A watchdog restart or a forget command ([LINK: DEV-DVC-008, DEV-DVC-008]) shall not open it.
+Each of these shall start the 10 minutes again.
 
-A paired sensor shall ignore a short press; only a factory reset or a forget command makes it free to pair again.
+**What closes it early:** the sensor is paired, or 5 tries to pair have failed ([LINK: DEV-DVC-003, DEV-DVC-003]).
+
+**What does not open it:** a watchdog restart ([LINK: DEV-SNS-012, DEV-SNS-012]) or a forget command ([LINK: DEV-DVC-008, DEV-DVC-008]).
+
+**A paired sensor** shall not open it on a short press. It becomes free only by a factory reset or a forget command.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -49,26 +55,35 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-DVC-002
-STATUS: Draft
+STATUS: Approved
 TITLE: Pairing advertisement
 STATEMENT: >>>
-During the pairing window the sensor shall advertise every 250 ms its pairing-mode mark, type, model and protocol version ([LINK: PROTO-BLE-004, PROTO-BLE-004]).
+During the pairing window, the sensor shall send out a short radio message (advertisement) every 250 ms, so that the tablet can find it. The message shall hold ([LINK: PROTO-BLE-004, PROTO-BLE-004]):
+
+- the mark "in pairing mode";
+- its type and model;
+- its protocol version.
+
+The sensor shall always use the same Bluetooth address, also after a factory reset. So the tablet recognises a sensor that is already in its list ([LINK: CORE-DVC-017, CORE-DVC-017]).
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-DVC-002
 - TYPE: Parent
   VALUE: SYS-DVC-003
+- TYPE: Parent
+  VALUE: SYS-DVC-016
 
 [REQUIREMENT]
 UID: DEV-DVC-003
-STATUS: Draft
+STATUS: Approved
 TITLE: Pairing code
 STATEMENT: >>>
-Each sensor shall have its own random 6-digit pairing code, stored in production and printed on its label. It shall survive a factory reset and a firmware update.
+**Its own code:** each sensor shall have a random 6-digit pairing code, stored in production and printed on its label. A factory reset or a firmware update shall not change it.
 
-- The sensor shall pair only with LE Secure Connections, authenticated with this code ([LINK: PROTO-BLE-007, PROTO-BLE-007]), and refuse any weaker pairing.
-- After 5 failed tries it shall close the pairing window.
+**Only secure pairing:** the sensor shall pair only with LE Secure Connections and this code ([LINK: PROTO-BLE-007, PROTO-BLE-007]). It shall refuse any weaker way.
+
+**Wrong code:** after 5 failed tries, the sensor shall close its pairing window.
 <<<
 COMMENT: Later: a QR code, as in PROTO-BLE-007.
 RELATIONS:
@@ -77,10 +92,11 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-DVC-004
-STATUS: Draft
+STATUS: Approved
 TITLE: One tablet only
 STATEMENT: >>>
-The sensor shall be paired with one tablet at a time and accept connections only from it. Every HomeNET characteristic shall refuse to be read or written without an encrypted, authenticated link.
+- The sensor shall be paired with only one tablet at a time, and accept connections only from it.
+- Its data and commands shall work only over an encrypted connection to this tablet ([LINK: PROTO-BLE-007, PROTO-BLE-007]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -88,10 +104,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-DVC-005
-STATUS: Draft
+STATUS: Approved
 TITLE: Failed pairing
 STATEMENT: >>>
-If pairing fails or breaks off, the sensor shall delete the new keys and stay in the pairing window until it closes.
+When pairing fails or breaks off, the sensor shall delete the new keys. It shall stay in the pairing window until that closes, so that the user can try again.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -99,14 +115,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-DVC-006
-STATUS: Draft
+STATUS: Approved
 TITLE: Reconnect
 STATEMENT: >>>
-After losing its connection, a paired sensor shall advertise to its tablet only, without the pairing-mode mark:
+When a paired sensor loses its connection, it shall call only its own tablet, without the mark "in pairing mode":
 
-- every 100 ms for the first 30 seconds;
-- then every 2 seconds until it is connected;
-- after a new sensor event ([LINK: DEV-SNS-005, DEV-SNS-005]), every 100 ms again for 30 seconds.
+- **first 30 seconds:** every 100 ms;
+- **after that:** every 2 seconds, to save the battery, until it is connected;
+- **when something new happens,** such as motion ([LINK: DEV-SNS-005, DEV-SNS-005]): every 100 ms again, for 30 seconds.
 <<<
 COMMENT: Open: the times, to be checked with a battery measurement on a real sensor.
 RELATIONS:
@@ -117,10 +133,12 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-DVC-007
-STATUS: Draft
+STATUS: Approved
 TITLE: Connection settings
 STATEMENT: >>>
-The sensor shall use the connection settings for its type ([LINK: PROTO-BLE-008, PROTO-BLE-008]). Between its connection events and measurements it shall sleep. While a sensor event waits for core's confirmation, it shall listen at every interval for up to 2 seconds, so that the confirmation arrives quickly.
+- The sensor shall use the connection settings for its type ([LINK: PROTO-BLE-008, PROTO-BLE-008]).
+- **Sleeping:** a battery sensor shall sleep whenever it has nothing to send, receive or measure.
+- **After it has sent an event,** the sensor shall listen at every connection interval for up to 2 seconds, so that core's confirmation arrives quickly.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -130,10 +148,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-DVC-008
-STATUS: Draft
+STATUS: Approved
 TITLE: Forget command
 STATEMENT: >>>
-On a forget command from its tablet ([LINK: PROTO-BLE-010, PROTO-BLE-010]), the sensor shall confirm it, then delete its keys, settings and kept events. It shall not advertise until its pairing window is opened again ([LINK: DEV-DVC-001, DEV-DVC-001]).
+When the user removes the sensor, its tablet sends it the forget command ([LINK: PROTO-BLE-010, PROTO-BLE-010]). The sensor shall:
+
+1. confirm the command;
+2. delete its keys, settings and kept events;
+3. stay silent until its pairing window is opened again ([LINK: DEV-DVC-001, DEV-DVC-001]).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -141,10 +163,13 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: DEV-DVC-009
-STATUS: Draft
+STATUS: Approved
 TITLE: Device information
 STATEMENT: >>>
-The sensor shall report its type, model, hardware variant, SN, firmware version and protocol versions. All except the two versions shall be stored in production and survive a factory reset and a firmware update.
+The sensor shall report:
+
+- its type, model, hardware variant and SN. These shall be stored in production, and a factory reset or a firmware update shall not change them;
+- its firmware version and its protocol versions. These come with the firmware.
 <<<
 RELATIONS:
 - TYPE: Parent
