@@ -951,15 +951,6 @@ RELATIONS:
   VALUE: CUS-MOT-007
 
 [REQUIREMENT]
-UID: SYS-SNS-011
-STATUS: Approved
-TITLE: Low battery report
-STATEMENT: A sensor shall tell the tablet at once when its battery voltage is critically low. The tablet shall then show the battery as "Replace now".
-RELATIONS:
-- TYPE: Parent
-  VALUE: CUS-SNS-002
-
-[REQUIREMENT]
 UID: SYS-SNS-012
 STATUS: Approved
 TITLE: Button: pairing and reset
@@ -1005,11 +996,11 @@ UID: SYS-SNS-014
 STATUS: Approved
 TITLE: Battery check
 STATEMENT: >>>
-A battery-powered sensor shall measure its battery voltage and report it to the tablet at least once a day. The tablet shall turn the voltage into a level:
+A battery-powered sensor shall measure its battery voltage and report it to the tablet at least once an hour. The tablet shall turn the voltage into a level:
 
 - Good;
 - Low: about one month left;
-- Replace now: critically low ([LINK: SYS-SNS-011, SYS-SNS-011]).
+- Replace now: critically low. The tablet shall show it as soon as one reading is below the limit for the battery type.
 
 When the level leaves Good, the tablet shall send a condition notification, repeat it once a week, and clear it when the sensor reports a new battery.
 <<<

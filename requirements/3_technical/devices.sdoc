@@ -193,31 +193,34 @@ UID: DEV-SNS-001
 STATUS: Draft
 TITLE: Battery voltage
 STATEMENT: >>>
-The sensor shall measure its battery voltage right after a radio transmission (under load) and report it in millivolts through the HomeNET battery voltage characteristic ([LINK: PROTO-BLE-002, PROTO-BLE-002]): at least once a day and whenever it has dropped by more than 20 mV since the last report. The sensor shall not convert it into a percentage.
+Every sensor with a battery shall measure the battery voltage right after it has sent something by radio, because the battery is then under load.
+
+**It shall report the voltage** in millivolts ([LINK: PROTO-BLE-002, PROTO-BLE-002]):
+
+- at least once an hour, also when it is busy with other reports;
+- and when it has dropped by more than 20 mV since the last report.
+
+The sensor shall not turn it into a percentage. Core works out the level ([LINK: CORE-SNS-006, CORE-SNS-006]).
 <<<
-COMMENT: Millivolts under load instead of the standard Battery Service percentage; core converts voltage to a level (CORE-SNS-006).
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-014
-
-[REQUIREMENT]
-UID: DEV-SNS-002
-STATUS: Draft
-TITLE: Critical battery
-STATEMENT: >>>
-When the voltage measured under load ([LINK: DEV-SNS-001, DEV-SNS-001]) falls below the critical limit for the sensor's battery type, the sensor shall report a critically low battery at once.
-<<<
-COMMENT: Open: the limit per battery type.
-RELATIONS:
-- TYPE: Parent
-  VALUE: SYS-SNS-011
 
 [REQUIREMENT]
 UID: DEV-SNS-003
 STATUS: Draft
 TITLE: Tamper switch
 STATEMENT: >>>
-The sensor shall report "tampered" when its tamper switch is released (case opened, or sensor taken out of its mount) and "back in place" when the case and mount hold it down again, each after the switch has been stable for 50 ms. It shall also read the switch after start-up and report its state, so that an open case or a sensor out of its mount is not missed.
+This applies to every sensor except the relay ([LINK: PROTO-BLE-002, PROTO-BLE-002]).
+
+**The sensor shall report:**
+
+- **"Tampered":** the switch is released, because the case is opened, or the sensor is taken out of its mount (motion, contact, smoke and gas sensors only);
+- **"Back in place":** the case and the mount hold the switch down again.
+
+**Short shaking:** a change shall count only after the switch has been stable for 50 ms.
+
+**After start-up,** the sensor shall read the switch and report its state. So a case that is already open is not missed.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -228,7 +231,12 @@ UID: DEV-SNS-004
 STATUS: Draft
 TITLE: Start-up
 STATEMENT: >>>
-After power-on, the sensor shall send no detection or tamper report until its inputs have settled. It shall then report its current state ([LINK: DEV-SNS-003, DEV-SNS-003]) and, as soon as it is connected, its battery voltage ([LINK: DEV-SNS-001, DEV-SNS-001]), so that core notices a new battery at once ([LINK: CORE-SNS-008, CORE-SNS-008]).
+After every start, the sensor shall:
+
+1. wait until its inputs have settled, and report no detection and no tamper during this time;
+2. report that it has restarted, and why: power-on, firmware update, factory reset or watchdog ([LINK: PROTO-BLE-006, PROTO-BLE-006]);
+3. report its current state, such as the tamper switch ([LINK: DEV-SNS-003, DEV-SNS-003]);
+4. report its battery voltage ([LINK: DEV-SNS-001, DEV-SNS-001]), so that core notices a new battery at once ([LINK: CORE-SNS-008, CORE-SNS-008]).
 <<<
 COMMENT: Open: the settle time per sensor type. The motion sensor also calibrates (DEV-MOT-002).
 RELATIONS:
@@ -244,7 +252,9 @@ UID: DEV-SNS-005
 STATUS: Draft
 TITLE: Events until confirmed
 STATEMENT: >>>
-The sensor shall keep each sensor event in RAM until core confirms it, and send it again as in [LINK: PROTO-BLE-006, PROTO-BLE-006]. When the memory is full, it shall drop reports in the order of [LINK: PROTO-BLE-013, PROTO-BLE-013]. While it waits, or has no connection, it shall keep detecting and shall still sleep between its tasks.
+- **Keeping:** the sensor shall keep each event in its memory (RAM) until core confirms it, and send it again until then ([LINK: PROTO-BLE-006, PROTO-BLE-006]).
+- **Memory is full:** it shall drop the least important reports first ([LINK: PROTO-BLE-013, PROTO-BLE-013]).
+- **While it waits** or has no connection, it shall go on detecting. Between its tasks it shall still sleep.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -257,15 +267,24 @@ UID: DEV-SNS-006
 STATUS: Draft
 TITLE: LED
 STATEMENT: >>>
-The sensor shall blink its LED:
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
 
-- 2 times at power-on;
-- 3 times before a factory reset;
-- every 300 ms during calibration;
-- once per second during the pairing window;
-- once for 100 ms on each detection, only during a walk test.
+   * - When
+     - How the LED blinks
+   * - Power-on
+     - 2 times
+   * - Before a factory reset
+     - 3 times
+   * - Calibration
+     - fast, every 300 ms
+   * - Pairing window is open
+     - slowly, once per second
+   * - Detection during a walk test
+     - once, for 100 ms
 
-At all other times the LED shall stay dark.
+At all other times, the LED shall stay dark.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -284,12 +303,11 @@ UID: DEV-SNS-007
 STATUS: Draft
 TITLE: Button
 STATEMENT: >>>
-The sensor shall debounce its button for 50 ms, then:
+- **Short press:** it shall open the pairing window, if the sensor is not paired ([LINK: DEV-DVC-001, DEV-DVC-001]). On the smart plug, it shall switch the plug instead ([LINK: DEV-OSN-009, DEV-OSN-009]).
+- **Long press of 10 seconds:** it shall start a factory reset ([LINK: DEV-SNS-008, DEV-SNS-008]).
+- **Short shaking:** a press shall count only after the button has been stable for 50 ms.
 
-- a short press shall start the pairing window, if the sensor is not paired ([LINK: DEV-DVC-001, DEV-DVC-001]); on the smart plug it shall switch the plug instead ([LINK: DEV-OSN-009, DEV-OSN-009]);
-- a press of 10 seconds shall start a factory reset ([LINK: DEV-SNS-008, DEV-SNS-008]).
-
-The product firmware shall have no power-off function.
+The product firmware shall have no function to turn the sensor off.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -300,13 +318,15 @@ UID: DEV-SNS-008
 STATUS: Draft
 TITLE: Factory reset
 STATEMENT: >>>
-On a factory reset the sensor shall, in this order:
+On a factory reset, the sensor shall, in this order:
 
-1. blink ([LINK: DEV-SNS-006, DEV-SNS-006]);
+1. blink 3 times ([LINK: DEV-SNS-006, DEV-SNS-006]);
 2. delete its keys, settings and kept reports;
-3. restart and open the pairing window ([LINK: DEV-DVC-001, DEV-DVC-001]).
+3. restart and open its pairing window ([LINK: DEV-DVC-001, DEV-DVC-001]).
+
+It shall not tell the tablet about the reset.
 <<<
-COMMENT: No report to the tablet, so the user never waits: on a battery-powered sensor, opening the case to reach the button has already reported tamper.
+COMMENT: No report, so the user never waits: on a battery-powered sensor, opening the case to reach the button has already reported tamper.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-012
@@ -318,9 +338,15 @@ UID: DEV-SNS-009
 STATUS: Draft
 TITLE: Pause detection
 STATEMENT: >>>
-This applies to every sensor except smoke and gas, which have no pause ([LINK: DEV-OSN-001, DEV-OSN-001]).
+This applies to the motion, contact, leak and climate sensors ([LINK: PROTO-BLE-002, PROTO-BLE-002]).
 
-While its detection is paused, the sensor shall not measure for detections or report them. It shall still report tamper, battery and check-ins. The sensor shall never resume by itself, also not after a restart or a battery change.
+**While its detection is paused,** the sensor:
+
+- shall not detect anything, and so report nothing such as motion;
+- on a climate sensor, shall raise no heat alarm, but still report temperature and humidity;
+- shall still report tamper and battery, and send its check-ins.
+
+**Resuming:** the sensor shall resume only when core tells it to, never by itself, also not after a restart or with a new battery.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -331,7 +357,9 @@ UID: DEV-SNS-010
 STATUS: Draft
 TITLE: Stored settings
 STATEMENT: >>>
-The sensor shall keep its settings and pairing keys in flash, so that they survive a restart and a battery change. It shall write a setting only when its value changes, and confirm it to core only after it is stored.
+- The sensor shall keep its settings and keys in permanent memory (flash). So a restart or a new battery does not delete them.
+- It shall write a setting only when its value changes, because flash wears out.
+- It shall confirm a new setting to core only after it is stored.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -342,9 +370,11 @@ UID: DEV-SNS-011
 STATUS: Draft
 TITLE: Check-in
 STATEMENT: >>>
-The sensor shall send a check-in with its battery voltage when it has sent nothing else for 60 minutes ([LINK: PROTO-BLE-005, PROTO-BLE-005]).
+When the sensor has sent nothing for 60 minutes, it shall send a check-in, so that core knows that it still works ([LINK: PROTO-BLE-005, PROTO-BLE-005]). A sensor with a battery shall send its battery voltage in it.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-SNS-014
 - TYPE: Parent
   VALUE: SYS-SNS-016
 
@@ -353,13 +383,15 @@ UID: DEV-SNS-012
 STATUS: Draft
 TITLE: Watchdog
 STATEMENT: >>>
-A hardware watchdog shall restart the sensor when its firmware hangs. After the restart the sensor shall:
+The watchdog is a timer in the chip that restarts the sensor when its firmware hangs.
 
-- read the reason for the restart from the chip and report it to core ([LINK: PROTO-BLE-006, PROTO-BLE-006]);
+After such a restart, the sensor shall:
+
+- report the watchdog as the reason ([LINK: DEV-SNS-004, DEV-SNS-004]);
 - not blink as at power-on;
-- reconnect and work with its stored settings.
+- reconnect and go on with its stored settings.
 <<<
-COMMENT: Core counts the restarts (CORE-SNS-020). Open: how the chip reports a watchdog restart, to be checked in its reference manual.
+COMMENT: Core counts these restarts (CORE-SNS-020). Open: how the chip reports a watchdog restart, to be checked in its reference manual.
 RELATIONS:
 - TYPE: Parent
   VALUE: SYS-SNS-016
@@ -371,11 +403,11 @@ UID: DEV-SNS-013
 STATUS: Draft
 TITLE: Self-check
 STATEMENT: >>>
-The sensor shall check its detecting part after start-up and once every 24 hours:
+The sensor shall check that its detecting part works: after each start and once every 24 hours.
 
-- when the check fails, it shall repeat it at once, and after 3 failures in a row report a fault as an event ([LINK: DEV-SNS-005, DEV-SNS-005]);
-- when a later check passes, it shall report that the fault is gone;
-- a failed check shall not stop the firmware: tamper, battery and check-ins shall go on.
+- **The check fails:** the sensor shall repeat it at once. After 3 failures in a row, it shall report a fault as an event ([LINK: DEV-SNS-005, DEV-SNS-005]).
+- **A later check passes:** it shall report that the fault is gone.
+- **During a fault,** tamper, battery and check-ins shall go on.
 <<<
 COMMENT: Open: the check per sensor type, for example whether the motion element's signal is within its normal range.
 RELATIONS:
