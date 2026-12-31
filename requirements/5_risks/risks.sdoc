@@ -1,0 +1,108 @@
+[DOCUMENT]
+TITLE: 5. Safety standards and risks
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: TEXT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+- TAG: RISK
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(Draft, Proposed, Rejected, Approved, Deprecated)
+    REQUIRED: True
+  - TITLE: SEVERITY
+    TYPE: SingleChoice(Low, Medium, High)
+    REQUIRED: True
+  - TITLE: LIKELIHOOD
+    TYPE: SingleChoice(Low, Medium, High)
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: COMMENT
+    TYPE: String
+    REQUIRED: False
+  RELATIONS:
+  - TYPE: Parent
+
+[TEXT]
+STATEMENT: >>>
+What could harm people or the home, and which system requirements reduce each risk. A risk's Parent links are those requirements.
+
+These are a few examples, not a full risk analysis. The severity and likelihood are rough guesses, still to be reviewed.
+<<<
+
+[RISK]
+UID: RSK-GEN-001
+STATUS: Draft
+SEVERITY: High
+LIKELIHOOD: Low
+TITLE: Fire is not noticed in time
+STATEMENT: A fire starts while people sleep or are away, and nobody is warned early enough.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-009
+- TYPE: Parent
+  VALUE: SYS-OSN-013
+
+[RISK]
+UID: RSK-GEN-002
+STATUS: Draft
+SEVERITY: High
+LIKELIHOOD: Low
+TITLE: Gas leak ignites
+STATEMENT: Gas builds up in a room, and a spark from a switched plug or relay ignites it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-011
+- TYPE: Parent
+  VALUE: SYS-OSN-013
+
+[RISK]
+UID: RSK-GEN-003
+STATUS: Draft
+SEVERITY: Medium
+LIKELIHOOD: Medium
+TITLE: Water leak floods the home
+STATEMENT: A pipe or an appliance leaks while nobody is there to close the water.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-005
+- TYPE: Parent
+  VALUE: SYS-OSN-007
+
+[RISK]
+UID: RSK-GEN-004
+STATUS: Draft
+SEVERITY: High
+LIKELIHOOD: Medium
+TITLE: Alarm stops working in a power cut
+STATEMENT: The power goes out, the tablet turns off, and an alarm is missed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-TAB-005
+- TYPE: Parent
+  VALUE: SYS-PWR-006
+
+[RISK]
+UID: RSK-GEN-005
+STATUS: Draft
+SEVERITY: High
+LIKELIHOOD: Low
+TITLE: A heater or gate motor starts unexpectedly
+STATEMENT: Power returns after a cut, and a relay switches on something dangerous with nobody watching.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SYS-OSN-002
