@@ -33,6 +33,70 @@ STATUS describes the requirement, not the code: how far the implementation has g
 [[/SECTION]]
 
 [[SECTION]]
+TITLE: Test levels and tags
+
+[TEXT]
+STATEMENT: >>>
+Every test has exactly one level, so no two kinds of test overlap. To choose the level, ask how much is being tested: one function, one part, parts together, the whole system, or the customer's need.
+
++---------------+----------------------------------------------+---------------------------------------+---------------------------------------+
+| Level         | What it tests                                | What it checks against                | When it runs                          |
++===============+==============================================+=======================================+=======================================+
+| Unit          | One function                                 | The code itself, no requirement       | Build (on every commit)               |
+|               |                                              | directly                              |                                       |
++---------------+----------------------------------------------+---------------------------------------+---------------------------------------+
+| Component     | One part alone; the other parts are faked    | Technical requirements of that part   | Build                                 |
++---------------+----------------------------------------------+---------------------------------------+---------------------------------------+
+| Integration   | **Contract test** (also called interface     | Protocol requirements                 | Build                                 |
+|               | test): one part alone, checked against the   |                                       |                                       |
+|               | protocol                                     |                                       |                                       |
+|               +----------------------------------------------+---------------------------------------+---------------------------------------+
+|               | **System integration test**: several real    | Protocol requirements                 | Runtime                               |
+|               | parts talking to each other as the protocols |                                       |                                       |
+|               | say                                          |                                       |                                       |
++---------------+----------------------------------------------+---------------------------------------+---------------------------------------+
+| System        | The whole system, from one end to the other  | System requirements                   | Runtime                               |
++---------------+----------------------------------------------+---------------------------------------+---------------------------------------+
+| Acceptance    | What people need from the product            | Customer requirements                 | Runtime, before each release, on a    |
+|               |                                              |                                       | real tablet with real sensors         |
++---------------+----------------------------------------------+---------------------------------------+---------------------------------------+
+
+Build means automatically, when the code is built. Runtime means on a test setup where the parts are running.
+
+**Tags**
+
+A tag is not a level. A test case of any level can have one tag, both or none.
+
+- **Smoke**: run this first, quickly. Not to be confused with the smoke sensor.
+- **Hardware-in-the-loop**: run this on a real device. A test without this tag runs with simulated devices.
+
+**Rules**
+
+- The test is written before the code (test-driven development).
+- Unit tests are written only in the code. Tests of all other levels have a test case in StrictDoc.
+- Each repository keeps the tests of its own part in its own tests folder.
+- Tests that cover several repositories are kept in house-control-system: system tests, acceptance tests, and system integration tests.
+- System and system integration tests run before each release, and when a part moves to a new version in house-control-system.
+- Acceptance test cases may also run earlier with simulated devices, but only the run on a real tablet with real sensors counts as accepted.
+
+**Verification methods**
+
+Testing is the main verification method. Requirements that cannot be checked by running a test use one of the methods below, and the result is written down. These methods are not test levels.
+
+- **Inspection**: looking at the design or the finished board, for example how the chip is supplied with power ([LINK: DEV-PCB-002, DEV-PCB-002]).
+- **Measurement**: measuring a value on real hardware, for example the radio signal at 10 m ([LINK: DEV-PCB-009, DEV-PCB-009]).
+- **Certification**: official tests against a safety standard, before the device is sold: EN 14604 for the smoke sensor ([LINK: SYS-OSN-009, SYS-OSN-009]) and EN 50194 for the gas sensor ([LINK: SYS-OSN-011, SYS-OSN-011]). Our own tests, including acceptance tests, do not replace it.
+
+**Other names**
+
+- **Functional test**: a component test.
+- **Contract test**, also called interface test: an integration test that checks one part against the protocol.
+- **End-to-end test**: a system test.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
 UID: TRM
 TITLE: Terms
 
