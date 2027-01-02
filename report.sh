@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Generate a StrictDoc report from the requirements/ folder.
+# Generate a report from the requirements/ folder, with StrictDoc or, for the
+# test coverage, with tools/coverage_report.py.
 # Run ./report.sh --help for the options.
 set -euo pipefail
 
@@ -13,23 +14,30 @@ usage() {
     cat <<'EOF'
 Usage: ./report.sh [options]
 
-Generate a StrictDoc report from the requirements/ folder.
+Generate a report from the requirements/ folder.
 
 Options:
   -f, --format FORMAT   Report format (default: html):
-                          html   web pages, start at index.html
-                          pdf    one PDF per document (needs Google Chrome)
-                          excel  one .xlsx per document
-                          json   machine-readable JSON
-                          reqif  ReqIF, for exchange with other tools
-                          rst    reStructuredText
+                          html      web pages, start at index.html
+                          pdf       one PDF per document (needs Google Chrome)
+                          excel     one .xlsx per document
+                          json      machine-readable JSON
+                          reqif     ReqIF, for exchange with other tools
+                          rst       reStructuredText
+                          coverage  test coverage page with charts; also saves
+                                    today's numbers in docs/coverage-history.csv
   -o, --output DIR      Folder for the report (default: output)
       --open            Open the report when it is ready
   -h, --help            Show this help
 
+Examples:
+  ./report.sh --open                     HTML report, opened in the browser
+  ./report.sh --format coverage --open   test coverage page, opened in the browser
+
 The Python environment is taken from myenv/, .venv/ or ~/strictdoc-env/,
 whichever exists first. If none exists, .venv/ is created and the packages
-in requirements.txt are installed into it.
+in requirements.txt are installed into it. The coverage format needs only
+Python 3.10 or newer, not StrictDoc.
 EOF
 }
 
@@ -53,8 +61,38 @@ case "$FORMAT" in
     json)  SD_FORMAT="json";       RESULT="$OUT_DIR/json" ;;
     reqif) SD_FORMAT="reqif-sdoc"; RESULT="$OUT_DIR/reqif" ;;
     rst)   SD_FORMAT="rst";        RESULT="$OUT_DIR/rst" ;;
-    *) die "unknown format '$FORMAT'. Use html, pdf, excel, json, reqif or rst." ;;
+    coverage) SD_FORMAT="";        RESULT="$OUT_DIR/coverage/index.html" ;;
+    *) die "unknown format '$FORMAT'. Use html, pdf, excel, json, reqif, rst or coverage." ;;
 esac
+
+# Say where the report is, and open it if asked.
+finish() {
+    [ -e "$RESULT" ] || die "the export finished, but $RESULT was not found."
+    echo
+    echo "Report ready: $RESULT"
+
+    if [ "$OPEN" -eq 1 ]; then
+        if command -v cygpath >/dev/null 2>&1; then
+            cmd.exe //c start "" "$(cygpath -w "$RESULT")"
+        elif command -v xdg-open >/dev/null 2>&1; then
+            xdg-open "$RESULT"
+        elif command -v open >/dev/null 2>&1; then
+            open "$RESULT"
+        else
+            echo "Cannot open it automatically on this system."
+        fi
+    fi
+}
+
+# The coverage page needs only Python, not StrictDoc.
+if [ "$FORMAT" = coverage ]; then
+    # shellcheck source=tools/find_python.sh
+    . tools/find_python.sh
+    PY="$(find_python)" || die "Python 3.10 or newer is needed."
+    "$PY" tools/coverage_report.py "$RESULT" || die "no coverage report made, see above."
+    finish
+    exit 0
+fi
 
 # Find the strictdoc command in a Python environment (Windows or Linux/macOS layout).
 find_strictdoc() {
@@ -89,18 +127,4 @@ echo "Using $STRICTDOC"
 echo "Exporting '$FORMAT' report to $OUT_DIR/ ..."
 "$STRICTDOC" export . --formats="$SD_FORMAT" --output-dir "$OUT_DIR"
 
-[ -e "$RESULT" ] || die "the export finished, but $RESULT was not found."
-echo
-echo "Report ready: $RESULT"
-
-if [ "$OPEN" -eq 1 ]; then
-    if command -v cygpath >/dev/null 2>&1; then
-        cmd.exe //c start "" "$(cygpath -w "$RESULT")"
-    elif command -v xdg-open >/dev/null 2>&1; then
-        xdg-open "$RESULT"
-    elif command -v open >/dev/null 2>&1; then
-        open "$RESULT"
-    else
-        echo "Cannot open it automatically on this system."
-    fi
-fi
+finish
