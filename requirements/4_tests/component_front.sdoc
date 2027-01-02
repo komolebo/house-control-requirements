@@ -1,0 +1,14 @@
+[DOCUMENT]
+TITLE: 4. Component tests: tablet front end
+
+[GRAMMAR]
+IMPORT_FROM_FILE: tests.sgra
+
+[TEXT]
+STATEMENT: >>>
+Component tests of the tablet's front end: this part alone, with the other parts faked. Each test case links to the FRONT technical requirements it checks. The test levels are explained in the conventions document.
+
+Test case IDs: TST-<LEVEL>-<FEATURE>-<NNN>, for example TST-FRONT-CTL-001. The level and feature are those of the requirement the test case checks; the number is its own.
+
+The tests are in the code repository house-control-front.
+<<<

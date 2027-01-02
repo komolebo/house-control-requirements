@@ -1,0 +1,28 @@
+[DOCUMENT]
+TITLE: 4. Integration tests
+
+[GRAMMAR]
+IMPORT_FROM_FILE: tests.sgra
+
+[TEXT]
+STATEMENT: >>>
+Integration tests check that the parts talk to each other as the protocols say. Each test case links to the PROTO requirements it checks. The test levels are explained in the conventions document.
+
+Test case IDs: TST-<LEVEL>-<FEATURE>-<NNN>, for example TST-PROTO-LOC-001. The level and feature are those of the requirement the test case checks; the number is its own. Both sections share one numbering.
+<<<
+
+[[SECTION]]
+TITLE: Contract tests
+
+[TEXT]
+STATEMENT: One part alone, checked against the protocol; also called interface tests. The tests are in the repository of the part they check.
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: System integration tests
+
+[TEXT]
+STATEMENT: Several real parts talking to each other. The tests are in house-control-system.
+
+[[/SECTION]]

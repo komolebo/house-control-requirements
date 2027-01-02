@@ -1,0 +1,14 @@
+[DOCUMENT]
+TITLE: 4. Acceptance tests
+
+[GRAMMAR]
+IMPORT_FROM_FILE: tests.sgra
+
+[TEXT]
+STATEMENT: >>>
+Acceptance tests check what people need from the product. Each test case links to the customer requirements it checks. Only a run on a real tablet with real sensors, before a release, counts as accepted. The test levels are explained in the conventions document.
+
+Test case IDs: TST-<LEVEL>-<FEATURE>-<NNN>, for example TST-CUS-ALM-001. The level and feature are those of the requirement the test case checks; the number is its own.
+
+The tests are in house-control-system.
+<<<

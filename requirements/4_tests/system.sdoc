@@ -1,0 +1,14 @@
+[DOCUMENT]
+TITLE: 4. System tests
+
+[GRAMMAR]
+IMPORT_FROM_FILE: tests.sgra
+
+[TEXT]
+STATEMENT: >>>
+System tests check the whole system, from one end to the other. Each test case links to the system requirements it checks. The test levels are explained in the conventions document.
+
+Test case IDs: TST-<LEVEL>-<FEATURE>-<NNN>, for example TST-SYS-ALM-001. The level and feature are those of the requirement the test case checks; the number is its own.
+
+The tests are in house-control-system.
+<<<

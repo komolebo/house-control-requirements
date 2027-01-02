@@ -26,6 +26,12 @@ Checks (exit code 1 if any ERROR):
   WARN   UID does not match <LEVEL>-<FEATURE>-<NNN> or the file's level
   INFO   CUS or SYS requirement with no child yet (not covered below)
 
+Test cases and checks (4_tests) get the same UID, STATUS and broken link
+checks. They also get a WARN when they link to no requirement, when their
+UID is not TST-/VER-<LEVEL>-<FEATURE>-<NNN>, or when they link to another
+level than their file is for. They are not counted as children, so they
+never hide a requirement that is not covered below.
+
 Usage (Git Bash, from the repository folder):
   python tools/req_index.py            build index + run checks
   python tools/req_index.py --verify   only say if the index is up to date
@@ -47,12 +53,23 @@ from collections import OrderedDict, defaultdict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REQ_DIR = os.path.join(ROOT, "requirements")
 OUT_FILE = os.path.join(ROOT, "output", "index", "req-index.txt")
-FOLDERS = ["0_about", "1_customer", "2_system", "3_technical"]
+FOLDERS = ["0_about", "1_customer", "2_system", "3_technical", "4_tests"]
 
 # Level of each folder, and which level a parent link must point to.
 FOLDER_LEVEL = {"1_customer": "CUS", "2_system": "SYS", "3_technical": "TECH"}
 PARENT_LEVEL = {"SYS": "CUS", "TECH": "SYS"}
 
+# Elements with a UID and links, and the requirements each test file checks.
+NODE_KINDS = ("REQUIREMENT", "TEST_CASE", "CHECK")
+TEST_FOLDER = "4_tests"
+TEST_TARGET = {
+    "component_core": "CORE", "component_cloud": "CLOUD",
+    "component_webapp": "WEB", "component_front": "FRONT",
+    "component_devices": "DEV", "component_bridge": "BRIDGE",
+    "integration": "PROTO", "system": "SYS", "acceptance": "CUS",
+}
+
+TEST_UID_RE = re.compile(r"^(TST|VER)-([A-Z]+)-([A-Z0-9]+)-(\d{3})$")
 UID_RE = re.compile(r"^([A-Z]+)-([A-Z0-9]+)-(\d{3})$")
 ELEMENT_RE = re.compile(r"^\[(\[?/?)([A-Z_]+)\]?\]\s*$")
 FIELD_RE = re.compile(r"^([A-Z_]+):\s?(.*)$")
@@ -103,7 +120,7 @@ def parse(relpath):
     def close():
         nonlocal cur
         if cur is not None:
-            if cur["kind"] == "REQUIREMENT":
+            if cur["kind"] in NODE_KINDS:
                 reqs.append(cur)
             elif cur.get("uid"):
                 sections.append(cur["uid"])
@@ -258,6 +275,13 @@ def main():
                               % (where, uid, r["status"]))
             if not r["title"]:
                 errors.append("ERROR %s %s has no TITLE" % (where, uid))
+            if folder == TEST_FOLDER:
+                m = TEST_UID_RE.match(uid)
+                want = "TST" if r["kind"] == "TEST_CASE" else "VER"
+                if not m or m.group(1) != want:
+                    warns.append("WARN  %s %s does not match "
+                                 "%s-LEVEL-FEATURE-NNN" % (where, uid, want))
+                continue
             m = UID_RE.match(uid)
             lvl = level_of(uid, folder)
             if not m:
@@ -281,6 +305,16 @@ def main():
             elif target not in by_uid:
                 errors.append("ERROR %s %s broken link: parent %s does not exist"
                               % (loc, uid, target))
+            elif by_uid[target]["folder"] == TEST_FOLDER:
+                errors.append("ERROR %s %s parent %s is a test, not a "
+                              "requirement" % (loc, uid, target))
+            elif r["folder"] == TEST_FOLDER:
+                name = os.path.basename(where)[:-len(".sdoc")]
+                want = TEST_TARGET.get(name)
+                got = target.split("-", 1)[0]
+                if want and got != want:
+                    warns.append("WARN  %s %s links to %s, expected a %s "
+                                 "requirement" % (loc, uid, target, want))
             else:
                 derived_children[target].append(uid)
                 want = PARENT_LEVEL.get(uid_level(uid))
@@ -302,6 +336,11 @@ def main():
                          % (where, r["line"], uid))
 
     for uid, r in by_uid.items():
+        if r["folder"] == TEST_FOLDER:
+            if not r["parents"]:
+                warns.append("WARN  %s:%d %s links to no requirement"
+                             % (r["file"], r["line"], uid))
+            continue
         lvl = uid_level(uid)
         if lvl in ("SYS", "TECH") and not r["parents"]:
             warns.append("WARN  %s:%d %s has no parent (orphan)"
@@ -322,7 +361,7 @@ def main():
     for rel in files:
         out.append("# sha256 %s %s" % (fingerprint(rel), rel))
     out.append("# columns: UID | STATUS | TITLE | ^parents | vchildren | line")
-    total = 0
+    total = tests = 0
     for rel, reqs in per_file.items():
         if not reqs:
             continue
@@ -336,7 +375,10 @@ def main():
                 uid, r["status"] or "?", r["title"] or "?",
                 ",".join(p for p, _ in r["parents"]),
                 ",".join(kids), r["line"]))
-            total += 1
+            if r["folder"] == TEST_FOLDER:
+                tests += 1
+            else:
+                total += 1
     os.makedirs(os.path.dirname(OUT_FILE), exist_ok=True)
     with open(OUT_FILE, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(out) + "\n")
@@ -346,8 +388,8 @@ def main():
     for line in shown:
         print(line)
     size = os.path.getsize(OUT_FILE)
-    print("%d requirements, %d errors, %d warnings, %d info. Index: %s (%.1f KB)"
-          % (total, len(errors), len(warns), len(infos),
+    print("%d requirements, %d test cases and checks, %d errors, %d warnings, %d info. Index: %s (%.1f KB)"
+          % (total, tests, len(errors), len(warns), len(infos),
              os.path.relpath(OUT_FILE, ROOT).replace("\\", "/"), size / 1024))
     return 1 if errors else 0
 

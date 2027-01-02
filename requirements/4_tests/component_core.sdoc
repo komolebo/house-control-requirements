@@ -1,0 +1,14 @@
+[DOCUMENT]
+TITLE: 4. Component tests: core
+
+[GRAMMAR]
+IMPORT_FROM_FILE: tests.sgra
+
+[TEXT]
+STATEMENT: >>>
+Component tests of core, the tablet's backend: this part alone, with the other parts faked. Each test case links to the CORE technical requirements it checks. The test levels are explained in the conventions document.
+
+Test case IDs: TST-<LEVEL>-<FEATURE>-<NNN>, for example TST-CORE-ALM-001. The level and feature are those of the requirement the test case checks; the number is its own.
+
+The tests are in the code repository house-control-core.
+<<<
