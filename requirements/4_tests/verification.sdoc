@@ -1,0 +1,36 @@
+[DOCUMENT]
+TITLE: 4. Verification
+
+[GRAMMAR]
+IMPORT_FROM_FILE: tests.sgra
+
+[TEXT]
+STATEMENT: >>>
+Checks for requirements that cannot be checked by running a test. They are not a test level. Each check links to the requirements it covers, and its result is written in the Result field. The verification methods are explained in the conventions document.
+
+Check IDs: VER-<LEVEL>-<FEATURE>-<NNN>, for example VER-DEV-PCB-001. The level and feature are those of the requirement; the number is the check's own. All sections share one numbering.
+<<<
+
+[[SECTION]]
+TITLE: Inspection
+
+[TEXT]
+STATEMENT: Looking at the design or the finished board.
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Measurement
+
+[TEXT]
+STATEMENT: Measuring a value on real hardware.
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Certification
+
+[TEXT]
+STATEMENT: Official tests against a safety standard, before the device is sold.
+
+[[/SECTION]]

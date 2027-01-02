@@ -21,6 +21,11 @@ StrictDoc only imports a grammar from the document's own folder.
 | Technical | `requirements/3_technical/cloud.sdoc` | house-control-cloud |
 | Technical | `requirements/3_technical/webapp.sdoc` | house-control-cloud |
 | Technical | `requirements/3_technical/proto.sdoc` | house-control-proto |
+| Component tests | `requirements/4_tests/component_*.sdoc`, one per part | the part's repository |
+| Integration tests | `requirements/4_tests/integration.sdoc` | the part's repository, house-control-system |
+| System tests | `requirements/4_tests/system.sdoc` | house-control-system |
+| Acceptance tests | `requirements/4_tests/acceptance.sdoc` | house-control-system |
+| Verification | `requirements/4_tests/verification.sdoc` | - |
 
 ## View on your PC
 
