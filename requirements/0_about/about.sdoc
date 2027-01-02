@@ -27,6 +27,8 @@ Every requirement has a STATUS with one of five values. The build fails on any o
 
 A requirement moves Draft → Proposed → Approved or Rejected, and an Approved requirement can later become Deprecated.
 
+**When the text changes:** a change to the title or the statement of an Approved requirement sets it back to Draft and clears its test coverage mark. It then needs approval again. Comments and links do not count as text. The same goes for the title, steps and expected result of an Approved test case.
+
 STATUS describes the requirement, not the code: how far the implementation has got is tracked in the HomeNET GitHub project.
 <<<
 
@@ -92,6 +94,35 @@ Testing is the main verification method. Requirements that cannot be checked by 
 - **Functional test**: a component test.
 - **Contract test**, also called interface test: an integration test that checks one part against the protocol.
 - **End-to-end test**: a system test.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Test coverage
+
+[TEXT]
+STATEMENT: >>>
+Coverage shows whether enough tests exist, not whether they pass.
+
+**Which tests a requirement needs** follows from its type. A test case links only to requirements of its own level; the other levels count through the requirements below.
+
+- **Customer requirement**: acceptance test.
+- **System requirement**: system test.
+- **Technical requirement**: component test.
+- **Protocol requirement**: a contract test for each part that uses it, and a system integration test.
+
+An inspection, measurement or certification check counts instead of these tests.
+
+**The field "Test coverage"** (TEST_COVERAGE) records a decision that no script can make: whether the linked test cases together check every rule in the text. A requirement with several rules usually needs several test cases.
+
+- **Empty**: not decided yet.
+- **Complete**: reviewed, and no rule is left without a test.
+- **Not needed**: the requirement needs no test of its own, for the reason given.
+
+The code in square brackets after Complete or Not needed stands for the text and the list of linked tests at the time of the decision. When either changes, the code no longer fits and the script index.sh reports an error until the field is cleared and the tests are reviewed again.
+
+**A requirement is fully covered** when its field is set, its linked tests are all Approved, every kind of test it needs is there, and every requirement below it is fully covered too. Rejected and Deprecated requirements and tests do not count. The script index.sh works this out on every run and lists what is missing; report.sh shows the percentages and their history on a page (format coverage).
 <<<
 
 [[/SECTION]]

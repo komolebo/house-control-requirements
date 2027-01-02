@@ -67,7 +67,14 @@ repository folder:
 ./report.sh --format pdf       # PDF per document, in output/html2pdf/pdf (needs Google Chrome)
 ./report.sh --format excel     # .xlsx per document, in output/excel
 ./report.sh --format pdf --open
+./report.sh --format coverage --open   # test coverage page, in output/coverage
 ```
+
+The coverage page shows how many requirements are fully covered by tests, now
+and over time. Each run saves the numbers of the day in
+`docs/coverage-history.csv` (a later run on the same day replaces them), so
+commit that file. `requirements/0_about/about.sdoc`, section "Test coverage",
+says when a requirement counts as covered.
 
 Other formats: `json`, `reqif`, `rst`. `--output DIR` writes somewhere other
 than `output/`. `./report.sh --help` lists all options.

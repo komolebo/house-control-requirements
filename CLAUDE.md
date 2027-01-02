@@ -21,3 +21,16 @@ output/index/req-index.txt is generated from them: never edit it.
   and non-obvious reasons. No dated change history: git keeps that.
 - A long sentence with several semicolon-separated rules or items is
   written as a bullet list.
+
+## Changing text and test coverage
+
+- After changing the title or statement of an Approved requirement, set its
+  STATUS to Draft and remove its TEST_COVERAGE line. The same goes for the
+  title, steps or expected result of an Approved test case (STATUS only).
+- Set STATUS to Approved, or set TEST_COVERAGE, only after Oleh agreed to it.
+- TEST_COVERAGE is `Complete [code]` or `Not needed [code]: reason`, on one
+  line after STATUS. Get the code from `./index.sh --coverage <UID>` after
+  `./index.sh`.
+- Before proposing Complete, list the rules in the text and the test case that
+  checks each one. For a protocol requirement, also check that each part that
+  uses it has a contract test; the script only checks that there is one.
